@@ -41,13 +41,6 @@ def _period_start(period):
     return local_start.astimezone(timezone.utc).isoformat()
 
 
-def _score_filter(period):
-    cutoff = _period_start(period)
-    if cutoff is None:
-        return "", ()
-    return " WHERE created_at >= ?", (cutoff,)
-
-
 def streak_for(db_connection, pseudo):
     if not pseudo:
         return {
@@ -108,38 +101,36 @@ def streak_for(db_connection, pseudo):
     }
 
 
-def _ranking(period):
-    where, params = _score_filter(period)
-    return f"""
+def _ranking(conn, period, limit, pseudo=None):
+    return conn.execute("""
         WITH totals AS (
             SELECT pseudo, SUM(points) AS total_points, COUNT(*) AS games_played
-            FROM scores {where} GROUP BY pseudo
+            FROM scores WHERE created_at >= ? GROUP BY pseudo
         ), ranked AS (
             SELECT *, ROW_NUMBER() OVER (
                 ORDER BY total_points DESC, games_played ASC, pseudo ASC
             ) AS position FROM totals
         )
-    """, params
+        SELECT * FROM ranked
+        WHERE pseudo = COALESCE(?, pseudo)
+        ORDER BY position LIMIT ?
+    """, (_period_start(period) or "", pseudo, limit))
 
 
 def leaderboard_for(db_connection, games, period="general", limit=50):
-    ranking, params = _ranking(period)
-    where, _ = _score_filter(period)
     with db_connection() as conn:
-        overall = conn.execute(
-            ranking + "SELECT * FROM ranked ORDER BY position LIMIT ?", params + (limit,)
-        ).fetchall()
-        records = conn.execute(f"""
+        overall = _ranking(conn, period, limit).fetchall()
+        records = conn.execute("""
             WITH records AS (
                 SELECT game, pseudo, MAX(points) AS points
-                FROM scores {where} GROUP BY game, pseudo
+                FROM scores WHERE created_at >= ? GROUP BY game, pseudo
             ), ranked AS (
                 SELECT *, ROW_NUMBER() OVER (
                     PARTITION BY game ORDER BY points DESC, pseudo ASC
                 ) AS position FROM records
             )
             SELECT * FROM ranked WHERE position <= 5 ORDER BY game, position
-        """, params).fetchall()
+        """, (_period_start(period) or "",)).fetchall()
     best_by_game = {slug: [] for slug in games}
     for record in records:
         if record["game"] in best_by_game:
@@ -150,11 +141,8 @@ def leaderboard_for(db_connection, games, period="general", limit=50):
 def rank_for(db_connection, pseudo, period="general"):
     if not pseudo:
         return None
-    ranking, params = _ranking(period)
     with db_connection() as conn:
-        row = conn.execute(
-            ranking + "SELECT position FROM ranked WHERE pseudo = ?", params + (pseudo,)
-        ).fetchone()
+        row = _ranking(conn, period, 1, pseudo).fetchone()
     return row["position"] if row else None
 
 

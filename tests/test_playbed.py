@@ -105,6 +105,33 @@ class PlayBedTest(unittest.TestCase):
                 self.assertIn("Lina", creator.get(room).text)
                 self.assertTrue(guest.get(room + "/etat").json["updated_at"])
 
+    def test_imposteur_start(self):
+        creator = self.player("Chris")
+        room = creator.post("/imposteur/creer", data={
+            "visibility": "private", "max_players": 3, "impostor_count": 1
+        }).location
+        code = room.split("/")[-1]
+        for name in ("Jean", "Rose"):
+            self.player(name).post("/imposteur/rejoindre", data={"code": code})
+        self.assertEqual(creator.post(room + "/demarrer", follow_redirects=True).status_code, 200)
+        with db_connection() as conn:
+            row = conn.execute("SELECT status, round_no FROM im_rooms WHERE code = ?", (code,)).fetchone()
+            self.assertEqual((row["status"], row["round_no"]), ("playing", 1))
+
+    def test_versus_tie(self):
+        one, two = self.player("Olivier"), self.player("Sarah")
+        match = one.post("/affronter", data={"game": "pom", "stake": 100}).location
+        two.post(match + "/accepter")
+        for player in (one, two):
+            player.get(match + "/jouer", follow_redirects=True)
+            with player.session_transaction() as state:
+                guess = state["current_game"]["secret"]
+            player.post("/play/pom", data={"guess": guess})
+        result = app.versus.get_match(match.split("/")[-1])
+        self.assertEqual(result["status"], "finished")
+        self.assertEqual(result["creator_score"], result["opponent_score"])
+        self.assertIsNone(result["winner_name"])
+
     def test_versus(self):
         one, two = self.player("Noe"), self.player("Ava")
         result = one.post("/affronter", data={"game": "quiz", "stake": 100})

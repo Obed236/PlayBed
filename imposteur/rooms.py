@@ -148,18 +148,24 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         if not changes:
             return
         changes["updated_at"] = _now()
-        allowed = {
-            "status", "max_players", "impostor_count", "round_no", "secret_word",
-            "category", "winner", "result_message", "updated_at",
-        }
-        payload = [(key, value) for key, value in changes.items() if key in allowed]
-        if not payload:
-            return
-        assignments = ", ".join(f"{key} = ?" for key, _ in payload)
-        params = [value for _, value in payload] + [code]
+        fields = ("status", "max_players", "impostor_count", "round_no",
+                  "secret_word", "category", "winner", "result_message")
+        # Une valeur nulle explicite réinitialise le champ lors d’une nouvelle manche.
+        params = [item for key in fields for item in (key in changes, changes.get(key))]
         with db_connection() as conn:
-            conn.execute(f"UPDATE im_rooms SET {assignments} WHERE code = ?", tuple(params))
-            conn.commit()
+            conn.execute("""
+                UPDATE im_rooms SET
+                    status = CASE WHEN ? THEN ? ELSE status END,
+                    max_players = CASE WHEN ? THEN ? ELSE max_players END,
+                    impostor_count = CASE WHEN ? THEN ? ELSE impostor_count END,
+                    round_no = CASE WHEN ? THEN ? ELSE round_no END,
+                    secret_word = CASE WHEN ? THEN ? ELSE secret_word END,
+                    category = CASE WHEN ? THEN ? ELSE category END,
+                    winner = CASE WHEN ? THEN ? ELSE winner END,
+                    result_message = CASE WHEN ? THEN ? ELSE result_message END,
+                    updated_at = ?
+                WHERE code = ?
+            """, (*params, changes["updated_at"], code))
 
     def touch(code):
         update_room(code, updated_at=_now())

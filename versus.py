@@ -216,7 +216,9 @@ class VersusManager:
         if match.get(score_field) is None:
             with self.db_connection() as conn:
                 conn.execute(
-                    f"UPDATE versus_matches SET {score_field} = ?, updated_at = ? WHERE id = ? AND {score_field} IS NULL",
+                    "UPDATE versus_matches SET creator_score = ?, updated_at = ? WHERE id = ? AND creator_score IS NULL"
+                    if score_field == "creator_score" else
+                    "UPDATE versus_matches SET opponent_score = ?, updated_at = ? WHERE id = ? AND opponent_score IS NULL",
                     (points, _now(), match_id),
                 )
                 conn.commit()
