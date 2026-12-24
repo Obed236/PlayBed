@@ -40,7 +40,9 @@ jobs:
         run: python -c "import app; assert app.app.secret_key; assert app.app.session_interface.__class__.__name__ == 'DatabaseSessionInterface'"
 
       - name: Audit Python dependencies
-        run: pip-audit -r requirements.txt
+        run: |
+          pip-audit -r requirements.txt
+          pip-audit -r requirements.lock
 
       - name: Scan Python code for high severity issues
         run: bandit -r . -x ./tests -lll

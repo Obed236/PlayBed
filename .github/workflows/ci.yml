@@ -34,6 +34,9 @@ jobs:
       - name: Check dependency consistency
         run: pip check
 
+      - name: Test SQLite, rooms, rankings and migrations
+        run: python -m unittest discover -s tests -v
+
       - name: Start production Gunicorn and check HTTP responses
         run: python tests/gunicorn_smoke.py
 
@@ -48,6 +51,7 @@ jobs:
           required = {
               "/",
               "/health",
+              "/ready",
               "/imposteur",
               "/api/memory-flip",
               "/admin/administrateurs/pseudo",
@@ -103,3 +107,39 @@ jobs:
 
           print("Home render and CSP nonce: OK")
           PY
+
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: playbed_test
+          POSTGRES_PASSWORD: local_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.3"
+      - run: pip install -r requirements.lock
+      - run: python -m unittest discover -s tests -v
+        env:
+          PLAYBED_TEST_DATABASE_URL: postgresql://postgres:local_ci_only@127.0.0.1:5432/playbed_test
+
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.lock playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: PYTHONPATH=. python tests/browser_smoke.py

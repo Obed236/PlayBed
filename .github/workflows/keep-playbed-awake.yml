@@ -15,20 +15,20 @@ concurrency:
 jobs:
   keepalive:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 8
     steps:
-      - name: Wake PlayBed through health endpoint
+      - name: Verify PlayBed readiness
         shell: bash
         run: |
           set -euo pipefail
 
-          for attempt in 1 2 3 4 5 6; do
+          for attempt in 1 2 3; do
             nonce="$(date +%s)"
             response="$(curl --silent --show-error --location \
               --connect-timeout 20 \
-              --max-time 90 \
+              --max-time 20 \
               -H 'User-Agent: PlayBed-Keepalive/1.1' \
-              "https://playbed.fr/health?keepalive=${nonce}" || true)"
+              "https://playbed.fr/ready?keepalive=${nonce}" || true)"
 
             if printf '%s' "$response" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"ok"'; then
               echo "PlayBed is awake."
