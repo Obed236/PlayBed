@@ -134,13 +134,6 @@ def register_action_verite_no_repeat(app, db_connection):
     preferences.VERY_DARING_DARES = STRONG_VERY_DARING_DARES
 
     with db_connection() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS av_used_prompts (
-                room_code TEXT NOT NULL,
-                prompt TEXT NOT NULL,
-                created_at TEXT NOT NULL
-            )
-        """)
         cutoff = (datetime.now(timezone.utc) - timedelta(hours=USED_PROMPT_TTL_HOURS)).isoformat()
         conn.execute("DELETE FROM av_used_prompts WHERE created_at < ?", (cutoff,))
         conn.commit()

@@ -10,7 +10,7 @@
 
 {% if request.args.get('error') == 'rejection_reason_required' %}
 <section class="panel">
-  <div class="empty">⚠️ Pour rejeter une demande, indique obligatoirement la cause du rejet.</div>
+  <div class="empty">Pour rejeter une demande, indique obligatoirement la cause du rejet.</div>
 </section>
 {% endif %}
 
@@ -36,7 +36,7 @@
           <td>{{ r['created_at'][:19].replace('T',' ') }}</td>
           <td>{{ r['reporter_pseudo'] or 'Anonyme' }}</td>
           <td>
-            {{ r['target_type'] or '—' }}
+            {{ r['target_type'] or '-' }}
             {% if r['target_value'] %}<div class="muted">{{ r['target_value'] }}</div>{% endif %}
           </td>
           <td>{{ r['reason'] }}</td>

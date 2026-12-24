@@ -1,6 +1,6 @@
 """Production security hardening for PlayBed.
 
-Loaded by the production WSGI entry point. Keeps security controls centralized
+Loaded during application setup. Keeps security controls centralized
 without changing game behavior.
 """
 import os
@@ -16,11 +16,7 @@ _attempts = defaultdict(deque)
 
 
 def _client_key():
-    # Render terminates TLS and supplies X-Forwarded-For. Only the first value
-    # identifies the original client; never use the full attacker-controlled header.
-    forwarded = request.headers.get("X-Forwarded-For", "")
-    ip = forwarded.split(",", 1)[0].strip() if forwarded else request.remote_addr
-    return ip or "unknown"
+    return request.remote_addr or "unknown"
 
 
 def _rate_limited(bucket, limit, window):
@@ -37,14 +33,6 @@ def _rate_limited(bucket, limit, window):
 
 
 def apply_security(app):
-    # Cookies are never sent over plaintext HTTP in production.
-    app.config.update(
-        SESSION_COOKIE_SECURE=True,
-        SESSION_COOKIE_HTTPONLY=True,
-        SESSION_COOKIE_SAMESITE="Lax",
-        MAX_CONTENT_LENGTH=1 * 1024 * 1024,
-    )
-
     # Refuse the public development key if a deployment was misconfigured.
     if os.environ.get("RENDER") and app.secret_key == "playbed-v2-dev-secret-change-me":
         raise RuntimeError("SECRET_KEY must be configured in production")

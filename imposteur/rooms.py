@@ -9,7 +9,7 @@ from flask import abort, jsonify, redirect, render_template, request, session, u
 IMPOSTEUR_GAME = {
     "imposteur": {
         "name": "L'Imposteur",
-        "emoji": "🕵️",
+        "emoji": "12",
         "description": "Joue à plusieurs en ligne : découvre ton rôle en secret, donne un indice, discute puis vote pour démasquer l’imposteur. Salons publics ou privés.",
         "tag": "Groupe",
     }
@@ -87,64 +87,6 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         if _TABLE_READY:
             return
         with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_rooms (
-                    code TEXT PRIMARY KEY,
-                    creator_token TEXT NOT NULL,
-                    visibility TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    max_players INTEGER NOT NULL,
-                    impostor_count INTEGER NOT NULL,
-                    round_no INTEGER NOT NULL,
-                    secret_word TEXT,
-                    category TEXT,
-                    winner TEXT,
-                    result_message TEXT,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_players (
-                    player_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    name TEXT NOT NULL,
-                    role TEXT,
-                    alive INTEGER NOT NULL,
-                    player_order INTEGER NOT NULL,
-                    joined_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_clues (
-                    clue_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    round_no INTEGER NOT NULL,
-                    player_token TEXT NOT NULL,
-                    clue TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_votes (
-                    vote_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    round_no INTEGER NOT NULL,
-                    voter_token TEXT NOT NULL,
-                    target_token TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_messages (
-                    message_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    player_token TEXT NOT NULL,
-                    name TEXT NOT NULL,
-                    message TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                )
-            """)
             cutoff = (datetime.now(timezone.utc) - timedelta(hours=ROOM_TTL_HOURS)).isoformat()
             stale = conn.execute("SELECT code FROM im_rooms WHERE created_at < ?", (cutoff,)).fetchall()
             for row in stale:
@@ -206,18 +148,24 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         if not changes:
             return
         changes["updated_at"] = _now()
-        allowed = {
-            "status", "max_players", "impostor_count", "round_no", "secret_word",
-            "category", "winner", "result_message", "updated_at",
-        }
-        payload = [(key, value) for key, value in changes.items() if key in allowed]
-        if not payload:
-            return
-        assignments = ", ".join(f"{key} = ?" for key, _ in payload)
-        params = [value for _, value in payload] + [code]
+        fields = ("status", "max_players", "impostor_count", "round_no",
+                  "secret_word", "category", "winner", "result_message")
+        # Une valeur nulle explicite réinitialise le champ lors d’une nouvelle manche.
+        params = [item for key in fields for item in (key in changes, changes.get(key))]
         with db_connection() as conn:
-            conn.execute(f"UPDATE im_rooms SET {assignments} WHERE code = ?", tuple(params))
-            conn.commit()
+            conn.execute("""
+                UPDATE im_rooms SET
+                    status = CASE WHEN ? THEN ? ELSE status END,
+                    max_players = CASE WHEN ? THEN ? ELSE max_players END,
+                    impostor_count = CASE WHEN ? THEN ? ELSE impostor_count END,
+                    round_no = CASE WHEN ? THEN ? ELSE round_no END,
+                    secret_word = CASE WHEN ? THEN ? ELSE secret_word END,
+                    category = CASE WHEN ? THEN ? ELSE category END,
+                    winner = CASE WHEN ? THEN ? ELSE winner END,
+                    result_message = CASE WHEN ? THEN ? ELSE result_message END,
+                    updated_at = ?
+                WHERE code = ?
+            """, (*params, changes["updated_at"], code))
 
     def touch(code):
         update_room(code, updated_at=_now())

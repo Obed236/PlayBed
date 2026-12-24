@@ -51,7 +51,7 @@
     if (emptyState) {
       emptyState.hidden = visible !== 0;
       emptyState.textContent = favoritesOnly?.checked && favorites.size === 0
-        ? "Aucun favori pour le moment. Décoche Mes favoris, puis ajoute un jeu avec ☆."
+        ? "Aucun favori pour le moment. Décoche Mes favoris, puis ajoute un jeu avec le bouton +."
         : "Aucun jeu ne correspond à tes filtres.";
     }
   };
@@ -76,7 +76,7 @@
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
       button.title = active ? "Retirer des favoris" : "Ajouter aux favoris";
-      button.textContent = active ? "★" : "☆";
+      button.textContent = active ? "-" : "+";
     });
   };
 
@@ -87,7 +87,7 @@
       const active = followed.has(pseudo);
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
-      button.textContent = active ? "★ Joueur suivi" : "☆ Suivre ce joueur";
+      button.textContent = active ? "Joueur suivi" : "Suivre ce joueur";
     });
   };
 
@@ -140,7 +140,7 @@
       } else if (navigator.clipboard) {
         navigator.clipboard.writeText(url).then(() => {
           const previous = shareButton.textContent;
-          shareButton.textContent = "Lien copié ✓";
+          shareButton.textContent = "Lien copié ";
           push("share", { method: "clipboard" });
           setTimeout(() => { shareButton.textContent = previous || "Partager"; }, 1800);
         });
@@ -163,7 +163,7 @@
     }
     container.innerHTML = items.map((item) => `
       <a class="quick-game-link" href="${item.url}" data-game-start="${item.slug}" data-source="quick-list">
-        <span>${item.emoji || "🎮"}</span><strong>${item.name}</strong><small>Jouer →</small>
+        <span>${item.emoji || "PB"}</span><strong>${item.name}</strong><small>Jouer →</small>
       </a>`).join("");
   };
 
@@ -177,7 +177,7 @@
     }
     container.innerHTML = players.map((pseudo) => `
       <a class="quick-game-link" href="/joueur/${encodeURIComponent(pseudo)}">
-        <span>👤</span><strong>${escapeHtml(pseudo)}</strong><small>Profil →</small>
+        <span></span><strong>${escapeHtml(pseudo)}</strong><small>Profil →</small>
       </a>`).join("");
   };
 
@@ -187,7 +187,7 @@
 
   const renderQuickLists = () => {
     renderGameList(document.getElementById("recentGames"), readList(RECENT_KEY), "Tes jeux récents apparaîtront ici.");
-    renderGameList(document.getElementById("favoriteGames"), readList(FAVORITES_KEY), "Ajoute un jeu en favori avec ☆.");
+    renderGameList(document.getElementById("favoriteGames"), readList(FAVORITES_KEY), "Ajoute un jeu en favori avec le bouton +.");
     renderPlayers();
   };
 

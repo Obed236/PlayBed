@@ -44,32 +44,6 @@ def register_admin_accounts(app, db_connection):
     def now_iso():
         return datetime.now(timezone.utc).isoformat()
 
-    def ensure_schema():
-        with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_accounts (
-                    id TEXT PRIMARY KEY,
-                    username TEXT NOT NULL UNIQUE,
-                    email TEXT NOT NULL UNIQUE,
-                    password_hash TEXT NOT NULL,
-                    role TEXT NOT NULL DEFAULT 'admin',
-                    permissions_json TEXT NOT NULL DEFAULT '[]',
-                    active INTEGER NOT NULL DEFAULT 1,
-                    created_by TEXT,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_logs (
-                    id TEXT PRIMARY KEY,
-                    actor TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    details TEXT,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.commit()
 
     def legacy_configured():
         username = os.environ.get("PLAYBED_ADMIN_USERNAME", "").strip()
@@ -104,7 +78,6 @@ def register_admin_accounts(app, db_connection):
         return sorted({str(value) for value in values if str(value) in allowed})
 
     def database_account_by_login(identifier):
-        ensure_schema()
         with db_connection() as conn:
             return conn.execute(
                 """
@@ -117,7 +90,6 @@ def register_admin_accounts(app, db_connection):
             ).fetchone()
 
     def database_account_by_id(account_id):
-        ensure_schema()
         with db_connection() as conn:
             return conn.execute(
                 """
@@ -129,7 +101,6 @@ def register_admin_accounts(app, db_connection):
 
     def has_database_accounts():
         try:
-            ensure_schema()
             with db_connection() as conn:
                 row = conn.execute(
                     "SELECT COUNT(*) AS n FROM admin_accounts WHERE active = 1"
@@ -197,7 +168,6 @@ def register_admin_accounts(app, db_connection):
 
     def log_action(action, details=""):
         try:
-            ensure_schema()
             with db_connection() as conn:
                 conn.execute(
                     "INSERT INTO admin_logs (id, actor, action, details, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -378,7 +348,6 @@ def register_admin_accounts(app, db_connection):
     @app.route("/admin/administrateurs")
     @super_admin_required
     def admin_accounts_page():
-        ensure_schema()
         with db_connection() as conn:
             accounts = conn.execute(
                 """
@@ -413,7 +382,6 @@ def register_admin_accounts(app, db_connection):
     @super_admin_required
     def admin_account_add():
         verify_csrf()
-        ensure_schema()
         username = (request.form.get("username") or "").strip()
         password = request.form.get("password") or ""
         permissions = selected_permissions_from_form()
@@ -468,7 +436,6 @@ def register_admin_accounts(app, db_connection):
     @super_admin_required
     def admin_account_update():
         verify_csrf()
-        ensure_schema()
         account_id = request.form.get("id") or ""
         new_username = (request.form.get("username") or "").strip()
         permissions = selected_permissions_from_form()
@@ -547,7 +514,6 @@ def register_admin_accounts(app, db_connection):
     @super_admin_required
     def admin_account_delete():
         verify_csrf()
-        ensure_schema()
         account_id = request.form.get("id") or ""
         with db_connection() as conn:
             row = conn.execute(

@@ -1,4 +1,4 @@
-# PlayBed V3
+# PlayBed V3.1
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -7,7 +7,7 @@ PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navig
 ## Fonctionnalités principales
 - Flask + Gunicorn
 - PostgreSQL en production, SQLite possible en local
-- 11 jeux : Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono et Action ou Vérité
+- 12 jeux : Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono, Action ou Vérité et L’Imposteur
 - pseudo sans création de compte obligatoire
 - scores persistants et classements général, quotidien, hebdomadaire et mensuel
 - XP, niveaux, missions quotidiennes et hebdomadaires
@@ -20,7 +20,7 @@ PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navig
 - une seule manche par joueur et comparaison automatique des scores
 - remboursement des mises en cas d’égalité ou d’annulation avant toute manche
 - Chrono avec une cible aléatoire de 5 à 30 secondes, différente de la partie précédente
-- Action ou Vérité local à 2–5 joueurs
+- Action ou Vérité local à 2-5 joueurs
 - classes privées Action ou Vérité à distance avec code à 4 chiffres, réponses et synchronisation des tours
 - choix individuel Classique/Osé/Très osé pour chaque joueur majeur dans Action ou Vérité
 - verrouillage automatique des niveaux adultes si un mineur est présent
@@ -45,6 +45,11 @@ PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navig
 | Pair ou Impair | Rapidité |
 | Chrono | Rapidité |
 | Action ou Vérité | Groupe |
+| L’Imposteur | Groupe |
+
+### L’Imposteur
+
+De 3 à 12 personnes peuvent créer ou rejoindre une salle publique ou privée. Les joueurs décrivent leur mot à tour de rôle puis votent. La page vérifie les changements moins souvent pendant les périodes d’inactivité et suspend les requêtes en arrière-plan.
 
 ### Affrontements 1 contre 1
 
@@ -69,7 +74,7 @@ Le jeu demande l’âge au démarrage uniquement pour adapter le contenu. Chaque
 ## Lancer en local
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.lock
 python server.py
 ```
 
@@ -80,13 +85,13 @@ Puis ouvrir `http://127.0.0.1:10000`.
 Build Command :
 
 ```text
-pip install -r requirements.txt
+pip install -r requirements.lock
 ```
 
 Start Command :
 
 ```text
-gunicorn app:app
+gunicorn wsgi:app
 ```
 
 Variables recommandées :
@@ -94,9 +99,48 @@ Variables recommandées :
 - `DATABASE_URL` : URL PostgreSQL de production ;
 - `CONTACT_EMAIL` : adresse de support affichée sur les pages concernées.
 
+Le démarrage applique automatiquement les migrations SQL dans une transaction. Utiliser Gunicorn sans préchargement pour que chaque processus possède son propre pool PostgreSQL. `PLAYBED_POOL_SIZE` fixe le maximum de connexions par processus (5 par défaut). Tenir compte du nombre de processus et de la capacité du serveur PostgreSQL.
+
+### Mise en production
+
+1. Vérifier la rétention et le forfait PostgreSQL dans Render. Le modèle fourni déclare une base gratuite temporaire. Choisir une offre persistante pour conserver les scores.
+2. Sauvegarder la base sur un stockage privé extérieur au service. Restaurer la sauvegarde dans une base de test vide et vérifier les scores et les comptes.
+3. Déployer avec `DATABASE_URL` et une clé `SECRET_KEY` stable. Lancer `python database.py` pour appliquer les migrations séparément si nécessaire. Ajouter les évolutions dans de nouveaux fichiers SQL numérotés.
+4. Configurer le contrôle HTTP Render sur `/ready`. Vérifier ensuite l’accueil et une partie. `/health` vérifie uniquement que le processus répond. `/ready` renvoie 503 lorsque le schéma requis est indisponible.
+5. Pour revenir à la version précédente, redéployer son commit. Les deux premières migrations ajoutent des tables et des index sans supprimer les données.
+
+### Sauvegarde PostgreSQL
+
+Sur une machine de confiance disposant des outils PostgreSQL, configurer la connexion source avec les variables libpq et un fichier de mots de passe protégé. Définir `BACKUP_DIR` sur un répertoire privé hors du dépôt. Programmer la commande suivante avec le planificateur de la machine de sauvegarde.
+
+```bash
+bash scripts/backup.sh
+```
+
+Pour tester la restauration, sélectionner un serveur de test et une base vide réservée à cet usage. Remplacer le nom du fichier par celui de la sauvegarde.
+
+```bash
+pg_restore --exit-on-error --no-owner --no-acl -d playbed_restore_test sauvegarde.dump
+```
+
+### Vérifications locales
+
+```bash
+python -m unittest discover -s tests -v
+python tests/gunicorn_smoke.py
+python -m pip install playwright
+python -m playwright install chromium
+PYTHONPATH=. python tests/browser_smoke.py
+```
+
+Les tests utilisent une base SQLite temporaire. Pour PostgreSQL, fournir uniquement une base jetable vide dans `PLAYBED_TEST_DATABASE_URL`. La suite y écrit des scores et crée des salles. Le classement départage les joueurs par points décroissants, puis par nombre de parties croissant et enfin par pseudo.
+
 ## Architecture
 
-- `core.py` : application Flask, jeux historiques, scores et base de données ;
+- `core.py` : application Flask, jeux historiques et scores ;
+- `database.py` et `migrations/` pour les connexions et le schéma SQL
+- `imposteur/` pour les salles et la logique des tours
+- `admin_routes.py`, `admin_accounts.py` et `admin_complete.py` pour la gestion des comptes et des contenus
 - `extra_games.py` : jeux additionnels ;
 - `chrono_variation.py` : cible aléatoire et calcul du Chrono ;
 - `versus.py` : solde de défi et affrontements 1 contre 1 avec mise de points virtuels ;

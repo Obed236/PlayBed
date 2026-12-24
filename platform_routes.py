@@ -125,7 +125,7 @@ GUIDES = {
                 "Si tu proposes 50 et que PlayBed répond « plus », tu sais immédiatement que toutes les valeurs de 0 à 50 peuvent être écartées."
             ]),
             ("Recalculer le milieu", [
-                "Supposons que la réponse soit « plus » après 50. Le nouvel intervalle est 51–100 : son milieu se situe autour de 75. Tu répètes ensuite la même logique.",
+                "Supposons que la réponse soit « plus » après 50. Le nouvel intervalle est 51-100 : son milieu se situe autour de 75. Tu répètes ensuite la même logique.",
                 "Cette méthode s’appelle la recherche dichotomique. Elle est également très importante en algorithmique."
             ]),
             ("Transformer le jeu en exercice d’algorithme", [
@@ -191,12 +191,12 @@ GUIDES = {
 }
 
 ACHIEVEMENTS = [
-    ("premiere-partie", "🎮", "Première partie", "Terminer au moins une partie", lambda s: s["games_played"] >= 1),
-    ("habitude", "🔥", "Habitué", "Terminer au moins 10 parties", lambda s: s["games_played"] >= 10),
-    ("explorateur", "🧭", "Explorateur", "Jouer aux 5 jeux différents", lambda s: s["distinct_games"] >= 5),
-    ("5000", "⭐", "5 000 points", "Atteindre 5 000 points cumulés", lambda s: s["total_points"] >= 5000),
-    ("10000", "🏆", "10 000 points", "Atteindre 10 000 points cumulés", lambda s: s["total_points"] >= 10000),
-    ("expert", "💎", "Performance expert", "Dépasser 1 000 points sur une partie", lambda s: s["best_score"] >= 1000),
+    ("premiere-partie", "01", "Première partie", "Terminer au moins une partie", lambda s: s["games_played"] >= 1),
+    ("habitude", "02", "Habitué", "Terminer au moins 10 parties", lambda s: s["games_played"] >= 10),
+    ("explorateur", "03", "Explorateur", "Jouer aux 5 jeux différents", lambda s: s["distinct_games"] >= 5),
+    ("5000", "04", "5 000 points", "Atteindre 5 000 points cumulés", lambda s: s["total_points"] >= 5000),
+    ("10000", "05", "10 000 points", "Atteindre 10 000 points cumulés", lambda s: s["total_points"] >= 10000),
+    ("expert", "06", "Performance expert", "Dépasser 1 000 points sur une partie", lambda s: s["best_score"] >= 1000),
 ]
 
 
@@ -277,15 +277,11 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
             recent_rows = conn.execute("""
                 SELECT game, points, created_at FROM scores WHERE pseudo = ? ORDER BY created_at DESC LIMIT 12
             """, (pseudo,)).fetchall()
-            ranking_rows = conn.execute("""
-                SELECT pseudo, SUM(points) AS total_points FROM scores GROUP BY pseudo ORDER BY total_points DESC
-            """).fetchall()
         stats = {"games_played": int(stats_row["games_played"] or 0), "total_points": int(stats_row["total_points"] or 0), "best_score": int(stats_row["best_score"] or 0), "distinct_games": int(stats_row["distinct_games"] or 0)}
         by_game = {row["game"]: dict(row) for row in by_game_rows}
         recent = [dict(row) for row in recent_rows]
-        rank = next((index + 1 for index, row in enumerate(ranking_rows) if row["pseudo"] == pseudo), None)
         achievements = [{"slug": slug, "emoji": emoji, "name": name, "description": description, "unlocked": bool(check(stats))} for slug, emoji, name, description, check in ACHIEVEMENTS]
-        return render_template("profile.html", pseudo=pseudo, games=games, stats=stats, by_game=by_game, recent=recent, rank=rank, achievements=achievements, challenge=challenge_for(pseudo))
+        return render_template("profile.html", pseudo=pseudo, games=games, stats=stats, by_game=by_game, recent=recent, achievements=achievements, challenge=challenge_for(pseudo))
 
     @app.errorhandler(404)
     def platform_not_found(error):

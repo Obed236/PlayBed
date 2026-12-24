@@ -12,14 +12,14 @@ permissions:
 
 jobs:
   python-security:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -40,7 +40,9 @@ jobs:
         run: python -c "import app; assert app.app.secret_key; assert app.app.session_interface.__class__.__name__ == 'DatabaseSessionInterface'"
 
       - name: Audit Python dependencies
-        run: pip-audit -r requirements.txt
+        run: |
+          pip-audit -r requirements.txt
+          pip-audit -r requirements.lock
 
       - name: Scan Python code for high severity issues
         run: bandit -r . -x ./tests -lll

@@ -5,7 +5,7 @@
     root.dataset.theme = savedTheme;
 
     function updateThemeIcon() {
-        if (toggle) toggle.textContent = root.dataset.theme === "dark" ? "☀️" : "🌙";
+        if (toggle) toggle.setAttribute("aria-label", root.dataset.theme === "dark" ? "Passer au thème clair" : "Passer au thème sombre");
     }
     updateThemeIcon();
 
@@ -128,7 +128,7 @@
                 stopTimer(Number(data.seconds));
                 locked = true;
                 resultEl.hidden = false;
-                resultEl.textContent = `Bravo ! ${data.moves} coups, ${data.seconds}s — +${data.points} points 🏆`;
+                resultEl.textContent = `Bravo ! ${data.moves} coups, ${data.seconds} s, +${data.points} points`;
                 board.querySelectorAll(".memory-card").forEach((button) => {
                     button.disabled = true;
                 });

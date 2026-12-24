@@ -5,7 +5,7 @@ import secrets
 import time
 from urllib.parse import urlsplit
 
-from flask import abort, g, jsonify, request
+from flask import abort, g, jsonify, request, url_for
 
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -34,7 +34,7 @@ def _nonce_html_response(response, nonce):
 
     if _CSP_EVENTS_SCRIPT not in body:
         bridge = (
-            f'<script nonce="{nonce}" defer src="{_CSP_EVENTS_SCRIPT}" '
+            f'<script nonce="{nonce}" defer src="{url_for('static', filename='js/csp-events.js')}" '
             'data-playbed-csp-events="true"></script>'
         )
         if _BODY_CLOSE_TAG.search(body):
@@ -49,17 +49,6 @@ def _nonce_html_response(response, nonce):
 def register_security(app, db_connection):
     """Central security policy: rate limiting, origin checks and hardened response headers."""
 
-    # Le vieux hook de core.py est remplacé par cette politique plus stricte.
-    for scope, functions in list(app.after_request_funcs.items()):
-        app.after_request_funcs[scope] = [
-            function for function in functions
-            if getattr(function, "__name__", "") != "security_headers"
-        ]
-
-    app.config.setdefault("MAX_CONTENT_LENGTH", 1024 * 1024)
-    app.config.setdefault("MAX_FORM_MEMORY_SIZE", 128 * 1024)
-    app.config.setdefault("MAX_FORM_PARTS", 200)
-
     configured_hosts = os.environ.get(
         "PLAYBED_TRUSTED_HOSTS",
         "playbed.fr,www.playbed.fr,playbed.onrender.com,localhost,127.0.0.1",
@@ -68,21 +57,6 @@ def register_security(app, db_connection):
     if trusted_hosts:
         app.config["TRUSTED_HOSTS"] = trusted_hosts
 
-    schema_ready = {"value": False}
-
-    def ensure_schema():
-        if schema_ready["value"]:
-            return
-        with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS security_rate_limits (
-                    bucket_key TEXT PRIMARY KEY,
-                    window_start INTEGER NOT NULL,
-                    hits INTEGER NOT NULL
-                )
-            """)
-            conn.commit()
-        schema_ready["value"] = True
 
     def client_ip():
         return (request.remote_addr or "unknown")[:128]
@@ -94,7 +68,6 @@ def register_security(app, db_connection):
     def hit_rate_limit(label, limit, window_seconds):
         now = int(time.time())
         key = bucket_key(label)
-        ensure_schema()
         with db_connection() as conn:
             row = conn.execute(
                 "SELECT window_start, hits FROM security_rate_limits WHERE bucket_key = ?",

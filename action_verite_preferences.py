@@ -129,14 +129,6 @@ def _pick_prompt(kind, level):
 def register_action_verite_preferences(app, db_connection, game_content):
     def ensure_table():
         with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS av_preferences (
-                    player_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    daring INTEGER NOT NULL,
-                    created_at TEXT NOT NULL
-                )
-            """)
             cutoff = (datetime.now(timezone.utc) - timedelta(hours=PREFERENCE_TTL_HOURS)).isoformat()
             conn.execute("DELETE FROM av_preferences WHERE created_at < ?", (cutoff,))
             conn.commit()

@@ -2,20 +2,20 @@
 {% block title %}Tous les jeux | PlayBed{% endblock %}
 {% block description %}Découvre tous les jeux disponibles sur PlayBed : mini-jeux, quiz, défis et jeux multijoueurs.{% endblock %}
 {% block content %}
-<main>
+<main class="catalogue">
 <section class="content-shell">
-    <header class="content-hero">
-        <span class="eyebrow">JEUX</span>
-        <h1>Tous les jeux PlayBed.</h1>
-        <p>Choisis ton jeu, filtre par catégorie ou recherche directement celui que tu veux lancer.</p>
+    <header class="catalogue-title">
+        <span class="eyebrow">12 JEUX</span>
+        <h1>Le catalogue</h1>
+
     </header>
 
     {% if not pseudo %}
     <section class="player-panel" id="player">
         <div>
-            <span class="eyebrow">AVANT DE JOUER</span>
+
             <h2>Choisis ton pseudo</h2>
-            <p>Il sert à enregistrer tes scores et à t’identifier dans les parties multijoueurs.</p>
+            <p>Pour retrouver tes scores au classement.</p>
         </div>
         <form class="pseudo-form" action="{{ url_for('set_pseudo') }}" method="post">
             <label class="sr-only" for="gamesPseudoInput">Choisir un pseudo</label>
@@ -25,7 +25,7 @@
     </section>
     {% endif %}
 
-    <section class="section" style="padding-top:42px">
+    <section class="section">
         <div class="discovery-tools">
             <input id="gameSearch" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu">
             <select id="gameCategory" aria-label="Filtrer par catégorie">
@@ -47,7 +47,7 @@
                 <div class="card-top">
                     <div class="game-icon">{{ game.emoji }}</div>
                     <span class="game-tag">{{ game.tag }}</span>
-                    <button type="button" class="favorite-button" data-favorite-game="{{ slug }}" aria-label="Favori : {{ game.name }}" aria-pressed="false" title="Ajouter aux favoris">☆</button>
+                    <button type="button" class="favorite-button" data-favorite-game="{{ slug }}" aria-label="Favori : {{ game.name }}" aria-pressed="false" title="Ajouter aux favoris">+</button>
                 </div>
                 <h3>{{ game.name }}</h3>
                 <p>{{ game.description }}</p>

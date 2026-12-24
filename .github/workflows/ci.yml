@@ -11,17 +11,17 @@ permissions:
 
 jobs:
   python-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       matrix:
         python-version: ["3.13", "3.14.3"]
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -33,6 +33,9 @@ jobs:
 
       - name: Check dependency consistency
         run: pip check
+
+      - name: Test SQLite, rooms, rankings and migrations
+        run: python -m unittest discover -s tests -v
 
       - name: Start production Gunicorn and check HTTP responses
         run: python tests/gunicorn_smoke.py
@@ -48,6 +51,7 @@ jobs:
           required = {
               "/",
               "/health",
+              "/ready",
               "/imposteur",
               "/api/memory-flip",
               "/admin/administrateurs/pseudo",
@@ -103,3 +107,39 @@ jobs:
 
           print("Home render and CSP nonce: OK")
           PY
+
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: playbed_test
+          POSTGRES_PASSWORD: local_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14.3"
+      - run: pip install -r requirements.lock
+      - run: python -m unittest discover -s tests -v
+        env:
+          PLAYBED_TEST_DATABASE_URL: postgresql://postgres:local_ci_only@127.0.0.1:5432/playbed_test
+
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.lock playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: PYTHONPATH=. python tests/browser_smoke.py

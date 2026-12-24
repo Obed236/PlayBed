@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block robots %}noindex,follow{% endblock %}
-{% block title %}{{ meta.name }} — PlayBed{% endblock %}
+{% block title %}{{ meta.name }} - PlayBed{% endblock %}
 {% block description %}Joue gratuitement à {{ meta.name }} sur PlayBed.{% endblock %}
 {% block content %}
 <main class="play-shell" data-current-game="{{ game }}">
@@ -35,14 +35,14 @@
             {% endif %}
         {% elif game == 'chrono' %}
             {% if not state.finished %}
-                <div class="chrono-zone"><div class="challenge-emoji">⏱️</div><div class="question-box">Objectif : {{ state.target }} secondes</div><p>Le temps tourne déjà. Compte mentalement jusqu’à {{ state.target }} secondes puis appuie sur le bouton.</p><form method="post"><button class="primary-button chrono-stop" type="submit">STOP</button></form></div>
+                <div class="chrono-zone"><div class="challenge-emoji">10</div><div class="question-box">Objectif : {{ state.target }} secondes</div><p>Le temps tourne déjà. Compte mentalement jusqu’à {{ state.target }} secondes puis appuie sur le bouton.</p><form method="post"><button class="primary-button chrono-stop" type="submit">STOP</button></form></div>
             {% else %}
                 <div class="stat-row"><div><span>Cible</span><strong>{{ state.target }}s</strong></div><div><span>Ton temps</span><strong>{{ '%.2f'|format(state.elapsed) }}s</strong></div><div><span>Écart</span><strong>{{ '%.2f'|format(state.difference) }}s</strong></div></div>
             {% endif %}
         {% endif %}
 
-        {% if state.finished and state.points is defined %}<div class="points-earned" data-game-complete="{{ game }}" data-game-score="{{ state.points }}">+ {{ state.points }} points 🏆</div>{% endif %}
-        <div class="play-actions"><a class="secondary-button" href="{{ url_for('restart_game', game=game) }}" data-game-start="{{ game }}" data-source="restart">↻ Nouvelle partie</a><a class="secondary-button" href="{{ url_for('growth_create_challenge', game=game) }}">⚔️ Créer un défi</a><a class="secondary-button" href="{{ url_for('leaderboard') }}">🏆 Classement</a><a class="secondary-button" href="{{ url_for('home') }}#games">Changer de jeu</a></div>
+        {% if state.finished and state.points is defined %}<div class="points-earned" data-game-complete="{{ game }}" data-game-score="{{ state.points }}">+ {{ state.points }} points </div>{% endif %}
+        <div class="play-actions"><a class="secondary-button" href="{{ url_for('restart_game', game=game) }}" data-game-start="{{ game }}" data-source="restart">↻ Nouvelle partie</a><a class="secondary-button" href="{{ url_for('growth_create_challenge', game=game) }}">Créer un défi</a><a class="secondary-button" href="{{ url_for('leaderboard') }}">Classement</a><a class="secondary-button" href="{{ url_for('home') }}#games">Changer de jeu</a></div>
     </section>
 </main>
 {% endblock %}

@@ -84,13 +84,13 @@
             const text = "value" in source ? source.value : source.textContent || "";
             try {
                 await navigator.clipboard.writeText(text);
-                button.textContent = "Copié ✓";
+                button.textContent = "Copié ";
             } catch {
                 if (typeof source.focus === "function") source.focus();
                 if (typeof source.select === "function") source.select();
                 try {
                     document.execCommand("copy");
-                    button.textContent = "Copié ✓";
+                    button.textContent = "Copié ";
                 } catch {
                     button.textContent = "Copie impossible";
                 }

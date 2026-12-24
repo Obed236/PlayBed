@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block robots %}noindex,follow{% endblock %}
-{% block title %}Défi {{ meta.name }} — PlayBed{% endblock %}
+{% block title %}Défi {{ meta.name }} - PlayBed{% endblock %}
 {% block description %}Relève un défi PlayBed partagé par un joueur et essaie de battre son score sur {{ meta.name }}.{% endblock %}
 {% block content %}
 <main class="challenge-layout">
@@ -13,7 +13,7 @@
         <p class="muted">Le défi reste accessible pendant 30 jours à partir de sa création.</p>
         <div class="challenge-actions">
             {% if pseudo %}
-            <a class="primary-button" href="{{ url_for('start_game', game=game) }}" data-game-start="{{ game }}" data-source="challenge">⚔️ Relever le défi</a>
+            <a class="primary-button" href="{{ url_for('start_game', game=game) }}" data-game-start="{{ game }}" data-source="challenge">Relever le défi</a>
             {% else %}
             <a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo pour jouer</a>
             {% endif %}

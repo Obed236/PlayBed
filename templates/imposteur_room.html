@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Salle {{ room.code }} — L’Imposteur — PlayBed{% endblock %}
+{% block title %}Salle {{ room.code }} - L’Imposteur - PlayBed{% endblock %}
 {% block description %}Partie multijoueur de L’Imposteur sur PlayBed.{% endblock %}
 {% block content %}
 <style>
@@ -29,10 +29,10 @@
         <span class="eyebrow">L’IMPOSTEUR · {{ 'PUBLIQUE' if room.visibility == 'public' else 'PRIVÉE' }}</span>
         <h1>Salle <span class="im-code">{{ room.code }}</span></h1>
         <p>
-            {% if room.status == 'waiting' %}<span class="im-status">⏳ En attente</span>
-            {% elif room.status == 'playing' %}<span class="im-status">💡 Tour {{ room.round_no }} · indices</span>
-            {% elif room.status == 'voting' %}<span class="im-status">🗳️ Tour {{ room.round_no }} · vote</span>
-            {% else %}<span class="im-status">🏁 Partie terminée</span>{% endif %}
+            {% if room.status == 'waiting' %}<span class="im-status">En attente</span>
+            {% elif room.status == 'playing' %}<span class="im-status">Tour {{ room.round_no }} · indices</span>
+            {% elif room.status == 'voting' %}<span class="im-status">Tour {{ room.round_no }} · vote</span>
+            {% else %}<span class="im-status">Partie terminée</span>{% endif %}
         </p>
     </div>
 
@@ -58,14 +58,14 @@
             {% else %}
                 {% if member.role == 'citizen' %}
                 <section class="im-role citizen">
-                    <span class="eyebrow">TON RÔLE</span><h2>🙂 Citoyen</h2>
+                    <span class="eyebrow">TON RÔLE</span><h2>Citoyen</h2>
                     <p>Catégorie : <strong>{{ room.category }}</strong></p>
                     <div class="im-word">{{ reveal_word }}</div>
                     <p>Donne un indice sans écrire directement le mot.</p>
                 </section>
                 {% elif member.role == 'impostor' %}
                 <section class="im-role impostor">
-                    <span class="eyebrow">TON RÔLE</span><h2>🕵️ IMPOSTEUR</h2>
+                    <span class="eyebrow">TON RÔLE</span><h2>IMPOSTEUR</h2>
                     <p>Catégorie : <strong>{{ room.category }}</strong></p>
                     <div class="im-word">???</div>
                     <p>Tu ne connais pas le mot. Bluffe grâce aux indices des autres sans te faire repérer.</p>
@@ -73,15 +73,15 @@
                 {% endif %}
 
                 {% if not member.alive and room.status != 'finished' %}
-                <div class="message">👻 Tu es éliminé. Tu peux observer la suite, mais tu ne peux plus donner d’indice, voter ou écrire dans le chat.</div>
+                <div class="message">Tu es éliminé. Tu peux observer la suite, mais tu ne peux plus donner d’indice, voter ou écrire dans le chat.</div>
                 {% endif %}
 
                 {% if room.status == 'playing' %}
                 <section class="im-panel">
-                    <h2>💡 Les indices</h2>
+                    <h2>Les indices</h2>
                     <p>{{ clues|length }}/{{ alive_players|length }} joueur(s) encore en jeu ont donné leur indice.</p>
                     <div class="im-clues">
-                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> — {{ item.clue }}</div>{% else %}<div class="muted">Aucun indice pour le moment.</div>{% endfor %}
+                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}</div>{% else %}<div class="muted">Aucun indice pour le moment.</div>{% endfor %}
                     </div>
                     {% if member.alive and not member_clue %}
                     <form method="post" action="{{ url_for('im_clue', code=room.code) }}">
@@ -97,10 +97,10 @@
                 </section>
                 {% elif room.status == 'voting' %}
                 <section class="im-panel">
-                    <h2>🗳️ Qui est l’imposteur ?</h2>
+                    <h2>Qui est l’imposteur ?</h2>
                     <p>{{ votes_cast }}/{{ alive_players|length }} vote(s) enregistré(s). Le résultat apparaît quand tout le monde a voté.</p>
                     <div class="im-clues">
-                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> — {{ item.clue }}</div>{% endfor %}
+                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}</div>{% endfor %}
                     </div>
                     {% if member.alive and not member_voted %}
                     <form method="post" action="{{ url_for('im_vote', code=room.code) }}">
@@ -119,13 +119,13 @@
                 </section>
                 {% elif room.status == 'finished' %}
                 <section class="im-panel">
-                    {% if room.winner == 'citizens' %}<h2>🏆 Les citoyens gagnent !</h2><p>Tous les imposteurs ont été éliminés.</p>
-                    {% else %}<h2>🕵️ Les imposteurs gagnent !</h2><p>Ils sont devenus assez nombreux pour prendre le contrôle de la partie.</p>{% endif %}
+                    {% if room.winner == 'citizens' %}<h2>Les citoyens gagnent !</h2><p>Tous les imposteurs ont été éliminés.</p>
+                    {% else %}<h2>Les imposteurs gagnent !</h2><p>Ils sont devenus assez nombreux pour prendre le contrôle de la partie.</p>{% endif %}
                     <p>Le mot secret était <strong>{{ room.secret_word }}</strong> ({{ room.category }}).</p>
                     <h3>Rôles révélés</h3>
                     <div class="im-players">
                         {% for player in players %}
-                        <div class="im-player"><strong>{{ player.name }}</strong><span>{{ '🕵️ Imposteur' if player.role == 'impostor' else '🙂 Citoyen' }}</span></div>
+                        <div class="im-player"><strong>{{ player.name }}</strong><span>{{ 'Imposteur' if player.role == 'impostor' else 'Citoyen' }}</span></div>
                         {% endfor %}
                     </div>
                     {% if is_creator %}<form method="post" action="{{ url_for('im_replay', code=room.code) }}" style="margin-top:18px"><button class="primary-button" type="submit">Rejouer avec le groupe</button></form>{% endif %}
@@ -136,11 +136,11 @@
 
         <aside>
             <section class="im-panel">
-                <h2>👥 Joueurs</h2>
+                <h2>Joueurs</h2>
                 <div class="im-players">
                     {% for player in players %}
                     <div class="im-player {{ 'dead' if not player.alive and room.status != 'waiting' else '' }}">
-                        <strong>{{ player.name }}{% if player.player_token == room.creator_token %} 👑{% endif %}</strong>
+                        <strong>{{ player.name }}{% if player.player_token == room.creator_token %} (hôte){% endif %}</strong>
                         <span>{% if room.status != 'waiting' and not player.alive %}Éliminé{% else %}{{ player.player_order + 1 }}{% endif %}</span>
                     </div>
                     {% endfor %}
@@ -148,7 +148,7 @@
             </section>
 
             <section class="im-panel" style="margin-top:20px">
-                <h2>💬 Discussion</h2>
+                <h2>Discussion</h2>
                 <div class="im-chat">
                     {% for message in messages %}<div class="im-message"><strong>{{ message.name }}</strong>{{ message.message }}</div>{% else %}<div class="muted">Pas encore de message.</div>{% endfor %}
                 </div>
@@ -161,7 +161,7 @@
             </section>
 
             <section class="im-panel" style="margin-top:20px">
-                <h2>⚙️ Salle</h2>
+                <h2>Salle</h2>
                 <p><strong>{{ 'Publique' if room.visibility == 'public' else 'Privée' }}</strong> · {{ room.max_players }} places</p>
                 <form method="post" action="{{ url_for('im_leave', code=room.code) }}">
                     <button class="danger-link" type="submit">{{ 'Fermer et quitter' if is_creator else 'Quitter la salle' }}</button>
@@ -176,25 +176,37 @@
 (() => {
     let lastUpdate = {{ room.updated_at|tojson }};
     let busy = false;
+    let timer, delay = 1800;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!document.hidden) timer = setTimeout(refreshRoom, delay);
+    };
     async function refreshRoom() {
         if (busy || document.hidden) return;
         busy = true;
         try {
-            const response = await fetch({{ url_for('im_state', code=room.code)|tojson }}, {headers: {"Accept": "application/json"}});
-            if (!response.ok) return;
+            const response = await fetch({{ url_for('im_state', code=room.code)|tojson }}, {headers: {"Accept": "application/json"}, cache: "no-store"});
+            if (!response.ok) throw new Error(String(response.status));
             const data = await response.json();
+            delay = Math.min(5000, delay + 250);
             if (!data.available) return;
             if (data.updated_at && data.updated_at !== lastUpdate) {
                 window.location.reload();
                 return;
             }
         } catch (_) {
-            // Une coupure réseau momentanée ne doit pas interrompre la partie.
+            delay = Math.min(15000, delay * 2);
         } finally {
             busy = false;
+            schedule();
         }
     }
-    setInterval(refreshRoom, 1800);
+    schedule();
+    document.addEventListener('visibilitychange', () => {
+      clearTimeout(timer);
+      delay = 1800;
+      if (!document.hidden) refreshRoom();
+    });
 })();
 </script>
 {% endblock %}

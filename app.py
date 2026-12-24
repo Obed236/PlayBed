@@ -28,7 +28,9 @@ from admin_action_verite import register_admin_action_verite
 from catalog_routes import register_catalog_routes
 from server_session import register_server_side_sessions
 from security import register_security
+from security_hardening import apply_security
 
+init_db()
 register_server_side_sessions(app, db_connection)
 
 GUIDES.update(EDITORIAL_GUIDES)
@@ -49,16 +51,6 @@ class PlatformGames(dict):
 
 platform_games = PlatformGames(GAMES)
 
-# Le hook historique initialisait PostgreSQL avant absolument chaque requête,
-# y compris les pages légales, robots.txt et le sitemap. On le remplace par
-# une initialisation ciblée afin que les contenus publics restent accessibles
-# même pendant une indisponibilité momentanée de la base.
-for scope, functions in list(app.before_request_funcs.items()):
-    app.before_request_funcs[scope] = [
-        function for function in functions
-        if function is not core_module.ensure_database
-    ]
-
 DATABASE_OPTIONAL_ENDPOINTS = {
     "static",
     "home",
@@ -71,7 +63,7 @@ DATABASE_OPTIONAL_ENDPOINTS = {
     "ads_txt",
     "robots_txt",
     "sitemap_xml",
-    "health",
+    "health", "readiness",
     "platform_game_detail",
     "platform_guides",
     "platform_guide_detail",
@@ -85,40 +77,12 @@ DATABASE_OPTIONAL_ENDPOINTS = {
 }
 
 
-@app.before_request
-def ensure_database_for_dynamic_routes():
-    endpoint = request.endpoint
-    if endpoint is None or endpoint in DATABASE_OPTIONAL_ENDPOINTS:
-        return None
-    init_db()
-    return None
-
-
 @app.after_request
 def isolate_adult_game_from_indexing(response):
     path = request.path or ""
     if path.startswith("/action-verite") or path.startswith("/jeux/action-verite"):
         response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
     return response
-
-
-# La page d'accueil affiche un compteur de scores, mais ce compteur ne doit
-# jamais rendre tout le site inaccessible si PostgreSQL répond mal.
-_original_home = app.view_functions.get("home")
-if _original_home:
-    def resilient_home():
-        try:
-            return _original_home()
-        except Exception:
-            app.logger.exception("Base de données indisponible sur la page d'accueil")
-            return render_template(
-                "index.html",
-                games=GAMES,
-                pseudo=current_pseudo(),
-                total_scores=0,
-            )
-
-    app.view_functions["home"] = resilient_home
 
 
 versus_games = {slug: meta for slug, meta in GAMES.items() if slug != "imposteur"}
@@ -152,15 +116,6 @@ register_admin_complete(app, GAMES, db_connection, current_pseudo, core_module)
 register_admin_action_verite(app, db_connection)
 register_catalog_routes(app, GAMES, current_pseudo)
 
-# Le module admin possède un garde générique. On le remplace ici par une
-# version plus légère qui ne recrée pas le schéma admin à chaque requête.
-for scope, functions in list(app.before_request_funcs.items()):
-    app.before_request_funcs[scope] = [
-        function for function in functions
-        if getattr(function, "__name__", "") != "enforce_admin_controls"
-    ]
-
-
 @app.before_request
 def apply_admin_runtime_controls():
     if request.path.startswith("/admin"):
@@ -169,7 +124,7 @@ def apply_admin_runtime_controls():
     endpoint = request.endpoint
     if endpoint in {
         "static",
-        "health",
+        "health", "readiness",
         "robots_txt",
         "ads_txt",
         "sitemap_xml",
@@ -178,9 +133,7 @@ def apply_admin_runtime_controls():
     }:
         return None
 
-    # Les pages publiques historiquement indépendantes de PostgreSQL restent
-    # indépendantes. La page d'accueil est la seule exception, car elle lit
-    # déjà le compteur de scores avec une stratégie de repli.
+    # L’accueil reste soumis aux contrôles de maintenance.
     if endpoint in DATABASE_OPTIONAL_ENDPOINTS and endpoint != "home":
         return None
 
@@ -256,16 +209,15 @@ def apply_admin_runtime_controls():
                 pseudo=current_pseudo(),
             ), 503
     except Exception:
-        # Si les tables admin n'existent pas encore ou si PostgreSQL répond mal,
-        # les contrôles admin ne doivent pas rendre PlayBed inaccessible.
-        app.logger.exception("Contrôles administrateur temporairement indisponibles")
-
+        app.logger.exception("Contrôles administrateur indisponibles")
+        if endpoint != "home":
+            return "Service momentanément indisponible", 503
     return None
 
 
 register_security(app, db_connection)
+apply_security(app)
 
 
 if __name__ == "__main__":
-    init_db()
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)), debug=False)
+    app.run(host=os.getenv("PLAYBED_HOST", "127.0.0.1"), port=int(os.environ.get("PORT", 10000)), debug=False)

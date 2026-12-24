@@ -1,6 +1,6 @@
 {
   "id": "/",
-  "name": "PlayBed — Mini-jeux, niveaux et défis",
+  "name": "PlayBed - Mini-jeux, niveaux et défis",
   "short_name": "PlayBed",
   "description": "Mini-jeux gratuits avec niveaux, missions, profils, défis, séries, classes privées et classements.",
   "lang": "fr-FR",
@@ -8,15 +8,15 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#08111f",
-  "theme_color": "#08111f",
+  "background_color": "#18181b",
+  "theme_color": "#18181b",
   "categories": ["games", "entertainment"],
   "icons": [
     {"src": "/static/icons/playbed-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
     {"src": "/static/icons/playbed-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ],
   "shortcuts": [
-    {"name": "Jouer", "short_name": "Jeux", "url": "/#games"},
+    {"name": "Jouer", "short_name": "Jeux", "url": "/jeux"},
     {"name": "Action ou Vérité", "short_name": "Action/Vérité", "url": "/action-verite"},
     {"name": "Affronter un joueur", "short_name": "Affronter", "url": "/affronter"},
     {"name": "Défi du jour", "short_name": "Défi", "url": "/defi-du-jour"},

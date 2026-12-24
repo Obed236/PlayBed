@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Salles multijoueurs — PlayBed{% endblock %}
+{% block title %}Salles multijoueurs - PlayBed{% endblock %}
 {% block description %}Choisis ton mode multijoueur sur PlayBed : L’Imposteur ou Action ou Vérité, puis crée ou rejoins une salle.{% endblock %}
 {% block content %}
 <main>
@@ -10,16 +10,16 @@
         <p>Choisis d’abord ton jeu multijoueur.</p>
     </div>
 
-    <div class="game-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="game-grid pb-room-options">
         <article class="game-card">
-            <div class="card-top"><div class="game-icon">🕵️</div><span class="game-tag">3 à 12 joueurs</span></div>
+            <div class="card-top"><div class="game-icon">12</div><span class="game-tag">3 à 12 joueurs</span></div>
             <h3>L’Imposteur</h3>
             <p>Rôles secrets, indices, discussion et vote. Crée une salle publique ou privée, ou rejoins une partie existante.</p>
             <div class="card-actions"><a class="text-action strong" href="#imposteur-rooms">Voir les salles <span>→</span></a></div>
         </article>
 
         <article class="game-card">
-            <div class="card-top"><div class="game-icon">🎭</div><span class="game-tag">2 à 5 joueurs</span></div>
+            <div class="card-top"><div class="game-icon">11</div><span class="game-tag">2 à 5 joueurs</span></div>
             <h3>Action ou Vérité</h3>
             <p>Joue sur le même téléphone ou à distance avec une salle privée et un code à partager avec tes amis.</p>
             <div class="card-actions"><a class="text-action strong" href="{{ url_for('av_home') }}">Ouvrir Action ou Vérité <span>→</span></a></div>
@@ -51,7 +51,7 @@
     <div class="game-grid">
         {% for room in public_rooms %}
         <article class="game-card">
-            <div class="card-top"><div class="game-icon">🌐</div><span class="game-tag">{{ room.player_count }}/{{ room.max_players }} joueurs</span></div>
+            <div class="card-top"><div class="game-icon">PB</div><span class="game-tag">{{ room.player_count }}/{{ room.max_players }} joueurs</span></div>
             <h3>Salle {{ room.code }}</h3>
             <p>{{ room.impostor_count }} imposteur{% if room.impostor_count|int > 1 %}s{% endif %} prévu{% if room.impostor_count|int > 1 %}s{% endif %}.</p>
             {% if pseudo %}

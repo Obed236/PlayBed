@@ -1,0 +1,55 @@
+"""Contrôles Chromium avec une base locale jetable."""
+import os
+import re
+from pathlib import Path
+import tempfile
+from threading import Thread
+
+from playwright.sync_api import sync_playwright
+from werkzeug.serving import make_server
+
+
+def check(browser, base):
+    page = browser.new_page()
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+               else route.abort())
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    for width in (320, 390, 1440):
+        page.set_viewport_size({"width": width, "height": 844})
+        for path in ("/", "/jeux", "/classement", "/imposteur", "/action-verite", "/contact", "/faq"):
+            assert page.goto(base + path).status == 200
+            assert not re.search(r"[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u2013\u2014]",
+                                 page.locator("body").inner_text()), (width, path)
+            assert page.locator("main h1").count() == 1, (width, path)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
+            if path == "/" and width != 1440:
+                page.click("#pbMobileMenuButton")
+                for key in ("Shift+Tab", "Tab"):
+                    page.keyboard.press(key)
+                    assert page.evaluate("!!document.activeElement.closest('#pbMobileDrawer')")
+                page.keyboard.press("Escape")
+                assert page.evaluate("document.activeElement.id === 'pbMobileMenuButton'")
+    assert not errors, errors
+    page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=10000)
+    page.context.set_offline(True)
+    page.goto(base + "/jeux")
+    assert "hors connexion" in page.locator("h1").inner_text()
+    print("21 affichages, navigation clavier et page hors connexion OK")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
+        os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
+                          SESSION_COOKIE_SECURE="0", SECRET_KEY="browser-tests-only")
+        from wsgi import app
+        server = make_server("127.0.0.1", 0, app, threaded=True)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check(browser, f"http://127.0.0.1:{server.server_port}")
+        finally:
+            server.shutdown()
+            thread.join()
+            server.server_close()

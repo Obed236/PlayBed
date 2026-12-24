@@ -1,4 +1,4 @@
-/* PlayBed app-style layout — preserves the existing PlayBed color palette. */
+/* PlayBed app-style layout - preserves the existing PlayBed color palette. */
 html, body { min-height: 100%; }
 body {
     min-height: 100svh;
@@ -85,4 +85,11 @@ body {
     .pb-footer-grid { grid-template-columns:1fr 1fr; }
     .pb-footer-column h3 { font-size:.7rem; }
     .pb-footer-links a,.pb-footer-links button { font-size:.9rem; }
+}
+
+h1.pb-home-brand { margin: 0; }
+.game-grid.pb-room-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+    .game-grid.pb-room-options { grid-template-columns: minmax(0, 1fr); }
+    .pb-room-options .game-card { min-width: 0; overflow-wrap: anywhere; }
 }

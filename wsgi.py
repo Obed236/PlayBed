@@ -1,5 +1,2 @@
-"""Hardened production entry point."""
+"""Point d’entrée Gunicorn."""
 from app import app
-from security_hardening import apply_security
-
-apply_security(app)

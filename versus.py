@@ -31,43 +31,12 @@ class VersusManager:
         self.current_pseudo = current_pseudo
         self.base_save_score = base_save_score
         self._routes_registered = False
-        self.ensure_tables()
+        self.cleanup_expired_matches()
 
     @property
     def scored_games(self):
         return {slug: meta for slug, meta in self.games.items() if slug not in NON_SCORED_GAMES}
 
-    def ensure_tables(self):
-        with self.db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS versus_wallets (
-                    player_token TEXT PRIMARY KEY,
-                    pseudo TEXT NOT NULL,
-                    balance INTEGER NOT NULL,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS versus_matches (
-                    id TEXT PRIMARY KEY,
-                    game TEXT NOT NULL,
-                    creator_token TEXT NOT NULL,
-                    creator_name TEXT NOT NULL,
-                    opponent_token TEXT,
-                    opponent_name TEXT,
-                    stake INTEGER NOT NULL,
-                    status TEXT NOT NULL,
-                    creator_score INTEGER,
-                    opponent_score INTEGER,
-                    winner_name TEXT,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL,
-                    finished_at TEXT
-                )
-            """)
-            conn.commit()
-        self.cleanup_expired_matches()
 
     def player_token(self):
         token = session.get("versus_player_token")
@@ -247,7 +216,9 @@ class VersusManager:
         if match.get(score_field) is None:
             with self.db_connection() as conn:
                 conn.execute(
-                    f"UPDATE versus_matches SET {score_field} = ?, updated_at = ? WHERE id = ? AND {score_field} IS NULL",
+                    "UPDATE versus_matches SET creator_score = ?, updated_at = ? WHERE id = ? AND creator_score IS NULL"
+                    if score_field == "creator_score" else
+                    "UPDATE versus_matches SET opponent_score = ?, updated_at = ? WHERE id = ? AND opponent_score IS NULL",
                     (points, _now(), match_id),
                 )
                 conn.commit()

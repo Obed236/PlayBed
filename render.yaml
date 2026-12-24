@@ -8,7 +8,8 @@ services:
   - type: web
     name: playbed
     runtime: python
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.lock
+    healthCheckPath: /ready
     startCommand: gunicorn wsgi:app
     envVars:
       - key: SECRET_KEY
