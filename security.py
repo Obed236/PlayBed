@@ -5,7 +5,7 @@ import secrets
 import time
 from urllib.parse import urlsplit
 
-from flask import abort, g, jsonify, request
+from flask import abort, g, jsonify, request, url_for
 
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -34,7 +34,7 @@ def _nonce_html_response(response, nonce):
 
     if _CSP_EVENTS_SCRIPT not in body:
         bridge = (
-            f'<script nonce="{nonce}" defer src="{_CSP_EVENTS_SCRIPT}" '
+            f'<script nonce="{nonce}" defer src="{url_for('static', filename='js/csp-events.js')}" '
             'data-playbed-csp-events="true"></script>'
         )
         if _BODY_CLOSE_TAG.search(body):

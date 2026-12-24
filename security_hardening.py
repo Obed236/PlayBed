@@ -1,6 +1,6 @@
 """Production security hardening for PlayBed.
 
-Loaded by the production WSGI entry point. Keeps security controls centralized
+Loaded during application setup. Keeps security controls centralized
 without changing game behavior.
 """
 import os

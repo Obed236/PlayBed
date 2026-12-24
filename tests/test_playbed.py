@@ -117,6 +117,30 @@ class PlayBedTest(unittest.TestCase):
             rows = conn.execute("SELECT balance FROM versus_wallets WHERE pseudo IN ('Noe','Ava')").fetchall()
             self.assertEqual([r["balance"] for r in rows], [1000, 1000])
 
+    def test_score_once_and_logout(self):
+        client = self.player("Nina")
+        client.get("/start/pom", follow_redirects=True)
+        with client.session_transaction() as state:
+            answer = state["current_game"]["secret"]
+        for _ in range(2):
+            self.assertEqual(client.post("/play/pom", data={"guess": answer}).status_code, 200)
+        with db_connection() as conn:
+            row = conn.execute("SELECT COUNT(*) AS n FROM scores WHERE pseudo = ?", ("Nina",)).fetchone()
+            self.assertEqual(row["n"], 1)
+        client.get("/logout")
+        self.assertEqual(client.get("/profil").status_code, 302)
+
+    def test_maintenance(self):
+        with db_connection() as conn:
+            conn.execute("INSERT INTO admin_settings (key, value, updated_at) VALUES (?, ?, ?)",
+                         ("maintenance_mode", "1", datetime.now(timezone.utc).isoformat()))
+        try:
+            self.assertEqual(self.client.get("/").status_code, 503)
+            self.assertEqual(self.client.get("/ready").status_code, 200)
+        finally:
+            with db_connection() as conn:
+                conn.execute("DELETE FROM admin_settings WHERE key = ?", ("maintenance_mode",))
+
     def test_pom(self):
         state = core.new_game("pom")
         with app.app.test_request_context(method="POST", data={"guess": state["secret"]}):

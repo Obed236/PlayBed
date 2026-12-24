@@ -53,6 +53,8 @@ def main(entrypoint):
                         if time.monotonic() >= deadline:
                             raise AssertionError("Gunicorn did not become ready within 30 seconds")
                         time.sleep(0.2)
+                with urlopen(base + "/ready", timeout=10) as response:
+                    assert response.status == 200 and json.load(response)["status"] == "ok"
                 with urlopen(base + "/", timeout=10) as response:
                     assert response.status == 200
                     assert b"PlayBed" in response.read()

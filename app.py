@@ -133,9 +133,7 @@ def apply_admin_runtime_controls():
     }:
         return None
 
-    # Les pages publiques historiquement indépendantes de PostgreSQL restent
-    # indépendantes. La page d'accueil est la seule exception, car elle lit
-    # déjà le compteur de scores avec une stratégie de repli.
+    # L’accueil reste soumis aux contrôles de maintenance.
     if endpoint in DATABASE_OPTIONAL_ENDPOINTS and endpoint != "home":
         return None
 
