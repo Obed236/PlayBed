@@ -1,27 +1,15 @@
-"""Couche de règles de tour pour L'Imposteur.
-
-Le projet historique garde son implémentation dans ``imposteur.py``. Ce paquet la
-charge puis renforce l'ordre des descriptions sans casser les routes existantes.
-"""
-
+"""Règles de tour de L’Imposteur."""
 from copy import deepcopy
 from datetime import datetime, timezone
 from functools import wraps
 from itertools import combinations
-import importlib.util
 import json
-from pathlib import Path
 import secrets
 
 from flask import redirect, session, url_for
 
 
-_LEGACY_PATH = Path(__file__).resolve().parent.parent / "imposteur.py"
-_SPEC = importlib.util.spec_from_file_location("_playbed_imposteur_legacy", _LEGACY_PATH)
-if _SPEC is None or _SPEC.loader is None:
-    raise ImportError("Impossible de charger l'implémentation historique de L'Imposteur.")
-_legacy = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(_legacy)
+from . import rooms as _legacy
 
 IMPOSTEUR_GAME = deepcopy(_legacy.IMPOSTEUR_GAME)
 IMPOSTEUR_GAME_CONTENT = deepcopy(_legacy.IMPOSTEUR_GAME_CONTENT)

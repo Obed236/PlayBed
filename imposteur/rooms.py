@@ -87,64 +87,6 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         if _TABLE_READY:
             return
         with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_rooms (
-                    code TEXT PRIMARY KEY,
-                    creator_token TEXT NOT NULL,
-                    visibility TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    max_players INTEGER NOT NULL,
-                    impostor_count INTEGER NOT NULL,
-                    round_no INTEGER NOT NULL,
-                    secret_word TEXT,
-                    category TEXT,
-                    winner TEXT,
-                    result_message TEXT,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_players (
-                    player_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    name TEXT NOT NULL,
-                    role TEXT,
-                    alive INTEGER NOT NULL,
-                    player_order INTEGER NOT NULL,
-                    joined_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_clues (
-                    clue_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    round_no INTEGER NOT NULL,
-                    player_token TEXT NOT NULL,
-                    clue TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_votes (
-                    vote_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    round_no INTEGER NOT NULL,
-                    voter_token TEXT NOT NULL,
-                    target_token TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS im_messages (
-                    message_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    player_token TEXT NOT NULL,
-                    name TEXT NOT NULL,
-                    message TEXT NOT NULL,
-                    created_at TEXT NOT NULL
-                )
-            """)
             cutoff = (datetime.now(timezone.utc) - timedelta(hours=ROOM_TTL_HOURS)).isoformat()
             stale = conn.execute("SELECT code FROM im_rooms WHERE created_at < ?", (cutoff,)).fetchall()
             for row in stale:

@@ -489,3 +489,8 @@ html[data-theme="dark"] .pb-header-shell {
 @media (prefers-reduced-transparency:reduce) {
     .pb-header-shell, .pb-mobile-nav { background: var(--surface-solid); -webkit-backdrop-filter:none; backdrop-filter:none; }
 }
+
+.pb-mobile-drawer :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+}

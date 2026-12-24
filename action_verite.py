@@ -143,28 +143,6 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         if _TABLE_READY:
             return
         with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS av_rooms (
-                    code TEXT PRIMARY KEY,
-                    creator_token TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    turn_index INTEGER NOT NULL,
-                    current_kind TEXT,
-                    current_prompt TEXT,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS av_players (
-                    player_token TEXT PRIMARY KEY,
-                    room_code TEXT NOT NULL,
-                    name TEXT NOT NULL,
-                    is_adult INTEGER NOT NULL,
-                    player_order INTEGER NOT NULL,
-                    joined_at TEXT NOT NULL
-                )
-            """)
             cutoff = (datetime.now(timezone.utc) - timedelta(hours=ROOM_TTL_HOURS)).isoformat()
             conn.execute("DELETE FROM av_players WHERE room_code IN (SELECT code FROM av_rooms WHERE created_at < ?)", (cutoff,))
             conn.execute("DELETE FROM av_rooms WHERE created_at < ?", (cutoff,))

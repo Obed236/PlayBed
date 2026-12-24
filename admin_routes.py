@@ -15,59 +15,8 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     def now_iso():
         return datetime.now(timezone.utc).isoformat()
 
-    def ensure_schema():
-        with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_logs (
-                    id TEXT PRIMARY KEY,
-                    actor TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    details TEXT,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_settings (
-                    key TEXT PRIMARY KEY,
-                    value TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_blocked_pseudos (
-                    pseudo TEXT PRIMARY KEY,
-                    reason TEXT,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_reports (
-                    id TEXT PRIMARY KEY,
-                    reporter_pseudo TEXT,
-                    target_type TEXT,
-                    target_value TEXT,
-                    reason TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    resolved_at TEXT
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_questions (
-                    id TEXT PRIMARY KEY,
-                    game TEXT NOT NULL,
-                    question TEXT NOT NULL,
-                    options_json TEXT,
-                    answer TEXT NOT NULL,
-                    active INTEGER NOT NULL DEFAULT 1,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.commit()
 
     def get_setting(key, default=""):
-        ensure_schema()
         with db_connection() as conn:
             row = conn.execute(
                 "SELECT value FROM admin_settings WHERE key = ?",
@@ -76,7 +25,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
         return row["value"] if row else default
 
     def set_setting(key, value):
-        ensure_schema()
         with db_connection() as conn:
             existing = conn.execute(
                 "SELECT key FROM admin_settings WHERE key = ?",
@@ -95,7 +43,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
             conn.commit()
 
     def log_action(action, details=""):
-        ensure_schema()
         with db_connection() as conn:
             conn.execute(
                 "INSERT INTO admin_logs (id, actor, action, details, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -158,7 +105,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
         return value != "0"
 
     def load_custom_questions(game):
-        ensure_schema()
         with db_connection() as conn:
             rows = conn.execute(
                 """
@@ -212,68 +158,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
             "admin_csrf_token": csrf_token,
         }
 
-    @app.before_request
-    def enforce_admin_controls():
-        if request.path.startswith("/admin"):
-            return None
-
-        if request.endpoint in {
-            "static", "health", "robots_txt", "ads_txt", "sitemap_xml",
-            "pwa_manifest", "pwa_service_worker",
-        }:
-            return None
-
-        try:
-            ensure_schema()
-
-            if get_setting("maintenance_mode", "0") == "1":
-                return render_template(
-                    "maintenance.html",
-                    message=get_setting(
-                        "maintenance_message",
-                        "PlayBed est momentanément en maintenance. Reviens dans quelques instants.",
-                    ),
-                ), 503
-
-            pseudo = current_pseudo()
-            if pseudo:
-                with db_connection() as conn:
-                    blocked = conn.execute(
-                        "SELECT pseudo FROM admin_blocked_pseudos WHERE LOWER(pseudo) = LOWER(?)",
-                        (pseudo,),
-                    ).fetchone()
-                if blocked:
-                    session.pop("pseudo", None)
-                    session.pop("current_game", None)
-                    return redirect(url_for("home", pseudo_blocked=1))
-
-            slug = None
-            if request.view_args:
-                slug = request.view_args.get("game")
-            if not slug:
-                arcade_paths = {
-                    "/arcade/calcul": "calcul",
-                    "/arcade/mot-melange": "melange",
-                    "/arcade/suite-logique": "suite",
-                    "/arcade/pair-impair": "pair",
-                    "/arcade/chrono-10": "chrono",
-                }
-                slug = arcade_paths.get(request.path)
-            if not slug and (
-                request.path.startswith("/action-verite")
-                or request.path.startswith("/jeux/action-verite")
-            ):
-                slug = "action-verite"
-
-            if slug in games and not game_enabled(slug):
-                return render_template(
-                    "game_disabled.html",
-                    meta=games[slug],
-                    pseudo=current_pseudo(),
-                ), 503
-        except Exception:
-            app.logger.exception("Contrôles administrateur temporairement indisponibles")
-        return None
 
     @app.after_request
     def protect_admin_responses(response):
@@ -325,7 +209,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @app.route("/admin")
     @admin_required
     def admin_dashboard():
-        ensure_schema()
         since_24h = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
         with db_connection() as conn:
             total_scores = conn.execute("SELECT COUNT(*) AS n FROM scores").fetchone()["n"]
@@ -353,7 +236,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @app.route("/admin/utilisateurs")
     @admin_required
     def admin_users():
-        ensure_schema()
         search = (request.args.get("q") or "").strip()
         with db_connection() as conn:
             if search:
@@ -387,7 +269,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @admin_required
     def admin_user_block():
         verify_csrf()
-        ensure_schema()
         pseudo = (request.form.get("pseudo") or "").strip()
         action = request.form.get("action")
         reason = (request.form.get("reason") or "").strip()[:300]
@@ -523,7 +404,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @admin_required
     def admin_question_add():
         verify_csrf()
-        ensure_schema()
         game = request.form.get("game") or ""
         question = (request.form.get("question") or "").strip()
         answer = (request.form.get("answer") or "").strip()
@@ -585,7 +465,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @app.route("/admin/signalements")
     @admin_required
     def admin_reports():
-        ensure_schema()
         with db_connection() as conn:
             reports = conn.execute(
                 """

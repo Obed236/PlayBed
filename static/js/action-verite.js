@@ -36,6 +36,11 @@
   const stateUrl = room.dataset.stateUrl;
   let version = room.dataset.roomVersion;
   let polling = false;
+  let timer, delay = 2000;
+  const schedule = () => {
+    clearTimeout(timer);
+    if (!document.hidden) timer = setTimeout(poll, delay);
+  };
 
   const poll = async () => {
     if (polling || document.hidden) return;
@@ -46,19 +51,25 @@
         window.location.href = '/action-verite';
         return;
       }
-      if (!response.ok) return;
+      if (!response.ok) throw new Error(String(response.status));
       const data = await response.json();
+      delay = Math.min(5000, delay + 250);
       if (data.updated_at && data.updated_at !== version) {
         version = data.updated_at;
         window.location.reload();
       }
     } catch {
-      // Une coupure réseau temporaire ne doit pas interrompre la partie.
+      delay = Math.min(15000, delay * 2);
     } finally {
       polling = false;
+      schedule();
     }
   };
 
-  setInterval(poll, 2000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  schedule();
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(timer);
+    delay = 2000;
+    if (!document.hidden) poll();
+  });
 })();

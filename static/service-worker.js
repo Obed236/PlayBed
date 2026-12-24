@@ -1,42 +1,21 @@
-const CACHE_NAME = "playbed-static-v3-6";
-const STATIC_ASSETS = [
-  "/static/css/style.css",
-  "/static/css/platform.css",
-  "/static/css/engagement.css",
-  "/static/css/growth.css",
-  "/static/css/action-verite.css",
-  "/static/css/versus.css",
-  "/static/js/main.js",
-  "/static/js/platform.js",
-  "/static/js/pwa.js",
-  "/static/js/growth.js",
-  "/static/js/action-verite.js",
-  "/static/icons/playbed-192.png",
-  "/static/icons/playbed-512.png"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting()));
+// Le serveur injecte la liste des ressources versionnées.
+const CACHE_NAME = 'playbed-static-' + self.playbedVersion;
+const STATIC_ASSETS = self.playbedAssets;
+self.addEventListener('install', event => {
+    event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS)));
 });
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+self.addEventListener('activate', event => {
+    event.waitUntil(caches.keys().then(keys => Promise.all(keys
+        .filter(key => key.startsWith('playbed-static-') && key !== CACHE_NAME)
+        .map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/static/")) {
-    event.respondWith(caches.match(event.request).then((cached) => {
-      const network = fetch(event.request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      }).catch(() => cached);
-      return cached || network;
-    }));
-  }
+self.addEventListener('fetch', event => {
+    const request = event.request;
+    const url = new URL(request.url);
+    if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+    if (request.mode === 'navigate') {
+        event.respondWith(fetch(request).catch(() => caches.match('/static/offline.html')));
+    } else if (STATIC_ASSETS.includes(url.pathname + url.search)) {
+        event.respondWith(caches.match(request).then(hit => hit || fetch(request)));
+    }
 });

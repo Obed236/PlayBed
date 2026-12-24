@@ -28,22 +28,7 @@ class DatabaseSessionInterface(SessionInterface):
 
     def __init__(self, db_connection):
         self.db_connection = db_connection
-        self._schema_ready = False
 
-    def _ensure_schema(self):
-        if self._schema_ready:
-            return
-        with self.db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS web_sessions (
-                    sid TEXT PRIMARY KEY,
-                    data TEXT NOT NULL,
-                    expires_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.commit()
-        self._schema_ready = True
 
     @staticmethod
     def _now():
@@ -77,13 +62,14 @@ class DatabaseSessionInterface(SessionInterface):
         return signer.sign(sid.encode("utf-8")).decode("utf-8")
 
     def open_session(self, app, request):
+        if request.path.startswith("/static/") or request.path in {"/health", "/ready"}:
+            return None
         cookie_name = self.get_cookie_name(app)
         sid = self._decode_sid(app, request.cookies.get(cookie_name))
         if not sid:
             return ServerSideSession(sid=self._new_sid(), new=True)
 
         try:
-            self._ensure_schema()
             with self.db_connection() as conn:
                 row = conn.execute(
                     "SELECT data, expires_at FROM web_sessions WHERE sid = ?",
@@ -121,9 +107,8 @@ class DatabaseSessionInterface(SessionInterface):
         samesite = self.get_cookie_samesite(app)
 
         if not session:
-            if getattr(session, "sid", None):
+            if not session.new and getattr(session, "sid", None):
                 try:
-                    self._ensure_schema()
                     with self.db_connection() as conn:
                         conn.execute("DELETE FROM web_sessions WHERE sid = ?", (session.sid,))
                         conn.commit()
@@ -157,7 +142,6 @@ class DatabaseSessionInterface(SessionInterface):
         session.sid = sid
 
         try:
-            self._ensure_schema()
             with self.db_connection() as conn:
                 existing = conn.execute(
                     "SELECT sid FROM web_sessions WHERE sid = ?",

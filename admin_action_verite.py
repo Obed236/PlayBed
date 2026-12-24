@@ -41,29 +41,6 @@ def register_admin_action_verite(app, db_connection):
         if not supplied or not expected or not secrets.compare_digest(supplied, expected):
             abort(400)
 
-    def ensure_schema():
-        with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_av_overrides (
-                    source_key TEXT PRIMARY KEY,
-                    bucket TEXT NOT NULL,
-                    source_index INTEGER NOT NULL,
-                    prompt TEXT NOT NULL,
-                    active INTEGER NOT NULL DEFAULT 1,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_av_custom (
-                    id TEXT PRIMARY KEY,
-                    bucket TEXT NOT NULL,
-                    prompt TEXT NOT NULL,
-                    active INTEGER NOT NULL DEFAULT 1,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.commit()
 
     def log_action(action, details):
         with db_connection() as conn:
@@ -77,7 +54,6 @@ def register_admin_action_verite(app, db_connection):
         if not force and time.monotonic() - cache["loaded"] < 30:
             return
         try:
-            ensure_schema()
             with db_connection() as conn:
                 overrides = conn.execute(
                     "SELECT source_key, bucket, source_index, prompt, active FROM admin_av_overrides"
@@ -121,7 +97,6 @@ def register_admin_action_verite(app, db_connection):
             refresh()
 
     def view_rows():
-        ensure_schema()
         with db_connection() as conn:
             override_rows = conn.execute(
                 "SELECT source_key, bucket, source_index, prompt, active FROM admin_av_overrides"
@@ -159,7 +134,6 @@ def register_admin_action_verite(app, db_connection):
     @admin_required
     def admin_av_add():
         verify_csrf()
-        ensure_schema()
         bucket = request.form.get("bucket", "")
         prompt = (request.form.get("prompt") or "").strip()[:700]
         if bucket not in pools or len(prompt) < 5:
@@ -180,7 +154,6 @@ def register_admin_action_verite(app, db_connection):
     @admin_required
     def admin_av_edit():
         verify_csrf()
-        ensure_schema()
         source = request.form.get("source", "")
         bucket = request.form.get("bucket", "")
         item_id = request.form.get("id", "")

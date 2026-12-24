@@ -21,15 +21,6 @@ def register_admin_badges(app, db_connection):
 
         try:
             with db_connection() as conn:
-                conn.execute("""
-                    CREATE TABLE IF NOT EXISTS admin_player_links (
-                        admin_key TEXT PRIMARY KEY,
-                        player_pseudo TEXT NOT NULL,
-                        updated_at TEXT NOT NULL
-                    )
-                """)
-                conn.commit()
-
                 links = conn.execute(
                     "SELECT admin_key, player_pseudo FROM admin_player_links"
                 ).fetchall()

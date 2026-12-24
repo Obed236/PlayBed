@@ -11,16 +11,6 @@ def register_admin_linking(app, db_connection):
     def now_iso():
         return datetime.now(timezone.utc).isoformat()
 
-    def ensure_schema():
-        with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_player_links (
-                    admin_key TEXT PRIMARY KEY,
-                    player_pseudo TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.commit()
 
     def valid_pseudo(value):
         value = (value or "").strip()
@@ -36,7 +26,6 @@ def register_admin_linking(app, db_connection):
         if not admin_key:
             return None
         try:
-            ensure_schema()
             with db_connection() as conn:
                 row = conn.execute(
                     "SELECT player_pseudo FROM admin_player_links WHERE admin_key = ?",
@@ -129,7 +118,6 @@ def register_admin_linking(app, db_connection):
             return redirect(url_for("admin_login", next=url_for("admin_dashboard")))
 
         verify_csrf()
-        ensure_schema()
         admin_key = current_admin_key()
         if not admin_key:
             abort(400)
@@ -158,7 +146,6 @@ def register_admin_linking(app, db_connection):
             abort(403)
 
         verify_csrf()
-        ensure_schema()
         admin_key = target_admin_key()
         action = (request.form.get("action") or "link").strip()
 

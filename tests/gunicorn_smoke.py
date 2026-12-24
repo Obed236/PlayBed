@@ -19,22 +19,18 @@ def main(entrypoint):
         target = Path(directory)
         for source in root.glob("*.py"):
             shutil.copy2(source, target / source.name)
-        for name in ("templates", "static", "data", "imposteur"):
+        for name in ("templates", "static", "data", "imposteur", "migrations"):
             shutil.copytree(root / name, target / name)
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]
         env = os.environ.copy()
-        for key in ("DATABASE_URL", "GUNICORN_CMD_ARGS", "WEB_CONCURRENCY"):
+        for key in ("PLAYBED_SQLITE_PATH", "DATABASE_URL", "GUNICORN_CMD_ARGS", "WEB_CONCURRENCY"):
             env.pop(key, None)
         env.update(
             PORT=str(port), SECRET_KEY="isolated-gunicorn-smoke-test", RENDER="true",
             SESSION_COOKIE_SECURE="1",
             PLAYBED_TRUSTED_HOSTS="127.0.0.1,playbed.example",
-        )
-        subprocess.run(
-            [sys.executable, "-c", "import app; app.init_db()"],
-            cwd=target, env=env, check=True, timeout=30,
         )
         base = f"http://127.0.0.1:{port}"
         # Match render.yaml: Gunicorn must pick up PORT without an explicit bind.
@@ -100,7 +96,9 @@ def main(entrypoint):
                         process.kill()
                         process.wait(timeout=5)
                 log.seek(0)
-                print(log.read())
+                output = log.read()
+                print(output)
+                assert "Traceback (most recent call last)" not in output
 
 
 if __name__ == "__main__":

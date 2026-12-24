@@ -13,28 +13,6 @@ def register_support_routes(app, db_connection, current_pseudo):
     def now_iso():
         return datetime.now(timezone.utc).isoformat()
 
-    def ensure_support_schema():
-        with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_reports (
-                    id TEXT PRIMARY KEY,
-                    reporter_pseudo TEXT,
-                    target_type TEXT,
-                    target_value TEXT,
-                    reason TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    resolved_at TEXT
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_report_decisions (
-                    report_id TEXT PRIMARY KEY,
-                    admin_message TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.commit()
 
     def support_csrf_token():
         token = session.get("support_csrf")
@@ -108,7 +86,6 @@ def register_support_routes(app, db_connection, current_pseudo):
         if game:
             target_value = f"{target_value} — {game}"
 
-        ensure_support_schema()
         with db_connection() as conn:
             conn.execute(
                 "INSERT INTO admin_reports "
@@ -135,7 +112,6 @@ def register_support_routes(app, db_connection, current_pseudo):
         support_requests = []
         if pseudo:
             try:
-                ensure_support_schema()
                 with db_connection() as conn:
                     support_requests = conn.execute(
                         """
@@ -162,7 +138,6 @@ def register_support_routes(app, db_connection, current_pseudo):
         app.view_functions["platform_contact"] = support_center_view
 
     def enhanced_admin_reports():
-        ensure_support_schema()
         with db_connection() as conn:
             reports = conn.execute(
                 """
@@ -177,7 +152,6 @@ def register_support_routes(app, db_connection, current_pseudo):
 
     def enhanced_admin_report_status():
         verify_admin_csrf()
-        ensure_support_schema()
         report_id = (request.form.get("id") or "").strip()
         status = (request.form.get("status") or "").strip()
         admin_message = (request.form.get("admin_message") or "").strip()[:1000]

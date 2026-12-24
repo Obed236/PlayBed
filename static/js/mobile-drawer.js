@@ -6,7 +6,12 @@
 
     if (!drawer || !backdrop || !openButton || !closeButton) return;
 
+    const background = [...document.body.children].filter(element =>
+        element !== drawer && element !== backdrop && !element.inert && !element.contains(drawer));
+
     const openDrawer = () => {
+        drawer.inert = false;
+        background.forEach(element => { element.inert = true; });
         drawer.classList.add('is-open');
         backdrop.classList.add('is-open');
         drawer.setAttribute('aria-hidden', 'false');
@@ -16,6 +21,8 @@
     };
 
     const closeDrawer = () => {
+        background.forEach(element => { element.inert = false; });
+        drawer.inert = true;
         drawer.classList.remove('is-open');
         backdrop.classList.remove('is-open');
         drawer.setAttribute('aria-hidden', 'true');
@@ -32,9 +39,24 @@
         if (event.target.closest('a')) closeDrawer();
     });
 
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && drawer.classList.contains('is-open')) {
+    const focusable = () => [...drawer.querySelectorAll('a[href],button:not(:disabled),[tabindex="0"]')]
+        .filter(item => item.getClientRects().length && !item.hidden);
+
+    document.addEventListener('keydown', event => {
+        if (drawer.inert) return;
+        if (event.key === 'Escape') {
             closeDrawer();
+        } else if (event.key === 'Tab') {
+            const items = focusable();
+            const first = items[0], last = items.at(-1);
+            if (!drawer.contains(document.activeElement) ||
+                document.activeElement === (event.shiftKey ? first : last)) {
+                event.preventDefault();
+                (event.shiftKey ? last : first)?.focus();
+            }
         }
+    });
+    window.addEventListener('resize', () => {
+        if (!drawer.inert && !openButton.getClientRects().length) closeDrawer();
     });
 })();

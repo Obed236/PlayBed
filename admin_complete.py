@@ -31,75 +31,8 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         if not supplied or not expected or not secrets.compare_digest(supplied, expected):
             abort(400)
 
-    def ensure_schema():
-        with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_logs (
-                    id TEXT PRIMARY KEY,
-                    actor TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    details TEXT,
-                    created_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_question_overrides (
-                    source_key TEXT PRIMARY KEY,
-                    game TEXT NOT NULL,
-                    source_index INTEGER NOT NULL,
-                    question TEXT NOT NULL,
-                    options_json TEXT,
-                    answer TEXT NOT NULL,
-                    active INTEGER NOT NULL DEFAULT 1,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_game_overrides (
-                    slug TEXT PRIMARY KEY,
-                    name TEXT NOT NULL,
-                    description TEXT NOT NULL,
-                    emoji TEXT NOT NULL,
-                    tag TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_announcements (
-                    id TEXT PRIMARY KEY,
-                    title TEXT NOT NULL,
-                    message TEXT NOT NULL,
-                    kind TEXT NOT NULL,
-                    active INTEGER NOT NULL DEFAULT 1,
-                    starts_at TEXT,
-                    ends_at TEXT,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_player_notes (
-                    pseudo TEXT PRIMARY KEY,
-                    note TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS admin_reports (
-                    id TEXT PRIMARY KEY,
-                    reporter_pseudo TEXT,
-                    target_type TEXT,
-                    target_value TEXT,
-                    reason TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    created_at TEXT NOT NULL,
-                    resolved_at TEXT
-                )
-            """)
-            conn.commit()
 
     def log_action(action, details=""):
-        ensure_schema()
         with db_connection() as conn:
             conn.execute(
                 "INSERT INTO admin_logs (id, actor, action, details, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -115,7 +48,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         return data if isinstance(data, list) else []
 
     def question_overrides(game):
-        ensure_schema()
         with db_connection() as conn:
             rows = conn.execute(
                 "SELECT source_key, source_index, question, options_json, answer, active, updated_at "
@@ -125,7 +57,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         return {int(row["source_index"]): row for row in rows}
 
     def custom_questions(game, include_inactive=False):
-        ensure_schema()
         sql = (
             "SELECT id, game, question, options_json, answer, active, created_at, updated_at "
             "FROM admin_questions WHERE game = ?"
@@ -187,7 +118,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         if not force and time.monotonic() - game_cache["loaded"] < 30:
             return
         try:
-            ensure_schema()
             with db_connection() as conn:
                 rows = conn.execute(
                     "SELECT slug, name, description, emoji, tag FROM admin_game_overrides"
@@ -211,7 +141,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         if not force and time.monotonic() - announcement_cache["loaded"] < 30:
             return announcement_cache["rows"]
         try:
-            ensure_schema()
             with db_connection() as conn:
                 rows = conn.execute(
                     "SELECT id, title, message, kind, active, starts_at, ends_at, created_at, updated_at "
@@ -243,7 +172,7 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
 
     @app.before_request
     def refresh_admin_managed_content():
-        if request.endpoint not in {"static", "health", "robots_txt", "ads_txt", "sitemap_xml", "pwa_manifest", "pwa_service_worker"}:
+        if request.endpoint not in {"static", "health", "readiness", "robots_txt", "ads_txt", "sitemap_xml", "pwa_manifest", "pwa_service_worker"}:
             refresh_game_overrides()
 
     @app.context_processor
@@ -277,7 +206,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         return question, answer, json.dumps(options, ensure_ascii=False)
 
     def complete_questions_view():
-        ensure_schema()
         sections = {}
         for game in ("vof", "quiz"):
             base = raw_questions(game)
@@ -321,7 +249,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @app.route("/admin/questions/edition", methods=["GET", "POST"])
     @admin_required
     def admin_question_edit():
-        ensure_schema()
         source = request.values.get("source", "")
         game = request.values.get("game", "")
         item_id = request.values.get("id", "")
@@ -459,7 +386,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @app.route("/admin/utilisateurs/detail")
     @admin_required
     def admin_user_detail():
-        ensure_schema()
         requested = (request.args.get("pseudo") or "").strip()
         if not requested:
             abort(400)
@@ -504,7 +430,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @admin_required
     def admin_user_note():
         verify_admin_csrf()
-        ensure_schema()
         pseudo = (request.form.get("pseudo") or "").strip()
         note = (request.form.get("note") or "").strip()[:2000]
         if not pseudo:
@@ -530,7 +455,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @app.route("/admin/journal")
     @admin_required
     def admin_logs_page():
-        ensure_schema()
         action_filter = (request.args.get("action") or "").strip()
         query = "SELECT actor, action, details, created_at FROM admin_logs"
         params = []
@@ -546,7 +470,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @app.route("/admin/annonces")
     @admin_required
     def admin_announcements():
-        ensure_schema()
         with db_connection() as conn:
             rows = conn.execute(
                 "SELECT id, title, message, kind, active, starts_at, ends_at, created_at, updated_at "
@@ -558,7 +481,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @admin_required
     def admin_announcement_add():
         verify_admin_csrf()
-        ensure_schema()
         title = (request.form.get("title") or "").strip()[:100]
         message = (request.form.get("message") or "").strip()[:700]
         kind = request.form.get("kind") or "info"
@@ -613,7 +535,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @admin_required
     def admin_game_edit():
         verify_admin_csrf()
-        ensure_schema()
         slug = request.form.get("game", "")
         if slug not in games:
             abort(400)
@@ -647,7 +568,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         slug = request.form.get("game", "")
         if slug not in games:
             abort(400)
-        ensure_schema()
         with db_connection() as conn:
             conn.execute("DELETE FROM admin_game_overrides WHERE slug = ?", (slug,))
             conn.commit()
@@ -658,7 +578,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
 
     @app.route("/signaler", methods=["POST"])
     def public_report():
-        ensure_schema()
         reporter = current_pseudo()
         if not reporter:
             return redirect(url_for("home", need_pseudo=1) + "#player")

@@ -1,5 +1,8 @@
 from datetime import datetime, timedelta, timezone
+import hashlib
+import json
 from pathlib import Path
+from flask import Response
 from zoneinfo import ZoneInfo
 
 from flask import redirect, render_template, request, send_from_directory, url_for
@@ -105,64 +108,72 @@ def streak_for(db_connection, pseudo):
     }
 
 
+def _ranking(period):
+    where, params = _score_filter(period)
+    return f"""
+        WITH totals AS (
+            SELECT pseudo, SUM(points) AS total_points, COUNT(*) AS games_played
+            FROM scores {where} GROUP BY pseudo
+        ), ranked AS (
+            SELECT *, ROW_NUMBER() OVER (
+                ORDER BY total_points DESC, games_played ASC, pseudo ASC
+            ) AS position FROM totals
+        )
+    """, params
+
+
 def leaderboard_for(db_connection, games, period="general", limit=50):
-    where_sql, params = _score_filter(period)
+    ranking, params = _ranking(period)
+    where, _ = _score_filter(period)
     with db_connection() as conn:
         overall = conn.execute(
-            f"""
-            SELECT pseudo, SUM(points) AS total_points, COUNT(*) AS games_played
-            FROM scores
-            {where_sql}
-            GROUP BY pseudo
-            ORDER BY total_points DESC, games_played ASC, pseudo ASC
-            LIMIT ?
-            """,
-            params + (limit,),
+            ranking + "SELECT * FROM ranked ORDER BY position LIMIT ?", params + (limit,)
         ).fetchall()
-
-        best_by_game = {}
-        for slug in games:
-            if where_sql:
-                game_where = "WHERE game = ? AND created_at >= ?"
-                game_params = (slug, params[0])
-            else:
-                game_where = "WHERE game = ?"
-                game_params = (slug,)
-            best_by_game[slug] = conn.execute(
-                f"""
-                SELECT pseudo, MAX(points) AS points
-                FROM scores
-                {game_where}
-                GROUP BY pseudo
-                ORDER BY points DESC, pseudo ASC
-                LIMIT 5
-                """,
-                game_params,
-            ).fetchall()
-
+        records = conn.execute(f"""
+            WITH records AS (
+                SELECT game, pseudo, MAX(points) AS points
+                FROM scores {where} GROUP BY game, pseudo
+            ), ranked AS (
+                SELECT *, ROW_NUMBER() OVER (
+                    PARTITION BY game ORDER BY points DESC, pseudo ASC
+                ) AS position FROM records
+            )
+            SELECT * FROM ranked WHERE position <= 5 ORDER BY game, position
+        """, params).fetchall()
+    best_by_game = {slug: [] for slug in games}
+    for record in records:
+        if record["game"] in best_by_game:
+            best_by_game[record["game"]].append(record)
     return overall, best_by_game
 
 
 def rank_for(db_connection, pseudo, period="general"):
     if not pseudo:
         return None
-    where_sql, params = _score_filter(period)
+    ranking, params = _ranking(period)
     with db_connection() as conn:
-        rows = conn.execute(
-            f"""
-            SELECT pseudo, SUM(points) AS total_points
-            FROM scores
-            {where_sql}
-            GROUP BY pseudo
-            ORDER BY total_points DESC, pseudo ASC
-            """,
-            params,
-        ).fetchall()
-    return next((index + 1 for index, row in enumerate(rows) if row["pseudo"] == pseudo), None)
+        row = conn.execute(
+            ranking + "SELECT position FROM ranked WHERE pseudo = ?", params + (pseudo,)
+        ).fetchone()
+    return row["position"] if row else None
 
 
 def register_engagement(app, games, db_connection, current_pseudo):
     static_dir = Path(app.static_folder)
+    worker = (static_dir / "service-worker.js").read_text(encoding="utf-8")
+    files = sorted(path for path in static_dir.rglob("*")
+                   if path.suffix in {".js", ".css", ".png"} and path.name != "service-worker.js")
+    versions = {path.relative_to(static_dir).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+                for path in files}
+    assets = [f"/static/{name}?v={version}" for name, version in versions.items()]
+    assets.append("/static/offline.html")
+    digest = hashlib.sha256((worker + json.dumps(assets)).encode() +
+                            (static_dir / "offline.html").read_bytes()).hexdigest()[:16]
+
+    @app.url_defaults
+    def static_version(endpoint, values):
+        if endpoint == "static" and values.get("filename") in versions:
+            values["v"] = versions[values["filename"]]
 
     @app.context_processor
     def inject_engagement():
@@ -175,14 +186,12 @@ def register_engagement(app, games, db_connection, current_pseudo):
         }:
             return {"engagement_streak": None, "engagement_ranks": {}}
 
+        profile = endpoint == "platform_profile"
+        period = (request.view_args or {}).get("period", "general")
+        periods = [*VALID_PERIODS, "general"] if profile else [period]
         return {
-            "engagement_streak": streak_for(db_connection, pseudo),
-            "engagement_ranks": {
-                "jour": rank_for(db_connection, pseudo, "jour"),
-                "semaine": rank_for(db_connection, pseudo, "semaine"),
-                "mois": rank_for(db_connection, pseudo, "mois"),
-                "general": rank_for(db_connection, pseudo, "general"),
-            },
+            "engagement_streak": streak_for(db_connection, pseudo) if profile else None,
+            "engagement_ranks": {key: rank_for(db_connection, pseudo, key) for key in periods},
         }
 
     @app.route("/classement/periode/<period>")
@@ -211,11 +220,9 @@ def register_engagement(app, games, db_connection, current_pseudo):
 
     @app.route("/service-worker.js")
     def pwa_service_worker():
-        response = send_from_directory(
-            static_dir,
-            "service-worker.js",
+        response = Response(
+            f"self.playbedVersion={json.dumps(digest)};self.playbedAssets={json.dumps(assets)};\n" + worker,
             mimetype="application/javascript",
-            max_age=0,
         )
         response.headers["Service-Worker-Allowed"] = "/"
         response.headers["Cache-Control"] = "no-cache"

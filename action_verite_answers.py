@@ -15,17 +15,6 @@ def _now():
 def register_action_verite_answers(app, db_connection):
     def ensure_answers_table():
         with db_connection() as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS av_answers (
-                    room_code TEXT PRIMARY KEY,
-                    player_token TEXT NOT NULL,
-                    player_name TEXT NOT NULL,
-                    kind TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    response_text TEXT,
-                    created_at TEXT NOT NULL
-                )
-            """)
             cutoff = (datetime.now(timezone.utc) - timedelta(hours=ANSWER_TTL_HOURS)).isoformat()
             conn.execute("DELETE FROM av_answers WHERE created_at < ?", (cutoff,))
             conn.commit()

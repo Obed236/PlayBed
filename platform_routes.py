@@ -277,15 +277,11 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
             recent_rows = conn.execute("""
                 SELECT game, points, created_at FROM scores WHERE pseudo = ? ORDER BY created_at DESC LIMIT 12
             """, (pseudo,)).fetchall()
-            ranking_rows = conn.execute("""
-                SELECT pseudo, SUM(points) AS total_points FROM scores GROUP BY pseudo ORDER BY total_points DESC
-            """).fetchall()
         stats = {"games_played": int(stats_row["games_played"] or 0), "total_points": int(stats_row["total_points"] or 0), "best_score": int(stats_row["best_score"] or 0), "distinct_games": int(stats_row["distinct_games"] or 0)}
         by_game = {row["game"]: dict(row) for row in by_game_rows}
         recent = [dict(row) for row in recent_rows]
-        rank = next((index + 1 for index, row in enumerate(ranking_rows) if row["pseudo"] == pseudo), None)
         achievements = [{"slug": slug, "emoji": emoji, "name": name, "description": description, "unlocked": bool(check(stats))} for slug, emoji, name, description, check in ACHIEVEMENTS]
-        return render_template("profile.html", pseudo=pseudo, games=games, stats=stats, by_game=by_game, recent=recent, rank=rank, achievements=achievements, challenge=challenge_for(pseudo))
+        return render_template("profile.html", pseudo=pseudo, games=games, stats=stats, by_game=by_game, recent=recent, achievements=achievements, challenge=challenge_for(pseudo))
 
     @app.errorhandler(404)
     def platform_not_found(error):

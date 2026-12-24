@@ -1,3 +1,4 @@
+from engagement import rank_for
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -91,26 +92,6 @@ def missions_for(db_connection, pseudo):
     return {"daily": daily_missions, "weekly": weekly_missions}
 
 
-def trending_for(db_connection, games):
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
-    with db_connection() as conn:
-        rows = conn.execute(
-            """
-            SELECT game, COUNT(*) AS plays
-            FROM scores
-            WHERE created_at >= ?
-            GROUP BY game
-            ORDER BY plays DESC
-            LIMIT 5
-            """,
-            (cutoff,),
-        ).fetchall()
-    return [
-        {"slug": row["game"], "plays": int(row["plays"]), **games[row["game"]]}
-        for row in rows if row["game"] in games
-    ]
-
-
 def season_info():
     now = datetime.now(PARIS_TZ)
     return {
@@ -128,17 +109,14 @@ def register_growth(app, games, db_connection, current_pseudo):
         data = {
             "growth_progress": None,
             "growth_missions": {"daily": [], "weekly": []},
-            "growth_trending": [],
             "growth_season": season_info(),
         }
         if endpoint not in {"home", "platform_profile", "leaderboard", "platform_period_leaderboard"}:
             return data
         pseudo = current_pseudo()
-        if pseudo and endpoint != "home":
+        if pseudo and endpoint == "platform_profile":
             data["growth_progress"] = progression_for(db_connection, pseudo)
             data["growth_missions"] = missions_for(db_connection, pseudo)
-        if endpoint == "home":
-            data["growth_trending"] = trending_for(db_connection, games)
         return data
 
     @app.route("/joueur/<pseudo>")
@@ -160,10 +138,7 @@ def register_growth(app, games, db_connection, current_pseudo):
                 """,
                 (pseudo,),
             ).fetchall()
-            ranking = conn.execute(
-                "SELECT pseudo, SUM(points) AS total_points FROM scores GROUP BY pseudo ORDER BY total_points DESC, pseudo ASC"
-            ).fetchall()
-        rank = next((index + 1 for index, row in enumerate(ranking) if row["pseudo"] == pseudo), None)
+        rank = rank_for(db_connection, pseudo)
         by_game = {row["game"]: dict(row) for row in by_game_rows if row["game"] in games}
         return render_template(
             "public_profile.html",

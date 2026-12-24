@@ -1,8 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify, send_from_directory
 from pathlib import Path
 from random import choice, randint, sample
-from contextlib import contextmanager
-import sqlite3
+from database import db_connection, init_db, check_schema, USE_POSTGRES
+from engagement import leaderboard_for
 import os
 import re
 import secrets
@@ -13,14 +13,6 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
-DB_PATH = BASE_DIR / "playbed.db"
-DATABASE_URL = os.environ.get("DATABASE_URL")
-USE_POSTGRES = bool(DATABASE_URL)
-
-if USE_POSTGRES:
-    import psycopg
-    from psycopg.rows import dict_row
-
 app = Flask(__name__)
 
 _is_production = bool(
@@ -40,6 +32,9 @@ _cookie_secure = os.environ.get("SESSION_COOKIE_SECURE", _cookie_secure_default)
 
 app.secret_key = _secret_key
 app.config.update(
+    MAX_CONTENT_LENGTH=1024 * 1024,
+    MAX_FORM_MEMORY_SIZE=128 * 1024,
+    MAX_FORM_PARTS=200,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SECURE=_cookie_secure,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -81,53 +76,6 @@ GAMES = {
         "tag": "Mémoire",
     },
 }
-
-
-class DatabaseAdapter:
-    def __init__(self, connection, postgres=False):
-        self.connection = connection
-        self.postgres = postgres
-
-    def execute(self, query, params=()):
-        if self.postgres:
-            query = query.replace("?", "%s")
-        return self.connection.execute(query, params)
-
-    def commit(self):
-        self.connection.commit()
-
-
-@contextmanager
-def db_connection():
-    if USE_POSTGRES:
-        connection = psycopg.connect(DATABASE_URL, row_factory=dict_row)
-        adapter = DatabaseAdapter(connection, postgres=True)
-    else:
-        connection = sqlite3.connect(DB_PATH)
-        connection.row_factory = sqlite3.Row
-        adapter = DatabaseAdapter(connection)
-
-    try:
-        yield adapter
-        connection.commit()
-    except Exception:
-        connection.rollback()
-        raise
-    finally:
-        connection.close()
-
-
-def init_db():
-    with db_connection() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS scores (
-                pseudo TEXT NOT NULL,
-                game TEXT NOT NULL,
-                points INTEGER NOT NULL,
-                created_at TEXT NOT NULL
-            )
-        """)
-        conn.commit()
 
 
 def load_words():
@@ -242,30 +190,9 @@ def new_game(game):
     return None
 
 
-@app.before_request
-def ensure_database():
-    init_db()
-
-
-@app.after_request
-def security_headers(response):
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
-    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-    return response
-
-
 @app.route("/")
 def home():
-    with db_connection() as conn:
-        total_scores = conn.execute("SELECT COUNT(*) AS n FROM scores").fetchone()["n"]
-    return render_template(
-        "index.html",
-        games=GAMES,
-        pseudo=current_pseudo(),
-        total_scores=total_scores,
-    )
+    return render_template("index.html", games=GAMES, pseudo=current_pseudo())
 
 
 @app.route("/a-propos")
@@ -573,26 +500,7 @@ def restart_game(game):
 
 @app.route("/classement")
 def leaderboard():
-    with db_connection() as conn:
-        overall = conn.execute("""
-            SELECT pseudo, SUM(points) AS total_points, COUNT(*) AS games_played
-            FROM scores
-            GROUP BY pseudo
-            ORDER BY total_points DESC, games_played ASC
-            LIMIT 50
-        """).fetchall()
-
-        best_by_game = {}
-        for slug in GAMES:
-            best_by_game[slug] = conn.execute("""
-                SELECT pseudo, MAX(points) AS points
-                FROM scores
-                WHERE game = ?
-                GROUP BY pseudo
-                ORDER BY points DESC
-                LIMIT 5
-            """, (slug,)).fetchall()
-
+    overall, best_by_game = leaderboard_for(db_connection, GAMES)
     return render_template(
         "leaderboard.html",
         overall=overall,
@@ -621,9 +529,20 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "2",
+        "version": "3.1",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
+
+
+@app.get("/ready")
+def readiness():
+    try:
+        with db_connection() as conn:
+            check_schema(conn)
+    except Exception:
+        app.logger.exception("Base PlayBed indisponible")
+        return {"status": "unavailable"}, 503
+    return {"status": "ok"}
 
 
 if __name__ == "__main__":
