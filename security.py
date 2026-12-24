@@ -163,7 +163,7 @@ def register_security(app, db_connection):
                     return reject_rate_limit(retry_after)
 
             if request.method in UNSAFE_METHODS and request.path.startswith(
-                ("/imposteur", "/action-verite", "/jeux/imposteur", "/jeux/action-verite")
+                ("/party", "/imposteur", "/action-verite", "/jeux/imposteur", "/jeux/action-verite")
             ):
                 limited, retry_after = hit_rate_limit("room-write", 180, 60)
                 if limited:

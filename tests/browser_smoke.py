@@ -38,6 +38,40 @@ def check(browser, base):
     print("21 affichages, navigation clavier et page hors connexion OK")
 
 
+def check_party(browser, base):
+    errors = []
+
+    def screen(width):
+        page = browser.new_page(viewport={"width": width, "height": 844})
+        page.set_default_timeout(8000)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                   else route.abort())
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        return page
+
+    host = screen(1280)
+    host.goto(base + "/party")
+    host.get_by_text("Créer le salon").click()
+    host.wait_for_function("document.querySelector('#invite img')?.naturalWidth > 0")
+    phones = [screen(320), screen(390)]
+    for phone, name in zip(phones, ("Mina", "Paul")):
+        phone.goto(host.url)
+        phone.fill('input[name="name"]', name)
+        phone.get_by_text("Rejoindre").click()
+        phone.locator("#players li").first.wait_for()
+    host.locator("#next").click()
+    for phone, number in zip(phones, ("4", "6")):
+        phone.get_by_role("button", name=number, exact=True).click()
+        assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    host.get_by_text("6 pts", exact=True).wait_for()
+    phones[0].reload()
+    phones[0].get_by_text("4 pts", exact=True).wait_for()
+    assert not errors, errors
+    for page in [host, *phones]:
+        page.context.close()
+    print("Party, votes et reconnexion OK")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
@@ -48,6 +82,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_party(browser, f"http://127.0.0.1:{server.server_port}")
             check(browser, f"http://127.0.0.1:{server.server_port}")
         finally:
             server.shutdown()

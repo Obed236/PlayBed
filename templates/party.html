@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}PlayBed Party | Solo ou zéro{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/party.css') }}">
+{% if role %}<script defer src="{{ url_for('static', filename='js/party.js') }}"></script>{% endif %}
+{% endblock %}
+{% block content %}
+<main class="party" data-role="{{ role }}" data-code="{{ code }}">
+    <div class="party-title">
+        <a href="{{ url_for('party.home') }}">PlayBed Party</a>
+        {% if role == "host" %}<button id="full" hidden>Plein écran</button>{% endif %}
+        <span>{{ code or '2 à 12 joueurs' }}</span>
+    </div>
+    {% if not role %}
+    <section class="party-intro">
+        <div>
+            <h1>Solo ou zéro</h1>
+            <p>Choisis un nombre en secret. Si tu es le seul à le jouer, tu gagnes autant de points. Sinon, tu marques zéro.</p>
+            <strong>5 manches de 20 secondes</strong>
+        </div>
+        <div class="party-cards" aria-hidden="true"><i>3</i><i>6</i><i>3</i></div>
+    </section>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <div class="party-grid">
+        {% if not code %}
+        <form class="party-box" method="post" action="{{ url_for('party.create') }}">
+            <h2>Sur le grand écran</h2>
+            <p>Ouvre ce salon sur un ordinateur ou une télé. Chaque joueur utilisera son téléphone, toi compris.</p>
+            <button>Créer le salon</button>
+        </form>
+        {% endif %}
+        <form class="party-box" method="post" action="{{ url_for('party.join') }}">
+            <h2>Sur ton téléphone</h2>
+            <label>Code du salon<input name="code" value="{{ code }}" minlength="6" maxlength="6" required autocapitalize="characters" autocomplete="off"></label>
+            <label>Ton pseudo<input name="name" value="{{ pseudo or '' }}" minlength="2" maxlength="20" required autocomplete="nickname"></label>
+            <button>Rejoindre</button>
+        </form>
+    </div>
+    {% else %}
+    <h1 id="phase" aria-live="polite">Solo ou zéro</h1>
+    <div class="party-grid">
+        <section class="party-box" id="console">
+            {% if role == 'host' %}
+            <div id="invite">
+                <img alt="QR code pour rejoindre le salon" width="220" height="220" src="{{ url_for('party.qr', code=code) }}">
+                <p>Scanne le code ou ouvre <b>{{ request.host }}/party</b> et saisis</p>
+                <strong>{{ code }}</strong>
+            </div>
+            <button id="next" disabled>Attente des joueurs</button>
+            {% else %}
+            <div id="keys" hidden></div>
+            {% endif %}
+            <strong id="clock" role="timer"></strong>
+            <p id="prompt" role="status"></p>
+            <p class="rule">Un nombre joué une seule fois rapporte sa valeur. En double ou plus, il vaut zéro.</p>
+        </section>
+        <section class="party-box">
+            <h2 id="count">Joueurs</h2>
+            <ol id="players"></ol>
+        </section>
+    </div>
+    <p id="problem" role="alert"></p>
+    <a href="{{ url_for('party.home') }}">Retour à PlayBed Party</a>
+    {% endif %}
+</main>
+{% endblock %}

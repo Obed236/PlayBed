@@ -27,11 +27,13 @@ from admin_complete import register_admin_complete
 from admin_action_verite import register_admin_action_verite
 from catalog_routes import register_catalog_routes
 from server_session import register_server_side_sessions
+from party import party
 from security import register_security
 from security_hardening import apply_security
 
 init_db()
 register_server_side_sessions(app, db_connection)
+app.register_blueprint(party)
 
 GUIDES.update(EDITORIAL_GUIDES)
 GAMES.update(EXTRA_GAMES)

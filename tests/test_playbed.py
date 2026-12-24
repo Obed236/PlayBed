@@ -4,6 +4,7 @@ import logging
 import os
 from pathlib import Path
 import tempfile
+import time
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -34,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "3.1")
+            self.assertEqual(self.client.get("/health").json["version"], "4.0")
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):
@@ -177,6 +178,62 @@ class PlayBedTest(unittest.TestCase):
             self.assertCountEqual(board, "ABCDEFGH" * 2)
         flip = self.client.post("/api/memory-flip", json={"index": 0})
         self.assertEqual(flip.json["icon"], board[0])
+
+    def test_party(self):
+        host = self.client
+        path = host.post("/party/create").location
+        code = path.split("/")[-1]
+        self.assertIn(b"<svg", host.get(path + "/qr").data)
+        state = path + "/state"
+
+        def post(client, turn, number=None):
+            return client.post(state, json=dict(action="vote" if number else "next",
+                                                turn=turn, match=1, number=number))
+
+        self.assertEqual(post(host, 0).status_code, 409)
+        phones = [app.app.test_client() for _ in range(13)]
+        self.assertEqual(phones[0].get(state).status_code, 403)
+        for i, phone in enumerate(phones):
+            response = phone.post("/party/join", data=dict(code=code, name=f"Joueur{i}"))
+            self.assertEqual(response.status_code, 302 if i < 12 else 409)
+        self.assertEqual(post(phones[0], 0).status_code, 403)
+        self.assertEqual(post(host, 0).json["phase"], "vote")
+        self.assertEqual(post(host, 0).status_code, 409)
+        for turn in range(1, 6):
+            self.assertEqual(post(phones[0], turn, 10).status_code, 400)
+            self.assertEqual(post(phones[0], turn, 8).json["mine"], 8)
+            self.assertEqual(post(phones[0], turn, 7).status_code, 409)
+            view = host.get(state).json
+            self.assertIsNone(view["mine"])
+            self.assertNotIn("number", view["players"][0])
+            for phone in phones[1:12]:
+                post(phone, turn, 9)
+            result = host.get(state).json
+            self.assertEqual(result["phase"], "end" if turn == 5 else "reveal")
+            self.assertEqual([p["score"] for p in result["players"]], [8 * turn] + [0] * 11)
+            after = post(host, turn).json
+        self.assertEqual(after["phase"], "lobby")
+        self.assertEqual(after["match"], 2)
+        self.assertEqual(after["players"][0]["score"], 0)
+
+    def test_party_timeout(self):
+        path = self.client.post("/party/create").location
+        code = path.split("/")[-1]
+        state = path + "/state"
+        phones = [app.app.test_client() for _ in range(2)]
+        for phone, name in zip(phones, ("Mina", "Paul")):
+            phone.post("/party/join", data=dict(code=code, name=name))
+        self.client.post(state, json=dict(action="next", turn=0, match=1))
+        vote = dict(action="vote", number=4, turn=1, match=1)
+        phones[0].post(state, json=vote)
+        with patch("party.time.time", return_value=time.time() + 21):
+            self.assertEqual(phones[1].post(state, json=vote).status_code, 409)
+            view = self.client.get(state).json
+            self.assertEqual(view["phase"], "reveal")
+            self.assertEqual([p["score"] for p in view["players"]], [4, 0])
+        with db_connection() as conn:
+            conn.execute("UPDATE party_rooms SET expires_at = 0 WHERE code = ?", (code,))
+        self.assertEqual(self.client.get(state).status_code, 404)
 
     def test_pom(self):
         state = core.new_game("pom")
