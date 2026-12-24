@@ -52,7 +52,9 @@ def check_party(browser, base):
     host = screen(1280)
     host.goto(base + "/party")
     host.get_by_text("Créer le salon").click()
-    host.wait_for_function("document.querySelector('#invite img')?.naturalWidth > 0")
+    image = host.locator("#invite img")
+    image.wait_for()
+    assert image.evaluate("async img => { await img.decode(); return img.naturalWidth > 0; }")
     phones = [screen(320), screen(390)]
     for phone, name in zip(phones, ("Mina", "Paul")):
         phone.goto(host.url)
