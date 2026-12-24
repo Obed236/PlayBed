@@ -46,7 +46,7 @@ def register_admin_badges(app, db_connection):
                 "player_pseudo": player_pseudo,
                 "role": "super_admin",
                 "label": "Super-admin",
-                "icon": "👑",
+                "icon": "PB",
             }
 
         for row in rows:
@@ -60,7 +60,7 @@ def register_admin_badges(app, db_connection):
                 "player_pseudo": player_pseudo,
                 "role": role,
                 "label": "Super-admin" if role == "super_admin" else "Admin",
-                "icon": "👑" if role == "super_admin" else "🛡️",
+                "icon": "PB" if role == "super_admin" else "A",
             }
 
         g.playbed_admin_identities = identities

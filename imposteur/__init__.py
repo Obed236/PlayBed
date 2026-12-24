@@ -169,7 +169,7 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         turn = current_turn(code, room["round_no"])
         if not turn:
             return
-        message = f"🎙️ C’est au tour de {turn['name']} de donner sa description."
+        message = f"C’est au tour de {turn['name']} de donner sa description."
         if prefix:
             message = f"{prefix} {message}"
         set_message(code, message)
@@ -287,7 +287,7 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
     notice.className = shouldHide ? 'muted' : 'message';
     notice.textContent = shouldHide
         ? `Attends : c’est au tour de ${{turnName}} de donner sa description.`
-        : '🎙️ C’est à toi de donner ta description.';
+        : 'C’est à toi de donner ta description.';
 
     if (shouldHide) {{
         clueForm.replaceWith(notice);

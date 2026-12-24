@@ -24,7 +24,7 @@
     try {
       await navigator.clipboard.writeText(code);
       const previous = button.textContent;
-      button.textContent = `${code} ✓`;
+      button.textContent = `${code} `;
       setTimeout(() => { button.textContent = previous; }, 1500);
     } catch {
       // Le code reste visible pour une copie manuelle.

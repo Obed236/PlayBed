@@ -1,0 +1,135 @@
+:root {
+    --ink:#19191b; --paper:#fff6e3; --gold:#ffcf39; --bg:#18181b;
+    --text:#fff8eb; --surface:#232326; --surface-solid:#232326; --surface-2:#303033;
+    --muted:#c0bdb7; --border:#414144; --primary:#ffcf39; --primary-2:#ffd96b;
+    --shadow:none;
+}
+html[data-theme=light] {
+    --bg:#f6f1e6; --surface:#fffdf6; --surface-solid:#fffdf6; --surface-2:#f0ebdd;
+    --text:#18181b; --muted:#595851; --border:#d9d3c7; --primary:#874200; --primary-2:#744000;
+}
+body {background:var(--bg);color:var(--text);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+body .pb-header-shell {background:var(--bg);box-shadow:none;border-bottom:1px solid var(--border)}
+body .pb-brand {font-size:1.55rem;letter-spacing:-.07em}
+body .pb-brand-mark {background:none;border:0;box-shadow:none}
+body .pb-primary-nav,body .pb-nav-link,body .pb-profile-link {background:none;box-shadow:none;border:0}
+body .pb-nav-link,body .pb-profile-link {color:var(--muted);font-weight:650}
+body .pb-primary-nav a:is(.is-active,:hover){background:var(--surface-2);color:var(--text);box-shadow:none;border-radius:10px}
+body :is(.pb-theme-toggle,.pb-mobile-menu-button,.pb-player-chip){background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:none}
+.theme-disc{display:block;width:18px;height:18px;border-radius:50%;border:2px solid;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transform:rotate(30deg)}
+.pb-player-chip{max-width:11ch;overflow:hidden;text-overflow:ellipsis}
+body .primary-button,body .primary-button:hover{background:var(--gold);color:var(--ink);border:1px solid var(--ink);box-shadow:none;border-radius:10px}
+body :is(.game-card,.content-hero,.player-panel,.leaderboard-card,.play-card,.mini-leader-card,.av-mode-card){background:var(--surface);box-shadow:none;border:1px solid var(--border);border-radius:18px}
+body :is(.text-action.strong,.eyebrow){color:var(--primary)}
+body .game-icon,body .av-mode-icon,body .support-icon{font:900 1.25rem/1 ui-monospace,monospace;background:var(--gold);color:var(--ink);border-radius:10px;transform:rotate(-5deg)}
+.game-grid article:nth-child(4n+2) .game-icon{background:#96e1bb}
+.game-grid article:nth-child(4n+3) .game-icon{background:#fb8868}
+.game-grid article:nth-child(4n+4) .game-icon{background:#c9b0ff}
+.game-card .favorite-button{font-size:1.45rem;color:var(--text);background:var(--surface-2);line-height:1}
+.game-card .favorite-button[aria-pressed=true]{color:var(--ink);background:var(--gold)}
+.arcade{width:min(1180px,calc(100% - 40px));margin:30px auto 68px}
+.poster{display:flex;align-items:center;position:relative;isolation:isolate;border-radius:24px;overflow:hidden;background:var(--gold);color:var(--ink)}
+.poster-copy{padding:clamp(34px,4vw,60px) 0 clamp(34px,4vw,60px) 5%;width:51%}
+.edition{display:flex;gap:12px;align-items:center;font:800 .78rem/1.3 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase}
+.edition i{width:36px;border-top:2px solid}
+.poster h1{font:900 clamp(5rem,8vw,7.25rem)/.87 "Arial Black",system-ui,sans-serif;letter-spacing:-.057em;margin:24px 0 20px;color:var(--ink);text-wrap:nowrap}
+.poster h1 span{color:#d83623}
+.poster-copy p{font-size:1.06rem;font-weight:580;line-height:1.4;margin:0 0 24px;color:var(--ink);overflow-wrap:anywhere}
+.joystick{width:49%;height:auto;position:absolute;right:0;z-index:-1}
+.arcade .insert{display:flex;scroll-margin-top:100px;align-items:center;justify-content:space-between;gap:8px;max-width:414px;background:var(--paper);padding:4px;border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px var(--ink)}
+.arcade .insert input{min-width:0;flex:1;background:none;color:var(--ink);font:600 1rem system-ui;padding:0 14px;border:0;box-shadow:none;height:48px}
+.insert input::placeholder{color:#645f55}
+.arcade .insert button,.arcade a.insert{background:var(--ink);color:var(--paper);cursor:pointer;border:none;display:flex;align-items:center;gap:16px;padding:0 22px;min-height:48px;border-radius:9px;font-weight:800;white-space:nowrap}
+.arcade a.insert{max-width:max-content;box-shadow:none;min-height:56px}
+.insert span,.arcade-heading a span{font-size:1.35rem}
+.arcade-heading{display:flex;align-items:center;justify-content:space-between;margin:38px 0 18px}
+.arcade-heading h2{margin:0;font:900 clamp(1.7rem,3vw,2.4rem)/1.1 system-ui;letter-spacing:-.06em}
+.arcade-heading a{color:var(--primary);font-size:.95rem;font-weight:750;display:flex;gap:10px;align-items:center}
+.picks,.arcade-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.ticket{overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:18px;display:block}
+.ticket-art{overflow:hidden;position:relative;background:var(--art);height:clamp(136px,13vw,178px);display:flex;justify-content:center}
+.ticket-art:before{content:"";position:absolute;inset:0;background:radial-gradient(#17171738 1px,transparent 1.4px) 0 0 / 6px 6px;mask-image:linear-gradient(120deg,transparent 40%,black)}
+.ticket.imposteur{--art:#ab9afa}.ticket.chrono{--art:#8dddb4}.ticket.memory{--art:#ff8968}
+.ticket-art svg{height:100%;position:relative;transition:transform .2s}
+.ticket:hover .ticket-art svg{transform:scale(1.07) rotate(3deg)}
+.ticket-art span{position:absolute;top:12px;left:12px;font:800 .72rem ui-monospace,monospace;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);padding:5px 8px;border-radius:6px}
+.ticket-caption{padding:18px 22px 22px;display:grid;grid-template-columns:1fr auto;align-items:center}
+.ticket-caption h3{margin:0;font:850 1.45rem/1.15 system-ui;letter-spacing:-.045em}
+.ticket-caption span{font-size:1.45rem}
+.ticket-caption p{color:var(--muted);margin:5px 0 0;grid-column:1/-1;font-size:.95rem}
+.arcade-links{margin-top:24px}
+.arcade-links a{border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-weight:650;padding:18px 4px}
+.arcade-links a:hover,.ticket:hover{border-color:var(--primary)}
+body :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.poster :focus-visible{outline:3px solid #6336aa;outline-offset:1px}
+@media(max-width:980px){
+ .pb-player-chip{display:none}
+ .poster h1{font-size:8.6vw}
+ .poster-copy p{font-size:1rem}
+ .ticket-caption{padding:14px}
+ .ticket-caption h3{font-size:1.23rem}
+ .picks,.arcade-links{gap:12px}
+}
+@media(max-width:820px){
+ html[data-theme] body .pb-mobile-nav{background:var(--surface-solid);border:1px solid var(--border);box-shadow:0 5px 30px #0002}
+ html[data-theme] body .pb-mobile-link{color:var(--muted)}
+ html[data-theme] body .pb-mobile-nav .pb-mobile-link.is-active{background:var(--gold);box-shadow:none;color:var(--ink);border-radius:12px}
+ .pb-mobile-icon{display:grid;place-items:center}
+ body .pb-mobile-drawer{background:var(--surface-solid)}
+ .arcade{width:calc(100% - 28px);margin:16px auto 38px}
+ .poster-copy{width:55%;padding-left:4%}
+ .joystick{width:47%}
+ .arcade .insert button{gap:6px;padding:0 12px}
+ .ticket-art span{font-size:.65rem;top:6px;left:6px}
+}
+@media(max-width:680px){
+ .poster{border-radius:18px}
+ .poster-copy{width:100%;padding:24px 20px}
+ .edition{font-size:.67rem;gap:9px}
+ .poster h1{font-size:clamp(2.85rem,12.6vw,5.25rem);margin:32px 0 30px}
+ .joystick{top:12%;width:49%;right:-1%}
+ .poster-copy p{max-width:100%;font-size:.91rem;margin:0 0 14px}
+ .arcade .insert{max-width:none}
+ .arcade .insert input{padding:0 8px;height:42px}
+ .arcade .insert button{min-height:42px;font-size:.9rem}
+ .arcade-heading{margin:28px 0 14px}
+ .arcade-heading a{font-size:.82rem;gap:6px}
+ .picks,.arcade-links{grid-template-columns:1fr}
+ .ticket{display:grid;grid-template-columns:35% 1fr;border-radius:14px}
+ .ticket-art{height:116px;align-items:end}
+ .ticket-art span{font-size:.6rem;padding:3px 6px}
+ .ticket-art svg{height:78%}
+ .ticket-caption{align-content:center;padding:12px}
+ .ticket-caption p{font-size:.84rem;line-height:1.35}
+ .ticket-caption h3{font-size:1.14rem}
+ .arcade-links{gap:0}
+}
+@media(max-width:370px){
+ .poster-copy{padding:20px 14px}
+ .poster-copy p{max-width:100%}
+ .ticket-caption h3{font-size:1rem}
+ .ticket-caption{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){.ticket:hover .ticket-art svg{transform:none}}
+.catalogue .content-shell{max-width:1180px;width:calc(100% - 40px);padding-top:36px}
+.catalogue-title{display:flex;align-items:center;gap:18px;margin-bottom:24px}
+.catalogue-title h1{order:-1;font:900 clamp(2.2rem,4vw,3.8rem)/1.12 system-ui;letter-spacing:-.055em;margin:0;color:var(--text)}
+.catalogue-title .eyebrow{margin:0}
+.catalogue .player-panel{padding:18px 22px;gap:18px;margin:0}
+.catalogue .player-panel h2{margin:0;font:800 1.3rem/1.3 system-ui;letter-spacing:-.035em}
+.catalogue .player-panel p{margin:4px 0 0;font-size:.95rem}
+.catalogue .section{width:100%;padding-top:24px}
+.catalogue .game-card{padding:20px;gap:10px}
+.catalogue .game-card h3{margin:8px 0 0;font-size:1.55rem}
+.catalogue .game-card p{margin:0;font-size:.96rem}
+.ticket-caption span,.arcade-links a span{display:inline-flex}
+@media(min-width:480px) and (max-width:680px){
+ .joystick{top:7%;width:46%}
+ .poster-copy p{max-width:56%}
+}
+@media(max-width:680px){
+ .catalogue .content-shell{width:calc(100% - 28px);padding-top:20px}
+ .catalogue .player-panel{padding:14px}
+ .catalogue .pseudo-form{width:100%;min-width:0}
+ .catalogue .pseudo-form input{min-width:0}
+}

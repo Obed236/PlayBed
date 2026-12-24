@@ -9,7 +9,7 @@ from flask import abort, jsonify, redirect, render_template, request, session, u
 IMPOSTEUR_GAME = {
     "imposteur": {
         "name": "L'Imposteur",
-        "emoji": "🕵️",
+        "emoji": "12",
         "description": "Joue à plusieurs en ligne : découvre ton rôle en secret, donne un indice, discute puis vote pour démasquer l’imposteur. Salons publics ou privés.",
         "tag": "Groupe",
     }

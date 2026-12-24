@@ -20,7 +20,7 @@ PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navig
 - une seule manche par joueur et comparaison automatique des scores
 - remboursement des mises en cas d’égalité ou d’annulation avant toute manche
 - Chrono avec une cible aléatoire de 5 à 30 secondes, différente de la partie précédente
-- Action ou Vérité local à 2–5 joueurs
+- Action ou Vérité local à 2-5 joueurs
 - classes privées Action ou Vérité à distance avec code à 4 chiffres, réponses et synchronisation des tours
 - choix individuel Classique/Osé/Très osé pour chaque joueur majeur dans Action ou Vérité
 - verrouillage automatique des niveaux adultes si un mineur est présent

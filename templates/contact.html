@@ -11,29 +11,29 @@
 
   {% if request.args.get('sent') == '1' %}
   <article class="content-card">
-    <h2>✅ Message envoyé</h2>
+    <h2>Message envoyé</h2>
     <p>Ton message a bien été transmis à l’administrateur de PlayBed. Tu peux suivre son état sur cette page avec le même pseudo.</p>
   </article>
   {% elif request.args.get('sent') == 'too_fast' %}
   <article class="content-card">
-    <h2>⏳ Un instant</h2>
+    <h2>Un instant</h2>
     <p>Un message vient déjà d’être envoyé. Attends quelques secondes avant d’en envoyer un autre.</p>
   </article>
   {% endif %}
 
   <section class="support-grid">
     <article class="content-card support-card">
-      <span class="support-icon">🐞</span>
+      <span class="support-icon">01</span>
       <h2>Signaler un bug</h2>
       <p>Indique le jeu concerné, ton appareil et ce qui s’est passé. Le signalement arrivera directement dans l’interface administrateur.</p>
     </article>
     <article class="content-card support-card">
-      <span class="support-icon">💡</span>
+      <span class="support-icon">02</span>
       <h2>Proposer une amélioration</h2>
       <p>Tu peux proposer un nouveau jeu, une amélioration de l’interface ou une fonctionnalité directement à l’administrateur.</p>
     </article>
     <article class="content-card support-card">
-      <span class="support-icon">✉️</span>
+      <span class="support-icon">03</span>
       <h2>Poser une question</h2>
       <p>Pour toute question générale sur PlayBed, utilise le formulaire ci-dessous. Le message reste dans le système PlayBed.</p>
     </article>
@@ -77,7 +77,7 @@
       <div style="padding:14px 0; border-bottom:1px solid rgba(127,127,127,.22);">
         <p style="margin-bottom:6px;">
           <strong>{{ r['target_value'] or 'Demande' }}</strong>
-          —
+          -
           {% if r['status'] == 'open' %}
             <span class="badge warn">En cours</span>
           {% elif r['status'] == 'resolved' %}

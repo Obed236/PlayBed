@@ -1,53 +1,48 @@
 {% extends "base.html" %}
-{% block title %}PlayBed — Mini-jeux gratuits pour tous{% endblock %}
-{% block description %}PlayBed est une plateforme gratuite de mini-jeux, défis et expériences multijoueurs sur mobile et ordinateur.{% endblock %}
+{% block title %}PlayBed | Jeux gratuits en solo et entre amis{% endblock %}
+{% block description %}Une partie de Memory, un duel au Chrono ou une salle privée entre amis ? Choisis parmi douze jeux gratuits, sans inscription.{% endblock %}
 {% block content %}
-<main class="pb-home-page">
-<section class="pb-home-shell">
-    <h1 class="pb-home-brand">
-        <span class="pb-home-brand-icon" aria-hidden="true">🎮</span>
-        <span>PlayBed</span>
-    </h1>
-
-    <div class="pb-home-copy">
-        <p>Mini-jeux gratuits pour tous, partout.</p>
-        <p>Mobile et ordinateur · Aucun compte obligatoire</p>
+<main class="arcade">
+    <section class="poster" aria-labelledby="titre">
+        <div class="poster-copy">
+            <div class="edition">PlayBed Arcade <i></i> 12 jeux</div>
+            <h1 id="titre">À toi de <br>jouer<span>.</span></h1>
+            {% if pseudo %}
+            <p>Salut {{ pseudo }}. On tente un nouveau record ?</p>
+            <a class="insert" href="{{ url_for('games_catalog') }}">Choisir un jeu <span aria-hidden="true">→</span></a>
+            {% else %}
+            {% set selection = request.args.get("jeu") %}
+            <p>{% if selection in games %}Ton pseudo pour lancer {{ games[selection].name }}{% else %}Un pseudo suffit pour garder tes scores.{% endif %}</p>
+            <form id="player" class="insert" action="{{ url_for('set_pseudo') }}" method="post">
+                {% if selection in games %}<input type="hidden" name="jeu" value="{{ selection }}">{% endif %}
+                <label class="sr-only" for="pseudoInput">Ton pseudo</label>
+                <input id="pseudoInput" name="pseudo" placeholder="Ton pseudo" {% if selection in games or request.args.get('need_pseudo') %}autofocus{% endif %} autocomplete="nickname" minlength="2" maxlength="20" required>
+                <button type="submit">Jouer <span aria-hidden="true">→</span></button>
+            </form>
+            {% if request.args.get('pseudo_error') %}<p role="alert">Choisis un pseudo de 2 à 20 caractères.</p>{% endif %}
+            {% endif %}
+        </div>
+        {% include "joystick.html" %}
+    </section>
+    <div class="arcade-heading">
+        <h2>À l’affiche</h2>
+        <a href="{{ url_for('games_catalog') }}">Tous les jeux <span aria-hidden="true">→</span></a>
     </div>
-
-    <div class="pb-home-cards">
-        <a class="pb-home-card" href="{{ url_for('versus_home') }}">
-            <span class="pb-home-card-icon" aria-hidden="true">⚔️</span>
-            <h2>Affronter un joueur</h2>
-            <p>Défie tes amis ou d’autres joueurs et compare directement vos scores.</p>
+    <div class="picks">
+        {% for slug, label, title, caption in [
+            ('imposteur','3 à 12 joueurs','L’Imposteur','Trouve qui bluffe.'),
+            ('chrono','Solo','Chrono','Arrête le temps à l’aveugle.'),
+            ('memory','Solo','Memory','Retourne les cartes par paires.')] %}
+        <a class="ticket {{ slug }}" href="{{ url_for('im_home') if slug == 'imposteur' else (url_for('start_game', game=slug) if pseudo else url_for('home', jeu=slug, _anchor='player')) }}">
+            <div class="ticket-art">{% include "ticket.html" %}<span>{{ label }}</span></div>
+            <div class="ticket-caption"><h3>{{ title }}</h3><span aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span><p>{{ caption }}</p></div>
         </a>
-
-        <a class="pb-home-card" href="{{ url_for('av_home') }}">
-            <span class="pb-home-card-icon" aria-hidden="true">🎭</span>
-            <h2>Action ou Vérité</h2>
-            <p>Pose des questions, relève des défis et joue à plusieurs depuis vos téléphones.</p>
-        </a>
-
-        <a class="pb-home-card" href="{{ url_for('leaderboard') }}">
-            <span class="pb-home-card-icon" aria-hidden="true">🏆</span>
-            <h2>Progression</h2>
-            <p>Gagne des points, retrouve tes scores et grimpe dans le classement.</p>
-        </a>
+        {% endfor %}
     </div>
-
-    <div class="pb-home-shortcuts" aria-label="Accès rapides">
-        <a class="primary-button" href="{{ url_for('games_catalog') }}">Voir tous les jeux</a>
-        <a class="secondary-button" href="{{ url_for('im_home') }}">Ouvrir les salles</a>
-        {% if pseudo %}<a class="secondary-button" href="{{ url_for('platform_profile') }}">Mon profil</a>{% else %}<a class="secondary-button" href="{{ url_for('home') }}?need_pseudo=1#player">Choisir un pseudo</a>{% endif %}
+    <div class="arcade-links">
+        <a href="{{ url_for('versus_home') }}">Affronter un ami <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
+        <a href="{{ url_for('av_home') }}">Action ou Vérité <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
+        <a href="{{ url_for('leaderboard') }}">Le classement <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
     </div>
-</section>
-
-{% if not pseudo %}
-<section class="pb-home-player" id="player">
-    <div class="player-panel pb-player-compact">
-        <div><span class="eyebrow">JOUER AVEC UN PSEUDO</span><h2>Choisis ton pseudo</h2><p>Il sert uniquement à enregistrer tes scores et à t’identifier dans les parties.</p></div>
-        <form class="pseudo-form" action="{{ url_for('set_pseudo') }}" method="post"><label class="sr-only" for="pseudoInput">Choisir un pseudo</label><input id="pseudoInput" type="text" name="pseudo" minlength="2" maxlength="20" required placeholder="Ex. Obed" autocomplete="nickname"><button class="primary-button" type="submit">Commencer</button></form>
-    </div>
-</section>
-{% endif %}
 </main>
 {% endblock %}

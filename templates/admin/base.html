@@ -16,7 +16,7 @@
 {% if admin_session %}
 <div class="admin-shell">
     <aside class="sidebar">
-        <a class="brand" href="{{ url_for('admin_dashboard') }}">🎮 PlayBed Admin</a>
+        <a class="brand" href="{{ url_for('admin_dashboard') }}">PlayBed Admin</a>
         <nav class="nav">
             <a href="{{ url_for('admin_dashboard') }}">Tableau de bord</a>
             {% if admin_can('users') %}<a href="{{ url_for('admin_users') }}">Utilisateurs</a>{% endif %}
@@ -34,7 +34,7 @@
         <div class="sidebar-bottom">
             <div class="muted" style="margin:0 0 5px 4px">Connecté : {{ admin_session }} · {{ admin_role_label }}</div>
             <div style="margin:0 0 9px 4px;font-size:12px">
-                {% if admin_linked_pseudo %}<span class="badge">🎮 {{ admin_linked_pseudo }}</span>{% else %}<span class="muted">Aucun pseudo joueur lié</span>{% endif %}
+                {% if admin_linked_pseudo %}<span class="badge">{{ admin_linked_pseudo }}</span>{% else %}<span class="muted">Aucun pseudo joueur lié</span>{% endif %}
             </div>
             <form method="post" action="{{ url_for('admin_logout') }}">
                 <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">

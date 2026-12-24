@@ -130,7 +130,6 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
                     games[slug].update({
                         "name": row["name"],
                         "description": row["description"],
-                        "emoji": row["emoji"],
                         "tag": row["tag"],
                     })
             game_cache["loaded"] = time.monotonic()
@@ -541,7 +540,7 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         original = base_game_meta[slug]
         name = (request.form.get("name") or original.get("name", slug)).strip()[:80]
         description = (request.form.get("description") or original.get("description", "")).strip()[:600]
-        emoji = (request.form.get("emoji") or original.get("emoji", "🎮")).strip()[:12]
+        emoji = original.get("emoji", "PB")
         tag = (request.form.get("tag") or original.get("tag", "Jeu")).strip()[:40]
         with db_connection() as conn:
             exists = conn.execute("SELECT slug FROM admin_game_overrides WHERE slug = ?", (slug,)).fetchone()

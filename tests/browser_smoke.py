@@ -1,5 +1,6 @@
 """Contrôles Chromium avec une base locale jetable."""
 import os
+import re
 from pathlib import Path
 import tempfile
 from threading import Thread
@@ -18,6 +19,8 @@ def check(browser, base):
         page.set_viewport_size({"width": width, "height": 844})
         for path in ("/", "/jeux", "/classement", "/imposteur", "/action-verite", "/contact", "/faq"):
             assert page.goto(base + path).status == 200
+            assert not re.search(r"[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u2013\u2014]",
+                                 page.locator("body").inner_text()), (width, path)
             assert page.locator("main h1").count() == 1, (width, path)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, path)
             if path == "/" and width != 1440:

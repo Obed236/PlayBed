@@ -125,7 +125,7 @@ GUIDES = {
                 "Si tu proposes 50 et que PlayBed répond « plus », tu sais immédiatement que toutes les valeurs de 0 à 50 peuvent être écartées."
             ]),
             ("Recalculer le milieu", [
-                "Supposons que la réponse soit « plus » après 50. Le nouvel intervalle est 51–100 : son milieu se situe autour de 75. Tu répètes ensuite la même logique.",
+                "Supposons que la réponse soit « plus » après 50. Le nouvel intervalle est 51-100 : son milieu se situe autour de 75. Tu répètes ensuite la même logique.",
                 "Cette méthode s’appelle la recherche dichotomique. Elle est également très importante en algorithmique."
             ]),
             ("Transformer le jeu en exercice d’algorithme", [
@@ -191,12 +191,12 @@ GUIDES = {
 }
 
 ACHIEVEMENTS = [
-    ("premiere-partie", "🎮", "Première partie", "Terminer au moins une partie", lambda s: s["games_played"] >= 1),
-    ("habitude", "🔥", "Habitué", "Terminer au moins 10 parties", lambda s: s["games_played"] >= 10),
-    ("explorateur", "🧭", "Explorateur", "Jouer aux 5 jeux différents", lambda s: s["distinct_games"] >= 5),
-    ("5000", "⭐", "5 000 points", "Atteindre 5 000 points cumulés", lambda s: s["total_points"] >= 5000),
-    ("10000", "🏆", "10 000 points", "Atteindre 10 000 points cumulés", lambda s: s["total_points"] >= 10000),
-    ("expert", "💎", "Performance expert", "Dépasser 1 000 points sur une partie", lambda s: s["best_score"] >= 1000),
+    ("premiere-partie", "01", "Première partie", "Terminer au moins une partie", lambda s: s["games_played"] >= 1),
+    ("habitude", "02", "Habitué", "Terminer au moins 10 parties", lambda s: s["games_played"] >= 10),
+    ("explorateur", "03", "Explorateur", "Jouer aux 5 jeux différents", lambda s: s["distinct_games"] >= 5),
+    ("5000", "04", "5 000 points", "Atteindre 5 000 points cumulés", lambda s: s["total_points"] >= 5000),
+    ("10000", "05", "10 000 points", "Atteindre 10 000 points cumulés", lambda s: s["total_points"] >= 10000),
+    ("expert", "06", "Performance expert", "Dépasser 1 000 points sur une partie", lambda s: s["best_score"] >= 1000),
 ]
 
 

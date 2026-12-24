@@ -6,31 +6,31 @@ from flask import redirect, render_template, request, session, url_for
 EXTRA_GAMES = {
     "calcul": {
         "name": "Calcul Mental",
-        "emoji": "🧮",
+        "emoji": "06",
         "description": "Résous 10 opérations le plus précisément et rapidement possible. Les bonnes réponses et le temps total déterminent ton score.",
         "tag": "Logique",
     },
     "melange": {
         "name": "Mot Mélangé",
-        "emoji": "🔀",
+        "emoji": "07",
         "description": "Remets les lettres dans le bon ordre pour retrouver le mot caché. Moins tu utilises d'essais, meilleur est ton score.",
         "tag": "Lettres",
     },
     "suite": {
         "name": "Suite Logique",
-        "emoji": "🔢",
+        "emoji": "08",
         "description": "Observe une suite de nombres et trouve le terme suivant. Dix manches pour tester ton raisonnement et ta rapidité.",
         "tag": "Logique",
     },
     "pair": {
         "name": "Pair ou Impair",
-        "emoji": "⚖️",
+        "emoji": "09",
         "description": "Classe rapidement 15 nombres en pair ou impair. La précision et la vitesse déterminent ton score final.",
         "tag": "Rapidité",
     },
     "chrono": {
         "name": "Chrono 10",
-        "emoji": "⏱️",
+        "emoji": "10",
         "description": "Sans chronomètre visible, arrête le temps le plus près possible de 10 secondes. Chaque centième compte.",
         "tag": "Rapidité",
     },

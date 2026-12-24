@@ -47,31 +47,31 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 GAMES = {
     "pendu": {
         "name": "Pendu",
-        "emoji": "🪢",
+        "emoji": "01",
         "description": "Retrouve un mot lettre par lettre avant d'épuiser tes 10 vies. Observe les lettres déjà proposées et essaie de terminer avec le plus de vies possible.",
         "tag": "Lettres",
     },
     "pom": {
         "name": "Plus ou Moins",
-        "emoji": "🔢",
+        "emoji": "02",
         "description": "Devine un nombre secret entre 0 et 100 grâce aux indices « plus » ou « moins ». Moins tu utilises d'essais, meilleur est ton score.",
         "tag": "Logique",
     },
     "vof": {
         "name": "Vrai ou Faux",
-        "emoji": "🧠",
+        "emoji": "03",
         "description": "Réponds à 10 affirmations de culture générale et découvre immédiatement si tu avais raison. Chaque bonne réponse rapporte des points.",
         "tag": "Culture",
     },
     "quiz": {
         "name": "Quiz Express",
-        "emoji": "⚡",
+        "emoji": "04",
         "description": "Teste ta culture avec 10 questions à choix multiples tirées aléatoirement. Essaie d'enchaîner les bonnes réponses et vise le sans-faute.",
         "tag": "Quiz",
     },
     "memory": {
         "name": "Memory",
-        "emoji": "🃏",
+        "emoji": "05",
         "description": "Retourne les cartes, mémorise leur position et retrouve les 8 paires. Ton nombre de coups et ton temps influencent ton score final.",
         "tag": "Mémoire",
     },
@@ -174,7 +174,7 @@ def new_game(game):
         }
 
     if game == "memory":
-        icons = ["🚀", "🎮", "⚽", "💻", "🔥", "🎵", "🧠", "🍕"]
+        icons = ["A", "B", "C", "D", "E", "F", "G", "H"]
         return {
             "game": game,
             "memory_board": sample(icons + icons, k=16),
@@ -225,6 +225,9 @@ def set_pseudo():
     pseudo = clean_pseudo(request.form.get("pseudo"))
     if pseudo:
         session["pseudo"] = pseudo
+        selected = request.form.get("jeu")
+        if selected in GAMES:
+            return redirect(url_for("start_game", game=selected))
         return redirect(request.referrer or url_for("home"))
     return redirect(url_for("home", pseudo_error=1))
 
@@ -427,7 +430,10 @@ def memory_flip():
     if state.get("memory_started_at") is None:
         state["memory_started_at"] = now
 
+    # Les parties commencées avant la mise à jour gardent leurs paires.
     icon = board[index]
+    if icon not in "ABCDEFGH":
+        icon = "ABCDEFGH"[list(dict.fromkeys(board)).index(icon)]
     elapsed = max(0, int(now - float(state["memory_started_at"])))
 
     if first_index is None:

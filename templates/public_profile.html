@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block robots %}noindex,follow{% endblock %}
-{% block title %}Profil de {{ viewed_pseudo }} — PlayBed{% endblock %}
+{% block title %}Profil de {{ viewed_pseudo }} - PlayBed{% endblock %}
 {% block description %}Profil public PlayBed de {{ viewed_pseudo }} : niveau, points, classement et meilleurs scores.{% endblock %}
 {% block content %}
 <main class="content-shell">
     <header class="content-hero">
         <span class="eyebrow">PROFIL PUBLIC</span>
-        <h1>👤 {{ viewed_pseudo }}</h1>
+        <h1>{{ viewed_pseudo }}</h1>
         <p>Un aperçu public des performances enregistrées sous ce pseudo sur PlayBed.</p>
         <div class="share-inline">
-            <span class="season-pill">⭐ Niveau {{ progression.level }}</span>
-            <span class="season-pill">🏆 Rang {% if rank %}#{{ rank }}{% else %}—{% endif %}</span>
-            {% if pseudo != viewed_pseudo %}<button class="secondary-button" type="button" data-follow-player="{{ viewed_pseudo }}" aria-pressed="false">☆ Suivre ce joueur</button>{% endif %}
+            <span class="season-pill">Niveau {{ progression.level }}</span>
+            <span class="season-pill">Rang {% if rank %}#{{ rank }}{% else %}-{% endif %}</span>
+            {% if pseudo != viewed_pseudo %}<button class="secondary-button" type="button" data-follow-player="{{ viewed_pseudo }}" aria-pressed="false">Suivre ce joueur</button>{% endif %}
             <button class="secondary-button" type="button" data-share-url="{{ request.url }}" data-share-title="Profil de {{ viewed_pseudo }} sur PlayBed">Partager le profil</button>
         </div>
     </header>

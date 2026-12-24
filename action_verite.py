@@ -8,7 +8,7 @@ from flask import abort, jsonify, redirect, render_template, request, session, u
 ACTION_GAME = {
     "action-verite": {
         "name": "Action ou Vérité",
-        "emoji": "🎭",
+        "emoji": "11",
         "description": "Joue à 2 à 5 personnes sur un seul téléphone ou dans une classe privée à distance avec un code à 4 chiffres. Le contenu s’adapte automatiquement à l’âge du groupe.",
         "tag": "Groupe",
     }

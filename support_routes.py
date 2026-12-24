@@ -84,7 +84,7 @@ def register_support_routes(app, db_connection, current_pseudo):
         target_type = "game" if game else "content"
         target_value = labels[category]
         if game:
-            target_value = f"{target_value} — {game}"
+            target_value = f"{target_value} - {game}"
 
         with db_connection() as conn:
             conn.execute(
@@ -206,7 +206,7 @@ def register_support_routes(app, db_connection, current_pseudo):
         }[status]
         write_admin_log(
             "report_status",
-            f"Signalement {report_id} {action_label}" + (f" — {admin_message[:300]}" if admin_message else ""),
+            f"Signalement {report_id} {action_label}" + (f" - {admin_message[:300]}" if admin_message else ""),
         )
         return redirect(url_for("admin_reports"))
 

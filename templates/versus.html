@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% block robots %}noindex,follow{% endblock %}
-{% block title %}Défis 1 contre 1 — PlayBed{% endblock %}
+{% block title %}Défis 1 contre 1 - PlayBed{% endblock %}
 {% block description %}Affronte un autre joueur sur les jeux à score de PlayBed avec une mise de points virtuels.{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/versus.css') }}">{% endblock %}
 {% block content %}
 <main class="content-shell versus-shell">
     <header class="content-hero versus-hero">
-        <span class="eyebrow">⚔️ DÉFIS 1 CONTRE 1</span>
+        <span class="eyebrow">DÉFIS 1 CONTRE 1</span>
         <h1>Choisis un jeu. Mise des points. Affronte quelqu’un.</h1>
         <p>Chaque joueur joue une seule manche. Le meilleur score gagne la mise de l’autre. En cas d’égalité, chacun récupère sa mise.</p>
         <div class="versus-balance"><span>Ton solde de défi</span><strong>{{ wallet.balance }} pts</strong><small>Points virtuels uniquement · aucun argent réel</small></div>
@@ -51,7 +51,7 @@
         <div class="versus-list">
             {% for item in recent %}
             <a class="versus-row" href="{{ url_for('versus_match', match_id=item.id) }}">
-                <span class="versus-game">{{ games[item.game].emoji if item.game in games else '🎮' }}</span>
+                <span class="versus-game">{{ games[item.game].emoji if item.game in games else 'PB' }}</span>
                 <span><strong>{{ games[item.game].name if item.game in games else item.game }}</strong><small>{{ item.creator_name }}{% if item.opponent_name %} vs {{ item.opponent_name }}{% else %} · en attente d’un adversaire{% endif %}</small></span>
                 <span class="versus-stake">{{ item.stake }} pts</span>
                 <span class="versus-status status-{{ item.status }}">{% if item.status == 'waiting' %}En attente{% elif item.status == 'playing' %}En cours{% elif item.status == 'finished' %}Terminé{% else %}Annulé{% endif %}</span>

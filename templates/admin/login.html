@@ -3,7 +3,7 @@
 {% block guest_content %}
 <div class="login-wrap">
   <section class="login-card">
-    <div style="font-size:32px">🎮</div>
+    <div style="font-size:32px">PB</div>
     <h1>PlayBed Admin</h1>
     <p class="muted">Accès réservé à l’administration de la plateforme.</p>
     {% if error %}<div class="error">{{ error }}</div>{% endif %}
@@ -17,7 +17,7 @@
         <label for="password">Mot de passe</label>
         <div style="display:flex;gap:8px;align-items:center">
           <input id="password" name="password" type="password" autocomplete="current-password" required style="flex:1">
-          <button class="btn small" type="button" data-toggle-password="password">👁 Voir</button>
+          <button class="btn small" type="button" data-toggle-password="password">Voir</button>
         </div>
       </div>
       <button class="btn primary" style="width:100%" type="submit">Se connecter</button>
@@ -33,7 +33,7 @@ document.addEventListener('click', function (event) {
   if (!input) return;
   const show = input.type === 'password';
   input.type = show ? 'text' : 'password';
-  button.textContent = show ? '🙈 Masquer' : '👁 Voir';
+  button.textContent = show ? 'Masquer' : 'Voir';
 });
 </script>
 {% endblock %}

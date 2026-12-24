@@ -168,6 +168,16 @@ class PlayBedTest(unittest.TestCase):
             with db_connection() as conn:
                 conn.execute("DELETE FROM admin_settings WHERE key = ?", ("maintenance_mode",))
 
+    def test_home_selection(self):
+        response = self.client.post("/pseudo", data={"pseudo": "Lina", "jeu": "memory"},
+                                    follow_redirects=True)
+        self.assertEqual(response.request.path, "/play/memory")
+        with self.client.session_transaction() as session:
+            board = session["current_game"]["memory_board"]
+            self.assertCountEqual(board, "ABCDEFGH" * 2)
+        flip = self.client.post("/api/memory-flip", json={"index": 0})
+        self.assertEqual(flip.json["icon"], board[0])
+
     def test_pom(self):
         state = core.new_game("pom")
         with app.app.test_request_context(method="POST", data={"guess": state["secret"]}):
