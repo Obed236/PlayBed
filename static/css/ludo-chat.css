@@ -27,3 +27,18 @@
 .ludo-voice-toggle[aria-pressed=true] .ludo-mic-off{display:none}.ludo-voice-toggle:disabled{opacity:.55}
 .ludo-voice-status{padding:0 10px 6px}.ludo-voice-status:empty{display:none}
 @media(max-width:350px){.ludo-chat-bar{gap:1px;padding-right:4px}.ludo-voice-toggle{gap:3px;padding:6px;font-size:.68rem}.ludo-voice-toggle svg{width:15px;height:15px}}
+
+/* A slim game toolbar and a reserved, non-overlapping notification line. */
+.ludo-chat-bar .ludo-chat-toggle{min-width:72px;padding:5px 8px;min-height:36px;font-size:.8rem}
+.ludo-voice-toggle,.ludo-voice-retry{min-height:34px;padding:5px 7px;font-size:.7rem}
+.ludo-chat-toast{display:none}
+#ludo-chat-anchor .ludo-chat-toast{display:flex;align-items:center;gap:6px;min-height:25px;height:25px;margin:0 6px 3px;padding:2px 6px;min-width:0;overflow:hidden;font-size:.76rem;line-height:1.2;color:#fff;pointer-events:none}
+#ludo-chat-anchor .ludo-chat-toast:not(:empty){border-radius:8px;background:#fff2;border:1px solid #ffffff24}
+.ludo-chat-toast strong{color:var(--ludo-accent);max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.ludo-chat-toast span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ludo-voice-status.is-routine{position:absolute;width:1px;height:1px;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ludo-chat-anchor .ludo-chat-panel:not([hidden]){left:auto;width:min(100%,300px);max-height:min(37dvh,230px);padding:7px;gap:5px}
+#ludo-chat-anchor .ludo-chat-log{height:clamp(72px,12vh,94px);padding:6px}
+#ludo-chat-anchor .ludo-voice{gap:4px;padding-top:5px}
+#ludo-chat-anchor .ludo-chat-line{font-size:.77rem}
+@media(max-width:350px){.ludo-chat-bar .ludo-chat-toggle{padding:4px 6px;min-width:65px}.ludo-chat-toast{font-size:.72rem!important}}

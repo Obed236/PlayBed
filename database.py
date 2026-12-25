@@ -1,9 +1,11 @@
 """Accès aux données et migrations transactionnelles de PlayBed."""
-from contextlib import contextmanager, closing
+from contextlib import contextmanager, closing, ExitStack
 from pathlib import Path
 import os
 import sqlite3
 from threading import Lock
+from time import monotonic
+import logging
 
 ROOT = Path(__file__).resolve().parent
 MIGRATIONS = sorted((ROOT / "migrations").glob("[0-9]*.sql"))
@@ -12,20 +14,45 @@ USE_POSTGRES = bool(DATABASE_URL)
 DB_PATH = Path(os.getenv("PLAYBED_SQLITE_PATH", ROOT / "playbed.db"))
 _pool = None
 _lock = Lock()
+_last_pool_reset = float("-inf")
+_logger = logging.getLogger(__name__)
+
+
+def _new_pool():
+    from psycopg.rows import dict_row
+    from psycopg_pool import ConnectionPool
+    return ConnectionPool(
+        DATABASE_URL, min_size=1, max_size=int(os.getenv("PLAYBED_POOL_SIZE", "5")),
+        kwargs={"row_factory": dict_row, "connect_timeout": 5},
+        timeout=6, open=True, check=ConnectionPool.check_connection,
+    )
 
 
 def pool():
     global _pool
     with _lock:
         if _pool is None:
-            from psycopg.rows import dict_row
-            from psycopg_pool import ConnectionPool
-            _pool = ConnectionPool(
-                DATABASE_URL, min_size=1, max_size=int(os.getenv("PLAYBED_POOL_SIZE", "5")),
-                kwargs={"row_factory": dict_row, "connect_timeout": 5},
-                timeout=6, open=True, check=ConnectionPool.check_connection,
-            )
-    return _pool
+            _pool = _new_pool()
+        return _pool
+
+
+def _recover_pool(failed):
+    """Replace a stuck pool once, without interrupting checked-out transactions."""
+    global _pool, _last_pool_reset
+    with _lock:
+        if _pool is not failed:
+            return _pool
+        now = monotonic()
+        if now - _last_pool_reset < 30:
+            return None
+        _pool = _new_pool()
+        _last_pool_reset = now
+        replacement = _pool
+    # psycopg closes checked-out connections only when returned. Do not wait
+    # for old workers that might be blocked on a dead network connection.
+    failed.close(timeout=0)
+    _logger.warning("Pool PostgreSQL renouvelé après un échec de connexion")
+    return replacement
 
 
 class DatabaseAdapter:
@@ -45,7 +72,17 @@ class DatabaseAdapter:
 @contextmanager
 def db_connection():
     if USE_POSTGRES:
-        with pool().connection() as connection:
+        from psycopg_pool import PoolClosed, PoolTimeout
+        current = pool()
+        with ExitStack() as stack:
+            try:
+                connection = stack.enter_context(current.connection())
+            except (PoolTimeout, PoolClosed):
+                replacement = _recover_pool(current)
+                if replacement is None:
+                    raise
+                connection = stack.enter_context(replacement.connection())
+            # Never retry any query or transaction, only acquiring the connection.
             yield DatabaseAdapter(connection)
     else:
         with closing(sqlite3.connect(DB_PATH, timeout=10)) as connection, connection:

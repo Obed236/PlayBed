@@ -168,6 +168,7 @@ def check_ludo(browser, base):
     host = screen(1440)
     host.goto(base + "/ludo")
     assert host.locator("main h1").inner_text() == "Ludo."
+    expect(host.locator(".pb-primary-nav,.pb-mobile-nav,.pb-mobile-drawer,.pb-site-footer")).to_have_count(0)
     form = host.locator("form").filter(has=host.locator('input[value="online"]'))
     form.locator('[name="name"]').fill("Camille")
     form.locator('[name="capacity"]').select_option("4")
@@ -188,6 +189,9 @@ def check_ludo(browser, base):
     for page in (host, guest):
         expect(page.locator("#ludo-code-block")).to_be_hidden()
         page.locator("#ludo-pieces button").first.wait_for()
+        expect(page.locator(".pb-primary-nav,.pb-mobile-nav,.pb-mobile-drawer,.pb-site-footer")).to_have_count(0)
+        expect(page.get_by_role("link",name="Quitter la partie")).to_be_visible()
+        assert page.locator(".ludo-exit").bounding_box()["y"] < page.locator("#ludo-board").bounding_box()["y"]
         expect(page.locator("#ludo-chat-anchor #ludo-chat")).to_be_visible()
         assert page.locator("#ludo-pieces button").count() == 8
         expect(page.locator('[data-seat="0"].ludo-seat-label')).to_have_text("Camille")
@@ -201,10 +205,12 @@ def check_ludo(browser, base):
             control=page.locator("#ludo-controls").bounding_box()
             board=page.locator("#ludo-board").bounding_box()
             assert board["width"] >= page.viewport_size["width"] * .85,board
-            nav=page.locator(".pb-mobile-nav").bounding_box()
-            assert control["y"]+control["height"] <= board["y"], (control,board)
-            assert nav and nav["y"]+nav["height"]<=page.viewport_size["height"]+2,nav
-            assert control["y"]+control["height"] < nav["y"],(control,nav)
+            assert board["y"]+board["height"] <= control["y"], (control,board)
+            assert control["y"]+control["height"] <= page.viewport_size["height"], (control,board)
+            die=page.locator("#ludo-dice").bounding_box()
+            turn=page.locator("#ludo-turn").bounding_box()
+            assert abs((die["x"]+die["width"]/2)-(board["x"]+board["width"]/2))<2, (die,board)
+            assert turn["x"]+turn["width"]<=die["x"]
             assert page.locator("#ludo-controls").evaluate("(e)=>!!e.closest('.ludo-playfield')")
             page.locator("#ludo-fullscreen").click()
             expect(page.locator(".ludo-shell")).to_have_class(re.compile("ludo-focus-mode"))
@@ -225,12 +231,12 @@ def check_ludo(browser, base):
         assert guest.url==room_url
     dialogs=[]
     guest.once("dialog",lambda dialog:(dialogs.append(dialog.message),dialog.dismiss()))
-    guest.locator('.pb-mobile-link[data-swipe-tab="home"]').click()
+    guest.get_by_role("link",name="Quitter la partie").click()
     assert dialogs and guest.url==room_url
     guest.once("dialog",lambda dialog:dialog.accept())
-    guest.locator('.pb-mobile-link[data-swipe-tab="home"]').click()
-    guest.wait_for_url(base+"/")
-    guest.get_by_role("link",name=re.compile("Reprendre le Ludo")).click()
+    guest.get_by_role("link",name="Quitter la partie").click()
+    guest.wait_for_url(base+"/ludo")
+    guest.get_by_role("link",name="Reprendre ma partie en cours").click()
     guest.wait_for_url(room_url)
     guest.locator("#ludo-pieces button").first.wait_for()
     guest.context.set_offline(True)
@@ -298,7 +304,10 @@ def check_ludo_animation(browser, base):
         });
         observer.observe(document.querySelector("#ludo-pieces"),{subtree:true,attributes:true,attributeFilter:["data-progress"]});
     }""")
-    page.locator("#ludo-moves button").first.click()
+    expect(page.locator("#ludo-moves")).to_have_count(0)
+    expect(moving).to_be_enabled()
+    assert "pion 1" in moving.get_attribute("aria-label")
+    moving.click()
     expect(moving).to_have_attribute("data-progress","7")
     expect(victim).to_have_attribute("data-progress","-1")
     expect(passed).to_have_attribute("data-progress","31")
@@ -335,7 +344,10 @@ def check_ludo_animation(browser, base):
         conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
     page.reload()
     stars=page.locator("[data-protected-star]").evaluate_all("(nodes)=>nodes.map(n=>n.getAttribute('points'))")
-    page.locator("#ludo-moves button").first.click()
+    final_pawn=page.locator('[data-piece="0:3"]')
+    expect(final_pawn).to_be_enabled()
+    final_pawn.focus()
+    final_pawn.press("Enter")
     expect(page.locator("#ludo-ranking li")).to_have_count(2)
     expect(page.locator("#ludo-ranking li").first).to_contain_text("1re place")
     expect(page.locator("#ludo-ranking li").last).to_contain_text("2e place")

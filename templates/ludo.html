@@ -12,27 +12,29 @@
 {% endblock %}
 {% block content %}
 <main class="ludo-shell" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}">
-    <a class="ludo-back" href="{{ url_for('games_catalog') }}">Retour aux jeux</a>
+    <a class="ludo-back ludo-exit" href="{{ url_for('ludo.home') if room else url_for('games_catalog') }}">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        {{ 'Quitter la partie' if room else 'Retour aux jeux' }}
+    </a>
     {% if error %}<p role="alert" class="ludo-error">{{ error }}</p>{% endif %}
     {% if room %}
     <header class="ludo-heading">
         <div><p class="ludo-kicker">PLAYBED / CLASSIQUE 01</p><h1>Ludo<span>.</span></h1><p id="ludo-mode"></p></div>
-        <div class="ludo-heading-actions"><button class="ludo-secondary" id="ludo-fullscreen" type="button" aria-pressed="false" hidden>Plein écran</button><a class="ludo-secondary ludo-new-game" href="{{ url_for('ludo.home') }}">Nouvelle partie</a></div>
+        <div class="ludo-heading-actions"><button class="ludo-secondary" id="ludo-fullscreen" type="button" aria-pressed="false" hidden>Plein écran</button></div>
     </header>
     <div class="ludo-table" data-phase="{{ 'starting' if room.starting else 'playing' if room.started else 'lobby' }}">
         <section class="ludo-playfield" aria-label="Plateau de Ludo">
-            <div id="ludo-controls" hidden>
-                <p class="ludo-kicker" id="ludo-turn"></p>
-                <div class="ludo-dice-row"><div id="ludo-dice" class="ludo-dice" aria-label="Dé" data-face="0"></div><div><h2 id="ludo-instruction">Lance le dé</h2><p id="ludo-message" aria-live="polite"></p></div></div>
-                <button class="ludo-primary" type="button" id="ludo-roll">Lancer le dé</button>
-                <div id="ludo-moves" class="ludo-moves" aria-label="Pions jouables"></div>
-            </div>
-            {% if room.mode == 'online' %}<div id="ludo-chat-anchor"></div>{% endif %}
             <div class="ludo-board" id="ludo-board">
                 <svg id="ludo-grid" viewBox="0 0 15 15" role="img" aria-label="Plateau à quatre couleurs"></svg>
                 <div id="ludo-seat-labels" class="ludo-seat-labels" aria-label="Places des joueurs"></div>
                 <div id="ludo-pieces" class="ludo-pieces"></div>
             </div>
+            <div id="ludo-controls" hidden>
+                <div class="ludo-turn-card"><span>Tour de</span><p class="ludo-kicker" id="ludo-turn"></p></div>
+                <button class="ludo-primary ludo-roll-die" type="button" id="ludo-roll" aria-label="Lancer le dé"><span id="ludo-dice" class="ludo-dice" role="img" aria-label="Dé" data-face="0"></span><span class="ludo-roll-label">Lancer</span></button>
+                <div class="ludo-dice-row"><div><h2 id="ludo-instruction">Lance le dé</h2><p id="ludo-message" aria-live="polite"></p></div></div>
+            </div>
+            {% if room.mode == 'online' %}<div id="ludo-chat-anchor"></div>{% endif %}
         </section>
         <aside class="ludo-panel">
             {% if room.mode == 'online' %}

@@ -31,7 +31,19 @@ def check_chat(browser, base, connected_audio=True):
             };
             const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
             navigator.mediaDevices.getUserMedia = async options => {
+              // Test a mobile permission sheet that briefly hides the page
+              // while capture is pending. No microphone may open prematurely.
+              const permissionSheet = window.simulatePermissionSheet;
+              if(permissionSheet){
+                Object.defineProperty(document,"hidden",{configurable:true,get:()=>true});
+                document.dispatchEvent(new Event("visibilitychange"));
+                await new Promise(resolve=>setTimeout(resolve,150));
+              }
               const stream = await original(options);
+              if(permissionSheet){
+                delete document.hidden;
+                document.dispatchEvent(new Event("visibilitychange"));
+              }
               window.testMicrophones.push(stream);
               return stream;
             };
@@ -73,6 +85,10 @@ def check_chat(browser, base, connected_audio=True):
         # Both listeners enter via an actual gesture on the playing board,
         # without obtaining a microphone. Only an explicit mic button captures.
         host.locator("#ludo-start").click()
+        host.locator("#ludo-pieces button").first.wait_for()
+        host.reload()
+        expect(host.locator("#ludo-chat-anchor #ludo-chat")).to_be_visible()
+        expect(host.locator("#ludo-chat-toast")).to_be_empty()
         for page in (host, guest):
             page.locator("#ludo-pieces button").first.wait_for()
             expect(page.locator("#ludo-chat-anchor #ludo-chat")).to_be_visible()
@@ -87,6 +103,27 @@ def check_chat(browser, base, connected_audio=True):
             expect(page.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
             expect(page.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
             assert page.evaluate("window.testMicrophones.length === 0")
+        # Incoming messages appear on the game screen, without opening history
+        # or moving the grid. The sender receives the same safe notification.
+        board_y=host.locator("#ludo-board").evaluate("el=>el.getBoundingClientRect().top+scrollY")
+        expect(host.locator("#ludo-chat-panel")).to_be_hidden()
+        guest.locator("#ludo-chat-toggle").click()
+        guest.locator("#ludo-chat-message").fill("<i>Bien joué Camille !</i>")
+        guest.get_by_role("button",name="Envoyer",exact=True).click()
+        expect(guest.locator("#ludo-chat-message")).to_have_value("")
+        guest.locator("#ludo-chat-message").fill("Deuxième message")
+        guest.get_by_role("button",name="Envoyer",exact=True).click()
+        guest.locator("#ludo-chat-toggle").click()
+        for page in (host, guest):
+            expect(page.locator("#ludo-chat-toast")).to_contain_text("Jules")
+            expect(page.locator("#ludo-chat-toast")).to_contain_text("<i>Bien joué Camille !</i>")
+            assert page.locator("#ludo-chat-toast i").count()==0
+            expect(page.locator("#ludo-chat-panel")).to_be_hidden()
+        assert abs(host.locator("#ludo-board").evaluate("el=>el.getBoundingClientRect().top+scrollY")-board_y)<2
+        for page in (host, guest):
+            expect(page.locator("#ludo-chat-toast")).to_contain_text("Deuxième message",timeout=7000)
+        for page in (host, guest):
+            expect(page.locator("#ludo-chat-toast")).to_be_empty(timeout=8500)
         for page in (host, guest):
             deadline=time.monotonic()+15
             while not page.evaluate("""() => window.testPeers.length===1 &&
@@ -98,6 +135,7 @@ def check_chat(browser, base, connected_audio=True):
             if connected_audio:
                 expect(page.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
                 expect(page.locator("#ludo-voice-audio audio")).to_have_count(1)
+        host.evaluate("window.simulatePermissionSheet=true")
         for speaker,listener in ((host,guest),(guest,host)):
             speaker.locator("#ludo-voice-toggle").click()
             expect(speaker.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","true")
@@ -121,6 +159,23 @@ def check_chat(browser, base, connected_audio=True):
             expect(speaker.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
             if connected_audio:expect(speaker.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1")
             speaker.locator("#ludo-chat-toggle").click()
+        # Simulate the failure notification from a browser ICE transport. A
+        # physical game gesture rebuilds both peers but not the microphone.
+        host.evaluate("""() => {
+            const peer=window.testPeers.at(-1);
+            Object.defineProperty(peer,"connectionState",{configurable:true,get:()=>"failed"});
+            peer.dispatchEvent(new Event("connectionstatechange"));
+        }""")
+        host.locator("#ludo-grid").click(position={"x":30,"y":30},force=True)
+        deadline=time.monotonic()+15
+        while not host.evaluate("window.testPeers.length >= 2"):
+            assert time.monotonic()<deadline,"Le geste ne relance pas le vocal interrompu."
+            host.wait_for_timeout(100)
+        expect(host.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
+        assert host.evaluate("window.testMicrophones.length===1 && window.testMicrophones[0].getAudioTracks()[0].readyState==='ended'")
+        if connected_audio:
+            expect(host.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
+            expect(guest.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
         host.goto(base+"/ludo")
         expect(guest.locator("#ludo-voice-count")).to_have_text("1 connecté", timeout=30000)
         assert not errors, errors

@@ -105,7 +105,12 @@
     const n=state.players.length;
     const modeNames={solo:"Contre les robots",local:"En local",online:"Salon privé en ligne"};
     tickText(by("mode"),modeNames[state.mode]);
-    root.querySelector(".ludo-table").dataset.phase=state.starting?"starting":state.started?"playing":"lobby";
+    const table=root.querySelector(".ludo-table"),previousPhase=table.dataset.phase;
+    table.dataset.phase=state.starting?"starting":state.started?"playing":"lobby";
+    if(table.dataset.phase==="playing"&&previousPhase!=="playing")requestAnimationFrame(()=>{
+      if(root.classList.contains("ludo-focus-mode"))root.scrollTop=0;
+      else window.scrollTo({top:0,behavior:"instant"});
+    });
     // Move the existing chat node, preserving its listeners, call and unread state.
     const chatNode=by("chat"), chatTarget=by(state.started&&!state.starting?"chat-anchor":"chat-lobby");
     if(chatNode&&chatTarget&&chatNode.parentElement!==chatTarget){
@@ -172,10 +177,6 @@
     tickText(by("message"),state.message);
     by("roll").disabled=busy||!state.can_play||!!state.die;
     showFace(state.last_die);
-    by("moves").replaceChildren(...state.legal.map(index=>{
-      const b=document.createElement("button");b.type="button";b.textContent="Pion "+(index+1);b.disabled=busy;
-      b.addEventListener("click",()=>act("move",index));return b;
-    }));
     const placements=[];
     state.pieces.forEach((row,seat)=>row.forEach((p,index)=>{
       const slot=slotOf(seat,n),c=colorOf(seat,n),point=pointFor(p,index,slot);
