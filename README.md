@@ -1,4 +1,4 @@
-# PlayBed 4.1.3
+# PlayBed 4.1.4
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 

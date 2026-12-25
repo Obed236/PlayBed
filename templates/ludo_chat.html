@@ -1,7 +1,7 @@
 <section class="ludo-chat" id="ludo-chat" aria-label="Discussion du salon">
     <div class="ludo-chat-bar">
     <button class="ludo-chat-toggle" id="ludo-chat-toggle" type="button" aria-expanded="false" aria-controls="ludo-chat-panel">
-        <span class="ludo-chat-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H9l-5 4V5Z" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke-linecap="round"/></svg> Chat du salon</span>
+        <span class="ludo-chat-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H9l-5 4V5Z" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke-linecap="round"/></svg> Chat</span>
         <span class="ludo-chat-meta"><span id="ludo-chat-badge" class="ludo-chat-badge" hidden></span><span id="ludo-chat-chevron" aria-hidden="true">+</span></span>
     </button>
     <button class="ludo-voice-toggle" id="ludo-voice-toggle" type="button" aria-pressed="false" aria-label="Activer mon micro">
@@ -10,6 +10,7 @@
     </button>
     <button class="ludo-voice-retry" type="button" id="ludo-voice-listen" hidden>Réessayer le son</button>
     </div>
+    <div id="ludo-chat-toast" class="ludo-chat-toast" role="status" aria-live="polite"></div>
     <p id="ludo-voice-status" class="ludo-chat-status ludo-voice-status" role="status"></p>
     <div id="ludo-chat-panel" class="ludo-chat-panel" hidden>
         <div class="ludo-chat-log" id="ludo-chat-log" role="log" aria-label="Messages du salon" aria-live="polite">
@@ -24,8 +25,8 @@
             <div class="ludo-voice-top">
                 <strong>Vocal</strong><span id="ludo-voice-count">0 connecté</span>
             </div>
-            <p class="ludo-voice-privacy">L'écoute démarre après un geste dans la partie. Le micro reste coupé par défaut. Le bouton micro active uniquement ta voix, après autorisation. PlayBed n'enregistre pas l'audio. La connexion directe peut révéler ton adresse IP aux joueurs. Le vocal s'arrête quand tu quittes la page.</p>
-            <details class="ludo-chat-privacy"><summary>Confidentialité</summary><p>Les 40 derniers messages sont disponibles jusqu'à 30 min. STUN ou TURN aide à connecter les joueurs. <a href="{{ url_for('privacy_page') }}" target="_blank" rel="noopener">En savoir plus</a>.</p></details>
+            <p class="ludo-voice-privacy">Micro coupé par défaut. Aucun enregistrement audio.</p>
+            <details class="ludo-chat-privacy"><summary>Confidentialité</summary><p>L'écoute démarre après un geste dans la partie. Le bouton micro active uniquement ta voix, après autorisation. La connexion directe peut révéler ton adresse IP aux joueurs. Le vocal s'arrête quand tu quittes la page. Les 40 derniers messages sont disponibles jusqu'à 30 min. <a href="{{ url_for('privacy_page') }}" target="_blank" rel="noopener">En savoir plus</a>.</p></details>
             <ul id="ludo-voice-players" class="ludo-voice-players" aria-label="Joueurs connectés au vocal"></ul>
             <div id="ludo-voice-audio" hidden></div>
         </div>
