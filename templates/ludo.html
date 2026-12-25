@@ -5,6 +5,10 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ludo.css') }}">
 <script defer src="{{ url_for('static', filename='js/ludo.js') }}"></script>
+{% if room and room.mode == 'online' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ludo-chat.css') }}">
+<script defer src="{{ url_for('static', filename='js/ludo-chat.js') }}"></script>
+{% endif %}
 {% endblock %}
 {% block content %}
 <main class="ludo-shell" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}">
@@ -21,7 +25,6 @@
                 <svg id="ludo-grid" viewBox="0 0 15 15" role="img" aria-label="Plateau à quatre couleurs"></svg>
                 <div id="ludo-pieces" class="ludo-pieces"></div>
             </div>
-            <div class="ludo-caption"><span>Les losanges indiquent les cases protégées.</span><span>Arrivée exacte</span></div>
         </section>
         <aside class="ludo-panel">
             {% if room.mode == 'online' %}
@@ -34,7 +37,8 @@
                 <button class="ludo-primary" type="button" id="ludo-roll">Lancer le dé</button>
                 <div id="ludo-moves" class="ludo-moves" aria-label="Pions jouables"></div>
             </div>
-            <div id="ludo-victory" class="ludo-victory" hidden><p class="ludo-kicker">FIN DE PARTIE</p><h2 id="ludo-winner"></h2><button class="ludo-primary" id="ludo-rematch" type="button" hidden>Revanche</button></div>
+            <div id="ludo-victory" class="ludo-victory" hidden><p class="ludo-kicker">FIN DE PARTIE</p><h2 id="ludo-winner"></h2><ol id="ludo-ranking" class="ludo-ranking" aria-label="Classement final"></ol><button class="ludo-primary" id="ludo-rematch" type="button" hidden>Revanche</button></div>
+            {% if room.mode == 'online' %}{% include "ludo_chat.html" %}{% endif %}
             <h2 class="ludo-player-title">Joueurs</h2><ol id="ludo-players" class="ludo-players"></ol>
             <p id="ludo-status" role="status" class="ludo-status"></p>
         </aside>
@@ -69,6 +73,6 @@
         <button class="ludo-primary">Rejoindre</button>
     </form>
     {% endif %}
-    <details class="ludo-rules"><summary>Règles du jeu</summary><ul><li>Obtiens un six pour sortir un pion et rejouer.</li><li>Avance un pion du nombre exact de cases indiqué par le dé.</li><li>Capture un adversaire sur une case non protégée pour le renvoyer en base et rejouer.</li><li>Pour gagner, amène tes quatre pions exactement à l’arrivée.</li></ul></details>
+    <details class="ludo-rules"><summary>Règles du jeu</summary><ul><li>Obtiens un six pour sortir un pion et rejouer.</li><li>Avance un pion du nombre exact de cases indiqué par le dé. Avec un seul pion en jeu et un résultat de 1 à 5, il avance automatiquement si le coup est légal. Sur un six ou avec plusieurs pions, choisis.</li><li>Capture un adversaire sur une case non protégée pour le renvoyer en base et rejouer. Deux pions de même couleur forment un barrage infranchissable pour les adversaires. Le propriétaire peut déplacer l’un de ses pions.</li><li>Pour gagner, amène tes quatre pions exactement à l’arrivée. Le classement se complète au fil des arrivées ; les joueurs classés peuvent regarder la fin du jeu.</li></ul></details>
 </main>
 {% endblock %}

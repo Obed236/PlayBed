@@ -1,0 +1,33 @@
+<section class="ludo-chat" id="ludo-chat" aria-label="Discussion du salon">
+    <button class="ludo-chat-toggle" id="ludo-chat-toggle" type="button" aria-expanded="false" aria-controls="ludo-chat-panel">
+        <span class="ludo-chat-title"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v12H9l-5 4V5Z" stroke-linejoin="round"/><path d="M8 9h8M8 13h5" stroke-linecap="round"/></svg> Chat du salon</span>
+        <span class="ludo-chat-meta"><span id="ludo-chat-voice-mini" class="ludo-chat-voice-mini" hidden></span><span id="ludo-chat-badge" class="ludo-chat-badge" hidden></span><span id="ludo-chat-chevron" aria-hidden="true">+</span></span>
+    </button>
+    <div id="ludo-chat-panel" class="ludo-chat-panel" hidden>
+        <div class="ludo-chat-log" id="ludo-chat-log" role="log" aria-label="Messages du salon" aria-live="polite">
+            <p class="ludo-chat-empty">Aucun message pour le moment.</p>
+        </div>
+        <form class="ludo-chat-form" id="ludo-chat-form">
+            <label class="sr-only" for="ludo-chat-message">Ton message</label>
+            <input id="ludo-chat-message" maxlength="280" placeholder="Écrire un message" autocomplete="off" required>
+            <button type="submit">Envoyer</button>
+        </form>
+        <div class="ludo-voice">
+            <div class="ludo-voice-top">
+                <strong>Vocal</strong><span id="ludo-voice-count">0 connecté</span>
+            </div>
+            <div class="ludo-voice-actions">
+                <button type="button" id="ludo-voice-join">Rejoindre le vocal</button>
+                <button type="button" id="ludo-voice-mute" aria-pressed="false" hidden>Activer le micro</button>
+                <button type="button" id="ludo-voice-leave" hidden>Quitter</button>
+                <button type="button" id="ludo-voice-listen" aria-pressed="false" hidden>Couper l'écoute</button>
+            </div>
+            <p class="ludo-voice-privacy">Micro coupé par défaut. PlayBed n'enregistre pas l'audio. La connexion directe peut révéler ton adresse IP aux joueurs. Le vocal s'arrête quand tu quittes la page.</p>
+            <details class="ludo-chat-privacy"><summary>Confidentialité</summary><p>Les 40 derniers messages sont disponibles jusqu'à 30 min. STUN ou TURN aide à connecter les joueurs. <a href="{{ url_for('privacy_page') }}" target="_blank" rel="noopener">En savoir plus</a>.</p></details>
+            <ul id="ludo-voice-players" class="ludo-voice-players" aria-label="Joueurs connectés au vocal"></ul>
+            <div id="ludo-voice-audio" hidden></div>
+        </div>
+        <p id="ludo-chat-status" class="ludo-chat-status" role="status"></p>
+        <p id="ludo-voice-status" class="ludo-chat-status" role="status"></p>
+    </div>
+</section>

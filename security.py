@@ -169,8 +169,14 @@ def register_security(app, db_connection):
                     return reject_rate_limit(retry_after)
 
             if request.method in UNSAFE_METHODS and request.path.startswith("/ludo"):
-                bucket = "ludo-state-" + session.sid if request.endpoint == "ludo.state" and not session.new else "ludo-room"
-                limited, retry_after = hit_rate_limit(bucket, 180 if request.endpoint == "ludo.state" else 30, 60)
+                if request.endpoint == "ludo.chat":
+                    bucket = "ludo-chat-" + session.sid if not session.new else "ludo-chat-new"
+                    limit = 240 if not session.new else 30
+                elif request.endpoint == "ludo.state" and not session.new:
+                    bucket, limit = "ludo-state-" + session.sid, 180
+                else:
+                    bucket, limit = "ludo-room", 30
+                limited, retry_after = hit_rate_limit(bucket, limit, 60)
                 if limited:
                     return reject_rate_limit(retry_after)
 
@@ -185,7 +191,7 @@ def register_security(app, db_connection):
                     return reject_rate_limit(retry_after)
         except Exception:
             app.logger.exception("Rate limiting temporairement indisponible")
-            if request.path.startswith("/compte/") and request.method == "POST":
+            if request.endpoint == "ludo.chat" or (request.path.startswith("/compte/") and request.method == "POST"):
                 abort(503)
             if request.path == "/admin/login" and request.method == "POST":
                 return app.response_class(
@@ -205,7 +211,9 @@ def register_security(app, db_connection):
 
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer" if request.blueprint == "ludo" else "strict-origin-when-cross-origin"
-        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        voice_allowed = request.endpoint == "ludo.room" and getattr(g, "ludo_voice_allowed", False)
+        microphone = "(self)" if voice_allowed else "()"
+        response.headers["Permissions-Policy"] = f"camera=(), microphone={microphone}, geolocation=(), payment=(), usb=()"
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
 
@@ -246,6 +254,7 @@ def register_security(app, db_connection):
                 "style-src-attr 'unsafe-inline'; "
                 "img-src 'self' data: blob: https:; "
                 "font-src 'self' data: https:; "
+                f"media-src 'self'{' blob:' if voice_allowed else ''}; "
                 "connect-src 'self' https://*.google-analytics.com https://*.googlesyndication.com "
                 "https://*.google.com https://*.doubleclick.net https://*.googleadservices.com; "
                 "frame-src 'self' https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net; "

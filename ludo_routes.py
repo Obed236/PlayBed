@@ -1,19 +1,21 @@
 """Private, server-authoritative Ludo rooms."""
 import hmac
+from itertools import permutations
 import json
 import re
 import secrets
 import time
 
-from flask import Blueprint, abort, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session, url_for
 
 from core import clean_pseudo, current_pseudo
 from database import db_connection
-from ludo_engine import Ludo, FINISH
+from ludo_engine import Ludo, FINISH, TRACK_STEPS
 
 ludo = Blueprint("ludo", __name__, url_prefix="/ludo")
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 LIFETIME = 8 * 3600
+PALETTES = tuple(permutations(range(4)))
 
 
 def identity():
@@ -68,19 +70,39 @@ def save(conn, code, room):
 
 def engine(room):
     data = room["game"]
-    game = Ludo(len(room["players"]))
+    game = Ludo(len(room["players"]), rules_version=room.get("rules_version", 1))
     for key in ("pieces", "turn", "die", "winner"):
         setattr(game, key, data[key])
+    game.ranking = data.get("ranking", [game.winner] if game.winner is not None else [])
     return game
 
 
 def save_engine(room, game):
-    room["game"] = dict(pieces=game.pieces, turn=game.turn, die=game.die, winner=game.winner)
+    room["game"] = dict(pieces=game.pieces, turn=game.turn, die=game.die, winner=game.winner, ranking=game.ranking)
 
 
 def start(room):
-    save_engine(room, Ludo(len(room["players"])))
+    room.setdefault("rules_version", 1)
+    room["events"] = []
+    if room["rules_version"] >= 2:
+        previous = room.get("palette")
+        options = [p for p in PALETTES if not previous or all(a != b for a,b in zip(p,previous))]
+        room["palette"] = list(secrets.choice(options))
+    save_engine(room, Ludo(len(room["players"]), rules_version=room["rules_version"]))
     room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])))
+
+
+def perform_move(room, game, index, name):
+    event = game.move(index)
+    room["message"] = f"{name} avance son pion {index + 1}."
+    if event["captured"]:
+        room["message"] = f"{name} capture {len(event['captured'])} pion(s) et rejoue."
+    if event.get("rank"):
+        room["message"] = f"{name} termine à la place {event['rank']}."
+    if game.winner is not None:
+        room["wins"][game.winner] += 1
+        room["message"] = f"{room['players'][game.winner]['name']} remporte la partie !"
+    return event
 
 
 def member(room, key):
@@ -104,7 +126,10 @@ def view(room, key):
                 last_die=room["last_die"], winner=game.winner if game else None,
                 legal=game.legal() if can_play else [], can_play=can_play,
                 can_bot=bool(host and bot_turn), message=room["message"],
-                wins=room.get("wins", []), finish=FINISH)
+                wins=room.get("wins", []), finish=game.finish if game else FINISH,
+                track_steps=game.track_steps if game else TRACK_STEPS,
+                slots=[game.slot(i) for i in range(len(room["players"]))] if game else [],
+                palette=room.get("palette", [0,1,2,3]), ranking=game.ranking if game else [], events=room.get("events", []))
 
 
 def page(error="", status=200, code="", room=None):
@@ -138,7 +163,7 @@ def create():
     name = player_name() or ("Joueur 1" if mode != "online" else None)
     if not name:
         return page("Choisis un pseudo pour le salon.", 400)
-    room = dict(mode=mode, capacity=capacity, players=[player(identity(), name)],
+    room = dict(mode=mode, capacity=capacity, rules_version=2, players=[player(identity(), name)],
                 revision=0, game=None, last_die=0, message="En attente des joueurs.")
     if mode != "online":
         for i in range(1, capacity):
@@ -151,6 +176,9 @@ def create():
         if not guest_name_allowed(conn, name):
             abort(403)
         conn.execute("DELETE FROM ludo_rooms WHERE expires_at<=?", (now,))
+        # Parent rows are deleted first, the same lock order as chat/game
+        # requests. SQLite may not have foreign-key cascades enabled.
+        conn.execute("DELETE FROM ludo_chat WHERE expires_at<=? OR NOT EXISTS (SELECT 1 FROM ludo_rooms WHERE ludo_rooms.code=ludo_chat.code)", (now,))
         for _ in range(5):
             code = "".join(secrets.choice(ALPHABET) for _ in range(8))
             result = conn.execute("INSERT INTO ludo_rooms(code,state,expires_at) VALUES (?,?,?) ON CONFLICT DO NOTHING",
@@ -171,6 +199,7 @@ def room(code):
         if data["mode"] != "online":
             abort(404)
         return page(code=code)
+    g.ludo_voice_allowed = data["mode"] == "online"
     return page(code=code, room=view(data, key))
 
 
@@ -214,6 +243,7 @@ def state(code):
         if data["revision"] != room["revision"]:
             return jsonify(current), 409
         action = data.get("action")
+        events = []
         if action == "start" and current["host"] and not current["started"] and len(room["players"]) >= 2:
             start(room)
         elif action == "rematch" and current["host"] and current["winner"] is not None:
@@ -224,25 +254,38 @@ def state(code):
             if not (current["can_bot"] if automated else current["can_play"]):
                 abort(403)
             try:
-                name = room["players"][game.turn]["name"]
+                seat = game.turn
+                name = room["players"][seat]["name"]
                 if action == "roll" or (automated and not game.die):
                     value = game.roll()
+                    events.append(dict(kind="roll", seat=seat, value=value))
                     room["last_die"] = value
                     room["message"] = f"{name} obtient {value}." + (" Aucun coup possible." if not game.die else "")
+                    active = [i for i,p in enumerate(game.pieces[seat]) if 0 <= p < game.finish]
+                    # Human turns only: a non-six with one active pawn has no choice.
+                    # Server executes the move atomically and emits roll then movement.
+                    if (not automated and game.rules_version >= 2 and value < 6 and
+                            game.turn == seat and game.die and len(active) == 1 and game.legal() == active):
+                        events.append(perform_move(room, game, active[0], name))
                 else:
                     index = game.bot_choice() if automated else data.get("piece")
                     if type(index) is not int:
                         abort(400)
-                    game.move(index)
-                    room["message"] = f"{name} avance son pion {index + 1}."
-                    if game.winner is not None:
-                        room["wins"][game.winner] += 1
-                        room["message"] = f"{name} remporte la partie !"
+                    events.append(perform_move(room, game, index, name))
                 save_engine(room, game)
             except ValueError:
                 return jsonify(current), 409
         else:
             abort(403)
         room["revision"] += 1
+        if events:
+            for event in events:
+                event["revision"] = room["revision"]
+            room["events"] = (room.get("events", []) + events)[-24:]
         save(conn, code, room)
         return jsonify(view(room, key))
+
+
+from ludo_chat import register_chat
+
+register_chat(ludo, load, identity, member)

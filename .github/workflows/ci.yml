@@ -143,3 +143,6 @@ jobs:
       - run: pip install -r requirements.lock playwright
       - run: python -m playwright install --with-deps chromium
       - run: PYTHONPATH=. python tests/browser_smoke.py
+      - name: Installer le relais TURN local pour le test audio WebRTC
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends coturn
+      - run: PLAYBED_TEST_LOCAL_TURN=1 PYTHONPATH=. python tests/ludo_chat_browser.py

@@ -1,4 +1,4 @@
-# PlayBed 4.1
+# PlayBed 4.1.1
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -191,6 +191,50 @@ son état. Les dés, les coups légaux, les captures et la victoire sont déterm
 le serveur. Les salons expirent après huit heures sans modification. Un joueur
 connecté utilise son compte et peut retrouver son salon depuis un autre appareil.
 
-Les cases protégées ne permettent pas les captures. Un six fait sortir un pion et
+Les étoiles et les cases de départ colorées ne permettent pas les captures. Une capture a lieu uniquement sur la case d'arrivée ; passer au-dessus d'un adversaire ne le renvoie pas en base. Les pions et le dé sont animés. Deux pions de même couleur sur une case commune bloquent les adversaires. Le couloir de chaque couleur est réservé à ses pions. Les couleurs changent entre les manches sans déplacer le plateau. Les joueurs arrivés restent spectateurs et le classement final affiche toutes les places. Un six fait sortir un pion et
 donne un tour supplémentaire, comme une capture. Il faut atteindre l'arrivée avec
 un jet exact. La revanche conserve le nombre de manches gagnées dans le salon.
+
+### Chat des salons Ludo
+
+Les salons en ligne proposent un chat textuel et un vocal WebRTC facultatif, repliés
+dans le panneau de jeu. Aucun accès au microphone au chargement ; l'utilisateur
+choisit de rejoindre le vocal, puis active son micro s'il souhaite parler. Quitter
+le vocal, la page ou passer en arrière-plan arrête les pistes audio locales.
+L'audio circule entre les joueurs, chiffré par WebRTC ; PlayBed ne l'enregistre
+pas et ne reçoit que de la signalisation de connexion.
+
+Le serveur conserve les 40 derniers messages (280 caractères maximum), disponibles
+pendant au plus 30 minutes. La signalisation privée est limitée aux destinataires
+actifs, expire après 45 secondes et est éliminée lorsqu'elle est acquittée.
+Les états expirés sont nettoyés lors de l'activité du salon ou de la création d'un
+nouveau salon. Seuls les membres d'un salon Ludo en ligne ont accès au chat.
+
+Le vocal requiert un navigateur compatible WebRTC, HTTPS et une autorisation du
+microphone. La découverte d'adresse utilise par défaut le serveur STUN public
+`stun:stun.l.google.com:19302`. Une connexion directe peut révéler l'adresse IP
+aux autres participants. Sur certains réseaux restrictifs, STUN ne suffit pas ;
+un serveur TURN (non inclus dans PlayBed) peut relayer la connexion.
+
+Variables de déploiement optionnelles, à configurer selon le service réseau choisi :
+
+- `PLAYBED_STUN_URLS` : adresses STUN séparées par des virgules (vide pour désactiver STUN).
+- `PLAYBED_TURN_URLS` : adresses TURN/TURNS séparées par des virgules.
+- `PLAYBED_TURN_SECRET` : secret TURN REST pour coturn (uniquement côté serveur).
+  PlayBed crée des identifiants de relais temporaires d'une heure lors de l'entrée
+  dans le vocal. Ne jamais mettre ce secret dans le dépôt ou le navigateur.
+
+Les vérifications locales du chat et des connexions entre deux navigateurs avec
+microphones factices se lancent avec :
+
+```bash
+PYTHONPATH=. python tests/ludo_chat_browser.py
+```
+
+En CI, coturn fournit un véritable relais TURN de test sur la boucle locale
+(`PLAYBED_TEST_LOCAL_TURN=1`). Aucun serveur externe n'est contacté par ce test.
+Dans un environnement isolé qui ne fournit pas de candidats ICE au navigateur,
+`PLAYBED_CHAT_SIGNALING_ONLY=1` permet de vérifier explicitement les échanges SDP,
+le texte, les contrôles du micro et leur arrêt, sans prétendre avoir testé l'audio.
+Ce test local n'établit pas à lui seul la traversée de NAT ou le fonctionnement
+d'un fournisseur TURN externe, à vérifier séparément après configuration.
