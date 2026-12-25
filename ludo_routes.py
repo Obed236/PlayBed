@@ -15,6 +15,7 @@ from ludo_engine import Ludo, FINISH, TRACK_STEPS
 ludo = Blueprint("ludo", __name__, url_prefix="/ludo")
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 LIFETIME = 8 * 3600
+START_DELAY = 3
 PALETTES = tuple(permutations(range(4)))
 
 
@@ -89,7 +90,8 @@ def start(room):
         options = [p for p in PALETTES if not previous or all(a != b for a,b in zip(p,previous))]
         room["palette"] = list(secrets.choice(options))
     save_engine(room, Ludo(len(room["players"]), rules_version=room["rules_version"]))
-    room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])))
+    room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])),
+                start_at=time.time()+START_DELAY if room["mode"] == "online" else 0)
 
 
 def perform_move(room, game, index, name):
@@ -115,13 +117,16 @@ def view(room, key):
         abort(403)
     game = engine(room) if room["game"] else None
     host = index == 0
-    playable = game and game.winner is None
+    remaining_ms = max(0, int((room.get("start_at", 0) - time.time()) * 1000))
+    starting = bool(game and remaining_ms > 0)
+    playable = game and game.winner is None and not starting
     bot_turn = bool(playable and room["players"][game.turn]["bot"])
     can_play = bool(playable and not bot_turn and
                     (room["mode"] == "local" and host or game.turn == index))
     return dict(mode=room["mode"], capacity=room["capacity"], revision=room["revision"],
                 players=[dict(name=p["name"], bot=p["bot"], avatar=p.get("avatar")) for p in room["players"]],
-                you=index, host=host, started=game is not None, pieces=game.pieces if game else [],
+                you=index, host=host, started=game is not None, starting=starting, start_remaining_ms=remaining_ms,
+                pieces=game.pieces if game else [],
                 turn=game.turn if game else None, die=game.die if game else 0,
                 last_die=room["last_die"], winner=game.winner if game else None,
                 legal=game.legal() if can_play else [], can_play=can_play,
@@ -132,9 +137,9 @@ def view(room, key):
                 palette=room.get("palette", [0,1,2,3]), ranking=game.ranking if game else [], events=room.get("events", []))
 
 
-def page(error="", status=200, code="", room=None):
+def page(error="", status=200, code="", room=None, resume=False):
     return render_template("ludo.html", pseudo=current_pseudo(), token=token(),
-                           code=code, room=room, error=error), status
+                           code=code, room=room, error=error, resume=resume), status
 
 
 def player_name():
@@ -149,9 +154,28 @@ def guest_name_allowed(conn, name):
     return not conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo)=LOWER(?)", (name,)).fetchone()
 
 
+def resumable_code():
+    code = session.get("ludo_last_room")
+    if not valid_code(code):
+        return None
+    with db_connection() as conn:
+        room = load(conn, code)
+    if room and room["mode"] == "online" and member(room, identity()) is not None and (
+            room["game"] is None or room["game"]["winner"] is None):
+        return code
+    session.pop("ludo_last_room", None)
+    return None
+
+
 @ludo.get("")
 def home():
-    return page()
+    return page(resume=bool(resumable_code()))
+
+
+@ludo.get("/reprendre")
+def resume():
+    code = resumable_code()
+    return redirect(url_for("ludo.room", code=code) if code else url_for("ludo.home"))
 
 
 @ludo.post("/create")
@@ -185,6 +209,8 @@ def create():
             result = conn.execute("INSERT INTO ludo_rooms(code,state,expires_at) VALUES (?,?,?) ON CONFLICT DO NOTHING",
                                   (code, json.dumps(room), now + LIFETIME))
             if result.rowcount:
+                if mode == "online":
+                    session["ludo_last_room"] = code
                 return redirect(url_for("ludo.room", code=code))
     abort(503)
 
@@ -204,6 +230,8 @@ def room(code):
             abort(404)
         return page(code=code)
     g.ludo_voice_allowed = data["mode"] == "online"
+    if data["mode"] == "online" and session.get("ludo_last_room") != code:
+        session["ludo_last_room"] = code
     return page(code=code, room=view(data, key))
 
 
@@ -217,6 +245,7 @@ def join():
         if not room or room["mode"] != "online":
             return page("Salon introuvable ou expiré.", 404)
         if member(room, key) is not None:
+            session["ludo_last_room"] = code
             return redirect(url_for("ludo.room", code=code))
         if room["game"] or len(room["players"]) >= room["capacity"]:
             return page("Le salon est complet ou la partie a commencé.", 409)
@@ -227,6 +256,7 @@ def join():
         room["players"].append(player(key, name))
         room["revision"] += 1
         save(conn, code, room)
+        session["ludo_last_room"] = code
     return redirect(url_for("ludo.room", code=code))
 
 
@@ -266,11 +296,14 @@ def state(code):
                     room["last_die"] = value
                     room["message"] = f"{name} obtient {value}." + (" Aucun coup possible." if not game.die else "")
                     active = [i for i,p in enumerate(game.pieces[seat]) if 0 <= p < game.finish]
-                    # Human turns only: a non-six with one active pawn has no choice.
+                    # Human turns only: a non-six with one active pawn, or any result
+                    # when three are home, has no choice if exactly one move is legal.
                     # Server executes the move atomically and emits roll then movement.
-                    if (not automated and game.rules_version >= 2 and value < 6 and
-                            game.turn == seat and game.die and len(active) == 1 and game.legal() == active):
-                        events.append(perform_move(room, game, active[0], name))
+                    choices = game.legal() if game.turn == seat and game.die else []
+                    last_pawn = sum(p == game.finish for p in game.pieces[seat]) == 3
+                    if (not automated and game.rules_version >= 2 and len(choices) == 1
+                            and (last_pawn or (value < 6 and len(active) == 1 and choices == active))):
+                        events.append(perform_move(room, game, choices[0], name))
                 else:
                     index = game.bot_choice() if automated else data.get("piece")
                     if type(index) is not int:

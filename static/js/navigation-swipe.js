@@ -1,6 +1,9 @@
 (() => {
     const body = document.body;
     if (!body || body.classList.contains('pb-immersive-page')) return;
+    // Horizontal gestures in a Ludo room belong to the game, not global tabs.
+    // Hidden mobile navigation links must never be reached via a game swipe.
+    if (document.querySelector('.ludo-shell[data-ludo-room]:not([data-ludo-room=""])')) return;
 
     const nav = document.querySelector('.pb-mobile-nav');
     if (!nav) return;
@@ -28,6 +31,8 @@
     };
 
     document.addEventListener('touchstart', (event) => {
+        tracking = false;
+        blocked = false;
         if (event.touches.length !== 1) return;
         blocked = isInteractiveTarget(event.target);
         if (blocked) return;
@@ -36,6 +41,11 @@
         startX = touch.clientX;
         startY = touch.clientY;
         tracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => {
+        tracking = false;
+        blocked = false;
     }, { passive: true });
 
     document.addEventListener('touchend', (event) => {

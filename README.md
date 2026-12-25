@@ -1,4 +1,4 @@
-# PlayBed 4.1.2
+# PlayBed 4.1.3
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -186,7 +186,7 @@ PlayBed évolue d’un projet de mini-jeux vers une plateforme web de jeu légè
 ## Ludo (4.1)
 Le catalogue et l'accueil donnent accès à `/ludo`. La partie peut être jouée avec
 1 à 3 robots, sur un même écran ou dans un salon privé de 2 à 4 participants.
-Le code à cinq chiffres du salon permet de le rejoindre ; seuls les membres peuvent lire et modifier
+Le code à cinq chiffres du salon permet de le rejoindre avant le compte à rebours. La salle d'attente se ferme lorsque l'hôte lance le jeu ; seuls les joueurs déjà inscrits peuvent retrouver leur place ; seuls les membres peuvent lire et modifier
 son état. Les dés, les coups légaux, les captures et la victoire sont déterminés sur
 le serveur. Les salons expirent après huit heures sans modification. Un joueur
 connecté utilise son compte et peut retrouver son salon depuis un autre appareil.

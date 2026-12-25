@@ -28,3 +28,70 @@
 .ludo-seat-label{position:absolute;max-width:37%;min-width:12%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:1px 5px;background:#1a222bd9;color:#fff;font-size:clamp(.65rem,1.3vw,.9rem);line-height:1.15;font-weight:800;transform:translate(-50%,-50%);box-shadow:0 1px 2px #0005}
 .ludo-seat-label[data-slot="0"]{left:20%;top:3.3%}.ludo-seat-label[data-slot="1"]{left:80%;top:3.3%}.ludo-seat-label[data-slot="2"]{left:80%;top:96.7%}.ludo-seat-label[data-slot="3"]{left:20%;top:96.7%}
 .ludo-seat-label.is-turn{outline:2px solid #fff;outline-offset:1px}
+/* Match controls above the board on phones: no reaching past the game to roll. */
+@media(max-width:780px){
+html:has(.ludo-shell[data-ludo-room]:not([data-ludo-room=""])),
+body:has(.ludo-shell[data-ludo-room]:not([data-ludo-room=""])){overscroll-behavior-x:none}
+.ludo-table{display:flex;flex-direction:column;align-items:stretch;gap:8px}.ludo-table .ludo-playfield{width:100%;min-width:0}
+.ludo-panel{display:contents}
+.ludo-table #ludo-controls,.ludo-table #ludo-lobby,.ludo-table .ludo-code,.ludo-table .ludo-victory{background:var(--ludo-dark);color:var(--ludo-ink);border:1px solid #ffffff20;border-radius:14px;padding:10px;min-width:0;margin:0}
+.ludo-table .ludo-code{order:-3;padding-bottom:10px;gap:4px}
+.ludo-table #ludo-lobby,.ludo-table .ludo-victory{order:-2}
+.ludo-table #ludo-controls{order:-2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 8px}
+.ludo-table #ludo-turn{grid-column:1/-1;margin:0;font-size:.7rem!important}
+.ludo-table .ludo-dice-row{margin:0;gap:9px;min-width:0}
+.ludo-table .ludo-dice-row>div:last-child{min-width:0}
+.ludo-table .ludo-dice{width:44px;min-width:44px}
+.ludo-table #ludo-instruction{font-size:.92rem;margin:0;line-height:1.2}
+.ludo-table #ludo-message{font-size:.73rem;margin:3px 0 0;line-height:1.3}
+.ludo-table #ludo-roll{width:auto;padding:8px 11px;font-size:.84rem;min-height:44px;white-space:nowrap;align-self:center}
+.ludo-table #ludo-moves{grid-column:1/-1;margin:0;gap:5px}
+.ludo-table #ludo-moves:empty{display:none}
+.ludo-table #ludo-moves button{padding:7px;min-height:40px}
+.ludo-table #ludo-status{order:-1;margin:0!important;min-height:0;padding:5px 8px;color:var(--ludo-accent)}
+.ludo-table #ludo-status:empty{display:none}
+.ludo-table .ludo-playfield{order:0}
+.ludo-table .ludo-chat,.ludo-table .ludo-player-title,.ludo-table .ludo-players{order:1}
+.ludo-table .ludo-player-title{margin:6px 0 0!important}
+.ludo-table .ludo-chat{margin:0}
+}
+/* A real waiting room, followed by a synchronized server countdown. */
+.ludo-table[data-phase="lobby"],.ludo-table[data-phase="starting"]{display:grid;grid-template-columns:minmax(0,1fr);max-width:620px;margin-inline:auto}
+.ludo-table[data-phase="lobby"] .ludo-playfield,.ludo-table[data-phase="starting"] .ludo-playfield{display:none!important}
+.ludo-table[data-phase="lobby"] .ludo-panel,.ludo-table[data-phase="starting"] .ludo-panel{position:static}
+#ludo-lobby-count{font-weight:850;font-size:1.04rem;color:var(--ludo-accent)}
+.ludo-countdown{text-align:center;background:radial-gradient(circle at center,#38342c,#151922 75%);border:1px solid #ffffff20;border-radius:16px;padding:24px 12px;color:var(--ludo-ink)}
+#ludo-count-number{font-size:clamp(3.5rem,16vw,7.2rem);line-height:1.05;display:block;font-weight:900;color:var(--ludo-accent);letter-spacing:-.06em;animation:ludo-count-pop .95s ease-in-out infinite}
+.ludo-table[data-phase="playing"] .ludo-playfield{animation:ludo-board-in .35s ease-out both}
+@keyframes ludo-count-pop{0%{transform:scale(.84);opacity:.65}40%{transform:scale(1.05);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes ludo-board-in{from{opacity:.5;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+@media(max-width:780px){.ludo-table[data-phase="lobby"],.ludo-table[data-phase="starting"]{display:flex;max-width:none}.ludo-table .ludo-countdown{order:-2;padding:20px 10px}}
+@media(prefers-reduced-motion:reduce){#ludo-count-number,.ludo-table[data-phase="playing"] .ludo-playfield{animation:none}}
+/* One table frame contains the dice and board; it never covers playable cells. */
+.ludo-heading-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.ludo-playfield #ludo-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 10px;background:var(--ludo-dark);color:var(--ludo-ink);padding:10px;border:1px solid #ffffff20;border-radius:12px;margin:0 0 10px}
+.ludo-playfield #ludo-turn{grid-column:1/-1;margin:0}
+.ludo-playfield .ludo-dice-row{margin:0;gap:12px;min-width:0}
+.ludo-playfield #ludo-roll{width:auto;min-width:120px;white-space:nowrap;align-self:center}
+.ludo-playfield #ludo-moves{grid-column:1/-1;margin:0}
+.ludo-playfield #ludo-moves:empty{display:none}
+.ludo-resume{margin-top:14px}
+.ludo-shell.ludo-focus-mode{box-sizing:border-box;position:fixed;inset:0;z-index:10000;max-width:none;width:100%;margin:0;overflow:auto;background:var(--ludo-dark);padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overscroll-behavior:contain}
+body:has(.ludo-focus-mode){overflow:hidden;padding-bottom:0}
+.ludo-focus-mode .ludo-back,.ludo-focus-mode .ludo-new-game,.ludo-focus-mode .ludo-rules{display:none}
+.ludo-focus-mode .ludo-heading{max-width:1160px;margin:auto;padding:8px 12px;border-radius:12px}
+.ludo-focus-mode .ludo-table{max-width:1160px;margin-inline:auto}
+@media(max-width:780px){
+.ludo-heading-actions{gap:4px}.ludo-heading .ludo-heading-actions .ludo-secondary{min-height:38px;padding:5px 7px;font-size:.7rem}
+.ludo-table .ludo-playfield #ludo-controls{margin:0 0 8px;padding:8px;gap:5px}
+.ludo-table .ludo-playfield #ludo-roll{min-width:0;font-size:.8rem}
+.ludo-focus-mode .ludo-heading h1{font-size:1.75rem}
+.ludo-focus-mode .ludo-table{margin-top:8px}
+}
+/* The chat toolbar travels from the lobby into the board frame at kickoff. */
+#ludo-chat-anchor{position:relative;z-index:10;margin:0 0 8px;min-width:0}
+#ludo-chat-anchor:empty{display:none}
+#ludo-chat-anchor .ludo-chat{margin:0;position:relative;overflow:visible}
+#ludo-chat-anchor .ludo-chat-panel:not([hidden]){position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:30;background:#20242d;border:1px solid #ffffff35;border-radius:12px;padding:10px;box-shadow:0 10px 24px #0008;max-height:min(48dvh,360px);overflow:auto;overscroll-behavior:contain}
+.ludo-table[data-phase="playing"] #ludo-chat-lobby{display:none}
+@media(max-width:780px){#ludo-chat-lobby{order:1}#ludo-chat-anchor{margin-bottom:6px}#ludo-chat-anchor .ludo-chat-toggle{min-height:40px}}

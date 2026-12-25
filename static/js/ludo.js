@@ -52,7 +52,7 @@
   drawBoard();
   for(let i=0;i<9;i++)by("dice").append(document.createElement("span"));
   const faces=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
-  let state=null, busy=false, loading=false, botTimer=null, dead=false;
+  let state=null, busy=false, loading=false, botTimer=null, dead=false, countdownTimer=null;
   const nodes=new Map();
   const slotOf = (seat,n) => state?.slots?.length===n ? state.slots[seat] : ((n===2 && seat===1 ? 2 : seat)+3)%4;
   const colorOf = (seat,n) => palette[slotOf(seat,n)];
@@ -83,6 +83,21 @@
     }
     showFace(value);dice.classList.remove("rolling");
   }
+  function renderCountdown(next){
+    if(countdownTimer!==null){clearInterval(countdownTimer);countdownTimer=null;}
+    by("countdown").hidden=!next.starting;
+    if(!next.starting)return;
+    const finish=performance.now()+next.start_remaining_ms;
+    const tick=()=>{
+      const seconds=Math.max(0,Math.ceil((finish-performance.now())/1000));
+      tickText(by("count-number"),seconds?String(seconds):"GO");
+      if(!seconds){
+        clearInterval(countdownTimer);countdownTimer=null;
+        fetchState();
+      }
+    };
+    countdownTimer=setInterval(tick,100);tick();
+  }
   function render(next){
     state=next;
     const proposed=next.palette||[0,1,2,3];
@@ -90,10 +105,18 @@
     const n=state.players.length;
     const modeNames={solo:"Contre les robots",local:"En local",online:"Salon privé en ligne"};
     tickText(by("mode"),modeNames[state.mode]);
+    root.querySelector(".ludo-table").dataset.phase=state.starting?"starting":state.started?"playing":"lobby";
+    // Move the existing chat node, preserving its listeners, call and unread state.
+    const chatNode=by("chat"), chatTarget=by(state.started&&!state.starting?"chat-anchor":"chat-lobby");
+    if(chatNode&&chatTarget&&chatNode.parentElement!==chatTarget)chatTarget.append(chatNode);
+    renderCountdown(state);
     by("lobby").hidden=state.started;
+    tickText(by("lobby-count"),state.players.length+" / "+state.capacity+" joueurs");
+    if(by("code-block"))by("code-block").hidden=state.started;
     by("start").hidden=!state.host;
     by("start").disabled=n<2||busy;
-    by("controls").hidden=!state.started||state.winner!==null;
+    by("controls").hidden=!state.started||state.starting||state.winner!==null;
+    by("fullscreen").hidden=!state.started||state.starting;
     by("victory").hidden=state.winner===null;
     by("rematch").hidden=!state.host;
     if(state.winner!==null){
@@ -136,7 +159,7 @@
         return label;
       }));
     }
-    if(!state.started)return;
+    if(!state.started||state.starting)return;
     const color=colorOf(state.turn,n);
     tickText(by("turn"),colorNames[color]+" / "+state.players[state.turn].name);
     const finished=(state.ranking||[]).indexOf(state.you);
@@ -237,31 +260,41 @@
       const events=(next.events||[]).filter(event=>event.revision>previous.revision).sort((a,b)=>a.revision-b.revision);
       const working=previous.pieces.map(row=>row.slice());
       // A missed history window (or a new match) should snap to the authoritative state, never invent a movement.
-      if(events.length && events[0].revision===previous.revision+1){
+      if(events.length && events.length<=4 && events[0].revision===previous.revision+1){
         for(const event of events)await animateEvent(event,working,next);
       }
     }finally{
       busy=false;render(next);
     }
   }
+  async function requestState(options = {}){
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(), 12000);
+    try {
+      const response = await fetch(api,{cache:"no-store",redirect:"error",...options,signal:controller.signal});
+      const data = (response.ok || response.status===409)?await response.json():null;
+      return {response,data};
+    }finally{clearTimeout(timeout);}
+  }
   async function fetchState(){
     if(busy||loading||dead)return;
     loading=true;
     try{
-      const response=await fetch(api,{cache:"no-store"});
+      const {response,data}=await requestState();
       if(!response.ok){if([403,404].includes(response.status))dead=true;throw Error();}
-      const data=await response.json();if(!busy && (!state || data.revision>state.revision)){await applyState(data);tickText(by("status"),"");}
+      if(!busy && (!state || data.revision>state.revision || (data.revision===state.revision && data.starting!==state.starting)))await applyState(data);
+      if(!busy)tickText(by("status"),"");
     }catch{tickText(by("status"),dead?"Le salon n’est plus disponible.":"Connexion interrompue. Nouvelle tentative…");}
     finally{loading=false;}
   }
   async function act(action,piece){
     if(busy||!state||dead)return;busy=true;render(state);
     try{
-      const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json","X-Ludo-Token":root.dataset.token},
+      const {response,data}=await requestState({method:"POST",headers:{"Content-Type":"application/json","X-Ludo-Token":root.dataset.token},
       body:JSON.stringify({action,piece,revision:state.revision})});
       if(![200,409].includes(response.status))throw Error();
-      const data=await response.json();await applyState(data);tickText(by("status"),response.status===409?"La table a été actualisée.":"");
-    }catch{busy=false;render(state);tickText(by("status"),"Action non confirmée. Réessaie.");}
+      await applyState(data);tickText(by("status"),response.status===409?"La table a été actualisée.":"");
+    }catch{busy=false;render(state);tickText(by("status"),"Action non confirmée. Synchronisation de la table.");fetchState();}
   }
   by("roll").addEventListener("click",()=>act("roll"));
   by("start").addEventListener("click",()=>act("start"));
@@ -270,5 +303,32 @@
     try{await navigator.clipboard.writeText(location.href);tickText(by("status"),"Lien copié.");}
     catch{tickText(by("status"),"Partage le code ou l’adresse de cette page.");}
   });
+  // Accidental taps on the fixed navigation must not silently abandon a
+  // live online game. Explicit confirmation preserves all normal links and
+  // does not modify browser history or trap its native Back gesture.
+  document.addEventListener("click",event=>{
+    if(!state || state.mode!=="online" || !state.started || state.winner!==null ||
+       event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey ||
+       event.shiftKey || event.altKey)return;
+    const link=event.target.closest?.("a[href]");
+    if(!link || link.hasAttribute("download") || (link.target && link.target!=="_self"))return;
+    const target=new URL(link.href,location.href);
+    if(target.origin!==location.origin || (target.pathname===location.pathname && target.search===location.search))return;
+    if(!window.confirm("Quitter cette partie en cours ? Tu pourras revenir avec le même lien."))event.preventDefault();
+  });
+  function setFocusMode(enabled){
+    root.classList.toggle("ludo-focus-mode",enabled);
+    by("fullscreen").setAttribute("aria-pressed",String(enabled));
+    tickText(by("fullscreen"),enabled?"Quitter le plein écran":"Plein écran");
+    if(enabled)root.scrollTop=0;
+  }
+  by("fullscreen").addEventListener("click",()=>setFocusMode(!root.classList.contains("ludo-focus-mode")));
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && root.classList.contains("ludo-focus-mode")){
+      event.preventDefault();setFocusMode(false);by("fullscreen").focus();
+    }
+  });
+  window.addEventListener("online",fetchState);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchState();});
   fetchState();setInterval(fetchState,1800);
 })();
