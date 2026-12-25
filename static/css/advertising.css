@@ -1,0 +1,17 @@
+/* Each public page has at most one in-flow placement. No overlays or fixed ads. */
+.pb-ad-placement {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 970px;
+    margin: 32px auto;
+    padding: 8px 0;
+    min-width: 0;
+    text-align: center;
+}
+.pb-ad-placement[hidden],
+.pb-ad-placement:has(.adsbygoogle[data-ad-status="unfilled"]) {
+    display: none !important;
+}
+.pb-ad-label { font-size: .73rem; font-weight: 500; color: inherit; opacity: .7; margin-bottom: 8px; }
+.pb-ad-content { width: 100%; }
+.pb-ad-content .adsbygoogle { display: block; width: 100%; }

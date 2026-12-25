@@ -35,7 +35,49 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.4.0")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.0")
+
+    def test_advertising_default_off_and_only_public_pages(self):
+        publisher = b"ca-pub-8115913863262508"
+        marker = b'data-playbed-adsense="true"'
+        with patch.dict(app.app.config, PLAYBED_ADSENSE_ENABLED=False,
+                        PLAYBED_ADSENSE_HOME_SLOT="1234567890",
+                        PLAYBED_ADSENSE_CATALOG_SLOT="1234567891"):
+            for path in ("/", "/jeux", "/ludo", "/salles"):
+                result = self.client.get(path)
+                self.assertNotIn(marker, result.data)
+                self.assertNotIn(b"data-ad-placement ", result.data)
+            self.assertIn(publisher, self.client.get("/").data)
+            with self.client.get("/ads.txt") as result:
+                self.assertIn(b"google.com, pub-8115913863262508, DIRECT", result.data)
+
+        with patch.dict(app.app.config, PLAYBED_ADSENSE_ENABLED=True,
+                        PLAYBED_ADSENSE_HOME_SLOT="1234567890",
+                        PLAYBED_ADSENSE_CATALOG_SLOT="1234567891"):
+            for path, slot in (("/", b"1234567890"), ("/jeux", b"1234567891")):
+                result = self.client.get(path)
+                self.assertEqual(result.status_code, 200)
+                self.assertEqual(result.data.count(marker), 1)
+                self.assertEqual(result.data.count(b"data-ad-placement "), 1)
+                self.assertIn(b'data-ad-slot="' + slot + b'"', result.data)
+                self.assertLess(result.data.index(b"gtag('consent','default'"), result.data.index(marker))
+                self.assertIn("Gérer les cookies publicitaires".encode(), result.data)
+            guest = self.player("AdScopeGuest")
+            for path in ("/?need_pseudo=1", "/jeux?mode=solo", "/jeux?collection=mini-defis",
+                         "/salles", "/ludo", "/profil", "/classement", "/affronter",
+                         "/politique-confidentialite", "/admin/login", "/introuvable",
+                         "/jeux/action-verite", "/contact"):
+                result = guest.get(path, follow_redirects=False)
+                self.assertNotIn(marker, result.data, path)
+                self.assertNotIn(b"data-ad-placement ", result.data, path)
+            for slug in app.GAMES:
+                result = guest.get("/start/" + slug, follow_redirects=True)
+                self.assertNotIn(marker, result.data, slug)
+                self.assertNotIn(b"data-ad-placement ", result.data, slug)
+        with patch.dict(app.app.config, PLAYBED_ADSENSE_ENABLED=True,
+                        PLAYBED_ADSENSE_HOME_SLOT="invalid", PLAYBED_ADSENSE_CATALOG_SLOT=""):
+            self.assertNotIn(marker, self.client.get("/").data)
+            self.assertNotIn(marker, self.client.get("/jeux").data)
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):

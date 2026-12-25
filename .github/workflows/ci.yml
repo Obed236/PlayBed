@@ -145,6 +145,7 @@ jobs:
       - run: PYTHONPATH=. python tests/browser_smoke.py
       - run: PYTHONPATH=. python tests/library_browser.py
       - run: PYTHONPATH=. python tests/game_motion_browser.py
+      - run: PYTHONPATH=. python tests/advertising_browser.py
       - run: PYTHONPATH=. python tests/puzzle_browser.py
       - run: PYTHONPATH=. python tests/strategy_browser.py
       - name: Installer le relais TURN local pour le test audio WebRTC
