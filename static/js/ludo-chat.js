@@ -7,8 +7,8 @@
   const toggle = chat("toggle"), panel = chat("panel"), log = chat("log");
   let messages = [], you = null, knownMessage = 0, unread = 0, first = true;
   let polling = false, timer = null, stopped = false, sending = false;
-  let voiceId = null, stream = null, micOn = false, generation = 0, joining = false, muteBusy = false;
-  let iceServers = [], after = 0, voiceRoster = [], reconnectNotice = false, audioMuted = false, autoplayBlocked = false;
+  let voiceId = null, stream = null, micOn = false, generation = 0, joining = false, joinPromise = null, speakingPending = false;
+  let iceServers = [], after = 0, voiceRoster = [], reconnectNotice = false, autoplayBlocked = false;
   const peers = new Map();
   const status = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 
@@ -68,19 +68,11 @@
   }
 
   function updateVoiceUI() {
-    voice("join").hidden = !!voiceId;
-    voice("join").disabled = joining || stopped;
-    voice("mute").hidden = !voiceId;
-    voice("leave").hidden = !voiceId;
-    voice("mute").disabled = !stream || muteBusy;
-    voice("mute").textContent = micOn ? "Couper le micro" : "Activer le micro";
-    voice("mute").setAttribute("aria-pressed", String(micOn));
-    chat("voice-mini").hidden = !voiceId;
-    chat("voice-mini").textContent = micOn ? "Micro ouvert" : "Vocal muet";
-    chat("voice-mini").classList.toggle("is-on", micOn);
-    voice("listen").hidden = !voiceId;
-    voice("listen").textContent = autoplayBlocked || audioMuted ? "Activer l'écoute" : "Couper l'écoute";
-    voice("listen").setAttribute("aria-pressed", String(audioMuted));
+    voice("toggle").disabled = speakingPending || stopped;
+    voice("toggle").setAttribute("aria-label", micOn ? "Couper mon micro" : "Activer mon micro");
+    voice("toggle").setAttribute("aria-pressed", String(micOn));
+    chat("voice-mini").textContent = speakingPending ? "Micro…" : micOn ? "Micro actif" : voiceId ? "Écoute active" : "Micro coupé";
+    voice("listen").hidden = !voiceId || !autoplayBlocked;
     const connected = [...peers.values()].filter(p => p.pc.connectionState === "connected").length;
     voice("count").textContent = voiceRoster.length + (voiceRoster.length > 1 ? " connectés" : " connecté")
       + (voiceId && connected ? " · " + connected + " lien" + (connected > 1 ? "s audio" : " audio") : "");
@@ -109,11 +101,11 @@
     const old = voiceId;
     voiceId = null;
     joining = false;
+    joinPromise = null;
+    speakingPending = false;
     micOn = false;
-    muteBusy = false;
     after = 0;
     reconnectNotice = false;
-    audioMuted = false;
     autoplayBlocked = false;
     if (stream) { stream.getTracks().forEach(track => track.stop()); stream = null; }
     [...peers.keys()].forEach(removePeer);
@@ -165,22 +157,27 @@
         status(voice("status"), "Le lien audio ne s'établit pas. Un relais TURN peut être nécessaire sur ce réseau.");
       }
     }, 16000);
-    stream.getAudioTracks().forEach(track => pc.addTrack(track, stream));
+    p.sender = null;
     pc.onicecandidate = event => {
       if (event.candidate) sendSignal(p, "candidate", event.candidate.toJSON());
     };
-    pc.ontrack = event => {
-      if (peers.get(p.seat) !== p || !voiceId || event.track.kind !== "audio") return;
+    const attachRemoteAudio = track => {
+      if (peers.get(p.seat) !== p || !voiceId || track.kind !== "audio") return;
       if (!p.audio) {
         p.audio = document.createElement("audio");
         p.audio.autoplay = true;
         p.audio.playsInline = true;
-        p.audio.muted = audioMuted;
         voice("audio").append(p.audio);
       }
-      p.audio.srcObject = event.streams[0] || new MediaStream([event.track]);
-      p.audio.play().catch(() => { autoplayBlocked = true; updateVoiceUI(); });
+      if (!p.audio.srcObject || p.audio.srcObject.getAudioTracks()[0] !== track) {
+        p.audio.srcObject = new MediaStream([track]);
+      }
+      p.audio.play().catch(() => { if(voiceId && peers.get(p.seat)===p){autoplayBlocked=true;updateVoiceUI();} });
     };
+    // A silent peer has a receiver before its sender has a track. Attach it
+    // proactively so later replaceTrack() is audible without renegotiation.
+    pc.ontrack = event => attachRemoteAudio(event.track);
+    p.attachRemoteAudio=attachRemoteAudio;
     pc.onconnectionstatechange = () => {
       if (peers.get(p.seat) !== p) return;
       if (pc.connectionState === "failed") {
@@ -190,7 +187,7 @@
         clearTimeout(p.watch);
         if ([...peers.values()].every(peer => peer.pc.connectionState === "connected")) {
           reconnectNotice = false;
-          status(voice("status"), micOn ? "Micro ouvert." : "Micro coupé. Tu peux écouter les autres joueurs.");
+          status(voice("status"), micOn ? "Micro actif. Tu peux parler." : "Écoute active. Micro coupé.");
         }
       }
       updateVoiceUI();
@@ -198,6 +195,11 @@
     if (you < entry.seat) {
       (async () => {
         try {
+          const transceiver=pc.addTransceiver("audio",{direction:"sendrecv"});
+          p.sender=transceiver.sender;
+          attachRemoteAudio(transceiver.receiver.track);
+          const track=stream?.getAudioTracks()[0];
+          if(track&&micOn)await p.sender.replaceTrack(track);
           await pc.setLocalDescription(await pc.createOffer());
           await gatherBriefly(pc);
           await sendSignal(p, "offer", {type: "offer", sdp: pc.localDescription.sdp});
@@ -210,7 +212,7 @@
   }
 
   function syncPeers(roster) {
-    if (!voiceId || !stream) return;
+    if (!voiceId) return;
     const others = roster.filter(p => p.seat !== you && p.id);
     for (const [seat, p] of peers) {
       if (!others.some(entry => entry.seat === seat && entry.id === p.id)) removePeer(seat);
@@ -238,6 +240,16 @@
       await pc.setRemoteDescription(signal.payload);
       for (const candidate of p.pending.splice(0)) await pc.addIceCandidate(candidate);
       if (signal.kind === "offer") {
+        // Adopt the transceiver actually negotiated by the remote offer.
+        // Pre-creating one on the answering side can leave an unmatched
+        // sender, so replacing its track would not send audio to the peer.
+        const transceiver=pc.getTransceivers().find(t=>t.mid!==null&&t.receiver.track.kind==="audio");
+        if(!transceiver)throw Error();
+        transceiver.direction="sendrecv";
+        p.sender=transceiver.sender;
+        p.attachRemoteAudio(transceiver.receiver.track);
+        const track=stream?.getAudioTracks()[0];
+        if(track&&micOn)await p.sender.replaceTrack(track);
         await pc.setLocalDescription(await pc.createAnswer());
         await gatherBriefly(pc);
         await sendSignal(p, "answer", {type: "answer", sdp: pc.localDescription.sdp});
@@ -329,95 +341,120 @@
     }
   });
 
-  voice("join").addEventListener("click", async () => {
-    if (joining || voiceId || stopped) return;
-    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
-      status(voice("status"), "Le vocal nécessite un navigateur compatible et une connexion sécurisée (HTTPS).");
-      return;
+  function enterVoice() {
+    if (voiceId) return Promise.resolve(voiceId);
+    if (joinPromise) return joinPromise;
+    if (stopped || !window.isSecureContext || !window.RTCPeerConnection) {
+      status(voice("status"), "Le vocal nécessite un navigateur compatible et HTTPS.");
+      return Promise.resolve(null);
     }
-    const currentGeneration = ++generation;
+    const currentGeneration = generation;
+    const requestedVoice = crypto.randomUUID ? crypto.randomUUID() :
+      Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, "0")).join("");
     joining = true;
     updateVoiceUI();
-    status(voice("status"), "Autorise le microphone pour rejoindre. Il restera coupé.");
-    let media = null, requestedVoice = null;
-    try {
-      media = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}, video: false});
-      media.getAudioTracks().forEach(track => { track.enabled = false; });
-      if (currentGeneration !== generation || stopped) { media.getTracks().forEach(track => track.stop()); return; }
-      requestedVoice = crypto.randomUUID ? crypto.randomUUID() :
-        Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, "0")).join("");
-      const result = await request({action: "join", voice: requestedVoice});
-      if (currentGeneration !== generation || stopped) {
-        media.getTracks().forEach(track => track.stop());
-        request({action: "leave", voice: requestedVoice}, true).catch(() => {});
-        return;
+    const pending = (async ()=>{
+      try {
+        const result = await request({action:"join",voice:requestedVoice,muted:true});
+        if(currentGeneration!==generation || stopped){
+          request({action:"leave",voice:requestedVoice},true).catch(()=>{});
+          return null;
+        }
+        voiceId=requestedVoice;
+        after=0;
+        iceServers=result.ice_servers||[];
+        status(voice("status"),"Écoute active. Micro coupé.");
+        await applyView(result,voiceId);
+        schedule(0);
+        return voiceId;
+      }catch(error){
+        if(currentGeneration===generation)status(voice("status"),error.message==="voice_already_active"
+          ? "Vocal déjà ouvert sur un autre appareil. Réessaie dans quelques secondes."
+          : "Écoute indisponible. Réessaie.");
+        return null;
+      }finally{
+        if(currentGeneration===generation){joining=false;joinPromise=null;updateVoiceUI();}
       }
-      voiceId = requestedVoice;
-      stream = media;
-      media = null;
-      micOn = false;
-      after = 0;
-      iceServers = result.ice_servers || [];
-      stream.getAudioTracks().forEach(track => track.addEventListener("ended", () => {
-        if (voiceId) stopVoice(true, "Microphone déconnecté. Rejoins le vocal pour continuer.");
-      }, {once: true}));
-      joining = false;
-      status(voice("status"), "Micro coupé. Active-le seulement si tu veux parler.");
-      await applyView(result, voiceId);
-      schedule(0);
-    } catch (error) {
-      if (media) media.getTracks().forEach(track => track.stop());
-      if (requestedVoice && voiceId !== requestedVoice) request({action: "leave", voice: requestedVoice}, true).catch(() => {});
-      if (currentGeneration !== generation) return;
-      joining = false;
-      status(voice("status"), error.message === "voice_already_active"
-        ? "Ton vocal est déjà ouvert sur un autre appareil. Quitte-le là-bas ou attends quelques secondes."
-        : "Vocal indisponible. Vérifie l'autorisation du microphone et réessaie.");
-      updateVoiceUI();
+    })();
+    joinPromise=pending;
+    return pending;
+  }
+
+  function stopSpeaking(notify=true,message="Écoute active. Micro coupé.") {
+    const activeId=voiceId;
+    micOn=false;
+    if(stream){stream.getTracks().forEach(track=>{track.enabled=false;track.stop();});stream=null;}
+    for(const peer of peers.values())peer.sender?.replaceTrack(null).catch(()=>{});
+    updateVoiceUI();
+    status(voice("status"),message);
+    if(activeId&&notify)request({action:"mute",voice:activeId,muted:true}).catch(()=>{});
+  }
+
+  voice("toggle").addEventListener("click",async()=>{
+    if(micOn){stopSpeaking();return;}
+    if(speakingPending||stopped)return;
+    if(!navigator.mediaDevices?.getUserMedia){
+      status(voice("status"),"Microphone indisponible sur ce navigateur.");return;
+    }
+    const currentGeneration=generation;
+    speakingPending=true;updateVoiceUI();
+    let media=null;
+    try{
+      // Only this explicit microphone click can request capture. The listener
+      // handshake may run in parallel while the OS permission is displayed.
+      const joiningVoice=enterVoice();
+      media=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      media.getAudioTracks().forEach(track=>{track.enabled=false;});
+      const activeId=await joiningVoice;
+      if(!activeId || currentGeneration!==generation || stopped){media.getTracks().forEach(track=>track.stop());return;}
+      const track=media.getAudioTracks()[0];
+      if(!track)throw Error();
+      await request({action:"mute",voice:activeId,muted:false});
+      if(activeId!==voiceId||currentGeneration!==generation||stopped){media.getTracks().forEach(track=>track.stop());return;}
+      stream=media;media=null;micOn=true;
+      await Promise.all([...peers.values()].filter(peer=>peer.sender).map(peer=>peer.sender.replaceTrack(track)));
+      if(activeId!==voiceId||currentGeneration!==generation||!micOn)return;
+      track.enabled=true;
+      track.addEventListener("ended",()=>{if(stream?.getAudioTracks()[0]===track)stopSpeaking(true,"Microphone déconnecté. Tu continues à écouter.");},{once:true});
+      status(voice("status"),"Micro actif. Tu peux parler.");
+    }catch{
+      if(media)media.getTracks().forEach(track=>track.stop());
+      if(currentGeneration===generation)stopSpeaking(true,"Micro indisponible. Tu peux continuer à écouter.");
+    }finally{
+      if(currentGeneration===generation){speakingPending=false;updateVoiceUI();}
     }
   });
 
-  voice("mute").addEventListener("click", async () => {
-    if (!voiceId || !stream || muteBusy) return;
+  // User's first real tap on the active game establishes a silent listener.
+  // Never request microphone permission from this path.
+  root.addEventListener("pointerdown",event=>{
+    if(!event.isTrusted||event.target.closest?.("#ludo-voice-toggle"))return;
+    const controls=document.getElementById("ludo-controls");
+    if(!controls||controls.hidden)return;
+    if(event.target.closest?.(".ludo-board, #ludo-controls")){
+      if (voiceId && autoplayBlocked) retryPlayback();
+      else enterVoice();
+    }
+  });
+
+  async function retryPlayback() {
+    if (!voiceId || !autoplayBlocked) return;
     const activeId = voiceId;
-    muteBusy = true;
-    // Mute the local media immediately, even if the signaling request fails.
-    micOn = !micOn;
-    stream.getAudioTracks().forEach(track => { track.enabled = micOn; });
-    updateVoiceUI();
-    status(voice("status"), micOn ? "Micro ouvert." : "Micro coupé.");
-    try { await request({action: "mute", voice: activeId, muted: !micOn}); }
-    catch {
-      if (voiceId === activeId) {
-        micOn = false;
-        stream.getAudioTracks().forEach(track => { track.enabled = false; });
-        updateVoiceUI();
-        status(voice("status"), "Connexion interrompue. Le micro a été coupé.");
-      }
-    } finally {
-      if (voiceId === activeId) {
-        muteBusy = false;
-        updateVoiceUI();
-      }
-    }
-  });
-  voice("leave").addEventListener("click", () => { stopVoice(true, "Vocal quitté."); schedule(0); });
-  voice("listen").addEventListener("click", async () => {
-    if (!voiceId) return;
-    audioMuted = !autoplayBlocked && !audioMuted;
     const audio = [...peers.values()].filter(p => p.audio).map(p => p.audio);
-    audio.forEach(element => { element.muted = audioMuted; });
-    if (!audioMuted) {
-      const results = await Promise.allSettled(audio.map(element => element.play()));
-      autoplayBlocked = results.some(r => r.status === "rejected");
-    }
+    const results = await Promise.allSettled(audio.map(element => element.play()));
+    if (voiceId !== activeId) return;
+    autoplayBlocked = results.some(r => r.status === "rejected");
     updateVoiceUI();
-  });
+  }
+  voice("listen").addEventListener("click", retryPlayback);
 
   window.addEventListener("pagehide", () => {
     stopped = true;
     clearTimeout(timer);
     stopVoice(true);
+  });
+  window.addEventListener("pageshow",event=>{
+    if(event.persisted){stopped=false;chat("message").disabled=false;chat("form").querySelector("button").disabled=false;updateVoiceUI();schedule(0);}
   });
   // Stop transmitting as soon as the user backgrounds the game. A new
   // explicit click is necessary to return to the vocal.

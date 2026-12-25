@@ -108,7 +108,10 @@
     root.querySelector(".ludo-table").dataset.phase=state.starting?"starting":state.started?"playing":"lobby";
     // Move the existing chat node, preserving its listeners, call and unread state.
     const chatNode=by("chat"), chatTarget=by(state.started&&!state.starting?"chat-anchor":"chat-lobby");
-    if(chatNode&&chatTarget&&chatNode.parentElement!==chatTarget)chatTarget.append(chatNode);
+    if(chatNode&&chatTarget&&chatNode.parentElement!==chatTarget){
+      if(chatTarget===by("chat-anchor")&&!by("chat-panel").hidden)by("chat-toggle").click();
+      chatTarget.append(chatNode);
+    }
     renderCountdown(state);
     by("lobby").hidden=state.started;
     tickText(by("lobby-count"),state.players.length+" / "+state.capacity+" joueurs");
