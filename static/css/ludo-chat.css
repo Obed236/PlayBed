@@ -42,3 +42,19 @@
 #ludo-chat-anchor .ludo-voice{gap:4px;padding-top:5px}
 #ludo-chat-anchor .ludo-chat-line{font-size:.77rem}
 @media(max-width:350px){.ludo-chat-bar .ludo-chat-toggle{padding:4px 6px;min-width:65px}.ludo-chat-toast{font-size:.72rem!important}}
+
+/* Keep chat and microphone visible beside the die, never below the viewport. */
+#ludo-controls:has(#ludo-chat-anchor:not(:empty)){padding-bottom:30px}
+#ludo-controls #ludo-chat-anchor .ludo-chat{position:static;background:transparent;border:0;border-radius:0}
+#ludo-controls #ludo-chat-anchor .ludo-chat-bar{padding:0;gap:4px;justify-content:center;flex-wrap:nowrap}
+#ludo-controls #ludo-chat-anchor .ludo-chat-toggle,#ludo-controls #ludo-chat-anchor .ludo-voice-toggle{flex:0 0 auto;min-width:34px;width:auto;min-height:36px;padding:6px;gap:3px;border:1px solid #626a79;border-radius:8px}
+#ludo-controls #ludo-chat-anchor .ludo-chat-title{font-size:.77rem;gap:3px;white-space:nowrap}
+#ludo-controls #ludo-chat-anchor .ludo-chat-title svg{width:16px;height:16px}
+#ludo-controls #ludo-chat-anchor #ludo-chat-chevron{display:none}
+#ludo-controls #ludo-chat-anchor #ludo-chat-voice-mini{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ludo-controls #ludo-chat-anchor .ludo-chat-badge{min-width:15px;height:15px;padding:0 3px;font-size:.62rem}
+#ludo-controls #ludo-chat-anchor .ludo-voice-retry:not([hidden]){position:absolute;right:6px;bottom:calc(100% + 3px);z-index:20}
+#ludo-controls #ludo-chat-anchor .ludo-chat-toast{position:absolute;bottom:2px;left:4px;right:4px;margin:0;min-width:0;width:auto}
+#ludo-controls #ludo-chat-anchor .ludo-voice-status:not(.is-routine):not(:empty){position:absolute;right:4px;bottom:calc(100% + 2px);max-width:min(90%,260px);background:#242932;padding:6px!important;border-radius:8px;z-index:20}
+#ludo-controls #ludo-chat-anchor .ludo-chat-panel:not([hidden]){top:auto;bottom:calc(100% + 4px);right:0;left:auto;width:min(100%,300px);max-height:min(37dvh,230px)}
+@media(max-width:360px){#ludo-controls #ludo-chat-anchor .ludo-chat-toggle,#ludo-controls #ludo-chat-anchor .ludo-voice-toggle{padding:4px;min-width:32px}#ludo-controls #ludo-chat-anchor .ludo-chat-title{font-size:.7rem;gap:2px}}

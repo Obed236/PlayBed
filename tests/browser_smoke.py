@@ -193,6 +193,10 @@ def check_ludo(browser, base):
         expect(page.get_by_role("link",name="Quitter la partie")).to_be_visible()
         assert page.locator(".ludo-exit").bounding_box()["y"] < page.locator("#ludo-board").bounding_box()["y"]
         expect(page.locator("#ludo-chat-anchor #ludo-chat")).to_be_visible()
+        expect(page.locator("#ludo-players,.ludo-player-title,.ludo-rules").first).to_be_hidden()
+        assert all(not node.is_visible() for node in page.locator("#ludo-players,.ludo-player-title,.ludo-rules").all())
+        assert page.locator("#ludo-instruction").evaluate("node=>getComputedStyle(node.parentElement).clipPath") != "none"
+        expect(page.locator("#ludo-turn")).to_have_text("Camille")
         assert page.locator("#ludo-pieces button").count() == 8
         expect(page.locator('[data-seat="0"].ludo-seat-label')).to_have_text("Camille")
         expect(page.locator('[data-seat="1"].ludo-seat-label')).to_have_text("Jules")
@@ -204,13 +208,17 @@ def check_ludo(browser, base):
         if page.viewport_size["width"] <= 780:
             control=page.locator("#ludo-controls").bounding_box()
             board=page.locator("#ludo-board").bounding_box()
-            assert board["width"] >= page.viewport_size["width"] * .85,board
+            assert board["width"] >= page.viewport_size["width"] * .95,board
             assert board["y"]+board["height"] <= control["y"], (control,board)
             assert control["y"]+control["height"] <= page.viewport_size["height"], (control,board)
             die=page.locator("#ludo-dice").bounding_box()
             turn=page.locator("#ludo-turn").bounding_box()
             assert abs((die["x"]+die["width"]/2)-(board["x"]+board["width"]/2))<2, (die,board)
             assert turn["x"]+turn["width"]<=die["x"]
+            for selector in ("#ludo-chat-toggle", "#ludo-voice-toggle"):
+                button=page.locator(selector).bounding_box()
+                assert button["y"]+button["height"]<=page.viewport_size["height"],button
+                assert button["x"]>=die["x"]+die["width"],(button,die)
             assert page.locator("#ludo-controls").evaluate("(e)=>!!e.closest('.ludo-playfield')")
             page.locator("#ludo-fullscreen").click()
             expect(page.locator(".ludo-shell")).to_have_class(re.compile("ludo-focus-mode"))
@@ -252,6 +260,10 @@ def check_ludo(browser, base):
     form.locator("button").click()
     solo.locator("#ludo-pieces button").first.wait_for()
     assert solo.locator("#ludo-pieces button").count() == 16
+    expect(solo.get_by_role("button", name="Micro indisponible hors ligne")).to_be_visible()
+    expect(solo.get_by_role("button", name="Micro indisponible hors ligne")).to_be_disabled()
+    expect(solo.get_by_role("button", name="Chat indisponible hors ligne")).to_be_disabled()
+    assert solo.locator("#ludo-voice-toggle").count() == 0
     assert solo.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     for page in (host, guest, solo):
@@ -271,6 +283,8 @@ def check_ludo_animation(browser, base):
     page.goto(base+"/ludo")
     form=page.locator("form").filter(has=page.locator('input[value="local"]'))
     form.locator("button").click()
+    expect(page.get_by_role("button", name="Micro indisponible hors ligne")).to_be_visible()
+    expect(page.get_by_role("button", name="Micro indisponible hors ligne")).to_be_disabled()
     code=page.url.rsplit("/",1)[-1]
     with db_connection() as conn:
         row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()

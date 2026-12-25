@@ -107,12 +107,13 @@
     tickText(by("mode"),modeNames[state.mode]);
     const table=root.querySelector(".ludo-table"),previousPhase=table.dataset.phase;
     table.dataset.phase=state.starting?"starting":state.started?"playing":"lobby";
+    table.dataset.finished=String(state.winner!==null);
     if(table.dataset.phase==="playing"&&previousPhase!=="playing")requestAnimationFrame(()=>{
       if(root.classList.contains("ludo-focus-mode"))root.scrollTop=0;
       else window.scrollTo({top:0,behavior:"instant"});
     });
     // Move the existing chat node, preserving its listeners, call and unread state.
-    const chatNode=by("chat"), chatTarget=by(state.started&&!state.starting?"chat-anchor":"chat-lobby");
+    const chatNode=by("chat"), chatTarget=by(state.started&&!state.starting&&state.winner===null?"chat-anchor":"chat-lobby");
     if(chatNode&&chatTarget&&chatNode.parentElement!==chatTarget){
       if(chatTarget===by("chat-anchor")&&!by("chat-panel").hidden)by("chat-toggle").click();
       chatTarget.append(chatNode);
@@ -168,8 +169,7 @@
       }));
     }
     if(!state.started||state.starting)return;
-    const color=colorOf(state.turn,n);
-    tickText(by("turn"),colorNames[color]+" / "+state.players[state.turn].name);
+    tickText(by("turn"),state.players[state.turn].name);
     const finished=(state.ranking||[]).indexOf(state.you);
     tickText(by("instruction"),finished>=0&&state.mode!=="local"?
       `Ta place : ${finished+1}${finished===0?"re":"e"} · Spectateur`:
