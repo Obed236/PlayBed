@@ -182,3 +182,15 @@ Les tests utilisent une base SQLite temporaire. Pour PostgreSQL, fournir uniquem
 ## Objectif
 
 PlayBed évolue d’un projet de mini-jeux vers une plateforme web de jeu légère : accès immédiat, progression, compétition, jeu de groupe, partage et catalogue extensible, sans imposer de compte utilisateur pour commencer à jouer.
+
+## Ludo (4.1)
+Le catalogue et l'accueil donnent accès à `/ludo`. La partie peut être jouée avec
+1 à 3 robots, sur un même écran ou dans un salon privé de 2 à 4 participants.
+Le code du salon permet de le rejoindre ; seuls les membres peuvent lire et modifier
+son état. Les dés, les coups légaux, les captures et la victoire sont déterminés sur
+le serveur. Les salons expirent après huit heures sans modification. Un joueur
+connecté utilise son compte et peut retrouver son salon depuis un autre appareil.
+
+Les cases protégées ne permettent pas les captures. Un six fait sortir un pion et
+donne un tour supplémentaire, comme une capture. Il faut atteindre l'arrivée avec
+un jet exact. La revanche conserve le nombre de manches gagnées dans le salon.

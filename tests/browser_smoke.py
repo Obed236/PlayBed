@@ -149,6 +149,50 @@ def check_class(browser, base):
     print("Classe mobile, Flash mémoire et retour au choix OK")
 
 
+
+def check_ludo(browser, base):
+    errors = []
+    def screen(width):
+        page = browser.new_page(viewport={"width": width, "height": 844})
+        page.set_default_timeout(10000)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        return page
+    host = screen(1440)
+    host.goto(base + "/ludo")
+    assert host.locator("main h1").inner_text() == "Ludo."
+    form = host.locator("form").filter(has=host.locator('input[value="online"]'))
+    form.locator('[name="name"]').fill("Camille")
+    form.locator('[name="capacity"]').select_option("4")
+    form.locator("button").click()
+    guest = screen(320)
+    guest.goto(host.url)
+    guest.locator('[name="name"]').fill("Jules")
+    guest.get_by_role("button", name="Rejoindre").click()
+    host.locator("#ludo-start").click()
+    for page in (host, guest):
+        page.locator("#ludo-pieces button").first.wait_for()
+        assert page.locator("#ludo-pieces button").count() == 8
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator("#ludo-board").bounding_box()["width"] <= page.viewport_size["width"]
+    host.locator("#ludo-roll").click()
+    host.wait_for_function("document.querySelector('#ludo-dice').getAttribute('aria-label').startsWith('Dé :')")
+    guest.wait_for_function("document.querySelector('#ludo-dice').getAttribute('aria-label').startsWith('Dé :')")
+    assert host.locator("#ludo-dice").get_attribute("aria-label") == guest.locator("#ludo-dice").get_attribute("aria-label")
+    solo = screen(390)
+    solo.goto(base + "/ludo")
+    form = solo.locator("form").filter(has=solo.locator('input[value="solo"]'))
+    form.locator('[name="capacity"]').select_option("4")
+    form.locator("button").click()
+    solo.locator("#ludo-pieces button").first.wait_for()
+    assert solo.locator("#ludo-pieces button").count() == 16
+    assert solo.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors, errors
+    for page in (host, guest, solo):
+        page.context.close()
+    print("Ludo en ligne : deux navigateurs synchronisés, solo et responsive OK")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
@@ -159,6 +203,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_ludo(browser, f"http://127.0.0.1:{server.server_port}")
             check_class(browser, f"http://127.0.0.1:{server.server_port}")
             check_accounts(browser, f"http://127.0.0.1:{server.server_port}")
             check_party(browser, f"http://127.0.0.1:{server.server_port}")
