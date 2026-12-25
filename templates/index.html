@@ -25,7 +25,7 @@
         {% include "joystick.html" %}
     </section>
     <a class="party-strip" href="{{ url_for('party.home') }}"><strong>PlayBed Party</strong><span>Un écran, 2 à 25 téléphones</span><b aria-hidden="true">→</b></a>
-    {% if session.ludo_last_room %}<a class="party-strip" href="{{ url_for('ludo.resume') }}"><strong>Reprendre le Ludo</strong><span>Retrouve ta partie en ligne</span><b aria-hidden="true">→</b></a>{% endif %}
+    {% if resume_ludo %}<a class="party-strip" href="{{ url_for('ludo.resume') }}"><strong>Reprendre le Ludo</strong><span>Retrouve ta partie en ligne</span><b aria-hidden="true">→</b></a>{% endif %}
     <a class="party-strip" href="{{ url_for('ludo.home') }}"><strong>Ludo</strong><span>Solo, local et en ligne · 2 à 4 joueurs</span><b aria-hidden="true">→</b></a>
     <div class="arcade-heading">
         <h2>À l’affiche</h2>

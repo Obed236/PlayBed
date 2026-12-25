@@ -154,15 +154,23 @@ def guest_name_allowed(conn, name):
     return not conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo)=LOWER(?)", (name,)).fetchone()
 
 
-def resumable_code():
+def unfinished_online(room):
+    return room["mode"] == "online" and (room["game"] is None or room["game"]["winner"] is None)
+
+
+def resumable_code(include_lobby=False):
     code = session.get("ludo_last_room")
     if not valid_code(code):
         return None
     with db_connection() as conn:
         room = load(conn, code)
-    if room and room["mode"] == "online" and member(room, identity()) is not None and (
-            room["game"] is None or room["game"]["winner"] is None):
-        return code
+    if room and room["mode"] == "online" and member(room, identity()) is not None:
+        # A lobby or completed match isn't an in-progress game. Retain the
+        # room pointer for an eventual kickoff/rematch in the same room, but
+        # never show a resume link until a match is actually underway.
+        if room["game"] is None:
+            return code if include_lobby else None
+        return code if room["game"]["winner"] is None else None
     session.pop("ludo_last_room", None)
     return None
 
@@ -174,7 +182,7 @@ def home():
 
 @ludo.get("/reprendre")
 def resume():
-    code = resumable_code()
+    code = resumable_code(include_lobby=True)
     return redirect(url_for("ludo.room", code=code) if code else url_for("ludo.home"))
 
 
@@ -211,6 +219,8 @@ def create():
             if result.rowcount:
                 if mode == "online":
                     session["ludo_last_room"] = code
+                else:
+                    session.pop("ludo_last_room", None)
                 return redirect(url_for("ludo.room", code=code))
     abort(503)
 
@@ -230,7 +240,7 @@ def room(code):
             abort(404)
         return page(code=code)
     g.ludo_voice_allowed = data["mode"] == "online"
-    if data["mode"] == "online" and session.get("ludo_last_room") != code:
+    if unfinished_online(data) and session.get("ludo_last_room") != code:
         session["ludo_last_room"] = code
     return page(code=code, room=view(data, key))
 
@@ -245,7 +255,8 @@ def join():
         if not room or room["mode"] != "online":
             return page("Salon introuvable ou expiré.", 404)
         if member(room, key) is not None:
-            session["ludo_last_room"] = code
+            if unfinished_online(room):
+                session["ludo_last_room"] = code
             return redirect(url_for("ludo.room", code=code))
         if room["game"] or len(room["players"]) >= room["capacity"]:
             return page("Le salon est complet ou la partie a commencé.", 409)

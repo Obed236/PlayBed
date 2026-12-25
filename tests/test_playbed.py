@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "4.1.4")
+            self.assertEqual(self.client.get("/health").json["version"], "4.1.5")
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):
@@ -782,3 +782,43 @@ class PlayBedTest(unittest.TestCase):
             self.assertFalse(ready["starting"]);self.assertTrue(ready["can_play"])
             self.assertEqual(ready["revision"],started["revision"])
             self.assertFalse(guest.get(path).json["starting"])
+
+    def test_ludo_resume_only_unfinished_current_match(self):
+        host, guest = self.client, app.app.test_client()
+        page = self.ludo_form(host, 'create', mode='online', capacity=2, name='HoteReprise').location
+        code=page.rsplit('/',1)[-1]
+        self.assertEqual(self.ludo_form(guest,'join',code=code,name='InviteReprise').status_code,302)
+        for client in (host,guest):
+            self.assertNotIn('Reprendre le Ludo', client.get('/').text)
+            self.assertNotIn('Reprendre ma partie en cours', client.get('/ludo').text)
+        self.assertEqual(self.ludo_action(host,page+'/state','start').status_code,200)
+        for client in (host,guest):
+            self.assertIn('Reprendre le Ludo', client.get('/').text)
+            self.assertIn('Reprendre ma partie en cours', client.get('/ludo').text)
+        # Finish a genuine game through a legal final move, without reaching
+        # the menu first: the platform homepage must validate the room itself.
+        with db_connection() as conn:
+            room=json.loads(conn.execute('SELECT state FROM ludo_rooms WHERE code=?',(code,)).fetchone()['state'])
+            room['game'].update(pieces=[[56,56,56,55],[-1]*4],turn=0,die=1,winner=None,ranking=[])
+            conn.execute('UPDATE ludo_rooms SET state=? WHERE code=?',(json.dumps(room),code))
+        result=self.ludo_action(host,page+'/state','move',piece=3)
+        self.assertEqual(result.status_code,200)
+        self.assertEqual(result.json['winner'],0)
+        for client in (host,guest):
+            self.assertNotIn('Reprendre le Ludo',client.get('/').text)
+            self.assertNotIn('Reprendre ma partie en cours',client.get('/ludo').text)
+            self.assertEqual(client.get('/ludo/reprendre').location,'/ludo')
+            client.get(page)
+            self.assertNotIn('Reprendre le Ludo',client.get('/').text)
+        self.assertEqual(self.ludo_action(host,page+'/state','rematch').status_code,200)
+        for client in (host,guest):
+            self.assertIn('Reprendre le Ludo',client.get('/').text)
+        # A new solo game must not retain an abandoned online-room shortcut.
+        new_page=self.ludo_form(host,'create',mode='online',capacity=2,name='NouvelleReprise').location
+        new_code=new_page.rsplit('/',1)[-1]
+        self.assertEqual(self.ludo_form(guest,'join',code=new_code,name='InviteReprise').status_code,302)
+        self.assertEqual(self.ludo_action(host,new_page+'/state','start').status_code,200)
+        self.assertIn('Reprendre le Ludo',host.get('/').text)
+        self.assertEqual(self.ludo_form(host,'create',mode='solo',capacity=2,name='HoteReprise').status_code,302)
+        self.assertNotIn('Reprendre le Ludo',host.get('/').text)
+        self.assertIn('Reprendre le Ludo',guest.get('/').text)
