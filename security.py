@@ -168,8 +168,15 @@ def register_security(app, db_connection):
                 if limited:
                     return reject_rate_limit(retry_after)
 
+            if request.endpoint == "ludo.room" and request.method == "GET":
+                limited, retry_after = hit_rate_limit("ludo-room-read", 40, 60)
+                if limited:
+                    return reject_rate_limit(retry_after)
+
             if request.method in UNSAFE_METHODS and request.path.startswith("/ludo"):
-                if request.endpoint == "ludo.chat":
+                if request.endpoint == "ludo.join":
+                    bucket, limit = "ludo-join", 20
+                elif request.endpoint == "ludo.chat":
                     bucket = "ludo-chat-" + session.sid if not session.new else "ludo-chat-new"
                     limit = 240 if not session.new else 30
                 elif request.endpoint == "ludo.state" and not session.new:
@@ -191,7 +198,7 @@ def register_security(app, db_connection):
                     return reject_rate_limit(retry_after)
         except Exception:
             app.logger.exception("Rate limiting temporairement indisponible")
-            if request.endpoint == "ludo.chat" or (request.path.startswith("/compte/") and request.method == "POST"):
+            if request.endpoint in {"ludo.chat","ludo.join","ludo.room"} or (request.path.startswith("/compte/") and request.method == "POST"):
                 abort(503)
             if request.path == "/admin/login" and request.method == "POST":
                 return app.response_class(

@@ -172,6 +172,7 @@ def check_ludo(browser, base):
     form.locator('[name="capacity"]').select_option("4")
     form.locator("button").click()
     guest = screen(320)
+    assert re.fullmatch(r"[0-9]{5}",host.url.rsplit("/",1)[-1])
     guest.goto(host.url)
     guest.locator('[name="name"]').fill("Jules")
     guest.get_by_role("button", name="Rejoindre").click()

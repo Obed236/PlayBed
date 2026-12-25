@@ -50,7 +50,7 @@ def private(response):
 
 
 def valid_code(value):
-    return isinstance(value, str) and re.fullmatch("[" + ALPHABET + "]{8}", value) is not None
+    return isinstance(value, str) and re.fullmatch(r"[0-9]{5}|[" + ALPHABET + "]{8}", value) is not None
 
 
 def load(conn, code, write=False):
@@ -179,8 +179,9 @@ def create():
         # Parent rows are deleted first, the same lock order as chat/game
         # requests. SQLite may not have foreign-key cascades enabled.
         conn.execute("DELETE FROM ludo_chat WHERE expires_at<=? OR NOT EXISTS (SELECT 1 FROM ludo_rooms WHERE ludo_rooms.code=ludo_chat.code)", (now,))
-        for _ in range(5):
-            code = "".join(secrets.choice(ALPHABET) for _ in range(8))
+        for _ in range(12):
+            code = (f"{secrets.randbelow(100000):05d}" if mode == "online" else
+                    "".join(secrets.choice(ALPHABET) for _ in range(8)))
             result = conn.execute("INSERT INTO ludo_rooms(code,state,expires_at) VALUES (?,?,?) ON CONFLICT DO NOTHING",
                                   (code, json.dumps(room), now + LIFETIME))
             if result.rowcount:
@@ -193,6 +194,9 @@ def room(code):
     with db_connection() as conn:
         data = load(conn, code)
     if not data:
+        # A guessed five-digit link does not reveal whether the room exists.
+        if re.fullmatch(r"[0-9]{5}", code):
+            return page(code=code)
         return page("Salon introuvable ou expiré.", 404)
     key = identity()
     if member(data, key) is None:
@@ -233,7 +237,7 @@ def state(code):
     with db_connection() as conn:
         room = load(conn, code, write)
         if not room:
-            abort(404)
+            abort(403 if re.fullmatch(r"[0-9]{5}", code) else 404)
         current = view(room, key)
         if not write:
             return jsonify(current)
