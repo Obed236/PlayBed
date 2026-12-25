@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.0.0")
+            self.assertEqual(self.client.get("/health").json["version"], "5.1.0")
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):
@@ -43,7 +43,7 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(self.client.get("/health").status_code, 200)
 
     def test_games(self):
-        self.assertEqual(len(app.GAMES), 19)
+        self.assertEqual(len(app.GAMES), 80)
         client = self.player("Camille")
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             for slug in app.GAMES:
@@ -109,6 +109,10 @@ class PlayBedTest(unittest.TestCase):
         worker = self.client.get("/service-worker.js").text
         files = json.loads(worker.split("self.playbedAssets=")[1].split(";")[0])
         self.assertIn("/static/offline.html", files)
+        shell = json.loads(worker.split("self.playbedShell=")[1].split(";")[0])
+        self.assertIn("/static/offline.html", shell)
+        self.assertTrue(set(shell) < set(files))
+        self.assertFalse(any("/js/abstract-games.js" in path for path in shell))
         self.assertTrue(any("mobile-drawer.js?v=" in path for path in files))
         for path in files:
             with self.client.get(path) as asset:

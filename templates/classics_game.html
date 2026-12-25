@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/classics-games.css') }}">
+<script defer src="{{ url_for('static', filename='js/classics-games.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="classics-shell" data-classics data-game="{{ game }}" data-endpoint="{{ url_for('classics_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
+<header class="classics-head"><a href="{{ url_for('games_catalog') }}" aria-label="Retour aux jeux">← Jeux</a><h1>{{ meta.name }}</h1><span>{{ '10 × 10' if game=='dames' else '8 × 8' }}</span></header>
+<p class="classics-error" role="status" hidden></p>
+<section class="classics-menu">
+    <div class="classics-poster" aria-hidden="true"><div class="classics-poster-board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>{{ 'DAMES' if game=='dames' else 'ÉCHECS' }}</b></div>
+    <h2>Un adversaire, une stratégie.</h2><p>{{ meta.description }}</p>
+    {% if not pseudo %}<label for="classics-name">Ton pseudo</label><input id="classics-name" maxlength="20" autocomplete="nickname" placeholder="Joueur">{% endif %}
+    <label for="classics-level">Niveau du robot</label><select id="classics-level"><option value="facile">Débutant</option><option value="normal" selected>Intermédiaire</option><option value="difficile">Confirmé</option></select>
+    <div class="classics-modes">
+      <button type="button" data-mode="solo"><strong>Solo</strong><small>Face au robot</small></button>
+      <button type="button" data-mode="local"><strong>À deux</strong><small>Sur le même écran</small></button>
+      <button type="button" data-mode="online"><strong>Créer un salon</strong><small>Jouer avec un ami à distance</small></button>
+    </div>
+    <form class="classics-join"><label for="classics-code">Code du salon</label><div><input id="classics-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" autocomplete="off"><button type="submit">Rejoindre</button></div></form>
+    <button class="classics-resume" type="button" hidden>Reprendre la partie</button>
+    <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+</section>
+<section class="classics-lobby" hidden><h2>Salle d’attente</h2><p>Partage le code avec un ami.</p><div class="classics-room-code"></div><button class="classics-copy" type="button">Copier le lien</button><p role="status">En attente du deuxième joueur…</p><button class="classics-back" type="button">Retour</button></section>
+<section class="classics-play" hidden>
+    <div class="classics-score"><div data-player="1"><i></i><strong></strong><small></small></div><span>VS</span><div data-player="2"><i></i><strong></strong><small></small></div></div>
+    <div class="classics-frame"><div class="classics-files top"></div><div class="classics-ranks"></div><div class="classics-board" aria-label="Plateau de jeu"></div><div class="classics-files bottom"></div></div>
+    <div class="classics-status" aria-live="polite"></div>
+    <div class="classics-promotion" hidden><strong>Choisis ta promotion</strong><div><button data-promote="q">Dame</button><button data-promote="r">Tour</button><button data-promote="b">Fou</button><button data-promote="n">Cavalier</button></div></div>
+    <div class="classics-actions"><button class="classics-cancel" type="button" hidden>Annuler la sélection</button><button class="classics-claim" type="button" hidden>Réclamer la nulle</button><button class="classics-rematch" type="button" hidden>Revanche</button><button class="classics-offer" type="button" hidden>Proposer la nulle</button><button class="classics-accept" type="button" hidden>Accepter la nulle</button><button class="classics-decline" type="button" hidden>Refuser</button><button class="classics-resign" type="button">Abandonner</button><button class="classics-back" type="button">Retour aux modes</button></div>
+</section>
+<noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

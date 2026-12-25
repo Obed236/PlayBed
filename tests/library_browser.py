@@ -27,7 +27,7 @@ def main():
                 page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(base + '/') else route.abort())
                 assert page.goto(base).status == 200
                 expect(page.locator('.library-hero')).to_be_visible()
-                assert page.locator('.library-grid .library-tile').count() == 10
+                assert page.locator('.library-grid .library-tile').count() >= 16
                 for path in ('/','/jeux','/salles'):
                     assert page.goto(base+path).status == 200
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (width,path)
@@ -35,9 +35,10 @@ def main():
                     assert not re.search(r'[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u2013\u2014]', page.locator('main').inner_text()), path
                 page.goto(base+'/jeux')
                 cards=page.locator('[data-game-card]')
-                expect(cards).to_have_count(19)
+                expect(cards).to_have_count(100)
                 page.locator('[data-mode-filter="online"]').click()
-                expect(page.locator('[data-game-card]:visible')).to_have_count(5)
+                online_count = page.locator('[data-game-card][data-game-modes~="online"]').count()
+                expect(page.locator('[data-game-card]:visible')).to_have_count(online_count)
                 page.locator('[data-mode-filter="all"]').click()
                 page.locator('#gameSearch').fill('demineur')
                 expect(page.locator('[data-game-card]:visible')).to_have_count(1)
@@ -46,6 +47,10 @@ def main():
                 page.locator('#favoritesOnly').check()
                 expect(page.locator('[data-game-card]:visible')).to_have_count(1)
                 page.locator('#favoritesOnly').uncheck()
+                page.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
+                assert '/salles' in page.url and 'party_game=bingo' in page.url
+                expect(page.locator('form[data-create=party] select[name=game]')).to_have_value('bingo')
+                page.goto(base+'/jeux')
                 page.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
                 expect(page.locator('#aaCanvas')).to_be_visible()
                 page.locator('#aaStart').click()

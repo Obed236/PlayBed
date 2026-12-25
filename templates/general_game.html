@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/general-games.css') }}"><script defer src="{{ url_for('static',filename='js/general-games.js') }}"></script>{% endblock %}
+{% block content %}
+<main class="gg-shell" data-general-game="{{ game }}">
+<header class="gg-header"><a class="gg-button" href="{{ url_for('games_catalog') }}">← Jeux</a><div><span>PLAYBED / SOLO</span><h1>{{ meta.name }}</h1></div><button id="gg-new" class="gg-button" type="button">Rejouer</button></header>
+<div class="gg-score"><div><span id="gg-label1">Score</span><strong id="gg-stat1">0</strong></div><div><span id="gg-label2">Progression</span><strong id="gg-stat2">0</strong></div></div>
+{% if game == 'mots-croises' %}
+<div id="gg-crossword" class="gg-crossword" role="group" aria-label="Grille de mots croisés"></div><h2 class="gg-subheading">Définitions</h2><div id="gg-clues" class="gg-clues"></div><button id="gg-check" class="gg-primary" type="button">Vérifier la grille</button>
+{% elif game in ['grille-mots','anagrammes'] %}
+<div id="gg-rack" class="gg-rack {% if game=='grille-mots' %}gg-grid-rack{% endif %}" aria-label="Lettres disponibles"></div><div id="gg-current" class="gg-current" aria-live="polite">Choisis les lettres</div><div class="gg-actions"><button id="gg-clear" class="gg-button">Effacer</button><button id="gg-submit" class="gg-primary">Valider</button></div><div id="gg-found" class="gg-found" aria-label="Mots trouvés"></div><p class="gg-note">Les mots français courants du dictionnaire de jeu sont acceptés, sans accent. Les noms propres ne comptent pas.</p><details class="gg-rules"><summary>Dictionnaire de jeu</summary><p id="gg-dictionary"></p></details>
+{% elif game == 'memoire-sequentielle' %}
+<div class="gg-simon" aria-label="Touches de mémoire"><button class="gg-color" data-color="0" aria-label="Vert, haut gauche"><span>1</span></button><button class="gg-color" data-color="1" aria-label="Rouge, haut droite"><span>2</span></button><button class="gg-color" data-color="2" aria-label="Bleu, bas gauche"><span>3</span></button><button class="gg-color" data-color="3" aria-label="Jaune, bas droite"><span>4</span></button></div><button id="gg-start" class="gg-primary">Commencer</button>
+{% else %}
+<div class="gg-canvas-wrap"><canvas id="gg-canvas" width="420" height="420" aria-label="{{ 'Cible à viser' if game=='tir-arc' else 'Terrain de lancer d’anneaux' }}"></canvas></div>
+{% if game=='tir-arc' %}<div class="gg-controls"><button data-aim="left" aria-label="Viser à gauche">←</button><button data-aim="up" aria-label="Viser en haut">↑</button><button data-aim="down" aria-label="Viser en bas">↓</button><button data-aim="right" aria-label="Viser à droite">→</button></div><p class="gg-note" id="gg-wind"></p><button id="gg-fire" class="gg-primary">Tirer</button>
+{% else %}<label class="gg-slider">Direction<input id="gg-angle" type="range" min="-40" max="40" value="0"><output id="gg-angle-out">0°</output></label><label class="gg-slider">Force<input id="gg-power" type="range" min="10" max="100" value="45"><output id="gg-power-out">45 %</output></label><button id="gg-fire" class="gg-primary">Lancer</button>{% endif %}
+{% endif %}
+<p id="gg-status" class="gg-status" role="status" aria-live="polite"></p><details class="gg-rules"><summary>Règles</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details><noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

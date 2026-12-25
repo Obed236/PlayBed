@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/tabletop-games.css') }}">
+<script defer src="{{ url_for('static',filename='js/tabletop-games.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="tabletop-shell" data-tabletop="{{ game }}">
+<header class="tt-header"><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a><h1>{{ meta.name }}</h1></header>
+<section id="tt-menu" class="tt-panel"><div class="tt-illustration"><i></i><i></i><i></i></div><h2>Nouvelle partie</h2><p>{{meta.description}}</p>
+{% if game!='rami' %}<label>Nombre de joueurs<select id="tt-count"><option>2</option><option>3</option><option>4</option></select></label>{% endif %}
+<div class="tt-actions"><button data-mode="solo">Contre les robots</button>{% if game!='rami' %}<button data-mode="local">Même écran</button>{% endif %}</div>
+<details><summary>Règles</summary><ul>{% for rule in rules %}<li>{{rule}}</li>{% endfor %}</ul></details></section>
+<section id="tt-match" hidden>
+<div id="tt-players" class="tt-players"></div><p id="tt-status" role="status" aria-live="polite"></p>
+<div id="tt-board" class="tt-board"></div>
+<div id="tt-handoff" class="tt-panel" hidden><h2 id="tt-handoff-title"></h2><button id="tt-reveal">Voir ma main</button></div>
+<div id="tt-hand-panel"><h2>Ma main</h2><div id="tt-hand" class="tt-hand"></div><div id="tt-controls" class="tt-actions"></div></div>
+<div id="tt-result" class="tt-panel" hidden><h2>Partie terminée</h2><p id="tt-winner"></p><button id="tt-restart">Rejouer</button></div>
+<div class="tt-actions"><button id="tt-back">Retour aux modes</button></div>
+</section>
+</main>
+{% endblock %}

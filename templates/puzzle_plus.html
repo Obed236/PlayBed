@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block description %}{{ meta.description }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/puzzle-plus.css') }}">
+<script defer src="{{ url_for('static', filename='js/puzzle-plus.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="plus-shell plus-{{ game }}" data-plus="{{ game }}">
+  <header class="plus-header"><a class="plus-back" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a><div><p>PLAYBED / LOGIQUE</p><h1>{{ meta.name }}</h1></div><button id="plus-reset" type="button" class="plus-button">Rejouer</button></header>
+  <div class="plus-toolbar"><label class="sr-only" for="plus-level">Niveau</label><select id="plus-level"></select><button id="plus-undo" type="button" class="plus-button" disabled>Annuler</button>{% if game == 'tangram' %}<button id="plus-extra" type="button" class="plus-button">Tourner</button>{% elif game == 'puzzle' %}<button id="plus-extra" type="button" class="plus-button" aria-pressed="false">Aperçu</button>{% elif game in ('kakuro','futoshiki') %}<button id="plus-extra" type="button" class="plus-button">Effacer</button>{% endif %}</div>
+  <div class="plus-score"><div><span id="plus-label-a"></span><strong id="plus-a"></strong></div><div><span id="plus-label-b"></span><strong id="plus-b"></strong></div></div>
+  <section class="plus-boardwrap">
+    <div id="plus-board" class="plus-board {{ game }}-board" aria-label="Plateau de {{ meta.name }}"></div>
+    {% if game == 'tangram' %}<div id="plus-pieces" class="plus-pieces" aria-label="Pièces du tangram"></div>{% endif %}
+    <div id="plus-overlay" class="plus-overlay" hidden><strong id="plus-result"></strong><p id="plus-detail"></p><button id="plus-next" class="plus-primary" type="button">Continuer</button><button id="plus-inspect" class="plus-button" type="button">Voir le plateau</button></div>
+  </section>
+  {% if game in ('futoshiki','kakuro') %}<div id="plus-keypad" class="plus-keypad" aria-label="Chiffres">{% for i in range(1,10) %}<button type="button" data-number="{{ i }}">{{ i }}</button>{% endfor %}</div>{% endif %}
+  <p class="plus-hint">{% if game == 'tangram' %}Choisis une pièce, tourne-la et touche une zone de même forme. Les pièces ne peuvent pas se chevaucher.{% elif game == 'tuyaux' %}Touche un tuyau pour le tourner. Toutes ses extrémités doivent être connectées.{% elif game == 'puzzle' %}Touche deux pièces pour les échanger ou fais glisser une pièce. L’aperçu montre l’image complète.{% elif game == 'futoshiki' %}Un chiffre par ligne et colonne. Les signes indiquent quelle case doit être plus grande.{% elif game == 'kakuro' %}Chaque groupe de cases doit atteindre sa somme, sans chiffre répété. Indices à droite en haut, vers le bas en bas.{% else %}Touche deux îles voisines pour créer, doubler ou retirer un pont. Tous les nombres doivent correspondre et le réseau être connecté.{% endif %}</p>
+  <p id="plus-status" role="status" aria-live="polite" class="plus-status"></p><noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

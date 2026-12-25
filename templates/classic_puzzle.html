@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block description %}{{ meta.description }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/classic-puzzles.css') }}">
+<script defer src="{{ url_for('static', filename='js/classic-puzzles.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="classic-shell classic-{{ game }}" data-classic="{{ game }}">
+  <header class="classic-header">
+    <a href="{{ url_for('games_catalog') }}" class="classic-back" aria-label="Retour au catalogue">‹ Jeux</a>
+    <div><p class="classic-kicker">PLAYBED / CLASSIQUE</p><h1>{{ meta.name }}</h1></div>
+    <button id="classic-new" class="classic-button" type="button">Rejouer</button>
+  </header>
+  {% if game == 'sudoku' %}
+  <div class="classic-bar">
+    <label class="sr-only" for="classic-level">Difficulté</label>
+    <select id="classic-level"><option value="easy">Facile</option><option value="normal">Normal</option><option value="hard">Expert</option></select>
+    <button class="classic-button" id="classic-notes" type="button" aria-pressed="false">Notes</button>
+    <button class="classic-button" id="classic-undo" type="button" disabled>Annuler</button>
+  </div>
+  <div class="classic-scorebar">
+    <div><span>Temps</span><strong id="classic-time">0:00</strong></div>
+    <div><span>Record local</span><strong id="classic-best">--</strong></div>
+    <div><span>Cases restantes</span><strong id="classic-count">--</strong></div>
+  </div>
+  <section class="classic-boardwrap">
+    <div id="classic-board" class="sudoku-board" role="group" aria-label="Grille de sudoku"></div>
+    <div hidden id="classic-overlay" class="classic-overlay">
+      <strong id="classic-result"></strong><p id="classic-detail"></p>
+      <button id="classic-restart" class="classic-primary" type="button">Nouvelle partie</button>
+      <button id="classic-inspect" class="classic-button" type="button">Voir la grille</button>
+    </div>
+  </section>
+  <div class="classic-keypad" id="classic-keypad" aria-label="Chiffres du sudoku">
+    {% for n in range(1,10) %}<button type="button" data-number="{{ n }}">{{ n }}</button>{% endfor %}
+  </div>
+  <div class="classic-bar classic-secondary"><button id="classic-erase" type="button" class="classic-button">Effacer</button><button id="classic-hint" type="button" class="classic-button">Indice</button></div>
+  <p class="classic-hint">Sélectionne une case et choisis un chiffre. Active Notes pour inscrire des possibilités.</p>
+  {% else %}
+  <div class="classic-scorebar">
+    <div><span>Temps</span><strong id="classic-time">0:00</strong></div>
+    <div><span>Coups</span><strong id="classic-count">0</strong></div>
+    <div><span>Record local</span><strong id="classic-best">--</strong></div>
+  </div>
+  <div class="classic-bar classic-sol-actions">
+    <button id="classic-undo" class="classic-button" type="button" disabled>Annuler</button>
+    <button id="classic-auto" class="classic-button" type="button">Ranger une carte</button>
+    <strong id="classic-progress">0 / 52</strong>
+  </div>
+  <section class="classic-boardwrap sol-tablewrap">
+    <div class="sol-table" id="classic-board" aria-label="Table de solitaire">
+      <div id="sol-top" class="sol-top"></div>
+      <div id="sol-columns" class="sol-columns"></div>
+    </div>
+    <div hidden id="classic-overlay" class="classic-overlay"><strong id="classic-result"></strong><p id="classic-detail"></p><button id="classic-restart" class="classic-primary" type="button">Nouvelle partie</button><button id="classic-inspect" class="classic-button" type="button">Voir le tableau</button></div>
+  </section>
+  <p class="classic-hint">Touche une carte puis sa destination, ou fais-la glisser. Les couleurs doivent alterner. Pour piocher, touche la première pile.</p>
+  {% endif %}
+  <p id="classic-status" class="classic-status" aria-live="polite" role="status"></p>
+  <noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

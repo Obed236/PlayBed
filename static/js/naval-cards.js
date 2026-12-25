@@ -1,0 +1,65 @@
+(() => {
+ const root=document.querySelector('[data-nc-game]'); if(!root)return;
+ const $=id=>document.getElementById(id),game=root.dataset.ncGame,naval=game==='bataille-navale';
+ const endpoint=root.dataset.endpoint,token=root.dataset.token;
+ let state=null, saved=root.dataset.resume, pending=false, polling=false, selected=0,vertical=false, revealSeat=null, chosen=null;
+ const suits=['Pique','Cœur','Carreau','Trèfle'], ranks=['A','2','3','4','5','6','7','8','9','10','V','D','R'];
+ const message=text=>{$('nc-error').textContent=text||'';$('nc-error').hidden=!text;};
+ const screen=id=>['nc-menu','nc-lobby','nc-game'].forEach(x=>$(x).hidden=x!==id);
+ async function api(data,code){
+  const res=await fetch(endpoint+(data?'':'?code='+encodeURIComponent(code)),{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json','X-Naval-Token':token}:{},body:data?JSON.stringify(data):undefined,cache:'no-store'});
+  let v={};try{v=await res.json();}catch(_){}
+  if(!res.ok){if(v.state)render(v.state);throw Error(v.error|| (res.status===404?'Salon indisponible.':'Action impossible. Vérifie ta connexion.'));}
+  return v;
+ }
+ function button(text,cb){const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',cb);return b;}
+ function render(next){
+  if(state && next.code===state.code && next.revision<state.revision)return;
+  state=next;saved=next.code;$('nc-resume').hidden=false;
+  if(next.phase==='lobby'){
+   screen('nc-lobby');$('nc-lobby-code').textContent=next.code;$('nc-lobby-players').replaceChildren(...next.players.map(n=>{const p=document.createElement('span');p.textContent=n;return p;}));
+   $('nc-start').hidden=next.seat!==0 || next.players.length<2;return;
+  }
+  screen('nc-game');$('nc-game').dataset.phase=next.phase;
+  $('nc-players').replaceChildren(...next.players.map((n,i)=>{const d=document.createElement('div');d.className='nc-player'+(next.turn===i&&next.phase==='play'?' active':'');const b=document.createElement('strong');b.textContent=n;d.append(b);const s=document.createElement('small');s.textContent=next.counts?next.counts[i]+' cartes · '+next.wins[i]+' victoire(s)':next.wins[i]+' victoire(s)';d.append(s);return d;}));
+  $('nc-turn').textContent=next.phase==='end'?(next.winner===-1?'Match nul':next.players[next.winner]+' gagne !'):next.phase==='placement'?(next.ready[next.seat]?'En attente de l’autre flotte':'Prépare ta flotte'):('Tour de '+next.players[next.turn]+(next.last?' · '+next.players[next.last.seat]+' : '+next.last.result:''));
+  $('nc-rematch').hidden=next.phase!=='end'||next.seat!==0;
+  if(naval)renderNaval(next);else renderCards(next);
+ }
+ function grid(id,s,enemy){
+  const board=$(id), ship=enemy?(s.enemy_fleet||[]).flat():s.fleet.flat(), shots=enemy?s.shots:s.incoming, hits=enemy?s.hits:ship.filter(c=>shots.includes(c)), sunk=enemy?s.sunk.flat():s.fleet.filter(a=>a.every(c=>shots.includes(c))).flat();
+  board.replaceChildren(...Array.from({length:100},(_,i)=>{
+   const b=button('',()=>enemy?act({action:'shot',cell:i}):act({action:'place',ship:selected,vertical,cell:i}));
+   const at=String.fromCharCode(65+Math.floor(i/10))+(i%10+1);
+   const css=sunk.includes(i)?'sunk':hits.includes(i)?'hit':shots.includes(i)?'miss':ship.includes(i)?'ship':'';
+   b.className=css+(id==='nc-own'&&s.phase==='placement'&&s.fleet[selected].includes(i)?' selected-ship':'');b.textContent=css==='hit'||css==='sunk'?'×':css==='miss'?'·':'';
+   b.setAttribute('aria-label',at+(css?' '+css:' libre'));b.disabled=enemy?(s.phase!=='play'||s.turn!==s.seat||shots.includes(i)):(s.phase!=='placement'||s.ready[s.seat]);return b;
+  }));
+ }
+ function renderNaval(s){ grid('nc-own',s,false);$('nc-enemy-panel').hidden=s.phase==='placement';if(s.phase!=='placement')grid('nc-enemy',s,true);$('nc-place').hidden=s.phase!=='placement'||s.ready[s.seat];
+ $('nc-ships').replaceChildren(...[5,4,3,3,2].map((n,i)=>{const b=button('Navire '+(i+1)+' ('+n+')',()=>{selected=i;renderNaval(s)});b.classList.toggle('active',i===selected);return b;}));}
+ function cardFace(card,click){const b=click?button('',click):document.createElement('div');b.className='nc-card'+([1,2].includes(Math.floor(card/13))?' red':'');const a=document.createElement('strong');a.textContent=ranks[card%13];const c=document.createElement('small');c.textContent=suits[Math.floor(card/13)];b.append(a,c);return b;}
+ function renderCards(s){
+  $('nc-top-card').replaceChildren(cardFace(s.top));$('nc-suit').textContent='Couleur : '+suits[s.suit];$('nc-deck-count').textContent=s.deck_count+' cartes';
+  const handoff=s.mode==='local'&&s.phase==='play'&&revealSeat!==s.hand_seat;
+  $('nc-handoff').hidden=!handoff;$('nc-handoff-name').textContent='Passe le téléphone à '+s.players[s.hand_seat];
+  $('nc-hand-wrap').hidden=handoff;$('nc-draw').disabled=handoff||s.phase!=='play'||(s.mode!=='local'&&s.turn!==s.seat);
+  if(handoff){$('nc-hand').replaceChildren();return;}
+  $('nc-hand').replaceChildren(...s.hand.map(c=>{const b=cardFace(c,()=>{if(c%13===7){chosen=c;$('nc-choose').hidden=false;}else act({action:'card',card:c});});b.disabled=!s.legal.includes(c);b.classList.toggle('playable',!b.disabled);return b;}));
+ }
+ async function act(data){if(pending)return;pending=true;message('');try{render(await api({...data,...(state&&data.action!=='create'&&data.action!=='join'?{code:state.code,revision:state.revision}:{})}));}catch(e){message(e.message);}finally{pending=false;}}
+ root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{revealSeat=null;act({action:'create',mode:b.dataset.mode,name:$('nc-name')?.value,capacity:Number($('nc-cap')?.value||2)});});
+ $('nc-join').onsubmit=e=>{e.preventDefault();act({action:'join',code:$('nc-code').value,name:$('nc-name')?.value});};
+ $('nc-resume').onclick=async()=>{if(pending||!saved)return;pending=true;try{render(await api(null,saved));}catch(e){message(e.message);$('nc-resume').hidden=true;}finally{pending=false;}};
+ $('nc-copy').onclick=async()=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('join',state.code);try{await navigator.clipboard.writeText(u.href);$('nc-copy').textContent='Lien copié';}catch(_){message('Code : '+state.code);}};
+ $('nc-start').onclick=()=>act({action:'start'});$('nc-rematch').onclick=()=>{revealSeat=null;act({action:'rematch'});};
+ root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(pending)return;state=null;revealSeat=null;screen('nc-menu');message('');});
+ if(naval){$('nc-orient').onclick=()=>{vertical=!vertical;$('nc-orient').textContent=vertical?'Vertical':'Horizontal';};$('nc-shuffle').onclick=()=>act({action:'shuffle'});$('nc-ready').onclick=()=>act({action:'ready'});}
+ else{$('nc-draw').onclick=()=>act({action:'draw'});$('nc-reveal').onclick=()=>{revealSeat=state.hand_seat;renderCards(state);};$('nc-suits').replaceChildren(...suits.map((s,i)=>button(s,()=>{$('nc-choose').hidden=true;act({action:'card',card:chosen,suit:i});chosen=null;})));$('nc-cancel').onclick=()=>{$('nc-choose').hidden=true;chosen=null;};}
+ const params=new URLSearchParams(location.search),incoming=params.get('join');
+ if(incoming&&/^\d{5}$/.test(incoming)){$('nc-code').value=incoming;if(!$('nc-name'))act({action:'join',code:incoming});}
+ else if(params.get('resume')==='1'&&saved)$('nc-resume').click();
+ else if(params.get('auto')==='online')act({action:'create',mode:'online',capacity:Number($('nc-cap')?.value||2),name:$('nc-name')?.value});
+ else if(saved)api(null,saved).then(s=>{$('nc-resume').hidden=s.phase==='end';}).catch(()=>{});
+ setInterval(async()=>{if(!state||state.mode!=='online'||pending||polling||document.hidden)return;let code=state.code;polling=true;try{const next=await api(null,code);if(state&&code===state.code&&next.revision>state.revision&&!pending)render(next);}catch(e){if(!pending)message(e.message);}finally{polling=false;}},1300);
+})();

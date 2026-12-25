@@ -155,7 +155,17 @@ def register_engagement(app, games, db_connection, current_pseudo):
                 for path in files}
     assets = [f"/static/{name}?v={version}" for name, version in versions.items()]
     assets.append("/static/offline.html")
-    digest = hashlib.sha256((worker + json.dumps(assets)).encode() +
+    # The growing library must not download every game to a new phone before
+    # its first visit. Only the common shell is precached; immutable game
+    # resources are cached when they are actually requested.
+    shell_names = {"css/style.css", "css/platform.css", "css/engagement.css", "css/growth.css",
+                   "css/navigation.css", "css/app-layout.css", "css/arcade.css",
+                   "js/main.js", "js/platform.js", "js/pwa.js", "js/growth.js",
+                   "js/navigation-swipe.js", "js/mobile-drawer.js", "js/csp-events.js",
+                   "icons/playbed-192.png", "icons/playbed-512.png"}
+    shell = [f"/static/{name}?v={version}" for name, version in versions.items() if name in shell_names]
+    shell.append("/static/offline.html")
+    digest = hashlib.sha256((worker + json.dumps(assets) + json.dumps(shell)).encode() +
                             (static_dir / "offline.html").read_bytes()).hexdigest()[:16]
 
     @app.url_defaults
@@ -209,7 +219,7 @@ def register_engagement(app, games, db_connection, current_pseudo):
     @app.route("/service-worker.js")
     def pwa_service_worker():
         response = Response(
-            f"self.playbedVersion={json.dumps(digest)};self.playbedAssets={json.dumps(assets)};\n" + worker,
+            f"self.playbedVersion={json.dumps(digest)};self.playbedAssets={json.dumps(assets)};self.playbedShell={json.dumps(shell)};\n" + worker,
             mimetype="application/javascript",
         )
         response.headers["Service-Worker-Allowed"] = "/"

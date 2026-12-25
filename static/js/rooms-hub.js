@@ -1,0 +1,74 @@
+(() => {
+  'use strict';
+  const root = document.querySelector('.rooms-hub');
+  if (!root) return;
+  const forms = [...root.querySelectorAll('[data-create]')];
+  const buttons = [...root.querySelectorAll('[data-pick]')];
+  const join = root.querySelector('#hub-join');
+  const picker = root.querySelector('#hub-join-game');
+  const code = root.querySelector('#hub-code');
+  const error = root.querySelector('#hub-error');
+  const showError = message => {
+    error.hidden = !message;
+    error.textContent = message || '';
+    if (message) error.scrollIntoView({block:'nearest'});
+  };
+  buttons.forEach(button => button.addEventListener('click', () => {
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    forms.forEach(form => form.hidden = form.dataset.create !== button.dataset.pick);
+    showError('');
+  }));
+  const refreshJoin = () => {
+    const option = picker.selectedOptions[0];
+    join.action = option.dataset.action;
+    const isAV = option.value === 'action-verite';
+    const numeric = isAV || option.value === 'ludo' || Boolean(option.dataset.api);
+    const age = root.querySelector('#hub-join-age');
+    age.hidden = !isAV;
+    age.querySelector('input').disabled = !isAV;
+    code.inputMode = numeric ? 'numeric' : 'text';
+    code.maxLength = option.value === 'ludo' ? 8 : isAV ? 4 : numeric ? 5 : 6;
+    code.pattern = option.value === 'ludo' ? '[0-9]{5}|[A-HJ-NP-Z2-9a-hj-np-z]{8}' : isAV ? '[0-9]{4}' : numeric ? '[0-9]{5}' : '[A-Za-z2-9]{6}';
+    code.placeholder = isAV ? '0000' : numeric ? '00000' : 'ABC234';
+    root.querySelector('#hub-code-hint').textContent = option.value === 'ludo' ? '5 chiffres (ou ancien code de 8 caractères).' : isAV ? '4 chiffres.' : numeric ? '5 chiffres.' : '6 caractères.';
+  };
+  const preselected = new URLSearchParams(location.search).get('jeu');
+  const matching = buttons.find(button => button.dataset.pick === preselected);
+  if (matching) matching.click();
+  picker.addEventListener('change', refreshJoin);
+  refreshJoin();
+  async function submit(event, form, game, adapter, isJoin) {
+    const api = adapter.api;
+    if (!api && (game !== 'imposteur' || root.dataset.hasPseudo === 'true')) return;
+    event.preventDefault();
+    const button = form.querySelector('[type=submit]');
+    if (button.disabled) return;
+    button.disabled = true;
+    showError('');
+    try {
+      const fields = new FormData(form);
+      if (api) {
+        const body = isJoin ? {action:'join',code:String(fields.get('code')).trim().toUpperCase(),name:fields.get('name')} : {action:'create',mode:'online',name:fields.get('name')};
+        if (!isJoin && fields.has('capacity')) body.capacity=Number(fields.get('capacity'));
+        const response = await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',[adapter.header]:adapter.token},body:JSON.stringify(body),cache:'no-store'});
+        let result = {};
+        try { result = await response.json(); } catch (_) {}
+        if (!response.ok) throw new Error(result.error || (response.status===404 ? 'Vérifie le code du salon.' : 'Impossible de rejoindre ou créer ce salon.'));
+        const target = new URL(form.action, location.origin);
+        target.searchParams.set(adapter.resume,'1');
+        location.assign(target.href);
+      } else {
+        const name = String(fields.get('name')).trim();
+        if (name.length<2 || name.length>20 || !/^[A-Za-zÀ-ÿ0-9 _-]+$/.test(name)) throw new Error('Choisis un pseudo valide (2 à 20 caractères).');
+        const data = new URLSearchParams({pseudo:name});
+        const response = await fetch(root.dataset.pseudoUrl,{method:'POST',body:data,redirect:'manual'});
+        if (!response.ok && response.type !== 'opaqueredirect') throw new Error('Impossible de définir ce pseudo.');
+        root.dataset.hasPseudo='true';
+        HTMLFormElement.prototype.submit.call(form);
+      }
+    } catch (e) { showError(e.message || 'Connexion momentanément indisponible.'); }
+    finally {button.disabled=false;}
+  }
+  forms.forEach(form => form.addEventListener('submit',event=>submit(event,form,form.dataset.create,form.dataset,false)));
+  join.addEventListener('submit',event=>submit(event,join,picker.value,picker.selectedOptions[0].dataset,true));
+})();

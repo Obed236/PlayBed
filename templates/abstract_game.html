@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/abstract-games.css') }}">
+<script defer src="{{ url_for('static', filename='js/abstract-games.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="ag-shell" data-abstract data-game="{{ game }}" data-endpoint="{{ url_for('abstract_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}" data-points="{{ points|tojson|forceescape }}">
+<header class="ag-head"><a href="{{ url_for('games_catalog') }}">← Jeux</a><h1>{{ meta.name }}</h1><span>STRATÉGIE</span></header>
+<p class="ag-error" role="status" hidden></p>
+<section class="ag-menu">
+  <div class="ag-banner"><div class="ag-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><b>{{ meta.name }}</b></div>
+  <h2>Un duel, deux stratégies.</h2><p>{{ meta.description }}</p>
+  <div class="ag-modes"><button data-mode="solo" type="button"><strong>Solo</strong><small>Face au robot</small></button><button data-mode="local" type="button"><strong>À deux</strong><small>Sur le même écran</small></button></div>
+  <button class="ag-resume" type="button" hidden>Reprendre la partie</button>
+  <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+</section>
+<section class="ag-play" hidden>
+  <div class="ag-score"><div data-player="1"><i></i><strong>{{ pseudo or 'Joueur 1' }}</strong><small></small></div><span>VS</span><div data-player="2"><i></i><strong></strong><small></small></div></div>
+  {% if game=='hex' %}<div class="ag-hex-legend"><span>J1 : haut / bas</span><span>J2 : gauche / droite</span></div>{% endif %}
+  <div class="ag-board" data-board="{{ game }}" aria-label="Plateau de jeu"></div>
+  <p class="ag-status" aria-live="polite"></p>
+  <div class="ag-actions"><button type="button" class="ag-pass" hidden>Passer</button><button type="button" class="ag-bot" hidden>Tour du robot</button><button type="button" class="ag-cancel" hidden>Annuler la sélection</button><button type="button" class="ag-rematch" hidden>Revanche</button><button type="button" class="ag-back">Retour aux modes</button></div>
+</section>
+<noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

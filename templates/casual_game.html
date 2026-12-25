@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/casual-games.css') }}"><script defer src="{{ url_for('static', filename='js/casual-games.js') }}"></script>{% endblock %}
+{% block content %}
+<main class="casual-shell" data-casual="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+    <header class="casual-header"><a href="{{ url_for('games_catalog') }}" class="casual-back">← Jeux</a><h1>{{ meta.name }}</h1><span>{{ meta.tag }}</span></header>
+    <section class="casual-controls" aria-label="Paramètres">
+    {% if game == 'morpion' or game == 'yams' %}<div class="casual-mode" role="group" aria-label="Mode de jeu"><button data-mode="solo" type="button" aria-pressed="true">Solo</button><button data-mode="local" type="button" aria-pressed="false">À deux</button></div>{% endif %}
+    {% if game == 'taquin' %}<label>Taille <select id="casual-size"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5</option></select></label>{% endif %}
+    <button id="casual-new" type="button">Nouvelle partie</button>
+    </section>
+    <div class="casual-stats" id="casual-stats" aria-live="polite"></div>
+    <div class="casual-status" id="casual-status" role="status"></div>
+    <section id="casual-field" class="casual-field" aria-label="Plateau de jeu"></section>
+    <div id="casual-actions" class="casual-actions"></div>
+    <details class="casual-rules"><summary>Comment jouer</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+    <noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}
