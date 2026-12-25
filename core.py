@@ -109,7 +109,7 @@ def clean_pseudo(value):
 
 
 def current_pseudo():
-    return session.get("pseudo")
+    return session.get("handle") or session.get("pseudo")
 
 
 def save_score(game, points):
@@ -117,10 +117,16 @@ def save_score(game, points):
     if not pseudo or game not in GAMES:
         return
     points = max(0, min(int(points), 10000))
+    guest_owner = None
+    if not session.get("handle"):
+        guest_owner = session.get("guest_progress")
+        if not guest_owner:
+            guest_owner = secrets.token_urlsafe(32)
+            session["guest_progress"] = guest_owner
     with db_connection() as conn:
         conn.execute(
-            "INSERT INTO scores (pseudo, game, points, created_at) VALUES (?, ?, ?, ?)",
-            (pseudo, game, points, datetime.now(timezone.utc).isoformat()),
+            "INSERT INTO scores (pseudo, game, points, created_at, guest_owner) VALUES (?, ?, ?, ?, ?)",
+            (pseudo, game, points, datetime.now(timezone.utc).isoformat(), guest_owner),
         )
         conn.commit()
 
@@ -238,13 +244,14 @@ def set_pseudo():
 def clear_pseudo():
     if session.get("handle"):
         return redirect(url_for("social.account"))
-    session.pop("pseudo", None)
-    session.pop("current_game", None)
+    session.clear()
     return redirect(url_for("home"))
 
 
 @app.route("/start/<game>")
 def start_game(game):
+    if game == "ludo":
+        return redirect(url_for("ludo.home"))
     if game not in GAMES:
         return redirect(url_for("home"))
     if not current_pseudo():
@@ -255,6 +262,8 @@ def start_game(game):
 
 @app.route("/play/<game>", methods=["GET", "POST"])
 def play_game(game):
+    if game == "ludo":
+        return redirect(url_for("ludo.home"))
     if game not in GAMES:
         return redirect(url_for("home"))
     if not current_pseudo():
@@ -539,7 +548,7 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "4.0",
+        "version": "4.1",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

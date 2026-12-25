@@ -5,7 +5,7 @@
 <main class="catalogue">
 <section class="content-shell">
     <header class="catalogue-title">
-        <span class="eyebrow">12 JEUX</span>
+        <span class="eyebrow">{{ games|length }} JEUX</span>
         <h1>Le catalogue</h1>
 
     </header>
@@ -15,12 +15,13 @@
         <div>
 
             <h2>Choisis ton pseudo</h2>
-            <p>Pour retrouver tes scores au classement.</p>
+            <p>Joue en invité ou retrouve ton profil PlayBed.</p>
+            <a class="secondary-button" href="{{ url_for('social.account') }}">Se connecter ou créer un compte</a>
         </div>
         <form class="pseudo-form" action="{{ url_for('set_pseudo') }}" method="post">
             <label class="sr-only" for="gamesPseudoInput">Choisir un pseudo</label>
             <input id="gamesPseudoInput" type="text" name="pseudo" minlength="2" maxlength="20" required placeholder="Ex. Obed" autocomplete="nickname">
-            <button class="primary-button" type="submit">Commencer</button>
+            <button class="primary-button" type="submit">Jouer en invité</button>
         </form>
     </section>
     {% endif %}

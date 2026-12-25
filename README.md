@@ -1,4 +1,4 @@
-# PlayBed 4.0
+# PlayBed 4.1
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -32,7 +32,7 @@ Les salons expirent au bout de deux heures. La création d’un salon supprime l
 ## Fonctionnalités principales
 - Flask + Gunicorn
 - PostgreSQL en production, SQLite possible en local
-- 12 jeux : Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono, Action ou Vérité et L’Imposteur
+- 13 jeux : Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono, Action ou Vérité, L’Imposteur et Ludo
 - pseudo sans création de compte obligatoire
 - scores persistants et classements général, quotidien, hebdomadaire et mensuel
 - XP, niveaux, missions quotidiennes et hebdomadaires
@@ -182,3 +182,15 @@ Les tests utilisent une base SQLite temporaire. Pour PostgreSQL, fournir uniquem
 ## Objectif
 
 PlayBed évolue d’un projet de mini-jeux vers une plateforme web de jeu légère : accès immédiat, progression, compétition, jeu de groupe, partage et catalogue extensible, sans imposer de compte utilisateur pour commencer à jouer.
+
+## Ludo (4.1)
+Le catalogue et l'accueil donnent accès à `/ludo`. La partie peut être jouée avec
+1 à 3 robots, sur un même écran ou dans un salon privé de 2 à 4 participants.
+Le code du salon permet de le rejoindre ; seuls les membres peuvent lire et modifier
+son état. Les dés, les coups légaux, les captures et la victoire sont déterminés sur
+le serveur. Les salons expirent après huit heures sans modification. Un joueur
+connecté utilise son compte et peut retrouver son salon depuis un autre appareil.
+
+Les cases protégées ne permettent pas les captures. Un six fait sortir un pion et
+donne un tour supplémentaire, comme une capture. Il faut atteindre l'arrivée avec
+un jet exact. La revanche conserve le nombre de manches gagnées dans le salon.

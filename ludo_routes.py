@@ -1,0 +1,248 @@
+"""Private, server-authoritative Ludo rooms."""
+import hmac
+import json
+import re
+import secrets
+import time
+
+from flask import Blueprint, abort, jsonify, redirect, render_template, request, session, url_for
+
+from core import clean_pseudo, current_pseudo
+from database import db_connection
+from ludo_engine import Ludo, FINISH
+
+ludo = Blueprint("ludo", __name__, url_prefix="/ludo")
+ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+LIFETIME = 8 * 3600
+
+
+def identity():
+    if session.get("handle"):
+        return "account:" + session["handle"]
+    if "ludo_id" not in session:
+        session["ludo_id"] = secrets.token_urlsafe(24)
+    return "guest:" + session["ludo_id"]
+
+
+def token():
+    if "ludo_token" not in session:
+        session["ludo_token"] = secrets.token_urlsafe(24)
+    return session["ludo_token"]
+
+
+@ludo.before_request
+def csrf():
+    if request.method == "POST":
+        expected = session.get("ludo_token")
+        supplied = request.headers.get("X-Ludo-Token") or request.form.get("token", "")
+        if not expected or not hmac.compare_digest(expected.encode(), supplied.encode()):
+            abort(403)
+
+
+@ludo.after_request
+def private(response):
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+def valid_code(value):
+    return isinstance(value, str) and re.fullmatch("[" + ALPHABET + "]{8}", value) is not None
+
+
+def load(conn, code, write=False):
+    if not valid_code(code):
+        return None
+    if write and not conn.postgres:
+        conn.execute("BEGIN IMMEDIATE")
+    lock = " FOR UPDATE" if write and conn.postgres else ""
+    row = conn.execute("SELECT state,expires_at FROM ludo_rooms WHERE code=?" + lock, (code,)).fetchone()
+    return json.loads(row["state"]) if row and row["expires_at"] > time.time() else None
+
+
+def save(conn, code, room):
+    conn.execute("UPDATE ludo_rooms SET state=?,expires_at=? WHERE code=?",
+                 (json.dumps(room), int(time.time()) + LIFETIME, code))
+
+
+def engine(room):
+    data = room["game"]
+    game = Ludo(len(room["players"]))
+    for key in ("pieces", "turn", "die", "winner"):
+        setattr(game, key, data[key])
+    return game
+
+
+def save_engine(room, game):
+    room["game"] = dict(pieces=game.pieces, turn=game.turn, die=game.die, winner=game.winner)
+
+
+def start(room):
+    save_engine(room, Ludo(len(room["players"])))
+    room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])))
+
+
+def member(room, key):
+    return next((i for i, p in enumerate(room["players"]) if p["id"] == key), None)
+
+
+def view(room, key):
+    index = member(room, key)
+    if index is None:
+        abort(403)
+    game = engine(room) if room["game"] else None
+    host = index == 0
+    playable = game and game.winner is None
+    bot_turn = bool(playable and room["players"][game.turn]["bot"])
+    can_play = bool(playable and not bot_turn and
+                    (room["mode"] == "local" and host or game.turn == index))
+    return dict(mode=room["mode"], capacity=room["capacity"], revision=room["revision"],
+                players=[dict(name=p["name"], bot=p["bot"], avatar=p.get("avatar")) for p in room["players"]],
+                you=index, host=host, started=game is not None, pieces=game.pieces if game else [],
+                turn=game.turn if game else None, die=game.die if game else 0,
+                last_die=room["last_die"], winner=game.winner if game else None,
+                legal=game.legal() if can_play else [], can_play=can_play,
+                can_bot=bool(host and bot_turn), message=room["message"],
+                wins=room.get("wins", []), finish=FINISH)
+
+
+def page(error="", status=200, code="", room=None):
+    return render_template("ludo.html", pseudo=current_pseudo(), token=token(),
+                           code=code, room=room, error=error), status
+
+
+def player_name():
+    return session.get("handle") or clean_pseudo(request.form.get("name")) or clean_pseudo(current_pseudo())
+
+
+def player(key, name, bot=False):
+    return dict(id=key, name=name, bot=bot, avatar=session.get("avatar") if not bot else None)
+
+
+def guest_name_allowed(conn, name):
+    return not conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo)=LOWER(?)", (name,)).fetchone()
+
+
+@ludo.get("")
+def home():
+    return page()
+
+
+@ludo.post("/create")
+def create():
+    mode = request.form.get("mode")
+    capacity = request.form.get("capacity", type=int)
+    if mode not in ("solo", "local", "online") or capacity not in (2, 3, 4):
+        abort(400)
+    name = player_name() or ("Joueur 1" if mode != "online" else None)
+    if not name:
+        return page("Choisis un pseudo pour le salon.", 400)
+    room = dict(mode=mode, capacity=capacity, players=[player(identity(), name)],
+                revision=0, game=None, last_die=0, message="En attente des joueurs.")
+    if mode != "online":
+        for i in range(1, capacity):
+            bot = mode == "solo"
+            room["players"].append(player("bot:" + str(i) if bot else "local:" + str(i),
+                                          ("Robot " if bot else "Joueur ") + str(i if bot else i + 1), bot))
+        start(room)
+    now = int(time.time())
+    with db_connection() as conn:
+        if not guest_name_allowed(conn, name):
+            abort(403)
+        conn.execute("DELETE FROM ludo_rooms WHERE expires_at<=?", (now,))
+        for _ in range(5):
+            code = "".join(secrets.choice(ALPHABET) for _ in range(8))
+            result = conn.execute("INSERT INTO ludo_rooms(code,state,expires_at) VALUES (?,?,?) ON CONFLICT DO NOTHING",
+                                  (code, json.dumps(room), now + LIFETIME))
+            if result.rowcount:
+                return redirect(url_for("ludo.room", code=code))
+    abort(503)
+
+
+@ludo.get("/<code>")
+def room(code):
+    with db_connection() as conn:
+        data = load(conn, code)
+    if not data:
+        return page("Salon introuvable ou expiré.", 404)
+    key = identity()
+    if member(data, key) is None:
+        if data["mode"] != "online":
+            abort(404)
+        return page(code=code)
+    return page(code=code, room=view(data, key))
+
+
+@ludo.post("/join")
+def join():
+    code = request.form.get("code", "").strip().upper()
+    name = player_name()
+    key = identity()
+    with db_connection() as conn:
+        room = load(conn, code, True)
+        if not room or room["mode"] != "online":
+            return page("Salon introuvable ou expiré.", 404)
+        if member(room, key) is not None:
+            return redirect(url_for("ludo.room", code=code))
+        if room["game"] or len(room["players"]) >= room["capacity"]:
+            return page("Le salon est complet ou la partie a commencé.", 409)
+        if not name or not guest_name_allowed(conn, name):
+            return page("Choisis un pseudo valide.", 400, code)
+        if any(p["name"].casefold() == name.casefold() for p in room["players"]):
+            return page("Ce pseudo est déjà utilisé dans le salon.", 409, code)
+        room["players"].append(player(key, name))
+        room["revision"] += 1
+        save(conn, code, room)
+    return redirect(url_for("ludo.room", code=code))
+
+
+@ludo.route("/<code>/state", methods=["GET", "POST"])
+def state(code):
+    write = request.method == "POST"
+    key = identity()
+    with db_connection() as conn:
+        room = load(conn, code, write)
+        if not room:
+            abort(404)
+        current = view(room, key)
+        if not write:
+            return jsonify(current)
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or type(data.get("revision")) is not int:
+            abort(400)
+        if data["revision"] != room["revision"]:
+            return jsonify(current), 409
+        action = data.get("action")
+        if action == "start" and current["host"] and not current["started"] and len(room["players"]) >= 2:
+            start(room)
+        elif action == "rematch" and current["host"] and current["winner"] is not None:
+            start(room)
+        elif action in ("roll", "move", "bot") and current["started"]:
+            game = engine(room)
+            automated = action == "bot"
+            if not (current["can_bot"] if automated else current["can_play"]):
+                abort(403)
+            try:
+                name = room["players"][game.turn]["name"]
+                if action == "roll" or (automated and not game.die):
+                    value = game.roll()
+                    room["last_die"] = value
+                    room["message"] = f"{name} obtient {value}." + (" Aucun coup possible." if not game.die else "")
+                else:
+                    index = game.bot_choice() if automated else data.get("piece")
+                    if type(index) is not int:
+                        abort(400)
+                    game.move(index)
+                    room["message"] = f"{name} avance son pion {index + 1}."
+                    if game.winner is not None:
+                        room["wins"][game.winner] += 1
+                        room["message"] = f"{name} remporte la partie !"
+                save_engine(room, game)
+            except ValueError:
+                return jsonify(current), 409
+        else:
+            abort(403)
+        room["revision"] += 1
+        save(conn, code, room)
+        return jsonify(view(room, key))

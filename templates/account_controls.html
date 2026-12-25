@@ -1,0 +1,42 @@
+{% from "avatar.html" import face %}
+{% macro token() %}<input type="hidden" name="token" value="{{ session.social_token }}">{% endmacro %}
+    {% if code %}<p><a href="{{ url_for('party.room_page',code=code) }}">Retour au salon {{ code }}</a></p>{% endif %}
+    {% for invitation in invites %}
+    <a class="party-strip" href="{{ url_for('party.room_page',code=invitation.code) }}"><strong>{{ invitation.sender }} t’invite</strong><span>Rejoindre le salon {{ invitation.code }}</span></a>
+    {% endfor %}
+    <div class="party-grid">
+        <form class="party-box" method="post" action="{{ url_for('social.avatar') }}">
+            {{ token() }}<h2>Mon avatar</h2>
+            <div class="faces">
+            {% for label in avatars %}
+            <label><input type="radio" name="avatar" value="{{ loop.index0 }}" {% if session.avatar==loop.index0 %}checked{% endif %}>{{ face(loop.index0,58) }}{{ label }}</label>
+            {% endfor %}
+            </div>
+            <button>Enregistrer</button>
+        </form>
+        <section class="party-box">
+            <h2>Mes amis</h2>
+            <form method="post" action="{{ url_for('social.friends') }}">
+                {{ token() }}<label>Pseudo de ton ami<input name="handle" value="{{ request.args.get('ami','') }}" placeholder="@pseudo" maxlength="19" required></label>
+                <button name="action" value="add">Envoyer une demande</button>
+            </form>
+            {% for f in friends %}
+            <form class="friend" method="post" action="{{ url_for('social.friends') }}">
+                {{ token() }}<input type="hidden" name="handle" value="{{ f.handle }}">
+                <strong>{{ face(f.avatar,38) }} <a href="{{ url_for('growth_public_profile',pseudo=f.handle) }}">{{ f.handle }}</a></strong>
+                {% if f.accepted %}
+                    {% if code %}<input type="hidden" name="code" value="{{ code }}"><button name="action" value="invite">Inviter dans {{ code }}</button>{% endif %}
+                    <button name="action" value="remove">Retirer</button>
+                {% elif f.sender==me %}En attente <button name="action" value="remove">Annuler</button>
+                {% else %}<button name="action" value="accept">Accepter</button><button name="action" value="remove">Refuser</button>{% endif %}
+            </form>
+            {% else %}<p>Partage ton pseudo pour recevoir des demandes.</p>{% endfor %}
+        </section>
+    </div>
+    <details class="party-box"><summary>Remplacer mon code de secours</summary>
+        <form method="post" action="{{ url_for('social.rotate_code') }}">
+            {{ token() }}<label>Mot de passe actuel<input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+            <button>Annuler l’ancien code et en créer un nouveau</button>
+        </form>
+    </details>
+    <form method="post" action="{{ url_for('social.logout') }}">{{ token() }}<button>Se déconnecter</button></form>

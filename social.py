@@ -30,35 +30,54 @@ def private(response):
     return response
 
 
-def account_page(error="", status=200, recovery=None):
+@social.after_app_request
+def private_profile(response):
+    if request.endpoint == "platform_profile" and session.get("handle"):
+        return private(response)
+    return response
+
+
+def account_context():
     me = session.get("handle")
     friends, invites = [], []
     code = request.args.get("salon", "")
     if me:
         with db_connection() as conn:
             profile = conn.execute("SELECT avatar FROM player_accounts WHERE handle=?", (me,)).fetchone()
-            if not profile:
-                session.clear()
-                return back()
-            if profile["avatar"] != session.get("avatar"):
-                session["avatar"] = profile["avatar"]
-            friends = conn.execute("""
-                SELECT a.handle,a.avatar,f.sender,f.accepted FROM friendships f
-                JOIN player_accounts a ON a.handle = CASE WHEN f.first_handle = ?
-                    THEN f.second_handle ELSE f.first_handle END
-                WHERE f.first_handle = ? OR f.second_handle = ?
-                ORDER BY f.accepted,a.handle""", (me, me, me)).fetchall()
-            invites = conn.execute("""
-                SELECT i.sender,i.code FROM party_invites i JOIN party_rooms r ON i.code=r.code
-                WHERE i.recipient=? AND r.expires_at > ?""", (me, int(time.time()))).fetchall()
-            if code:
-                room = load(conn, code)
-                if not room or role_of(room) != "host" or room["turn"]:
-                    code = ""
+            if profile:
+                if profile["avatar"] != session.get("avatar"):
+                    session["avatar"] = profile["avatar"]
+                friends = conn.execute("""
+                    SELECT a.handle,a.avatar,f.sender,f.accepted FROM friendships f
+                    JOIN player_accounts a ON a.handle = CASE WHEN f.first_handle = ?
+                        THEN f.second_handle ELSE f.first_handle END
+                    WHERE f.first_handle = ? OR f.second_handle = ?
+                    ORDER BY f.accepted,a.handle""", (me, me, me)).fetchall()
+                invites = conn.execute("""
+                    SELECT i.sender,i.code FROM party_invites i JOIN party_rooms r ON i.code=r.code
+                    WHERE i.recipient=? AND r.expires_at > ?""", (me, int(time.time()))).fetchall()
+                if code:
+                    room = load(conn, code)
+                    if not room or role_of(room) != "host" or room["turn"]:
+                        code = ""
     if "social_token" not in session:
         session["social_token"] = secrets.token_urlsafe(24)
-    return render_template("account.html", pseudo=current_pseudo(), me=me, friends=friends,
-                           recovery=recovery, invites=invites, avatars=AVATARS, code=code, error=error), status
+    guest = current_pseudo() or ""
+    suggested = guest.lower() if not me and re.fullmatch(r"[a-zA-Z0-9_]{3,18}", guest) else ""
+    return dict(me=me, friends=friends, invites=invites, avatars=AVATARS,
+                code=code, suggested_handle=suggested)
+
+
+@social.app_context_processor
+def profile_account():
+    if request.endpoint == "platform_profile" and session.get("handle"):
+        return account_context()
+    return {}
+
+
+def account_page(error="", status=200, recovery=None):
+    return render_template("account.html", pseudo=current_pseudo(), recovery=recovery,
+                           error=error, **account_context()), status
 
 
 @social.get("")
@@ -67,7 +86,7 @@ def account():
 
 
 def back():
-    return redirect(url_for("social.account"))
+    return redirect(url_for("platform_profile", _anchor="compte") if session.get("handle") else url_for("social.account"))
 
 
 def new_code():
@@ -87,6 +106,8 @@ def check_version():
             row = conn.execute("SELECT auth_version FROM player_accounts WHERE handle=?", (handle,)).fetchone()
         if not row or row["auth_version"] != session.get("auth_version"):
             session.clear()
+        elif session.get("pseudo") != handle:
+            session["pseudo"] = handle
 
 
 @social.post("/recuperer")
@@ -95,8 +116,8 @@ def recover():
         return back()
     handle = "@" + request.form.get("handle", "").strip().lower().removeprefix("@")
     password = request.form.get("password", "")
-    if not 12 <= len(password) <= 128 or password != request.form.get("confirm"):
-        return account_page("Choisis deux mots de passe identiques de 12 à 128 caractères.", 400)
+    if not 8 <= len(password) <= 128 or password != request.form.get("confirm"):
+        return account_page("Choisis deux mots de passe identiques de 8 à 128 caractères.", 400)
     fingerprint = digest(request.form.get("code", ""))
     replacement = new_code()
     with db_connection() as conn:
@@ -135,8 +156,8 @@ def access():
         return back()
     name = request.form.get("handle", "").strip().lower().removeprefix("@")
     password = request.form.get("password", "")
-    if not re.fullmatch("[a-z0-9_]{3,18}", name) or not 12 <= len(password) <= 128:
-        return account_page("Vérifie ton identifiant et la longueur du mot de passe.", 400)
+    if not re.fullmatch("[a-z0-9_]{3,18}", name) or not 8 <= len(password) <= 128:
+        return account_page("Vérifie ton identifiant et choisis un mot de passe de 8 à 128 caractères.", 400)
     handle = "@" + name
     signup = request.form.get("mode") == "register"
     with db_connection() as conn:
@@ -155,12 +176,19 @@ def access():
             failed = not row or not check_password_hash(row["password_hash"], password)
             avatar = row["avatar"] if row else 0
         if not failed:
+            # Only scores created in this browser session, under this exact
+            # guest nickname, can be transferred. A matching name is not proof
+            # of ownership of older scores or another player's session.
+            guest = session.get("pseudo")
+            owner = session.get("guest_progress")
+            if owner and guest and guest.lower() == name:
+                conn.execute("""UPDATE scores SET pseudo=?, guest_owner=NULL
+                    WHERE guest_owner=? AND pseudo=?""", (handle, owner, guest))
             conn.execute("DELETE FROM web_sessions WHERE sid=?", (session.sid,))
     if failed:
         return account_page("Identifiant déjà pris." if signup else "Identifiant ou mot de passe incorrect.", 400)
+    session.clear()
     session.sid = secrets.token_urlsafe(32)
-    session.pop("current_game", None)
-    session.pop("social_token", None)
     session.update(handle=handle, pseudo=handle, avatar=avatar,
                    auth_version=1 if signup else row["auth_version"])
     return account_page(recovery=code) if signup else back()

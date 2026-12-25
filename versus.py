@@ -45,16 +45,60 @@ class VersusManager:
             session["versus_player_token"] = token
         return token
 
+    def _account_wallet(self, handle, create):
+        # Serialize first-time wallet selection for the same authenticated
+        # account. The selected wallet and all future matches survive logout.
+        with self.db_connection() as conn:
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            lock = " FOR UPDATE" if conn.postgres else ""
+            owner = conn.execute("SELECT handle FROM player_accounts WHERE handle=?" + lock,
+                                 (handle,)).fetchone()
+            if not owner:
+                return None
+            row = conn.execute("""
+                SELECT w.player_token,w.pseudo,w.balance FROM account_wallets a
+                JOIN versus_wallets w ON w.player_token=a.player_token
+                WHERE a.handle=?""", (handle,)).fetchone()
+            if not row and create:
+                # Earlier versions created a wallet per browser. Preserve the
+                # most recently active wallet whose pseudo is this authenticated
+                # account. Other historic wallets are retained, never merged.
+                row = conn.execute("""SELECT player_token,pseudo,balance FROM versus_wallets
+                    WHERE pseudo=? ORDER BY updated_at DESC, player_token LIMIT 1""",
+                    (handle,)).fetchone()
+                if not row:
+                    token = secrets.token_urlsafe(24)
+                    now = _now()
+                    conn.execute("""INSERT INTO versus_wallets
+                        (player_token,pseudo,balance,created_at,updated_at) VALUES (?,?,?,?,?)""",
+                        (token, handle, STARTING_BALANCE, now, now))
+                    row = conn.execute("SELECT player_token,pseudo,balance FROM versus_wallets WHERE player_token=?",
+                                       (token,)).fetchone()
+                conn.execute("INSERT INTO account_wallets(handle,player_token) VALUES (?,?)",
+                             (handle, row["player_token"]))
+        if row:
+            session["versus_player_token"] = row["player_token"]
+        return dict(row) if row else None
+
     def wallet(self, create=True):
         pseudo = self.current_pseudo()
         if not pseudo:
             return None
+        handle = session.get("handle")
+        if handle:
+            return self._account_wallet(handle, create)
         token = self.player_token()
         with self.db_connection() as conn:
             row = conn.execute(
                 "SELECT player_token, pseudo, balance FROM versus_wallets WHERE player_token = ?",
                 (token,),
             ).fetchone()
+            # A guest session must never reuse or rename an account wallet.
+            if row and row["pseudo"].startswith("@"):
+                token = secrets.token_urlsafe(24)
+                session["versus_player_token"] = token
+                row = None
             if not row and create:
                 now = _now()
                 conn.execute(
@@ -79,20 +123,11 @@ class VersusManager:
         return dict(row) if row else None
 
     def _change_balance(self, conn, token, delta):
-        row = conn.execute(
-            "SELECT balance FROM versus_wallets WHERE player_token = ?",
-            (token,),
-        ).fetchone()
-        if not row:
-            return False
-        new_balance = int(row["balance"]) + int(delta)
-        if new_balance < 0:
-            return False
-        conn.execute(
-            "UPDATE versus_wallets SET balance = ?, updated_at = ? WHERE player_token = ?",
-            (new_balance, _now(), token),
-        )
-        return True
+        # Atomic balance changes also protect a shared wallet from concurrent
+        # requests by the same account on two devices.
+        result = conn.execute("""UPDATE versus_wallets SET balance=balance+?, updated_at=?
+            WHERE player_token=? AND balance+? >= 0""", (delta, _now(), token, delta))
+        return result.rowcount == 1
 
     def get_match(self, match_id):
         if not re.fullmatch(r"[A-Za-z0-9]{8,16}", match_id or ""):
