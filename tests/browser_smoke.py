@@ -206,11 +206,19 @@ def check_ludo(browser, base):
         assert page.locator("#ludo-board").bounding_box()["width"] <= page.viewport_size["width"]
         expect(page.locator("#ludo-code-block")).to_be_hidden()
         if page.viewport_size["width"] <= 780:
+            # Measure the final layout, not the deliberate 350 ms board
+            # entrance animation whose transform temporarily scales the grid.
+            page.wait_for_function("""() => {
+                const field = document.querySelector('.ludo-playfield');
+                return field && field.getAnimations().every(animation =>
+                    animation.playState === 'finished' || animation.playState === 'idle');
+            }""")
             control=page.locator("#ludo-controls").bounding_box()
             board=page.locator("#ludo-board").bounding_box()
             assert board["width"] >= page.viewport_size["width"] * .95,board
             assert board["y"]+board["height"] <= control["y"], (control,board)
             assert control["y"]+control["height"] <= page.viewport_size["height"], (control,board)
+            assert page.viewport_size["height"]-(control["y"]+control["height"])<=18, (control,board)
             die=page.locator("#ludo-dice").bounding_box()
             turn=page.locator("#ludo-turn").bounding_box()
             assert abs((die["x"]+die["width"]/2)-(board["x"]+board["width"]/2))<2, (die,board)
@@ -224,6 +232,10 @@ def check_ludo(browser, base):
             expect(page.locator(".ludo-shell")).to_have_class(re.compile("ludo-focus-mode"))
             assert abs(page.locator(".ludo-shell").bounding_box()["width"]-page.viewport_size["width"])<2
             expect(page.locator("#ludo-fullscreen")).to_have_attribute("aria-pressed","true")
+            full_board=page.locator("#ludo-board").bounding_box()
+            full_controls=page.locator("#ludo-controls").bounding_box()
+            assert full_board["width"]>=page.viewport_size["width"]*.95,full_board
+            assert 0<=page.viewport_size["height"]-(full_controls["y"]+full_controls["height"])<=18,full_controls
             page.locator("#ludo-fullscreen").click()
             expect(page.locator("#ludo-fullscreen")).to_have_attribute("aria-pressed","false")
 
