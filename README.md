@@ -1,4 +1,4 @@
-# PlayBed 4.1
+# PlayBed 4.1.1
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -191,6 +191,6 @@ son état. Les dés, les coups légaux, les captures et la victoire sont déterm
 le serveur. Les salons expirent après huit heures sans modification. Un joueur
 connecté utilise son compte et peut retrouver son salon depuis un autre appareil.
 
-Les cases protégées ne permettent pas les captures. Un six fait sortir un pion et
+Les étoiles et les cases de départ colorées ne permettent pas les captures. Une capture a lieu uniquement sur la case d'arrivée ; passer au-dessus d'un adversaire ne le renvoie pas en base. Les pions se déplacent case par case. Le couloir de chaque couleur est réservé à ses pions. Un six fait sortir un pion et
 donne un tour supplémentaire, comme une capture. Il faut atteindre l'arrivée avec
 un jet exact. La revanche conserve le nombre de manches gagnées dans le salon.
