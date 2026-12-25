@@ -1,0 +1,149 @@
+{# Critical styles stay with the HTML: no extra network request to show the opening. #}
+<style>
+.pb-entry {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+    isolation: isolate;
+    overflow: hidden;
+    place-items: center;
+    color: #f7f6f1;
+    background: #101013;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity .24s ease;
+}
+html.pb-entry-open .pb-entry {
+    display: grid;
+    /* Even if the rest of the document or JavaScript stalls, reveal the page. */
+    animation: pb-entry-failsafe 2.4s step-end forwards;
+}
+html.pb-entry-leaving .pb-entry { opacity: 0; }
+.pb-entry::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        radial-gradient(ellipse at 50% 45%, transparent 12%, #101013 78%),
+        linear-gradient(#ffffff08 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+    background-size: auto, 40px 40px, 40px 40px;
+    background-position: center;
+}
+.pb-entry-lockup {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    padding: 18px;
+    text-align: center;
+}
+.pb-entry-mark {
+    width: clamp(72px, 19vw, 94px);
+    height: auto;
+    display: block;
+    transform-origin: center;
+    filter: drop-shadow(0 12px 24px #0005);
+    animation: pb-entry-mark .42s cubic-bezier(.15,.80,.30,1) both;
+}
+.pb-entry-wordmark {
+    font-size: clamp(2.4rem, 11vw, 4.1rem);
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: -.075em;
+    animation: pb-entry-type .42s .07s ease-out both;
+}
+.pb-entry-wordmark span { color: #ffcf39; }
+.pb-entry-track {
+    width: 90px;
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #ffffff19;
+    margin-top: 7px;
+}
+.pb-entry-track::before {
+    content: "";
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: inherit;
+    background: #ffcf39;
+    animation: pb-entry-scan .9s ease-in-out infinite;
+}
+.pb-entry-footer {
+    position: absolute;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    left: 16px;
+    right: 16px;
+    text-align: center;
+    font-size: .73rem;
+    font-weight: 650;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #919198;
+}
+@keyframes pb-entry-mark {
+    from { transform: scale(.74) rotate(-8deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes pb-entry-type {
+    from { transform: translateY(7px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+@keyframes pb-entry-scan {
+    from { transform: translateX(-105%); }
+    to { transform: translateX(255%); }
+}
+@keyframes pb-entry-failsafe { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+    html.pb-entry-open .pb-entry { display: none; }
+}
+@media (max-height: 290px) {
+    .pb-entry-lockup { gap: 9px; }
+    .pb-entry-mark { width: 58px; }
+    .pb-entry-footer { display: none; }
+}
+</style>
+<script>
+(() => {
+    const root = document.documentElement;
+    // Opening only on a fresh entrance, not refresh, history, links within
+    // PlayBed, repeat visits within the tab, or reduced-motion settings.
+    try {
+        const nav = performance.getEntriesByType('navigation')[0];
+        const internal = document.referrer && new URL(document.referrer).origin === location.origin;
+        if (internal || (nav && nav.type !== 'navigate') ||
+            sessionStorage.getItem('pb-entry-seen') ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        sessionStorage.setItem('pb-entry-seen', '1');
+    } catch (_) {
+        return; // unavailable storage/browser features must never block the site
+    }
+    const started = performance.now();
+    root.classList.add('pb-entry-open');
+    let leaving = false;
+    const finish = () => {
+        leaving = true;
+        root.classList.remove('pb-entry-open', 'pb-entry-leaving');
+    };
+    const leave = () => {
+        if (leaving) return;
+        leaving = true;
+        root.classList.add('pb-entry-leaving');
+        setTimeout(finish, 260);
+    };
+    // Only the local document matters, never images, ads, analytics or load().
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(leave, Math.max(0, 620 - (performance.now() - started)));
+    }, { once: true });
+    // The animation is decorative and never traps or postpones interaction.
+    for (const event of ['pointerdown', 'keydown', 'focusin']) {
+        document.addEventListener(event, finish, { once: true, capture: true });
+    }
+    window.addEventListener('pagehide', finish, { once: true });
+    setTimeout(finish, 2400);
+})();
+</script>
