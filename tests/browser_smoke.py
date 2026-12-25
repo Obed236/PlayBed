@@ -206,6 +206,13 @@ def check_ludo(browser, base):
         assert page.locator("#ludo-board").bounding_box()["width"] <= page.viewport_size["width"]
         expect(page.locator("#ludo-code-block")).to_be_hidden()
         if page.viewport_size["width"] <= 780:
+            # Measure the final layout, not the deliberate 350 ms board
+            # entrance animation whose transform temporarily scales the grid.
+            page.wait_for_function("""() => {
+                const field = document.querySelector('.ludo-playfield');
+                return field && field.getAnimations().every(animation =>
+                    animation.playState === 'finished' || animation.playState === 'idle');
+            }""")
             control=page.locator("#ludo-controls").bounding_box()
             board=page.locator("#ludo-board").bounding_box()
             assert board["width"] >= page.viewport_size["width"] * .95,board
