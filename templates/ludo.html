@@ -23,6 +23,7 @@
         <section class="ludo-playfield" aria-label="Plateau de Ludo">
             <div class="ludo-board" id="ludo-board">
                 <svg id="ludo-grid" viewBox="0 0 15 15" role="img" aria-label="Plateau à quatre couleurs"></svg>
+                <div id="ludo-seat-labels" class="ludo-seat-labels" aria-label="Places des joueurs"></div>
                 <div id="ludo-pieces" class="ludo-pieces"></div>
             </div>
         </section>
@@ -68,7 +69,7 @@
     </div>
     <form class="ludo-card ludo-join" method="post" action="{{ url_for('ludo.join') }}">
         <input type="hidden" name="token" value="{{ token }}"><div><p class="ludo-kicker">INVITATION</p><h2>Rejoindre une partie</h2></div>
-        <label>Code du salon<input name="code" maxlength="8" minlength="8" autocomplete="off" placeholder="ABCD2345" required></label>
+        <label>Code du salon<input name="code" maxlength="8" minlength="5" inputmode="numeric" pattern="[0-9]{5}|[A-HJ-NP-Z2-9]{8}" autocomplete="off" placeholder="48271" required></label>
         {% if not session.handle %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" required autocomplete="nickname"></label>{% endif %}
         <button class="ludo-primary">Rejoindre</button>
     </form>

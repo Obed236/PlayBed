@@ -172,6 +172,7 @@ def check_ludo(browser, base):
     form.locator('[name="capacity"]').select_option("4")
     form.locator("button").click()
     guest = screen(320)
+    assert re.fullmatch(r"[0-9]{5}",host.url.rsplit("/",1)[-1])
     guest.goto(host.url)
     guest.locator('[name="name"]').fill("Jules")
     guest.get_by_role("button", name="Rejoindre").click()
@@ -179,6 +180,10 @@ def check_ludo(browser, base):
     for page in (host, guest):
         page.locator("#ludo-pieces button").first.wait_for()
         assert page.locator("#ludo-pieces button").count() == 8
+        expect(page.locator('[data-seat="0"].ludo-seat-label')).to_have_text("Camille")
+        expect(page.locator('[data-seat="1"].ludo-seat-label')).to_have_text("Jules")
+        expect(page.locator('[data-seat="0"].ludo-seat-label')).to_have_attribute("data-slot","3")
+        expect(page.locator('[data-seat="1"].ludo-seat-label')).to_have_attribute("data-slot","1")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.locator("#ludo-board").bounding_box()["width"] <= page.viewport_size["width"]
     host.locator("#ludo-roll").click()
@@ -223,6 +228,8 @@ def check_ludo_animation(browser, base):
     victim=page.locator('[data-piece="1:1"]')
     passed=page.locator('[data-piece="1:0"]')
     expect(moving).to_have_attribute("data-progress","3")
+    assert page.locator("#ludo-pieces button").all_text_contents() == [""] * 8
+    assert all("pion" in (label or "") for label in page.locator("#ludo-pieces button").evaluate_all("(nodes)=>nodes.map(n=>n.getAttribute('aria-label'))"))
     expect(moving).to_have_attribute("data-color","3")
     expect(victim).to_have_attribute("data-color","1")
     assert page.locator("[data-protected-star]").count()==4
@@ -251,6 +258,8 @@ def check_ludo_animation(browser, base):
     own=[int(p) for key,p in moves if key=="0:0"]
     assert all(v in own for v in (4,5,6,7)), moves
     assert moves.index(["0:0","7"])<moves.index(["1:1","-1"]),moves
+    reverse=[int(p) for key,p in moves if key=="1:1"]
+    assert reverse[reverse.index(32):reverse.index(-1)+1]==list(range(32,-2,-1)),reverse
     # One active pawn: no extra click, but every intermediate cell remains visible.
     from unittest.mock import patch
     with patch("ludo_engine.randbelow", return_value=1):

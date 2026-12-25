@@ -1,4 +1,4 @@
-# PlayBed 4.1.1
+# PlayBed 4.1.2
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -6,7 +6,7 @@ PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navig
 
 ## Compte joueur
 
-Sur `/compte`, choisir un identifiant et un mot de passe de 12 à 128 caractères. Le préfixe @ distingue les comptes des pseudos invités. Les scores déjà associés aux pseudos invités restent séparés. Les mots de passe sont hachés avec Werkzeug. Conserver le code de secours affiché à l’inscription. Le lien « Mot de passe oublié ? » demande cet identifiant et ce code. La réinitialisation invalide les sessions et fournit un nouveau code à usage unique. Un joueur connecté peut remplacer son code avec son mot de passe. Sans code ni mot de passe, il n’y a pas de récupération par courriel.
+Sur `/compte`, choisir un identifiant et un mot de passe de 8 à 128 caractères. Le préfixe @ distingue les comptes des pseudos invités. Les scores déjà associés aux pseudos invités restent séparés. Les mots de passe sont hachés avec Werkzeug. Conserver le code de secours affiché à l’inscription. Le lien « Mot de passe oublié ? » demande cet identifiant et ce code. La réinitialisation invalide les sessions et fournit un nouveau code à usage unique. Un joueur connecté peut remplacer son code avec son mot de passe. Sans code ni mot de passe, il n’y a pas de récupération par courriel.
 
 Chaque joueur peut choisir parmi six avatars et envoyer une demande à un autre identifiant. Le destinataire peut accepter ou refuser. Dans le salon, l’hôte connecté peut inviter ses amis. L’invitation apparaît sur leur page de compte à la prochaine ouverture ou actualisation.
 
@@ -186,7 +186,7 @@ PlayBed évolue d’un projet de mini-jeux vers une plateforme web de jeu légè
 ## Ludo (4.1)
 Le catalogue et l'accueil donnent accès à `/ludo`. La partie peut être jouée avec
 1 à 3 robots, sur un même écran ou dans un salon privé de 2 à 4 participants.
-Le code du salon permet de le rejoindre ; seuls les membres peuvent lire et modifier
+Le code à cinq chiffres du salon permet de le rejoindre ; seuls les membres peuvent lire et modifier
 son état. Les dés, les coups légaux, les captures et la victoire sont déterminés sur
 le serveur. Les salons expirent après huit heures sans modification. Un joueur
 connecté utilise son compte et peut retrouver son salon depuis un autre appareil.

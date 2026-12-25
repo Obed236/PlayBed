@@ -124,6 +124,18 @@
       li.setAttribute("aria-label",colorNames[colorOf(i,n)]+", "+name.textContent+", "+scores.textContent);
       li.append(dot,name,scores);return li;
     }));
+    const seatLabels=by("seat-labels");
+    const labelKey=JSON.stringify([state.players.map(p=>p.name),state.slots,palette,state.turn]);
+    if(seatLabels.dataset.key!==labelKey){
+      seatLabels.dataset.key=labelKey;
+      seatLabels.replaceChildren(...state.players.map((p,i)=>{
+        const label=document.createElement("span");
+        label.className="ludo-seat-label"+(state.turn===i?" is-turn":"");
+        label.dataset.seat=i;label.dataset.slot=slotOf(i,n);
+        label.textContent=p.name;label.title=p.name;
+        return label;
+      }));
+    }
     if(!state.started)return;
     const color=colorOf(state.turn,n);
     tickText(by("turn"),colorNames[color]+" / "+state.players[state.turn].name);
@@ -149,7 +161,7 @@
       let b=nodes.get(item.id);
       if(!b){b=document.createElement("button");b.type="button";b.className="ludo-piece";
         b.addEventListener("click",()=>act("move",item.index));nodes.set(item.id,b);by("pieces").append(b);}
-      b.dataset.color=item.c;b.dataset.slot=slotOf(item.seat,n);b.dataset.piece=item.id;b.dataset.progress=item.p;b.textContent=item.index+1;
+      b.dataset.color=item.c;b.dataset.slot=slotOf(item.seat,n);b.dataset.piece=item.id;b.dataset.progress=item.p;
       b.disabled=busy||!state.can_play||state.turn!==item.seat||!state.legal.includes(item.index);
       b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===state.finish?"arrivé":"case "+(item.p+1)}`);
       const g=groups.get(item.point.join(":")),idx=g.indexOf(item);
@@ -193,15 +205,26 @@
         piece.classList.add("captured");
       }
       await delay(220);
-      for(const victim of captured){
+      await Promise.all(captured.map(async victim=>{
         const piece=nodes.get(victim.seat+":"+victim.piece);
-        if(!piece)continue;
-        position(piece,pointFor(-1,victim.piece,slotOf(victim.seat,next.players.length),next.track_steps));
+        if(!piece)return;
+        const slot=slotOf(victim.seat,next.players.length);
+        const speed=Math.max(42,Math.min(135,Math.round(2300/(victim.origin+1))));
+        piece.style.setProperty("--capture-speed",Math.max(30,speed-8)+"ms");
+        // A captured pawn retraces its own route, not the captor's route.
+        for(let step=victim.origin-1;step>=0;step--){
+          position(piece,pointFor(step,victim.piece,slot,next.track_steps));
+          piece.dataset.progress=step;
+          await delay(speed);
+        }
+        piece.style.setProperty("--capture-speed","230ms");
+        position(piece,pointFor(-1,victim.piece,slot,next.track_steps));
         piece.dataset.progress=-1;
         working[victim.seat][victim.piece]=-1;
-      }
-      await delay(500);
-      for(const victim of captured)nodes.get(victim.seat+":"+victim.piece)?.classList.remove("captured");
+        await delay(250);
+        piece.classList.remove("captured");
+        piece.style.removeProperty("--capture-speed");
+      }));
     }
   }
   async function applyState(next){

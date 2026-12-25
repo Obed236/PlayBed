@@ -184,7 +184,7 @@ def register_chat(blueprint, load_room, identity, member):
             # changed by this independent, bounded state.
             room = load_room(conn, code, write)
             if not room or room["mode"] != "online":
-                abort(404)
+                abort(403 if re.fullmatch(r"[0-9]{5}", code) else 404)
             seat = member(room, key)
             if seat is None or conn.execute(
                 "SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo)=LOWER(?)",

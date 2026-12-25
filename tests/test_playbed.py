@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "4.1.1")
+            self.assertEqual(self.client.get("/health").json["version"], "4.1.2")
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):
@@ -480,6 +480,7 @@ class PlayBedTest(unittest.TestCase):
         page = response.location
         path = page + "/state"
         code = page.rsplit("/", 1)[-1]
+        self.assertRegex(code, r"^[0-9]{5}$")
         guest = app.app.test_client()
         self.assertEqual(guest.get(path).status_code, 403)
         self.assertEqual(guest.post("/ludo/join", data=dict(code=code, name="Bob")).status_code, 403)
@@ -715,3 +716,33 @@ class PlayBedTest(unittest.TestCase):
         game.turn=1
         game.pieces[1][0]=37;game.die=2
         self.assertIn(0,game.legal()) # private lane does not block the common track
+
+    def test_ludo_short_room_codes_and_join_throttling(self):
+        from ludo_routes import valid_code
+        self.assertTrue(valid_code("00012"))
+        self.assertTrue(valid_code("ABCD2345"))
+        self.assertFalse(valid_code("12ABC"))
+        host=self.client
+        page=self.ludo_form(host,"create",mode="online",capacity=2,name="CodeCourt").location
+        code=page.rsplit("/",1)[-1]
+        self.assertRegex(code,r"^[0-9]{5}$")
+        guest=app.app.test_client()
+        unknown=next(f"{n:05d}" for n in range(100000) if f"{n:05d}"!=code)
+        # Existing and guessed invitation pages both render a generic join form.
+        for value in (code,unknown):
+            response=guest.get("/ludo/"+value)
+            self.assertEqual(response.status_code,200)
+            self.assertIn("Rejoindre",response.text)
+            self.assertNotIn("CODE PRIVÉ",response.text)
+            self.assertEqual(guest.get("/ludo/"+value+"/state").status_code,403)
+            self.assertEqual(guest.get("/ludo/"+value+"/chat").status_code,403)
+        guest.get("/ludo")
+        with guest.session_transaction() as state:
+            csrf=state["ludo_token"]
+        for _ in range(20):
+            result=guest.post("/ludo/join",data=dict(code="12ABC",name="Tentative",token=csrf),
+                              environ_overrides={"REMOTE_ADDR":"192.0.2.52"})
+            self.assertEqual(result.status_code,404)
+        self.assertEqual(guest.post("/ludo/join",data=dict(code=code,name="Tentative",token=csrf),
+                                   environ_overrides={"REMOTE_ADDR":"192.0.2.52"}).status_code,429)
+        self.assertEqual(self.ludo_form(guest,"join",code=code,name="InviteCourt").status_code,302)
