@@ -27,9 +27,9 @@
         {% if not code %}
         <form class="party-box" method="post" action="{{ url_for('party.create') }}">
             <h2>Sur le grand écran</h2>
-            <fieldset class="game-list"><legend>Choisis le jeu</legend>
+            <fieldset class="game-list"><legend>Les jeux de la soirée</legend>
             {% for slug, info in party_games.items() %}
-            <label><input type="radio" name="game" value="{{ slug }}" {% if loop.first %}checked{% endif %}><strong>{{ info[0] }}</strong> · dès {{ info[1] }} joueurs<span>{{ info[3] }}</span></label>
+            <label><input type="radio" name="game" value="{{ slug }}" {% if loop.first %}checked{% endif %}><strong>{{ info[0] }}</strong><small>{{ info[1] }}+ joueurs</small><span>{{ info[3] }}</span></label>
             {% endfor %}</fieldset>
             <button>Créer le salon</button>
         </form>
@@ -48,6 +48,33 @@
     <div class="party-grid">
         <section class="party-box" id="console">
             <strong id="question"></strong><div id="visual" hidden></div><p id="mission"></p>
+            <div id="party-drawing" hidden>
+                <svg id="party-drawing-canvas" viewBox="0 0 1000 1000" role="img" aria-label="Dessin de la manche"></svg>
+                <div id="party-drawing-actions" hidden>
+                    <button id="party-drawing-clear" type="button">Effacer</button>
+                    <button id="party-drawing-submit" type="button" disabled>Envoyer le dessin</button>
+                </div>
+            </div>
+            <div id="party-group" hidden>
+                <div id="bingo-draws" hidden></div>
+                <div id="bingo-card" hidden aria-label="Ta grille de Bingo"></div>
+                <button type="button" id="bingo-claim" hidden>Bingo !</button>
+                <form id="party-group-write" hidden>
+                    <div id="party-group-fields"></div>
+                    <button type="submit" id="party-group-submit">Envoyer</button>
+                </form>
+                <p id="party-group-feedback" role="status"></p>
+                <button type="button" id="party-finish-group" hidden>Passer à la validation</button>
+                <div id="party-group-review" hidden></div>
+                <button type="button" id="party-group-disqualify" hidden>Annuler les points de la manche</button>
+                <form id="party-extra-write" hidden>
+                    <div id="party-extra-fields"></div>
+                    <label id="party-extra-lie-label" hidden>Numéro du mensonge<select id="party-extra-lie"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+                    <button id="party-extra-submit" type="submit">Envoyer</button>
+                </form>
+                <div id="party-extra-controls" hidden></div>
+                <div id="party-extra-results" hidden></div>
+            </div>
             {% if role == 'host' %}
             <div id="invite">
                 <img alt="QR code pour rejoindre le salon" width="220" height="220" src="{{ url_for('party.qr', code=code) }}">

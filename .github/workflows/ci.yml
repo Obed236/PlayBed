@@ -149,3 +149,33 @@ jobs:
       - name: Installer le relais TURN local pour le test audio WebRTC
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends coturn
       - run: PLAYBED_TEST_LOCAL_TURN=1 PYTHONPATH=. python tests/ludo_chat_browser.py
+
+  new-games-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pack: strategy
+            scripts: "classics_browser.py naval_cards_browser.py board_games_plus_browser.py abstract_games_browser.py room_hub_browser.py"
+          - pack: puzzles
+            scripts: "classic_puzzle_browser.py brain_games_browser.py puzzle_plus_browser.py word_logic_browser.py general_games_browser.py"
+          - pack: tabletop
+            scripts: "tabletop_browser.py card_classics_browser.py casual_browser.py arcade_51_browser.py"
+          - pack: party
+            scripts: "party_social_browser.py party_group_browser.py party_extra_browser.py"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.lock playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Test full game pack in Chromium
+        env:
+          SCRIPTS: ${{ matrix.scripts }}
+        run: |
+          for script in $SCRIPTS; do
+            PYTHONPATH=. python "tests/$script"
+          done

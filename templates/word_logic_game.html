@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/word-logic-games.css') }}"><script defer src="{{ url_for('static',filename='js/word-logic-games.js') }}"></script>{% endblock %}
+{% block content %}
+<main class="wl-shell" data-word-logic="{{ game }}">
+<header class="wl-header"><a href="{{ url_for('games_catalog') }}" class="wl-secondary">← Jeux</a><div><span class="wl-kicker">PLAYBED / SOLO</span><h1>{{ meta.name }}</h1></div><button id="wl-new" class="wl-secondary">Rejouer</button></header>
+<div class="wl-score" aria-label="État de la partie"><div><span id="wl-label-one">Progression</span><strong id="wl-stat-one">0</strong></div><div><span id="wl-label-two">Temps</span><strong id="wl-stat-two">0:00</strong></div></div>
+{% if game == 'mots-mystere' %}
+<div id="wl-word-grid" class="wl-word-grid" role="group" aria-label="Six essais de cinq lettres"></div>
+<form id="wl-guess" class="wl-guess"><label for="wl-word-input" class="sr-only">Ton mot de cinq lettres</label><input id="wl-word-input" name="guess" maxlength="5" placeholder="Ton mot" spellcheck="false" autocapitalize="characters" autocomplete="off" required><button type="submit" class="wl-primary">Valider</button></form>
+<div id="wl-keyboard" class="wl-keyboard" aria-label="Clavier de jeu"></div><p class="wl-legend"><span class="wl-swatch good"></span>Exacte <span class="wl-swatch maybe"></span>Ailleurs <span class="wl-swatch miss"></span>Absente</p>
+<details class="wl-rules"><summary>Dictionnaire de ce jeu</summary><p>Le jeu accepte exclusivement les mots courants de cinq lettres ci-dessous. Les accents ne comptent pas.</p><p id="wl-dictionary"></p></details>
+{% elif game == 'mots-meles' %}
+<div class="wl-toolbar"><label for="wl-level">Thème</label><select id="wl-level"><option value="nature">Nature</option><option value="voyage">Voyage</option><option value="cuisine">Cuisine</option><option value="sport">Sport</option></select></div><div id="wl-search-grid" class="wl-search-grid" role="group" aria-label="Grille de lettres"></div><div id="wl-words" class="wl-words" aria-label="Mots à retrouver"></div>
+<p class="wl-hint">Touche les deux extrémités d’un mot, ou glisse sur les lettres.</p>
+{% elif game == 'hanoi' %}
+<div class="wl-toolbar"><label for="wl-level">Disques</label><select id="wl-level"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div id="wl-towers" class="wl-towers" role="group" aria-label="Colonnes A, B et C"></div><p class="wl-hint">Touche une colonne puis sa destination. Construis la tour sur C.</p>
+{% else %}
+<div class="wl-toolbar"><label for="wl-level">Niveau</label><select id="wl-level"><option value="7">1 · 7 × 7</option><option value="11">2 · 11 × 11</option><option value="15">3 · 15 × 15</option><option value="19">4 · 19 × 19</option></select></div><div id="wl-maze" class="wl-maze" role="group" aria-label="Labyrinthe"></div><div class="wl-directions" aria-label="Commandes directionnelles"><button data-direction="left" aria-label="Gauche">←</button><button data-direction="up" aria-label="Haut">↑</button><button data-direction="down" aria-label="Bas">↓</button><button data-direction="right" aria-label="Droite">→</button></div><button id="wl-next" class="wl-primary" hidden>Niveau suivant</button><p class="wl-hint">Rejoins la case dorée. Utilise les flèches, les boutons ou les cases voisines.</p>
+{% endif %}
+<p class="wl-status" id="wl-status" role="status" aria-live="polite"></p>
+<details class="wl-rules"><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details><noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

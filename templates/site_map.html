@@ -27,7 +27,7 @@
             <section>
                 <h2>Jeux</h2>
                 <ul>
-                    {% for slug, game in games.items() %}
+                    {% for slug, game in games.items() if game.curated|default(true) %}
                     <li><a href="{{ url_for('platform_game_detail', game=slug) }}">{{ game.emoji }} {{ game.name }}</a></li>
                     {% endfor %}
                 </ul>

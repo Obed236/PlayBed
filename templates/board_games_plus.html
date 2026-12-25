@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/board-games-plus.css') }}">
+<script defer src="{{ url_for('static', filename='js/board-games-plus.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="bp-shell" data-board-plus data-game="{{ game }}" data-endpoint="{{ url_for('board_plus_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
+<header class="bp-head"><a href="{{ url_for('games_catalog') }}">← Jeux</a><h1>{{ meta.name }}</h1><span>CLASSIQUE</span></header>
+<p class="bp-error" role="status" hidden></p>
+<section class="bp-menu">
+  <div class="bp-banner"><div aria-hidden="true" class="bp-emblem"><i></i><i></i><i></i><i></i><i></i></div><b>{{ meta.name }}</b></div>
+  <h2>À toi de jouer.</h2><p>{{ meta.description }}</p>
+  <div class="bp-modes"><button data-mode="solo" type="button"><strong>Solo</strong><small>Face au robot</small></button><button data-mode="local" type="button"><strong>À deux</strong><small>Sur le même écran</small></button></div>
+  <button class="bp-resume" type="button" hidden>Reprendre la partie</button>
+  <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+</section>
+<section class="bp-play" hidden>
+  <div class="bp-score"><div data-player="1"><i></i><strong>{{ pseudo or 'Joueur 1' }}</strong><small></small></div><span>VS</span><div data-player="2"><i></i><strong></strong><small></small></div></div>
+  <div class="bp-board" data-board="{{ game }}" aria-label="Plateau de jeu"></div>
+  <div class="bp-dice" hidden><div class="bp-dice-faces" aria-label="Dés"></div><button class="bp-roll" type="button">Lancer les dés</button></div>
+  <p class="bp-message" aria-live="polite"></p>
+  <div class="bp-choices" hidden></div>
+  <div class="bp-actions"><button type="button" class="bp-cancel" hidden>Annuler la sélection</button><button type="button" class="bp-rematch" hidden>Revanche</button><button type="button" class="bp-back">Retour aux modes</button></div>
+</section>
+<noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

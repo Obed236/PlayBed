@@ -1,5 +1,8 @@
 """Solo ou zéro, un écran commun et une manette par session."""
-from party_games import begin, snapshot, GAMES
+from party_games import begin, snapshot, ALL_GAMES, PARTY_GAMES
+from party_social_games import valid_strokes, settle_social
+from party_group_games import group_action
+from party_extra_games import extra_action
 import json
 import secrets
 import time
@@ -25,7 +28,7 @@ def private(response):
 
 def page(code="", role="", error="", status=200):
     return render_template("party.html", code=code, role=role, error=error,
-                           pseudo=current_pseudo(), party_games=GAMES, classroom=code[1:] if len(code)==5 else ""), status
+                           pseudo=current_pseudo(), party_games=PARTY_GAMES, classroom=code[1:] if len(code)==5 else ""), status
 
 
 def identity():
@@ -70,7 +73,7 @@ def home():
 @party.post("/create")
 def create():
     game = request.form.get("game", "solo")
-    if game not in GAMES:
+    if game not in ALL_GAMES:
         abort(400)
     room = dict(game=game, host=identity(), players={}, turn=0, deadline=0, votes={}, match=1)
     now = int(time.time())
@@ -158,7 +161,24 @@ def state(code):
             return jsonify(view), 409
         action = data.get("action")
         players = room["players"]
-        if action == "vote" and role in ("player", "captain"):
+        group_status = group_action(room, view, member_key(room), role, action, data, now)
+        if group_status is None:
+            group_status = extra_action(room, view, member_key(room), role, action, data, now)
+        if group_status is not None:
+            if group_status == 400:
+                abort(400)
+            if group_status != 200:
+                return jsonify(view), group_status
+        elif action == "draw" and role == "player":
+            if room["game"] != "dessin" or view["phase"] != "vote" or not view.get("can_draw"):
+                return jsonify(view), 409
+            strokes = data.get("strokes")
+            if not valid_strokes(strokes):
+                abort(400)
+            room["social"]["strokes"] = strokes
+            room["votes"][member_key(room)] = 0
+            room["deadline"] = now + 25
+        elif action == "vote" and role in ("player", "captain"):
             number = data.get("number")
             if type(number) is not int or not 1 <= number <= len(view["options"]) or number == view["banned"]:
                 abort(400)
@@ -166,6 +186,8 @@ def state(code):
                 return jsonify(view), 409
             key = member_key(room)
             room["votes"][key] = number
+            if room["game"] == "indices":
+                room["social"]["times"][key] = max(0, room["deadline"] - now)
             if room["game"] in ("feu", "pile"):
                 challenge = room["challenge"]
                 challenge["times"][key] = now - challenge["start"] - challenge["signal"]
@@ -177,6 +199,8 @@ def state(code):
             for player, row in zip(players.values(), view["players"]):
                 player["out"] = False if replay else row.get("out", False)
                 player["score"] = 0 if replay else row["score"]
+            if room["turn"]:
+                settle_social(room)
             room.update(turn=0 if replay else room["turn"] + 1,
                         match=room["match"] + int(replay), votes={}, deadline=0)
             if not replay:

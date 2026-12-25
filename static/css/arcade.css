@@ -183,3 +183,10 @@ body :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.game-cover-art{transition:none}.tile-cover:hover .game-cover-art{transform:none}}
 .room-hero{background:#b4a1dd;border-color:#9381bb}.room-hero .hero-label{color:#413655}.room-hero .hero-copy p{color:#2c263b}
 @media (max-width:820px){body.pb-library-page{padding-bottom:calc(94px + env(safe-area-inset-bottom))}body.pb-library-page .pb-site-footer{display:none}.pb-library-page .playbed-library{margin-bottom:20px}}
+.cover-echecs,.cover-dames,.cover-gomoku,.cover-awale,.cover-backgammon,.cover-moulin{background:#c9b18f}.cover-bataille-navale{background:#95b9c6}.cover-huit-americain,.cover-solitaire,.cover-rami,.cover-president{background:#93ad87}.cover-sudoku,.cover-nonogramme,.cover-taquin,.cover-morpion,.cover-mots-mystere,.cover-mots-meles,.cover-hanoi,.cover-labyrinthe,.cover-tangram{background:#c7c0d3}.cover-pong,.cover-air-hockey,.cover-basket,.cover-runner,.cover-blocs{background:#92a9c5}.cover-mini-golf,.cover-sokoban{background:#9eaf87}.cover-code-secret,.cover-match3,.cover-yams,.cover-dominos,.cover-mahjong{background:#c4b789}
+[class*="cover-party-"]{background:#b4a1dd}
+.cover-freecell,.cover-spider,.cover-pyramide,.cover-coeurs,.cover-whist,.cover-belote{background:#a7baa0}
+.hero-room-link{display:inline-block;color:#332d21;font-size:.81rem;font-weight:800;margin:10px 0 0 8px;text-decoration:underline;text-underline-offset:3px}.hero-room-link:hover{color:#171a16}
+.cover-bowling,.cover-flechettes,.cover-penalty,.cover-billard,.cover-course-auto,.cover-slalom{background:#a2b7c8}
+@media(max-width:620px){.hero-room-link{font-size:.71rem;margin:10px 0 0;display:block}}
+.cover-go,.cover-hex,.cover-dames-chinoises,.cover-renard-poules,.cover-lignes-action,.cover-ataxx{background:#b9cbb6}.cover-tuyaux,.cover-puzzle,.cover-futoshiki,.cover-kakuro,.cover-ponts,.cover-mots-croises,.cover-grille-mots,.cover-anagrammes,.cover-memoire-sequentielle{background:#c9b8cb}.cover-tir-arc,.cover-anneaux{background:#c7ae8c}

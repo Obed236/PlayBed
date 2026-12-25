@@ -95,3 +95,42 @@
 
 .profile-account{width:100%;max-width:none;margin:0 0 2rem}
 .profile-account .party-box{margin-bottom:12px}
+/* A compact, deliberate gallery rather than a hidden scrolling list. */
+.party .game-list{max-height:none;overflow:visible;padding-right:0;gap:7px}
+.party .game-list label{max-width:none;display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:6px;padding:12px}
+.party .game-list label small{font:700 .75rem system-ui;white-space:nowrap;opacity:.75}
+.party .game-list label span{grid-column:2/-1;line-height:1.35}
+.party .game-list input{margin:0;width:17px}
+.party .game-list label:has(:checked){box-shadow:0 3px var(--coal)}
+.party #party-drawing{display:grid;gap:9px}
+.party #party-drawing-canvas{display:block;width:min(100%,360px);aspect-ratio:1;margin:auto;background:white;border:2px solid var(--coal);border-radius:16px}
+.party #party-drawing-canvas.editable{touch-action:none;cursor:crosshair}
+.party #party-drawing-actions{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.party #party-drawing-actions button{margin:0;font-size:.95rem;padding:10px}
+.party #party-drawing-clear{background:white;color:var(--coal)}
+.party #party-group{display:grid;gap:12px}
+.party #bingo-draws{display:flex;flex-wrap:wrap;gap:5px}
+.party #bingo-draws span{display:grid;place-items:center;min-width:32px;height:32px;border-radius:50%;background:white;font-weight:800}
+.party #bingo-draws span.last{background:#ffcf39;outline:2px solid #18171b}
+.party #bingo-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px}
+.party #bingo-card span{display:grid;place-items:center;aspect-ratio:1.4;border:2px solid #18171b;border-radius:10px;background:white;font-size:clamp(1.3rem,5vw,2.1rem);font-weight:900}
+.party #bingo-card span.drawn{background:#95e0b7;text-decoration:underline;text-decoration-thickness:3px}
+.party #party-group-write,.party #party-group-fields,.party #party-group-review{display:grid;gap:10px;min-width:0}
+.party #party-group-fields label{font-size:.9rem;font-weight:750}
+.party #party-group-fields input{margin-top:5px}
+.party #party-group-review section{display:grid;gap:6px;border-top:2px solid #18171b;padding-top:9px}
+.party #party-group-review h3{margin:0}
+.party #party-group-review section>div,.party #party-group-review>div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:6px;border-radius:6px;background:#fff;overflow-wrap:anywhere}
+.party #party-group-review .invalid{opacity:.6}
+.party #party-group-review .approved{background:#95e0b7}
+.party #party-group-review button{width:auto;padding:6px;font-size:.8rem;margin:0}
+.party #party-finish-group,.party #party-group-disqualify{font-size:.9rem;background:#fff;color:#18171b}
+.party #party-extra-write,.party #party-extra-fields,.party #party-extra-controls,.party #party-extra-results{display:grid;gap:8px;min-width:0}
+.party #party-extra-write label,.party #party-extra-controls label{font-size:.9rem;font-weight:750}
+.party #party-extra-write select{display:block;width:100%;padding:12px;border:2px solid #18171b;border-radius:10px;background:white;color:#18171b;font-size:1rem}
+.party #party-extra-controls form{display:grid;gap:5px}
+.party #party-extra-controls button{font-size:.95rem;margin:0}
+.party #party-extra-results{overflow-wrap:anywhere}
+.party #party-extra-results section{border:2px solid #18171b;border-radius:12px;padding:10px;display:grid;gap:7px;background:white}
+.party #party-extra-results section h3{margin:0;font-size:1rem}
+.party #party-extra-results section svg{width:min(100%,180px);aspect-ratio:1;border:1px solid #18171b;border-radius:8px;background:white}

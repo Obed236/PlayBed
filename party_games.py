@@ -2,6 +2,9 @@
 from collections import Counter
 import secrets
 from class_games import EXTRA, prepare, challenge
+from party_social_games import SOCIAL, prepare_social, social_view
+from party_group_games import GROUP, prepare_group, group_reveal, group_view
+from party_extra_games import EXTRA_PARTY, prepare_extra, extra_reveal, extra_view
 
 GAMES = {
     "solo": ("Solo ou zéro", 2, 20, "Choisis un nombre. Tu gagnes sa valeur si personne d’autre ne le joue."),
@@ -11,6 +14,9 @@ GAMES = {
     "amis": ("Qui me connaît ?", 2, 25, "Une personne répond pour elle-même. Les autres gagnent un point en devinant son choix."),
 }
 GAMES.update(EXTRA)
+ALL_GAMES = {**GAMES, **SOCIAL, **GROUP, **EXTRA_PARTY}
+# Legacy IDs remain available to persisted rooms and class mode.
+PARTY_GAMES = {key: ALL_GAMES[key] for key in ("solo", *SOCIAL, *GROUP, *EXTRA_PARTY, "alibi", "amis", "coffre", "portrait", "feu", "flash", "double")}
 PLACES = [
     ("une laverie", "un pressing"), ("une gare", "un aéroport"),
     ("une patinoire", "une piste de ski"), ("un cinéma", "un théâtre"),
@@ -80,7 +86,14 @@ def begin(room, now):
             room["deck"] = RNG.sample(range(len(QUESTIONS)), len(QUESTIONS))
     if game in EXTRA:
         prepare(room, now)
-    seconds = GAMES[game][2]
+    if game in SOCIAL:
+        prepare_social(room)
+    if game in GROUP:
+        prepare_group(room, now)
+    if game in EXTRA_PARTY:
+        prepare_extra(room, now)
+    seconds = ALL_GAMES[game][2]
+    if game=="village": seconds=35
     if game == "mot":
         seconds -= 2 * (turn - 1)
         room["options"] = RNG.sample(range(1, 5), 4)
@@ -91,13 +104,13 @@ def begin(room, now):
 
 def snapshot(room, now, key):
     game = room.get("game", "solo")
-    title, minimum, _, rule = GAMES[game]
+    title, minimum, _, rule = ALL_GAMES[game]
     votes, turn = room["votes"], room["turn"]
     keys = list(room["players"])
     rows = [dict(p, me=k == key, ready=k in votes) for k, p in room["players"].items()]
     active = [i for i, p in enumerate(rows) if not p.get("out")]
     me = keys.index(key) if key in keys else None
-    rounds = len(rows) if game == "amis" else 5
+    rounds = len(rows) if game == "amis" else 1 if game in ("telephone", "village") else 5
     view = dict(game=game, title=title, rule=rule, minimum=minimum, phase="lobby",
                 turn=turn, rounds=rounds, match=room["match"], players=rows, left=0,
                 mine=votes.get(key), can_vote=me in active, prompt="", secret="", options=[],
@@ -105,8 +118,21 @@ def snapshot(room, now, key):
     if not turn:
         return view
     reveal = now >= room["deadline"] or len(votes) == len(active)
+    if game in GROUP:
+        reveal = group_reveal(room, now)
+    if game in EXTRA_PARTY:
+        reveal = extra_reveal(room, now)
     view.update(phase=("end" if turn == rounds else "reveal") if reveal else "vote",
                 left=max(0, room["deadline"] - now))
+    if game in EXTRA_PARTY:
+        extra_view(room, view, key, now, reveal)
+        return view
+    if game in GROUP:
+        group_view(room, view, key, now, reveal)
+        return view
+    if game in SOCIAL:
+        social_view(room, view, me, reveal)
+        return view
     if game in EXTRA:
         challenge(room, view, now, me, reveal)
         return view

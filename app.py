@@ -33,6 +33,22 @@ from ludo_routes import ludo
 from strategy_games import STRATEGY_GAMES, STRATEGY_CONTENT, register_strategy_games
 from puzzle_games import PUZZLE_GAMES, PUZZLE_CONTENT, register_puzzle_games
 from action_arcade import ACTION_ARCADE_GAMES, ACTION_ARCADE_CONTENT, register_action_arcade
+from classics_games import CLASSICS_GAMES, CLASSICS_CONTENT, register_classics_games
+from classic_puzzles import CLASSIC_PUZZLES, CLASSIC_PUZZLE_CONTENT, register_classic_puzzles
+from more_arcade import MORE_ARCADE_GAMES, MORE_ARCADE_CONTENT, register_more_arcade
+from naval_cards import NAVAL_CARDS_GAMES, NAVAL_CARDS_CONTENT, register_naval_cards
+from casual_games import CASUAL_GAMES, CASUAL_CONTENT, register_casual_games
+from sports_arcade import SPORTS_ARCADE_GAMES, SPORTS_ARCADE_CONTENT, register_sports_arcade
+from brain_games import BRAIN_GAMES, BRAIN_GAME_CONTENT, register_brain_games
+from tabletop_games import TABLETOP_GAMES, TABLETOP_CONTENT, register_tabletop_games
+from word_logic_games import WORD_LOGIC_GAMES, WORD_LOGIC_CONTENT, register_word_logic_games
+from board_games_plus import BOARD_PLUS_GAMES, BOARD_PLUS_CONTENT, register_board_plus
+from card_classics import CARD_CLASSICS_GAMES, CARD_CLASSICS_CONTENT, register_card_classics
+from sport_classics import SPORT_CLASSICS_GAMES, SPORT_CLASSICS_CONTENT, register_sport_classics
+from puzzle_plus import PUZZLE_PLUS_GAMES, PUZZLE_PLUS_CONTENT, register_puzzle_plus
+from abstract_games import ABSTRACT_GAMES, ABSTRACT_CONTENT, register_abstract_games
+from general_games import GENERAL_GAMES, GENERAL_CONTENT, register_general_games
+from room_hub import register_rooms_hub
 from security import register_security
 from security_hardening import apply_security
 
@@ -55,11 +71,30 @@ for collection, content, endpoint in (
     (STRATEGY_GAMES, STRATEGY_CONTENT, "strategy_game"),
     (PUZZLE_GAMES, PUZZLE_CONTENT, "puzzle_play"),
     (ACTION_ARCADE_GAMES, ACTION_ARCADE_CONTENT, "action_arcade_game"),
+    (CLASSICS_GAMES, CLASSICS_CONTENT, "classics_game"),
+    (CLASSIC_PUZZLES, CLASSIC_PUZZLE_CONTENT, "classic_puzzle_game"),
+    (MORE_ARCADE_GAMES, MORE_ARCADE_CONTENT, "more_arcade_game"),
+    (NAVAL_CARDS_GAMES, NAVAL_CARDS_CONTENT, "naval_cards_game"),
+    (CASUAL_GAMES, CASUAL_CONTENT, "casual_game"),
+    (SPORTS_ARCADE_GAMES, SPORTS_ARCADE_CONTENT, "sports_arcade_game"),
+    (BRAIN_GAMES, BRAIN_GAME_CONTENT, "brain_game"),
+    (TABLETOP_GAMES, TABLETOP_CONTENT, "tabletop_game"),
+    (WORD_LOGIC_GAMES, WORD_LOGIC_CONTENT, "word_logic_game"),
+    (BOARD_PLUS_GAMES, BOARD_PLUS_CONTENT, "board_plus_game"),
+    (CARD_CLASSICS_GAMES, CARD_CLASSICS_CONTENT, "card_classic_game"),
+    (SPORT_CLASSICS_GAMES, SPORT_CLASSICS_CONTENT, "sport_classic_game"),
+    (PUZZLE_PLUS_GAMES, PUZZLE_PLUS_CONTENT, "puzzle_plus_game"),
+    (ABSTRACT_GAMES, ABSTRACT_CONTENT, "abstract_game"),
+    (GENERAL_GAMES, GENERAL_CONTENT, "general_game"),
 ):
     for slug, meta in collection.items():
         GAMES[slug] = dict(meta, arcade_endpoint=endpoint, new_release=True, score_enabled=False)
     GAME_CONTENT.update(content)
-NEW_GAMES = set(STRATEGY_GAMES) | set(PUZZLE_GAMES) | set(ACTION_ARCADE_GAMES)
+NEW_GAMES = {slug for slug, meta in GAMES.items() if meta.get('arcade_endpoint')}
+PREVIOUS_GAMES = set(STRATEGY_GAMES) | set(PUZZLE_GAMES) | set(ACTION_ARCADE_GAMES)
+for i, (slug, meta) in enumerate(GAMES.items(), 1):
+    meta['emoji'] = f'{i:02d}'
+    meta['new_release'] = slug in NEW_GAMES - PREVIOUS_GAMES
 NON_SCORED_GAMES.update(NEW_GAMES | {"ludo", "imposteur"})
 
 from catalog_routes import decorate_catalog
@@ -67,6 +102,21 @@ decorate_catalog(GAMES)
 register_strategy_games(app)
 register_puzzle_games(app)
 register_action_arcade(app)
+register_classics_games(app)
+register_classic_puzzles(app)
+register_more_arcade(app)
+register_naval_cards(app)
+register_casual_games(app)
+register_sports_arcade(app)
+register_brain_games(app)
+register_tabletop_games(app)
+register_word_logic_games(app)
+register_board_plus(app)
+register_card_classics(app)
+register_sport_classics(app)
+register_puzzle_plus(app)
+register_abstract_games(app)
+register_general_games(app)
 GAME_CONTENT.update(EXTRA_GAME_CONTENT)
 GAME_CONTENT.update(ACTION_GAME_CONTENT)
 GAME_CONTENT.update(IMPOSTEUR_GAME_CONTENT)
@@ -85,7 +135,7 @@ DATABASE_OPTIONAL_ENDPOINTS = {
     "static",
     "home",
     "games_catalog",
-    "rooms_catalog",
+
     "about_page",
     "how_to_play_page",
     "faq_page",
@@ -146,6 +196,15 @@ register_admin_badges(app, db_connection)
 register_admin_complete(app, GAMES, db_connection, current_pseudo, core_module)
 register_admin_action_verite(app, db_connection)
 register_catalog_routes(app, GAMES, current_pseudo)
+register_rooms_hub(app, GAMES, current_pseudo)
+
+@app.context_processor
+def catalog_counts():
+    from catalog_routes import party_library
+    entries = party_library()
+    count = sum(bool(meta.get('curated')) for meta in GAMES.values())
+    return {'catalog_count': count + len(entries), 'standalone_count': count,
+            'party_count': len(entries), 'library_party': entries}
 
 @app.before_request
 def apply_admin_runtime_controls():

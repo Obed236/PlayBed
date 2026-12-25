@@ -1,11 +1,40 @@
 {% extends 'base.html' %}
-{% block title %}Jouer entre amis | PlayBed{% endblock %}
-{% block description %}Choisis un jeu pour créer une salle et invite tes amis sur PlayBed.{% endblock %}
+{% block title %}Salons privés | PlayBed{% endblock %}
+{% block description %}Choisis ton jeu, crée un salon privé et partage ton code avec tes amis.{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/rooms-hub.css') }}"><script defer src="{{ url_for('static', filename='js/rooms-hub.js') }}"></script>{% endblock %}
 {% block content %}
-<main class="playbed-library">
-    <div class="library-welcome"><div><span class="library-kicker">SALONS PRIVÉS</span><h1>Jouez ensemble.</h1><p>Choisissez votre jeu, créez un salon et partagez le code.</p></div><a class="library-outline" href="{{ url_for('games_catalog') }}">Tous les jeux →</a></div>
-    <section class="library-hero room-hero" aria-label="PlayBed Party"><div class="hero-copy"><span class="hero-label">2 À 25 TÉLÉPHONES</span><h2>Party</h2><p>Un écran pour le groupe, des défis sur les téléphones. Idéal pour une soirée ou une classe.</p><a class="library-action" href="{{ url_for('party.home') }}">Créer ou rejoindre →</a></div><div class="hero-art">{% set slug='party' %}{% include 'game_cover.html' %}</div></section>
-    <section class="library-section"><div class="library-section-title"><h2>Les jeux en ligne</h2></div><div class="library-grid">{% for slug in ['ludo','puissance4','reversi','imposteur','action-verite'] if slug in games %}{% set game=games[slug] %}{% include 'game_tile.html' %}{% endfor %}</div></section>
-    <div class="library-end"><a href="{{ url_for('versus_home') }}"><strong>Défis de score</strong><span>Affronte un autre joueur →</span></a><a href="{{ url_for('games_catalog', mode='local') }}"><strong>Même écran</strong><span>Jouez côte à côte →</span></a></div>
+<main class="playbed-library rooms-hub" data-has-pseudo="{{ 'true' if pseudo else 'false' }}" data-pseudo-url="{{ url_for('set_pseudo') }}">
+    <div class="library-welcome"><div><span class="library-kicker">SALONS PRIVÉS</span><h1>Jouez ensemble.</h1><p>Un seul endroit pour organiser toutes vos parties en ligne.</p></div><a class="library-outline" href="{{ url_for('games_catalog') }}">Tous les jeux →</a></div>
+    <nav class="hub-shortcuts" aria-label="Accès rapide"><a href="#creer-salon">Créer un salon</a><a href="#rejoindre-salon">Rejoindre un salon ↓</a></nav>
+    <div class="hub-workspace">
+        <section class="hub-panel" id="creer-salon" aria-labelledby="create-title">
+            <div class="hub-panel-heading"><span class="hub-index">01</span><div><h2 id="create-title">Créer un salon</h2><p>Choisis un jeu, puis partage ton code.</p></div></div>
+            <div class="hub-game-buttons" role="group" aria-label="Jeu à créer">
+                {% for slug, adapter in adapters.items() %}<button type="button" data-pick="{{ slug }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"><span class="hub-thumb cover-{{ slug }}">{% include 'game_cover.html' %}</span><strong>{{ adapter[0] }}</strong><small>{{ adapter[1] }}</small></button>{% endfor %}
+            </div>
+            {% for slug, adapter in adapters.items() %}
+            <form method="post" action="{{ url_for(adapter[2]) if adapter[2] else apis[slug].page }}" class="hub-create-form" data-create="{{ slug }}" {% if not adapter[2] %}data-api="{{ apis[slug].api }}" data-token="{{ apis[slug].token }}" data-header="{{ apis[slug].header }}" data-resume="{{ apis[slug].resume }}"{% endif %} {% if not loop.first %}hidden{% endif %}>
+                {% if slug=='ludo' %}<input type="hidden" name="mode" value="online"><input type="hidden" name="token" value="{{ ludo_token }}">{% endif %}{% if slug in ['ludo','huit-americain'] %}<label>Nombre de joueurs<select name="capacity"><option>2</option><option>3</option><option selected>4</option></select></label>{% endif %}
+                {% if slug=='imposteur' %}<input type="hidden" name="visibility" value="private"><input type="hidden" name="impostor_count" value="1"><label>Nombre maximum de joueurs<select name="max_players">{% for n in range(3,13) %}<option {% if n==6 %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>{% endif %}
+                {% if slug=='party' %}<label>Jeu Party<select name="game" required>{% for game_id, info in party_choices.items() %}<option value="{{ game_id }}" {% if request.args.get("party_game", "dessin")==game_id %}selected{% endif %}>{{ info[0] }} · dès {{ info[1] }} joueurs</option>{% endfor %}</select></label><p class="hub-tip">L’écran hôte affiche le code et les résultats. Les joueurs répondent sur leurs téléphones.</p>{% else %}<label>Ton pseudo<input name="name" minlength="2" maxlength="20" autocomplete="nickname" value="{{ pseudo or '' }}" {% if session.handle %}readonly{% endif %} required></label>{% endif %}
+                {% if slug=='action-verite' %}<label>Ton âge<input name="age" type="number" min="13" max="100" required></label><input type="hidden" name="content_mode" value="classic"><p class="hub-tip">Mode classique. L’âge exact n’est pas enregistré.</p>{% endif %}
+                <button class="primary-button hub-submit" type="submit">Générer le code</button>
+            </form>
+            {% endfor %}
+        </section>
+        <section class="hub-panel" id="rejoindre-salon" aria-labelledby="join-title">
+            <div class="hub-panel-heading"><span class="hub-index">02</span><div><h2 id="join-title">Rejoindre des amis</h2><p>Entre le jeu et le code de ton ami.</p></div></div>
+            <form id="hub-join" method="post" action="{{ url_for('ludo.join') }}">
+                <label>Jeu du salon<select name="room_game" id="hub-join-game">{% for slug, adapter in adapters.items() %}<option value="{{ slug }}" data-action="{{ url_for(adapter[3]) if adapter[3] else apis[slug].page }}" {% if not adapter[3] %}data-api="{{ apis[slug].api }}" data-token="{{ apis[slug].token }}" data-header="{{ apis[slug].header }}" data-resume="{{ apis[slug].resume }}"{% endif %}>{{ adapter[0] }}</option>{% endfor %}</select></label>
+                <input type="hidden" name="token" value="{{ ludo_token }}"><label>Code du salon<input name="code" id="hub-code" type="text" inputmode="numeric" maxlength="8" autocomplete="off" autocapitalize="characters" required placeholder="00000"></label><p id="hub-code-hint" class="hub-tip">5 chiffres pour Ludo et les jeux de duel. Le nom du jeu évite toute confusion.</p>
+                <label>Ton pseudo<input name="name" minlength="2" maxlength="20" autocomplete="nickname" value="{{ pseudo or '' }}" {% if session.handle %}readonly{% endif %} required></label>
+                <label id="hub-join-age" hidden>Ton âge<input name="age" type="number" min="13" max="100" disabled required></label><input type="hidden" name="content_mode" value="classic">
+                <button type="submit" class="primary-button hub-submit">Rejoindre le salon</button>
+            </form>
+            <div class="hub-reminder"><strong>Des parties privées.</strong><p>Envoie le code et le nom du jeu uniquement aux personnes que tu souhaites inviter.</p></div>
+        </section>
+    </div>
+    <p id="hub-error" class="hub-error" role="alert" hidden></p>
+    <noscript><p>Active JavaScript pour le choix centralisé ou utilise les accès directs : <a href="{{ url_for('ludo.home') }}">Ludo</a> · <a href="{{ url_for('strategy_game', game='puissance4') }}">Puissance 4</a> · <a href="{{ url_for('strategy_game', game='reversi') }}">Reversi</a> · <a href="{{ url_for('im_home') }}">L’Imposteur</a> · <a href="{{ url_for('av_home') }}">Action ou Vérité</a> · <a href="{{ url_for('party.home') }}">Party</a>.</p></noscript>
 </main>
 {% endblock %}

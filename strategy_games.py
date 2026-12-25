@@ -241,8 +241,10 @@ def register_strategy_games(app):
     @app.route("/api/strategy/<game>",methods=["GET","POST"])
     def strategy_api(game):
         if game not in STRATEGY_GAMES: abort(404)
-        key=identity()
+        if request.method=="GET" and not session.get("handle") and not session.get("strategy_identity"):
+            abort(404)
         if request.method=="GET":
+            key=identity()
             # Never enumerate available codes; only a member may fetch state.
             code=request.args.get("code","")
             with db_connection() as conn:
@@ -252,11 +254,12 @@ def register_strategy_games(app):
         expected=session.get("strategy_token","")
         supplied=request.headers.get("X-Strategy-Token","")
         if not expected or not hmac.compare_digest(expected.encode(),supplied.encode()): abort(403)
+        key=identity()
         data=request.get_json(silent=True)
         if not isinstance(data,dict): abort(400)
         action=data.get("action")
         code=data.get("code","")
-        name=clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur"
+        name=session.get("handle") or clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur"
         if action=="create":
             mode=data.get("mode")
             if mode not in ("solo","local","online"): abort(400)

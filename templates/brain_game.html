@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block description %}{{ meta.description }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/brain-games.css') }}">
+<script defer src="{{ url_for('static', filename='js/brain-games.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="brain-shell brain-{{ game }}" data-brain="{{ game }}">
+  <header class="brain-header"><a class="brain-back" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a><div><p>PLAYBED / LOGIQUE</p><h1>{{ meta.name }}</h1></div><button id="brain-reset" class="brain-button" type="button">Rejouer</button></header>
+  {% if game != 'mahjong' %}
+  <div class="brain-toolbar"><label class="sr-only" for="brain-level">Niveau</label><select id="brain-level"></select><button id="brain-undo" type="button" class="brain-button" disabled>Annuler</button>{% if game == 'nonogramme' %}<button id="brain-mark" type="button" class="brain-button" aria-pressed="false">Croix</button>{% endif %}</div>
+  {% else %}
+  <div class="brain-toolbar"><button id="brain-undo" type="button" class="brain-button" disabled>Annuler</button><button id="brain-hint" type="button" class="brain-button">Indice</button><button id="brain-shuffle" type="button" class="brain-button">Mélanger</button></div>
+  {% endif %}
+  <div class="brain-stats"><div><span id="brain-label-a"></span><strong id="brain-a"></strong></div><div><span id="brain-label-b"></span><strong id="brain-b"></strong></div></div>
+  <div class="brain-boardwrap">
+    <div id="brain-board" aria-label="Plateau de {{ meta.name }}" class="brain-board {{ game }}-board"></div>
+    <div id="brain-overlay" class="brain-overlay" hidden><strong id="brain-result"></strong><p id="brain-detail"></p><button id="brain-next" type="button" class="brain-primary">Continuer</button><button id="brain-inspect" type="button" class="brain-button">Voir le plateau</button></div>
+  </div>
+  {% if game == 'sokoban' %}
+  <div class="brain-arrows" aria-label="Déplacements"><button data-move="left" aria-label="Gauche" type="button">←</button><button data-move="up" aria-label="Haut" type="button">↑</button><button data-move="down" aria-label="Bas" type="button">↓</button><button data-move="right" aria-label="Droite" type="button">→</button></div>
+  <p class="brain-hint">Utilise les flèches ou glisse le doigt sur le plateau. Pousse les caisses sur les cibles rondes.</p>
+  {% elif game == 'nonogramme' %}
+  <p class="brain-hint">Remplis les cases d’après les chiffres. Active Croix ou utilise le clic droit pour marquer une case vide.</p>
+  {% else %}
+  <p class="brain-hint">Sélectionne deux tuiles identiques libres. Les tuiles bloquées sont atténuées.</p>
+  {% endif %}
+  <p class="brain-status" id="brain-status" role="status" aria-live="polite"></p>
+  <noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

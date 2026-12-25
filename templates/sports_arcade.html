@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sports-arcade.css') }}">
+<script defer src="{{ url_for('static', filename='js/sports-arcade.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="sa" id="sportsArcade" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+    <div class="sa-top"><a href="{{ url_for('games_catalog') }}">Tous les jeux</a><span>PLAYBED / ARCADE</span></div>
+    <header class="sa-head"><div><h1>{{ meta.name }}</h1><p>{{ {'basket':'Dix tirs pour battre ton record.', 'air-hockey':'Six buts pour gagner.', 'runner':'Saute au bon moment.', 'mini-golf':'Cinq trous à terminer.'}[game] }}</p></div>
+        {% if game == 'air-hockey' %}<div class="sa-mode" role="group" aria-label="Mode de jeu"><button class="selected" type="button" data-mode="solo" aria-pressed="true">Solo</button><button type="button" data-mode="local" aria-pressed="false">À deux</button></div>{% endif %}
+    </header>
+    {% if game == 'air-hockey' %}<div class="sa-difficulty" id="saDifficulty" role="group" aria-label="Difficulté"><button type="button" data-difficulty="easy" aria-pressed="false">Facile</button><button type="button" data-difficulty="normal" aria-pressed="true" class="selected">Normal</button><button type="button" data-difficulty="hard" aria-pressed="false">Expert</button></div>{% endif %}
+    <div class="sa-stats"><div><span id="saLabel1">Score</span><strong id="saStat1">0</strong></div><div><span id="saLabel2">Record</span><strong id="saStat2">0</strong></div><div><span id="saLabel3">Niveau</span><strong id="saStat3">1</strong></div></div>
+    <div class="sa-playfield">
+        <canvas tabindex="0" role="img" aria-label="Terrain de {{ meta.name }}" id="saCanvas" width="{{ 600 if game == 'runner' else 400 }}" height="{{ 320 if game == 'runner' else 500 }}"></canvas>
+        <div class="sa-overlay" id="saOverlay"><section><span>ARCADE</span><h2 id="saTitle">Prêt à jouer ?</h2><p id="saMessage"></p><button id="saStart" type="button">Jouer</button></section></div>
+    </div>
+    {% if game in ('basket','mini-golf') %}
+    <div class="sa-aim">
+        <label for="saAngle">Angle <input type="range" min="{{ -170 if game == 'basket' else -180 }}" max="{{ -10 if game == 'basket' else 180 }}" step="1" value="-65" id="saAngle"></label>
+        <label for="saPower">Force <input type="range" min="10" max="100" step="1" value="65" id="saPower"></label>
+        <button type="button" id="saShoot">{{ 'Tirer' if game == 'basket' else 'Frapper' }}</button>
+    </div>
+    {% endif %}
+    <div class="sa-controls">
+        {% if game == 'runner' %}<button id="saJump" type="button">Sauter</button>{% endif %}
+        <button id="saPause" type="button" disabled>Pause</button><button id="saReset" type="button">Recommencer</button>
+    </div>
+    <p class="sa-note">{{ {'basket':'Glisse depuis le ballon et relâche, ou règle ton tir avec les commandes.', 'air-hockey':'Glisse sur ta moitié du terrain. Flèches en bas, ZQSD ou WASD en haut.', 'runner':'Touche le terrain ou appuie sur espace pour sauter.', 'mini-golf':'Glisse depuis la balle dans la direction du coup. La longueur règle la force.'}[game] }}</p>
+    <p class="sr-only" id="saStatus" role="status" aria-live="polite"></p>
+</main>
+{% endblock %}

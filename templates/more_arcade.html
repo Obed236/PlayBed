@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/more-arcade.css') }}">
+<script defer src="{{ url_for('static', filename='js/more-arcade.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="ma" id="moreArcade" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+    <div class="ma-top"><a href="{{ url_for('games_catalog') }}">Tous les jeux</a><span>PLAYBED / ARCADE</span></div>
+    <header class="ma-head"><div><h1>{{ meta.name }}</h1><p>{{ 'Sept points pour gagner.' if game == 'pong' else 'Libère des lignes avant de manquer de place.' }}</p></div>
+        {% if game == 'pong' %}
+        <div class="ma-mode" role="group" aria-label="Mode de jeu"><button type="button" class="selected" data-mode="solo" aria-pressed="true">Solo</button><button type="button" data-mode="local" aria-pressed="false">À deux</button></div>
+        {% endif %}
+    </header>
+    {% if game == 'pong' %}
+    <div class="ma-difficulty" id="maDifficulty" role="group" aria-label="Difficulté"><button data-difficulty="easy" type="button" aria-pressed="false">Facile</button><button class="selected" data-difficulty="normal" type="button" aria-pressed="true">Normal</button><button data-difficulty="hard" type="button" aria-pressed="false">Expert</button></div>
+    <div class="ma-stats ma-pongstats"><div><span id="maTopName">Ordinateur</span><strong id="maTopScore">0</strong></div><div class="ma-rally"><span>Échanges</span><strong id="maRally">0</strong></div><div><span id="maBottomName">{{ pseudo or 'Joueur 1' }}</span><strong id="maBottomScore">0</strong></div></div>
+    {% else %}
+    <div class="ma-stats"><div><span>Score</span><strong id="maScore">0</strong></div><div><span>Record local</span><strong id="maBest">0</strong></div><div><span>Lignes</span><strong id="maLines">0</strong></div><div><span>Niveau</span><strong id="maLevel">1</strong></div></div>
+    {% endif %}
+    <div class="ma-boardrow">
+        <div class="ma-playfield">
+            <canvas tabindex="0" role="img" aria-label="{{ 'Terrain de Pong' if game == 'pong' else 'Grille de Blocs' }}" id="maCanvas" width="{{ 400 if game == 'pong' else 240 }}" height="{{ 500 if game == 'pong' else 480 }}"></canvas>
+            <div class="ma-overlay" id="maOverlay">
+                <section><span class="ma-caption">{{ 'DUEL' if game == 'pong' else 'PUZZLE' }}</span><h2 id="maTitle">Prêt à jouer ?</h2><p id="maMessage">{{ 'Déplace ta raquette du bas et renvoie la balle.' if game == 'pong' else 'Aligne les pièces et fais disparaître les lignes.' }}</p><button id="maStart" type="button">Jouer</button></section>
+            </div>
+        </div>
+        {% if game == 'blocs' %}<aside class="ma-preview"><span>Suivante</span><canvas id="maNext" width="100" height="100" role="img" aria-label="Prochaine pièce"></canvas></aside>{% endif %}
+    </div>
+    <div class="ma-controls">
+        {% if game == 'blocs' %}<div class="ma-blockcontrols" role="group" aria-label="Contrôler la pièce"><button data-action="left" type="button" aria-label="Gauche">←</button><button data-action="rotate" type="button" aria-label="Tourner">↻</button><button data-action="right" type="button" aria-label="Droite">→</button><button data-action="down" type="button" aria-label="Descendre">↓</button><button data-action="drop" type="button" aria-label="Chute directe">Chute</button></div>{% endif %}
+        <div class="ma-secondary"><button id="maPause" type="button" disabled>Pause</button><button id="maReset" type="button">Recommencer</button></div>
+    </div>
+    <p class="ma-note">{{ 'Glisse sur le terrain pour diriger ta raquette. Au clavier : flèches en bas, A/D en haut.' if game == 'pong' else 'Flèches pour déplacer, haut pour tourner et espace pour une chute directe.' }}</p>
+    <p class="sr-only" role="status" id="maStatus" aria-live="polite"></p>
+</main>
+{% endblock %}

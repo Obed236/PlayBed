@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sport-classics.css') }}">
+<script defer src="{{ url_for('static', filename='js/sport-classics.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="sc" id="sportClassic" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+    <div class="sc-top"><a href="{{ url_for('games_catalog') }}">Tous les jeux</a><span>PLAYBED / SPORT</span></div>
+    <header class="sc-head"><div><h1>{{ meta.name }}</h1><p>{{ {'bowling':'Dix frames pour battre ton record.', 'flechettes':'501 points, puis zéro.', 'penalty':'Tire et arrête les penalties.', 'billard':'Huit billes à empocher.', 'course-auto':'Trois tours à terminer.', 'slalom':'Douze portes à franchir.'}[game] }}</p></div>
+        {% if game in ('penalty','billard') %}<div class="sc-mode" role="group" aria-label="Mode de jeu"><button class="selected" type="button" data-mode="solo" aria-pressed="true">Solo</button><button type="button" data-mode="local" aria-pressed="false">À deux</button></div>{% endif %}
+    </header>
+    <div class="sc-stats"><div><span id="scLabel1">Score</span><strong id="scStat1">0</strong></div><div><span id="scLabel2">Objectif</span><strong id="scStat2">0</strong></div><div><span id="scLabel3">Record</span><strong id="scStat3">0</strong></div></div>
+    <div class="sc-field"><canvas tabindex="0" role="img" aria-label="Terrain de {{ meta.name }}" id="scCanvas" width="400" height="{{ 400 if game in ('flechettes','penalty') else 500 }}"></canvas>
+        <div class="sc-overlay" id="scOverlay"><section><span>PLAYBED</span><h2 id="scTitle">Prêt à jouer ?</h2><p id="scMessage"></p><button id="scStart" type="button">Jouer</button></section></div>
+    </div>
+    {% if game == 'bowling' or game == 'billard' %}
+    <div class="sc-aim">
+        <label for="scAngle">{{ 'Direction' if game == 'bowling' else 'Angle' }}<input type="range" min="{{ -100 if game == 'bowling' else -180 }}" max="{{ -80 if game == 'bowling' else 180 }}" step="1" value="-90" id="scAngle"></label>
+        <label for="scPower">Force<input type="range" min="10" max="100" step="1" value="65" id="scPower"></label>
+        <button type="button" id="scShoot">{{ 'Lancer' if game == 'bowling' else 'Frapper' }}</button>
+    </div>
+    {% elif game == 'flechettes' %}
+    <div class="sc-controls"><button type="button" id="scThrow">Lancer la fléchette</button></div>
+    {% elif game == 'penalty' %}
+    <div class="sc-choices" id="scZones" role="group" aria-label="Choix de la zone">
+        {% for i,label in [(0,'Haut gauche'),(1,'Haut droite'),(2,'Centre'),(3,'Bas gauche'),(4,'Bas droite')] %}<button type="button" data-zone="{{ i }}" aria-label="{{ label }}">{{ label }}</button>{% endfor %}
+    </div>
+    {% else %}
+    <div class="sc-controlpad"><button type="button" data-steer="-1" aria-label="Gauche">←</button><button type="button" data-steer="1" aria-label="Droite">→</button></div>
+    {% endif %}
+    <div class="sc-controls"><button id="scPause" type="button" disabled>Pause</button><button id="scReset" type="button">Recommencer</button></div>
+    <p class="sc-note">{{ {'bowling':'Choisis la direction, dose la force et lance quand le guide est bien orienté.', 'flechettes':'Touche une cible, puis lance quand le réticule est au bon endroit.', 'penalty':'Choisis une zone de tir ou une zone de plongeon.', 'billard':'Glisse depuis la blanche dans la direction du tir, ou utilise les réglages.', 'course-auto':'Glisse sur la piste ou maintiens les flèches pour diriger la voiture.', 'slalom':'Glisse sur la piste ou maintiens les flèches pour franchir les portes.'}[game] }}</p>
+    <p class="sr-only" id="scStatus" role="status" aria-live="polite"></p>
+</main>
+{% endblock %}

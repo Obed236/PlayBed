@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{meta.name}} | PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{url_for('static',filename='css/card-classics.css')}}">
+<script defer src="{{url_for('static',filename='js/card-classics.js')}}"></script>
+{% endblock %}
+{% block content %}
+<main class="cc-shell" data-card-classic="{{game}}">
+<header class="cc-header"><a href="{{url_for('games_catalog')}}">Retour aux jeux</a><h1>{{meta.name}}</h1></header>
+<p id="cc-status" role="status" aria-live="polite"></p>
+<div class="cc-actions">{% if game=='spider' %}<label>Difficulté <select id="cc-level"><option value="1">Une couleur</option><option value="2">Deux couleurs</option></select></label>{% endif %}<button id="cc-new">Nouvelle partie</button><button id="cc-undo" hidden>Annuler</button></div>
+<section id="cc-board" class="cc-board" aria-label="Plateau de cartes"></section>
+<div id="cc-result" class="cc-panel" hidden><h2>Partie terminée</h2><p id="cc-winner"></p><button id="cc-again">Rejouer</button></div>
+<details class="cc-rules"><summary>Comment jouer</summary><ul>{% for rule in rules %}<li>{{rule}}</li>{% endfor %}</ul></details>
+</main>
+{% endblock %}

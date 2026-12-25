@@ -116,7 +116,7 @@
         finally{pending=false;}
     });
     if (saved && !incoming) {
-        api(null,saved).then(next=>{if(!state)resume.hidden=next.winner!==null;}).catch(()=>{});
+        api(null,saved).then(next=>{if(!state){if(new URLSearchParams(location.search).get("hub")==="1" && next.winner===null)render(next);else resume.hidden=next.winner!==null;}}).catch(()=>{});
     }
     async function sync() {
         if (state && state.mode==="online" && !pending && !polling && !document.hidden) {

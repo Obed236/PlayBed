@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/naval-cards.css') }}">
+<script defer src="{{ url_for('static',filename='js/naval-cards.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="nc-shell" data-nc-game="{{ game }}" data-endpoint="{{ url_for('naval_cards_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
+<header class="nc-top"><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a><h1>{{ meta.name }}</h1></header>
+<p id="nc-error" role="alert" hidden></p>
+<section id="nc-menu" class="nc-panel">
+ <div class="nc-cover {% if game=='bataille-navale' %}naval{% else %}cards{% endif %}"><i></i><i></i><i></i></div>
+ <h2>Choisis ton mode de jeu</h2><p>{{ meta.description }}</p>
+ {% if not pseudo %}<label>Ton pseudo<input id="nc-name" autocomplete="nickname" minlength="2" maxlength="20" placeholder="Joueur"></label>{% endif %}
+ {% if game=='huit-americain' %}<label>Nombre de joueurs<select id="nc-cap"><option>2</option><option selected>3</option><option>4</option></select></label>{% endif %}
+ <div class="nc-modes"><button data-mode="solo">Solo contre les robots</button>{% if game=='huit-americain' %}<button data-mode="local">Même écran</button>{% endif %}<button data-mode="online">Créer un salon</button></div>
+ <form id="nc-join"><label>Code du salon<input id="nc-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000"></label><button>Rejoindre</button></form>
+ <button id="nc-resume" hidden>Reprendre la partie</button>
+</section>
+<section id="nc-lobby" class="nc-panel" hidden><h2>Salle d'attente</h2><p>Invite tes amis avec ce code</p><strong id="nc-lobby-code"></strong><button id="nc-copy">Copier le lien</button><div id="nc-lobby-players"></div><button id="nc-start" hidden>Lancer la partie</button><button data-back>Retour aux modes</button></section>
+<section id="nc-game" class="nc-play" hidden>
+ <div id="nc-players" class="nc-players"></div><p id="nc-turn" role="status" aria-live="polite"></p>
+ {% if game=='bataille-navale' %}
+ <div class="nc-naval-grids">
+  <div class="nc-board-panel"><h2>Ma flotte</h2><div id="nc-own" class="nc-grid" aria-label="Ma flotte"></div></div>
+  <div id="nc-enemy-panel" class="nc-board-panel" hidden><h2>Zone adverse</h2><div id="nc-enemy" class="nc-grid" aria-label="Zone adverse"></div></div>
+ </div>
+ <div id="nc-place" class="nc-panel"><p>Choisis un navire, son orientation puis une case. Tu peux aussi mélanger la flotte.</p><div id="nc-ships"></div><button id="nc-orient">Horizontal</button><button id="nc-shuffle">Mélanger</button><button id="nc-ready">Flotte prête</button></div>
+ <p class="nc-legend"><span>Navire</span><span>Touché</span><span>À l'eau</span></p>
+ {% else %}
+ <div class="nc-table"><div><span>Pioche</span><button id="nc-draw" class="nc-deck" aria-label="Piocher une carte">PB</button><small id="nc-deck-count"></small></div><div><span>Carte visible</span><div id="nc-top-card"></div><small id="nc-suit"></small></div></div>
+ <div id="nc-handoff" class="nc-panel" hidden><p id="nc-handoff-name"></p><button id="nc-reveal">Voir ma main</button></div>
+ <div id="nc-hand-wrap"><h2>Ma main</h2><div id="nc-hand" class="nc-hand"></div><p>Pose une carte de même valeur ou couleur. Un 8 change la couleur.</p></div>
+ <div id="nc-choose" class="nc-panel" hidden><h2>Choisis la couleur</h2><div id="nc-suits"></div><button id="nc-cancel">Annuler</button></div>
+ {% endif %}
+ <div class="nc-actions"><button id="nc-rematch" hidden>Revanche</button><button data-back>Retour aux modes</button></div>
+</section>
+</main>
+{% endblock %}
