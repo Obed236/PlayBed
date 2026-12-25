@@ -149,7 +149,7 @@
       let b=nodes.get(item.id);
       if(!b){b=document.createElement("button");b.type="button";b.className="ludo-piece";
         b.addEventListener("click",()=>act("move",item.index));nodes.set(item.id,b);by("pieces").append(b);}
-      b.dataset.color=item.c;b.dataset.slot=slotOf(item.seat,n);b.dataset.piece=item.id;b.dataset.progress=item.p;b.textContent=item.index+1;
+      b.dataset.color=item.c;b.dataset.slot=slotOf(item.seat,n);b.dataset.piece=item.id;b.dataset.progress=item.p;
       b.disabled=busy||!state.can_play||state.turn!==item.seat||!state.legal.includes(item.index);
       b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===state.finish?"arrivé":"case "+(item.p+1)}`);
       const g=groups.get(item.point.join(":")),idx=g.indexOf(item);

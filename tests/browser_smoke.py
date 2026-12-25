@@ -223,6 +223,8 @@ def check_ludo_animation(browser, base):
     victim=page.locator('[data-piece="1:1"]')
     passed=page.locator('[data-piece="1:0"]')
     expect(moving).to_have_attribute("data-progress","3")
+    assert page.locator("#ludo-pieces button").all_text_contents() == [""] * 8
+    assert all("pion" in (label or "") for label in page.locator("#ludo-pieces button").evaluate_all("(nodes)=>nodes.map(n=>n.getAttribute('aria-label'))"))
     expect(moving).to_have_attribute("data-color","3")
     expect(victim).to_have_attribute("data-color","1")
     assert page.locator("[data-protected-star]").count()==4
