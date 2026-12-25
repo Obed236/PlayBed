@@ -1,0 +1,136 @@
+(() => {
+  const root = document.querySelector("[data-ludo-room]");
+  if (!root || !root.dataset.ludoRoom) return;
+  const by = id => document.getElementById("ludo-" + id);
+  const api = "/ludo/" + encodeURIComponent(root.dataset.ludoRoom) + "/state";
+  const colorNames = ["Rouge", "Vert", "Or", "Bleu"];
+  const colors = ["#d75a60", "#4cad81", "#e7b24a", "#5795d0"];
+  const base = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8]];
+  const safe = new Set([0,8,13,21,26,34,39,47]);
+  const rotate = (p, n) => { let [x,y] = p; while(n--) [x,y] = [y,14-x]; return [x,y]; };
+  const path = Array.from({length:52}, (_,i) => rotate(base[i%13],Math.floor(i/13)));
+  const svg = by("grid"), ns = "http://www.w3.org/2000/svg";
+  function shape(tag, attrs, parent=svg) {
+    const node = document.createElementNS(ns,tag);
+    Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));
+    parent.append(node); return node;
+  }
+  shape("rect",{width:15,height:15,fill:"#f1ebda"});
+  const rect=(x,y,w,h,fill,stroke="#b5ac99",sw=.045,rx=0)=>shape("rect",{x,y,width:w,height:h,fill,stroke,"stroke-width":sw,rx});
+  const baseCenter = [[1.8,1.8],[4.2,1.8],[1.8,4.2],[4.2,4.2]];
+  const corners = [[0,0],[0,9],[9,9],[9,0]];
+  for(let i=0;i<4;i++){
+    const [x,y]=corners[i]; rect(x+.12,y+.12,5.76,5.76,colors[i],"#1b243044",.08,.44);
+    rect(x+.65,y+.65,4.7,4.7,"#fffbef","#fff7",.06,.34);
+    baseCenter.forEach(p=>{const [cx,cy]=rotate(p,i);shape("circle",{cx:cx+.5,cy:cy+.5,r:.54,fill:colors[i],"fill-opacity":.28,stroke:colors[i],"stroke-width":.07});});
+  }
+  path.forEach(([x,y],i)=>{
+    rect(x,y,1,1,i%13===0?colors[Math.floor(i/13)]:"#fffaf0");
+    if(safe.has(i)) shape("path",{d:`M ${x+.5} ${y+.21} L ${x+.79} ${y+.5} ${x+.5} ${y+.79} ${x+.21} ${y+.5} Z`,fill:i%13===0?"#fff6":"#aa9e86"});
+  });
+  for (let i=0;i<4;i++) for(let j=1;j<=5;j++){
+    const [x,y]=rotate([7,j],i);rect(x,y,1,1,colors[i],"#fff8",.07);
+  }
+  const triangles=["6,6 9,6 7.5,7.5","6,9 6,6 7.5,7.5","9,9 6,9 7.5,7.5","9,6 9,9 7.5,7.5"];
+  triangles.forEach((points,i)=>shape("polygon",{points,fill:colors[i],stroke:"#f5ead1","stroke-width":.045}));
+  shape("circle",{cx:7.5,cy:7.5,r:.52,fill:"#242a33",stroke:"#fff8","stroke-width":.07});
+  for(let i=0;i<9;i++)by("dice").append(document.createElement("span"));
+  const faces=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+  let state=null, busy=false, loading=false, botTimer=null, dead=false;
+  const nodes=new Map();
+  const colorOf = (seat,n) => n===2 && seat===1 ? 2 : seat;
+  const tickText = (node,value) => {if(node.textContent!==value)node.textContent=value;};
+  function render(next){
+    const changed = !state || state.revision !== next.revision;
+    state=next;
+    const n=state.players.length;
+    const modeNames={solo:"Contre les robots",local:"En local",online:"Salon privé en ligne"};
+    tickText(by("mode"),modeNames[state.mode]);
+    by("lobby").hidden=state.started;
+    by("start").hidden=!state.host;
+    by("start").disabled=n<2||busy;
+    by("controls").hidden=!state.started||state.winner!==null;
+    by("victory").hidden=state.winner===null;
+    by("rematch").hidden=!state.host;
+    if(state.winner!==null){
+      tickText(by("winner"),state.players[state.winner].name+" gagne !");
+      by("rematch").disabled=busy;
+    }
+    by("players").replaceChildren(...state.players.map((p,i)=>{
+      const li=document.createElement("li");li.className="ludo-player"+(state.turn===i?" active":"");li.dataset.color=colorOf(i,n);
+      const dot=document.createElement("i");dot.setAttribute("aria-hidden","true");const name=document.createElement("strong");
+      name.textContent=p.name+(state.you===i?" (toi)":"");const scores=document.createElement("small");
+      const finished=state.started?state.pieces[i].filter(v=>v===state.finish).length:0;
+      scores.textContent=`${finished}/4 · ${state.wins[i]||0} V`;
+      li.setAttribute("aria-label",colorNames[colorOf(i,n)]+", "+name.textContent+", "+scores.textContent);
+      li.append(dot,name,scores);return li;
+    }));
+    if(!state.started)return;
+    const color=colorOf(state.turn,n);
+    tickText(by("turn"),colorNames[color]+" / "+state.players[state.turn].name);
+    tickText(by("instruction"),state.can_play?(state.die?"Choisis un pion":"Lance le dé"):state.can_bot?"Le robot réfléchit":"Tour adverse");
+    tickText(by("message"),state.message);
+    by("roll").disabled=busy||!state.can_play||!!state.die;
+    by("dice").setAttribute("aria-label",state.last_die?`Dé : ${state.last_die}`:"Dé non lancé");
+    [...by("dice").children].forEach((v,i)=>v.classList.toggle("is-on",faces[state.last_die].includes(i)));
+    if(changed && state.message.includes("obtient")){
+      by("dice").classList.remove("rolling");void by("dice").offsetWidth;by("dice").classList.add("rolling");
+    }
+    by("moves").replaceChildren(...state.legal.map(index=>{
+      const b=document.createElement("button");b.type="button";b.textContent="Pion "+(index+1);b.disabled=busy;
+      b.addEventListener("click",()=>act("move",index));return b;
+    }));
+    const placements=[];
+    state.pieces.forEach((row,seat)=>row.forEach((p,index)=>{
+      const c=colorOf(seat,n);let point;
+      if(p<0)point=rotate(baseCenter[index],c);
+      else if(p<52)point=path[(c*13+p)%52];
+      else point=rotate([7,1+p-52],c);
+      placements.push({seat,index,c,point,p,id:seat+":"+index});
+    }));
+    const groups=new Map();
+    placements.forEach(item=>{const k=item.point.join(":");if(!groups.has(k))groups.set(k,[]);groups.get(k).push(item);});
+    placements.forEach(item=>{
+      let b=nodes.get(item.id);
+      if(!b){b=document.createElement("button");b.type="button";b.className="ludo-piece";
+        b.addEventListener("click",()=>act("move",item.index));nodes.set(item.id,b);by("pieces").append(b);}
+      b.dataset.color=item.c;b.textContent=item.index+1;
+      b.disabled=busy||!state.can_play||state.turn!==item.seat||!state.legal.includes(item.index);
+      b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===57?"arrivé":"case "+(item.p+1)}`);
+      const g=groups.get(item.point.join(":")),idx=g.indexOf(item);
+      const angle=idx*2*Math.PI/g.length,rad=g.length>1?.23:0;
+      b.style.setProperty("--x",(item.point[0]+.5+Math.cos(angle)*rad)*100/15+"%");
+      b.style.setProperty("--y",(item.point[1]+.5+Math.sin(angle)*rad)*100/15+"%");
+    });
+    if(!busy && state.can_bot && !botTimer && !dead){
+      botTimer=setTimeout(()=>{botTimer=null;act("bot");},state.die?550:850);
+    }
+  }
+  async function fetchState(){
+    if(busy||loading||dead)return;
+    loading=true;
+    try{
+      const response=await fetch(api,{cache:"no-store"});
+      if(!response.ok){if([403,404].includes(response.status))dead=true;throw Error();}
+      const data=await response.json();if(!busy && (!state || data.revision>state.revision)){render(data);tickText(by("status"),"");}
+    }catch{tickText(by("status"),dead?"Le salon n’est plus disponible.":"Connexion interrompue. Nouvelle tentative…");}
+    finally{loading=false;}
+  }
+  async function act(action,piece){
+    if(busy||!state||dead)return;busy=true;render(state);
+    try{
+      const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json","X-Ludo-Token":root.dataset.token},
+      body:JSON.stringify({action,piece,revision:state.revision})});
+      if(![200,409].includes(response.status))throw Error();
+      const data=await response.json();busy=false;render(data);tickText(by("status"),response.status===409?"La table a été actualisée.":"");
+    }catch{busy=false;render(state);tickText(by("status"),"Action non confirmée. Réessaie.");}
+  }
+  by("roll").addEventListener("click",()=>act("roll"));
+  by("start").addEventListener("click",()=>act("start"));
+  by("rematch").addEventListener("click",()=>act("rematch"));
+  by("copy")?.addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText(location.href);tickText(by("status"),"Lien copié.");}
+    catch{tickText(by("status"),"Partage le code ou l’adresse de cette page.");}
+  });
+  fetchState();setInterval(fetchState,1800);
+})();

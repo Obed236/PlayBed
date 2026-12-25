@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Ludo | PlayBed{% endblock %}
+{% block description %}Joue au Ludo à deux, trois ou quatre, contre des robots ou avec tes amis.{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ludo.css') }}">
+<script defer src="{{ url_for('static', filename='js/ludo.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="ludo-shell" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}">
+    <a class="ludo-back" href="{{ url_for('games_catalog') }}">Retour aux jeux</a>
+    {% if error %}<p role="alert" class="ludo-error">{{ error }}</p>{% endif %}
+    {% if room %}
+    <header class="ludo-heading">
+        <div><p class="ludo-kicker">PLAYBED / CLASSIQUE 01</p><h1>Ludo<span>.</span></h1><p id="ludo-mode"></p></div>
+        <a class="ludo-secondary" href="{{ url_for('ludo.home') }}">Nouvelle partie</a>
+    </header>
+    <div class="ludo-table">
+        <section class="ludo-playfield" aria-label="Plateau de Ludo">
+            <div class="ludo-board" id="ludo-board">
+                <svg id="ludo-grid" viewBox="0 0 15 15" role="img" aria-label="Plateau à quatre couleurs"></svg>
+                <div id="ludo-pieces" class="ludo-pieces"></div>
+            </div>
+            <div class="ludo-caption"><span>Les losanges indiquent les cases protégées.</span><span>Arrivée exacte</span></div>
+        </section>
+        <aside class="ludo-panel">
+            {% if room.mode == 'online' %}
+            <div class="ludo-code"><p>CODE PRIVÉ</p><strong id="ludo-code">{{ code }}</strong><button class="ludo-secondary" type="button" id="ludo-copy">Copier le lien</button></div>
+            {% endif %}
+            <div id="ludo-lobby" hidden><h2>En attente des joueurs</h2><p>Partage le code avec tes amis.</p><button class="ludo-primary" id="ludo-start" type="button" hidden>Démarrer</button></div>
+            <div id="ludo-controls" hidden>
+                <p class="ludo-kicker" id="ludo-turn"></p>
+                <div class="ludo-dice-row"><div id="ludo-dice" class="ludo-dice" aria-label="Dé" data-face="0"></div><div><h2 id="ludo-instruction">Lance le dé</h2><p id="ludo-message" aria-live="polite"></p></div></div>
+                <button class="ludo-primary" type="button" id="ludo-roll">Lancer le dé</button>
+                <div id="ludo-moves" class="ludo-moves" aria-label="Pions jouables"></div>
+            </div>
+            <div id="ludo-victory" class="ludo-victory" hidden><p class="ludo-kicker">FIN DE PARTIE</p><h2 id="ludo-winner"></h2><button class="ludo-primary" id="ludo-rematch" type="button" hidden>Revanche</button></div>
+            <h2 class="ludo-player-title">Joueurs</h2><ol id="ludo-players" class="ludo-players"></ol>
+            <p id="ludo-status" role="status" class="ludo-status"></p>
+        </aside>
+    </div>
+    {% elif code %}
+    <header class="ludo-heading"><div><p class="ludo-kicker">INVITATION PRIVÉE</p><h1>Rejoins la table<span>.</span></h1></div></header>
+    <form class="ludo-card" method="post" action="{{ url_for('ludo.join') }}">
+        <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="code" value="{{ code }}">
+        <h2>Salon {{ code }}</h2>
+        {% if session.handle %}<p>Tu joueras en tant que {{ session.handle }}.</p>{% else %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" required autocomplete="nickname"></label>{% endif %}
+        <button class="ludo-primary">Rejoindre</button>
+    </form>
+    {% else %}
+    <header class="ludo-hero"><div><p class="ludo-kicker">PLAYBED / CLASSIQUE 01</p><h1>Ludo<span>.</span></h1><p>Quatre pions. Un dé. Des décisions qui changent tout. Crée ta table et sois le premier à terminer la course.</p><a href="#ludo-modes" class="ludo-primary">Choisir mon mode</a></div>
+        <div class="ludo-preview" aria-hidden="true"><div class="ludo-preview-grid"><i></i><i></i><i></i><i></i><b> L </b></div></div>
+    </header>
+    <div id="ludo-modes" class="ludo-modes">
+        {% for mode, title, caption in [('solo','Contre les robots','Un à trois adversaires stratégiques.'),('local','En local','Partage le même écran avec tes proches.'),('online','En ligne','Un salon privé accessible par un code.')] %}
+        <form class="ludo-card" method="post" action="{{ url_for('ludo.create') }}">
+            <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="mode" value="{{ mode }}">
+            <p class="ludo-kicker">MODE 0{{ loop.index }}</p><h2>{{ title }}</h2><p>{{ caption }}</p>
+            {% if session.handle %}<p>Ton compte : {{ session.handle }}</p>{% else %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" {% if mode == 'online' %}required{% endif %} autocomplete="nickname"></label>{% endif %}
+            <label>{{ 'Robots' if mode == 'solo' else 'Joueurs maximum' if mode == 'online' else 'Joueurs' }}<select name="capacity">{% for count in (2,3,4) %}<option value="{{ count }}">{{ count-1 if mode == 'solo' else count }}</option>{% endfor %}</select></label>
+            <button type="submit" class="ludo-primary">{{ 'Créer un salon' if mode == 'online' else 'Jouer' }}</button>
+        </form>
+        {% endfor %}
+    </div>
+    <form class="ludo-card ludo-join" method="post" action="{{ url_for('ludo.join') }}">
+        <input type="hidden" name="token" value="{{ token }}"><div><p class="ludo-kicker">INVITATION</p><h2>Rejoindre une partie</h2></div>
+        <label>Code du salon<input name="code" maxlength="8" minlength="8" autocomplete="off" placeholder="ABCD2345" required></label>
+        {% if not session.handle %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" required autocomplete="nickname"></label>{% endif %}
+        <button class="ludo-primary">Rejoindre</button>
+    </form>
+    {% endif %}
+    <details class="ludo-rules"><summary>Règles du jeu</summary><ul><li>Obtiens un six pour sortir un pion et rejouer.</li><li>Avance un pion du nombre exact de cases indiqué par le dé.</li><li>Capture un adversaire sur une case non protégée pour le renvoyer en base et rejouer.</li><li>Pour gagner, amène tes quatre pions exactement à l’arrivée.</li></ul></details>
+</main>
+{% endblock %}

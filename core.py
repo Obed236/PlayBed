@@ -245,6 +245,8 @@ def clear_pseudo():
 
 @app.route("/start/<game>")
 def start_game(game):
+    if game == "ludo":
+        return redirect(url_for("ludo.home"))
     if game not in GAMES:
         return redirect(url_for("home"))
     if not current_pseudo():
@@ -255,6 +257,8 @@ def start_game(game):
 
 @app.route("/play/<game>", methods=["GET", "POST"])
 def play_game(game):
+    if game == "ludo":
+        return redirect(url_for("ludo.home"))
     if game not in GAMES:
         return redirect(url_for("home"))
     if not current_pseudo():

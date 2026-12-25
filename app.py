@@ -29,6 +29,7 @@ from catalog_routes import register_catalog_routes
 from server_session import register_server_side_sessions
 from party import party
 from social import social
+from ludo_routes import ludo
 from security import register_security
 from security_hardening import apply_security
 
@@ -36,6 +37,10 @@ init_db()
 register_server_side_sessions(app, db_connection)
 app.register_blueprint(party)
 app.register_blueprint(social)
+app.register_blueprint(ludo)
+
+GAMES["ludo"] = dict(name="Ludo", emoji="13", tag="Groupe", description="Quatre pions, un dé et une course stratégique. Affronte des robots ou tes amis en ligne.")
+GAME_CONTENT["ludo"] = dict(headline="Sois le premier à ramener tes quatre pions.", objective="Un jeu de stratégie et de hasard pour deux à quatre joueurs.", rules=["Un six permet de sortir un pion et de rejouer.", "Avance selon le dé, capture les adversaires hors des cases protégées et rejoue après une capture.", "Un nombre exact est nécessaire pour atteindre l’arrivée.", "Le premier à terminer avec ses quatre pions gagne."], scoring="La victoire est comptabilisée pendant la session.", tips=["Répartis les pions pour multiplier tes options.", "Protège tes pions sur les cases marquées."], skills="Anticipation et stratégie.")
 
 GUIDES.update(EDITORIAL_GUIDES)
 GAMES.update(EXTRA_GAMES)
@@ -49,7 +54,7 @@ GAME_CONTENT.update(IMPOSTEUR_GAME_CONTENT)
 class PlatformGames(dict):
     """Expose le catalogue complet tout en limitant le défi quotidien aux jeux scorés compatibles."""
     def keys(self):
-        excluded = set(EXTRA_GAMES) | set(ACTION_GAME) | set(IMPOSTEUR_GAME)
+        excluded = set(EXTRA_GAMES) | set(ACTION_GAME) | set(IMPOSTEUR_GAME) | {"ludo"}
         return [slug for slug in super().keys() if slug not in excluded]
 
 
@@ -89,7 +94,7 @@ def isolate_adult_game_from_indexing(response):
     return response
 
 
-versus_games = {slug: meta for slug, meta in GAMES.items() if slug != "imposteur"}
+versus_games = {slug: meta for slug, meta in GAMES.items() if slug not in {"imposteur", "ludo"}}
 versus = VersusManager(app, versus_games, db_connection, current_pseudo, save_score)
 # Les jeux historiques appellent core.save_score directement : on branche le
 # gestionnaire de défis pour créditer le solde et enregistrer la manche active.
@@ -162,6 +167,9 @@ def apply_admin_runtime_controls():
         or request.path.startswith("/jeux/imposteur")
     ):
         game_slug = "imposteur"
+
+    if request.blueprint == "ludo":
+        game_slug = "ludo"
 
     try:
         maintenance_enabled = False

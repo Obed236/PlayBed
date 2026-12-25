@@ -43,7 +43,7 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(self.client.get("/health").status_code, 200)
 
     def test_games(self):
-        self.assertEqual(len(app.GAMES), 12)
+        self.assertEqual(len(app.GAMES), 13)
         client = self.player("Camille")
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             for slug in app.GAMES:
@@ -404,3 +404,122 @@ class PlayBedTest(unittest.TestCase):
             core.handle_pom(state)
         self.assertTrue(state["finished"])
         self.assertEqual(state["attempts"], 1)
+
+    def ludo_form(self, client, endpoint, **fields):
+        client.get("/ludo")
+        with client.session_transaction() as state:
+            fields["token"] = state["ludo_token"]
+        return client.post("/ludo/" + endpoint, data=fields)
+
+    def ludo_action(self, client, path, action, revision=None, **fields):
+        current = client.get(path).json
+        with client.session_transaction() as state:
+            token = state["ludo_token"]
+        return client.post(path, headers={"X-Ludo-Token": token},
+                           json=dict(action=action, revision=current["revision"] if revision is None else revision, **fields))
+
+    def test_ludo_engine(self):
+        from ludo_engine import Ludo, FINISH
+        for seats in (2, 3, 4):
+            game = Ludo(seats)
+            self.assertEqual(len(game.pieces), seats)
+            with patch("ludo_engine.randbelow", return_value=5) as random:
+                self.assertEqual(game.roll(), 6)
+                random.assert_called_once_with(6)
+            self.assertEqual(game.legal(), [0,1,2,3])
+            self.assertIn(game.bot_choice(), game.legal())
+            game.move(0)
+            self.assertEqual(game.pieces[0][0], 0)
+            self.assertEqual(game.turn, 0)
+            game.die = 2
+            with self.assertRaises(ValueError):
+                game.move(1)
+        game = Ludo(4)
+        game.pieces[0][0] = 14
+        game.pieces[1][0] = 2
+        game.die = 1
+        game.move(0)
+        self.assertEqual(game.pieces[1][0], -1)
+        self.assertEqual(game.turn, 0)
+        game.pieces[0][0] = 20
+        game.pieces[1][0] = 8
+        game.die = 1
+        game.move(0)
+        self.assertEqual(game.pieces[1][0], 8)
+        game.turn = 0
+        game.pieces[0] = [FINISH, FINISH, FINISH, FINISH-1]
+        game.die = 2
+        self.assertEqual(game.legal(), [])
+        game.die = 1
+        game.move(3)
+        self.assertEqual(game.winner, 0)
+        self.assertEqual(game.legal(), [])
+
+    def test_ludo_bots_complete_games(self):
+        from ludo_engine import Ludo
+        for seats in (2, 3, 4):
+            game = Ludo(seats)
+            for _ in range(6000):
+                if game.winner is not None:
+                    break
+                game.roll()
+                if game.die:
+                    choice = game.bot_choice()
+                    self.assertIn(choice, game.legal())
+                    game.move(choice)
+            self.assertIsNotNone(game.winner)
+            self.assertEqual(game.pieces[game.winner], [57] * 4)
+
+    def test_ludo_online_security_and_replay(self):
+        host = self.client
+        response = self.ludo_form(host, "create", mode="online", capacity=4, name="Alice")
+        self.assertEqual(response.status_code, 302)
+        page = response.location
+        path = page + "/state"
+        code = page.rsplit("/", 1)[-1]
+        guest = app.app.test_client()
+        self.assertEqual(guest.get(path).status_code, 403)
+        self.assertEqual(guest.post("/ludo/join", data=dict(code=code, name="Bob")).status_code, 403)
+        clients = [host]
+        for i in range(1, 5):
+            person = app.app.test_client()
+            response = self.ludo_form(person, "join", code=code, name=f"Joueur{i}")
+            self.assertEqual(response.status_code, 302 if i<4 else 409)
+            if i<4:
+                clients.append(person)
+        self.assertEqual(len(host.get(path).json["players"]), 4)
+        self.assertNotIn("id", host.get(path).json["players"][0])
+        self.assertEqual(self.ludo_action(clients[1], path, "start").status_code, 403)
+        self.assertEqual(self.ludo_action(host, path, "start").status_code, 200)
+        self.assertEqual(self.ludo_action(clients[1], path, "roll").status_code, 403)
+        with patch("ludo_engine.randbelow", return_value=5):
+            rolled = self.ludo_action(host, path, "roll")
+        self.assertEqual(rolled.json["die"], 6)
+        self.assertEqual(self.ludo_action(host, path, "roll", revision=rolled.json["revision"]-1).status_code, 409)
+        self.assertEqual(self.ludo_action(host, path, "move", piece=99).status_code, 409)
+        self.assertEqual(self.ludo_action(host, path, "move", piece=0).json["pieces"][0][0], 0)
+        self.assertEqual(clients[1].get(path).json["pieces"][0][0], 0)
+        self.assertEqual(self.ludo_action(host, path, "rematch").status_code, 403)
+        self.assertEqual(host.get(page).headers["Cache-Control"], "private, no-store")
+        self.assertEqual(host.get(page).headers["Referrer-Policy"], "no-referrer")
+
+    def test_ludo_solo_and_local(self):
+        for mode in ("solo","local"):
+            client = app.app.test_client()
+            path = self.ludo_form(client, "create", mode=mode, capacity=4, name="Solo").location + "/state"
+            current = client.get(path).json
+            self.assertTrue(current["started"])
+            self.assertEqual(len(current["pieces"]), 4)
+            self.assertEqual(sum(player["bot"] for player in current["players"]), 3 if mode=="solo" else 0)
+            self.assertEqual(app.app.test_client().get(path).status_code, 403)
+            with patch("ludo_engine.randbelow", return_value=0):
+                current = self.ludo_action(client, path, "roll").json
+            self.assertEqual(current["turn"], 1)
+            self.assertEqual(current["can_bot"], mode=="solo")
+            self.assertEqual(current["can_play"], mode=="local")
+            with patch("ludo_engine.randbelow", return_value=5):
+                response = self.ludo_action(client, path, "bot" if mode=="solo" else "roll")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json["die"], 6)
+            moves = self.ludo_action(client, path, "bot" if mode=="solo" else "move", piece=0)
+            self.assertEqual(moves.json["pieces"][1].count(0), 1)

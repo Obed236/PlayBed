@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% block title %}PlayBed | Jeux gratuits en solo et entre amis{% endblock %}
-{% block description %}Une partie de Memory, un duel au Chrono ou une salle privée entre amis ? Choisis parmi douze jeux gratuits, sans inscription.{% endblock %}
+{% block description %}Une partie de Memory, un duel au Chrono ou une salle privée entre amis ? Choisis parmi treize jeux gratuits, sans inscription.{% endblock %}
 {% block content %}
 <main class="arcade">
     <section class="poster" aria-labelledby="titre">
         <div class="poster-copy">
-            <div class="edition">PlayBed Arcade <i></i> 12 jeux</div>
+            <div class="edition">PlayBed Arcade <i></i> 13 jeux</div>
             <h1 id="titre">À toi de <br>jouer<span>.</span></h1>
             {% if pseudo %}
             <p>Salut {{ pseudo }}. On tente un nouveau record ?</p>
@@ -25,6 +25,7 @@
         {% include "joystick.html" %}
     </section>
     <a class="party-strip" href="{{ url_for('party.home') }}"><strong>PlayBed Party</strong><span>Un écran, 2 à 25 téléphones</span><b aria-hidden="true">→</b></a>
+    <a class="party-strip" href="{{ url_for('ludo.home') }}"><strong>Ludo</strong><span>Solo, local et en ligne · 2 à 4 joueurs</span><b aria-hidden="true">→</b></a>
     <div class="arcade-heading">
         <h2>À l’affiche</h2>
         <a href="{{ url_for('games_catalog') }}">Tous les jeux <span aria-hidden="true">→</span></a>

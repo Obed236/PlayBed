@@ -19,7 +19,7 @@ class Ludo:
         self.pieces = [[-1]*4 for _ in range(self.seats)]
 
     def square(self, seat, progress):
-        return (seat*13 + progress) % 52 if 0 <= progress < 52 else None
+        return ((2 if self.seats == 2 and seat == 1 else seat)*13 + progress) % 52 if 0 <= progress < 52 else None
 
     def legal(self):
         if not self.die or self.winner is not None:

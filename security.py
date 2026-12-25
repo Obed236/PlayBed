@@ -168,6 +168,12 @@ def register_security(app, db_connection):
                 if limited:
                     return reject_rate_limit(retry_after)
 
+            if request.method in UNSAFE_METHODS and request.path.startswith("/ludo"):
+                bucket = "ludo-state-" + session.sid if request.endpoint == "ludo.state" and not session.new else "ludo-room"
+                limited, retry_after = hit_rate_limit(bucket, 180 if request.endpoint == "ludo.state" else 30, 60)
+                if limited:
+                    return reject_rate_limit(retry_after)
+
             if request.method in UNSAFE_METHODS and request.path.startswith(
                 ("/party", "/imposteur", "/action-verite", "/jeux/imposteur", "/jeux/action-verite")
             ):
@@ -198,7 +204,7 @@ def register_security(app, db_connection):
         response = _nonce_html_response(response, nonce)
 
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Referrer-Policy"] = "no-referrer" if request.blueprint == "ludo" else "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
