@@ -583,3 +583,31 @@ class PlayBedTest(unittest.TestCase):
         self.assertEqual(game.slot(0),3)
         self.assertEqual(Ludo(2).slot(1),1)
         self.assertEqual(Ludo(2, rules_version=1).finish,57)
+
+    def test_ludo_automatic_single_pawn_move(self):
+        for pieces, die, expected, pending in [
+            ([8,-1,-1,-1],4,[12,-1,-1,-1],0),
+            ([8,9,-1,-1],4,[8,9,-1,-1],4),
+            ([8,-1,-1,-1],6,[8,-1,-1,-1],6),
+            ([55,-1,-1,-1],2,[55,-1,-1,-1],0),
+            ([56,56,56,55],1,[56,56,56,56],0),
+        ]:
+            client = app.app.test_client()
+            path = self.ludo_form(client, "create", mode="local", capacity=2, name="Auto").location
+            code = path.rsplit("/", 1)[-1]
+            with db_connection() as conn:
+                row = conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
+                room = json.loads(row["state"])
+                room["game"].update(pieces=[pieces,[-1]*4], turn=0, die=0, winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
+            with patch("ludo_engine.randbelow", return_value=die-1):
+                result = self.ludo_action(client, path+"/state", "roll")
+            self.assertEqual(result.status_code, 200)
+            state = result.json
+            self.assertEqual(state["pieces"][0], expected)
+            self.assertEqual(state["die"], pending)
+            if pieces != expected:
+                self.assertEqual([e["kind"] for e in state["events"]], ["roll","move"])
+                self.assertEqual(state["events"][0]["revision"], state["events"][1]["revision"])
+            else:
+                self.assertEqual([e["kind"] for e in state["events"]], ["roll"])

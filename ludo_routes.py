@@ -85,6 +85,17 @@ def start(room):
     room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])))
 
 
+def perform_move(room, game, index, name):
+    event = game.move(index)
+    room["message"] = f"{name} avance son pion {index + 1}."
+    if event["captured"]:
+        room["message"] = f"{name} capture {len(event['captured'])} pion(s) et rejoue."
+    if game.winner is not None:
+        room["wins"][game.winner] += 1
+        room["message"] = f"{name} remporte la partie !"
+    return event
+
+
 def member(room, key):
     return next((i for i, p in enumerate(room["players"]) if p["id"] == key), None)
 
@@ -219,7 +230,7 @@ def state(code):
         if data["revision"] != room["revision"]:
             return jsonify(current), 409
         action = data.get("action")
-        event = None
+        events = []
         if action == "start" and current["host"] and not current["started"] and len(room["players"]) >= 2:
             start(room)
         elif action == "rematch" and current["host"] and current["winner"] is not None:
@@ -234,28 +245,29 @@ def state(code):
                 name = room["players"][seat]["name"]
                 if action == "roll" or (automated and not game.die):
                     value = game.roll()
-                    event = dict(kind="roll", seat=seat, value=value)
+                    events.append(dict(kind="roll", seat=seat, value=value))
                     room["last_die"] = value
                     room["message"] = f"{name} obtient {value}." + (" Aucun coup possible." if not game.die else "")
+                    active = [i for i,p in enumerate(game.pieces[seat]) if 0 <= p < game.finish]
+                    # Human turns only: a non-six with one active pawn has no choice.
+                    # Server executes the move atomically and emits roll then movement.
+                    if (not automated and game.rules_version >= 2 and value < 6 and
+                            game.turn == seat and game.die and len(active) == 1 and game.legal() == active):
+                        events.append(perform_move(room, game, active[0], name))
                 else:
                     index = game.bot_choice() if automated else data.get("piece")
                     if type(index) is not int:
                         abort(400)
-                    event = game.move(index)
-                    room["message"] = f"{name} avance son pion {index + 1}."
-                    if event["captured"]:
-                        room["message"] = f"{name} capture {len(event['captured'])} pion(s) et rejoue."
-                    if game.winner is not None:
-                        room["wins"][game.winner] += 1
-                        room["message"] = f"{name} remporte la partie !"
+                    events.append(perform_move(room, game, index, name))
                 save_engine(room, game)
             except ValueError:
                 return jsonify(current), 409
         else:
             abort(403)
         room["revision"] += 1
-        if event:
-            event["revision"] = room["revision"]
-            room["events"] = (room.get("events", []) + [event])[-24:]
+        if events:
+            for event in events:
+                event["revision"] = room["revision"]
+            room["events"] = (room.get("events", []) + events)[-24:]
         save(conn, code, room)
         return jsonify(view(room, key))

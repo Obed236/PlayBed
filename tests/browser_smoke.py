@@ -244,6 +244,14 @@ def check_ludo_animation(browser, base):
     own=[int(p) for key,p in moves if key=="0:0"]
     assert all(v in own for v in (4,5,6,7)), moves
     assert moves.index(["0:0","7"])<moves.index(["1:1","-1"]),moves
+    # One active pawn: no extra click, but every intermediate cell remains visible.
+    from unittest.mock import patch
+    with patch("ludo_engine.randbelow", return_value=1):
+        page.locator("#ludo-roll").click()
+        expect(moving).to_have_attribute("data-progress","9")
+    page.wait_for_timeout(250)
+    moves=page.evaluate("window.ludoMoveLog")
+    assert ["0:0","8"] in moves and ["0:0","9"] in moves,moves
     assert not errors,errors
     page.context.close()
     print("Ludo: déplacement case par case, capture à l'arrivée, départs et étoiles OK")
