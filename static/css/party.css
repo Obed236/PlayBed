@@ -92,3 +92,6 @@
 .party.signal #keys button{background:#51e298}
 .party.signal #question{background:#51e298;padding:12px;border-radius:10px}
 @media(min-width:1000px){#players:has(li:nth-child(14)){columns:2;column-gap:18px}#players li{break-inside:avoid}#players:has(li:nth-child(14)) li{font-size:.87rem;gap:5px}}
+
+.profile-account{width:100%;max-width:none;margin:0 0 2rem}
+.profile-account .party-box{margin-bottom:12px}

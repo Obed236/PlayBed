@@ -299,7 +299,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         ensure_tables()
         error = None
         if request.method == "POST":
-            name = _clean_name(request.form.get("name"))
+            name = session.get("handle") or _clean_name(request.form.get("name"))
             age = _parse_age(request.form.get("age"))
             if not name or age is None:
                 error = "Entre un pseudo valide et un âge entre 13 et 100 ans."
@@ -337,7 +337,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         code_value = (request.args.get("code") or request.form.get("code") or "").strip()
         if request.method == "POST":
             code = code_value
-            name = _clean_name(request.form.get("name"))
+            name = session.get("handle") or _clean_name(request.form.get("name"))
             age = _parse_age(request.form.get("age"))
             if not re.fullmatch(r"\d{4}", code):
                 error = "Le code doit contenir exactement 4 chiffres."

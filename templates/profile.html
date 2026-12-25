@@ -2,9 +2,10 @@
 {% block robots %}noindex,follow{% endblock %}
 {% block title %}Mon profil - Niveau, missions et statistiques | PlayBed{% endblock %}
 {% block description %}Consulte ton niveau, ton XP, tes missions, ta série, tes rangs, tes meilleurs scores, ton solde de défi et tes succès PlayBed.{% endblock %}
+{% block head_extra %}{% if session.handle %}<link rel="stylesheet" href="{{ url_for('static', filename='css/party.css') }}">{% endif %}{% endblock %}
 {% block content %}
 <main class="content-shell">
-    <header class="profile-hero"><div><span class="eyebrow">PROFIL JOUEUR</span>{% if session.handle %}{% from "avatar.html" import face %}{{ face(session.avatar,72) }}{% endif %}<h1>{{ pseudo }}</h1><a class="secondary-button" href="{{ url_for('social.account') }}">{{ 'Mon compte et mes amis' if session.handle else 'Créer un compte ou se connecter' }}</a><p>Ton tableau de bord PlayBed rassemble ta progression, tes objectifs et tes performances.</p><div class="share-inline"><a class="secondary-button" href="{{ url_for('versus_home') }}">Affronter un joueur{% if versus_wallet %} · {{ versus_wallet.balance }} pts{% endif %}</a><a class="secondary-button" href="{{ url_for('growth_public_profile', pseudo=pseudo) }}">Voir mon profil public</a><button class="secondary-button" type="button" data-share-url="{{ url_for('growth_public_profile', pseudo=pseudo, _external=True, _scheme='https') }}" data-share-title="Mon profil PlayBed">Partager mon profil</button></div></div><div class="rank-badge"><span>Rang général</span><strong>{% if engagement_ranks.general %}#{{ engagement_ranks.general }}{% else %}-{% endif %}</strong></div></header>
+    <header class="profile-hero"><div><span class="eyebrow">PROFIL JOUEUR</span>{% if session.handle %}{% from "avatar.html" import face %}{{ face(session.avatar,72) }}{% endif %}<h1>{{ pseudo }}</h1>{% if session.handle %}<span class="season-pill">Compte connecté</span><a class="secondary-button" href="#compte">Mon avatar et mes amis</a><p>Ce pseudo est celui de ton compte, de tes parties et de ton classement.</p>{% else %}<span class="season-pill">Mode invité</span><a class="secondary-button" href="{{ url_for('social.account') }}">Sécuriser mon pseudo ou me connecter</a><p>Connecte-toi pour retrouver ta progression sur tous tes appareils.</p><a class="secondary-button" href="{{ url_for('clear_pseudo') }}">Quitter le mode invité</a>{% endif %}<div class="share-inline"><a class="secondary-button" href="{{ url_for('versus_home') }}">Affronter un joueur{% if versus_wallet %} · {{ versus_wallet.balance }} pts{% endif %}</a><a class="secondary-button" href="{{ url_for('growth_public_profile', pseudo=pseudo) }}">Voir mon profil public</a><button class="secondary-button" type="button" data-share-url="{{ url_for('growth_public_profile', pseudo=pseudo, _external=True, _scheme='https') }}" data-share-title="Mon profil PlayBed">Partager mon profil</button></div></div><div class="rank-badge"><span>Rang général</span><strong>{% if engagement_ranks.general %}#{{ engagement_ranks.general }}{% else %}-{% endif %}</strong></div></header>
 
     {% if growth_progress %}
     <section class="content-card" style="margin-bottom:24px">
@@ -55,6 +56,12 @@
 
     <section class="profile-section"><div class="section-heading compact"><span class="eyebrow">SUCCÈS</span><h2>Ta collection</h2></div><div class="achievement-grid">{% for achievement in achievements %}<article class="achievement-card {% if achievement.unlocked %}unlocked{% else %}locked{% endif %}"><span class="achievement-icon">{{ achievement.emoji }}</span><div><h3>{{ achievement.name }}</h3><p>{{ achievement.description }}</p></div><strong>{% if achievement.unlocked %}Débloqué{% else %}À faire{% endif %}</strong></article>{% endfor %}</div></section>
 
+    {% if session.handle %}
+    <section id="compte" class="profile-section">
+        <div class="section-heading compact"><span class="eyebrow">MON COMPTE</span><h2>Mon avatar, mes amis et la sécurité de mon profil</h2></div>
+        <div class="party social profile-account">{% include "account_controls.html" %}</div>
+    </section>
+    {% endif %}
     <section class="profile-section"><div class="section-heading compact"><span class="eyebrow">HISTORIQUE</span><h2>Dernières parties</h2></div><div class="content-card table-wrap">{% if recent %}<table><thead><tr><th>Jeu</th><th>Score</th><th>Date</th></tr></thead><tbody>{% for row in recent %}<tr><td>{{ games[row.game].emoji }} {{ games[row.game].name }}</td><td><strong>{{ row.points }} pts</strong></td><td>{{ row.created_at[:10] }}</td></tr>{% endfor %}</tbody></table>{% else %}<p class="empty">Aucune partie enregistrée.</p>{% endif %}</div></section>
 </main>
 {% endblock %}
