@@ -5,7 +5,7 @@ import secrets
 import time
 from urllib.parse import urlsplit
 
-from flask import abort, g, jsonify, request, url_for
+from flask import abort, g, jsonify, request, session, url_for
 
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -143,7 +143,7 @@ def register_security(app, db_connection):
 
         try:
             if request.path.startswith("/compte/") and request.method == "POST":
-                auth = request.path == "/compte/acces"
+                auth = request.path in {"/compte/acces", "/compte/recuperer", "/compte/nouveau-code"}
                 limited, retry_after = hit_rate_limit("account" if auth else "friends", 15 if auth else 90, 60)
                 if limited:
                     return reject_rate_limit(retry_after)
@@ -171,7 +171,10 @@ def register_security(app, db_connection):
             if request.method in UNSAFE_METHODS and request.path.startswith(
                 ("/party", "/imposteur", "/action-verite", "/jeux/imposteur", "/jeux/action-verite")
             ):
-                limited, retry_after = hit_rate_limit("room-write", 180, 60)
+                bucket = "room-write"
+                if request.endpoint == "party.state" and not session.new:
+                    bucket = "party-vote-" + session.sid
+                limited, retry_after = hit_rate_limit(bucket, 180, 60)
                 if limited:
                     return reject_rate_limit(retry_after)
         except Exception:

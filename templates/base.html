@@ -1,5 +1,5 @@
 {% set privacy_policy_page = request.path.startswith('/politique-confidentialite') %}
-{% set private_screen = request.blueprint in ('party', 'social') %}
+{% set private_screen = request.blueprint in ('party', 'social') or request.endpoint == 'av_room' %}
 {% set no_ads_page = private_screen or request.path.startswith('/play/') or request.path.startswith('/arcade/') or request.path.startswith('/action-verite') or request.path.startswith('/jeux/action-verite') or request.path.startswith('/profil') or request.path.startswith('/joueur/') or request.path.startswith('/defi/') or request.path.startswith('/affronter') or request.path.startswith('/classement') or privacy_policy_page or request.path.startswith('/mentions-legales') or request.path.startswith('/conditions-utilisation') or request.path.startswith('/contact') %}
 {% set immersive_page = request.path.startswith('/play/') or request.path.startswith('/arcade/') %}
 {% set home_active = request.path == '/' %}

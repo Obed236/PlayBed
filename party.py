@@ -13,7 +13,7 @@ from core import clean_pseudo, current_pseudo
 from database import db_connection
 
 party = Blueprint("party", __name__, url_prefix="/party")
-CAPACITY = 12
+CAPACITY = 25
 
 
 @party.after_request
@@ -25,7 +25,7 @@ def private(response):
 
 def page(code="", role="", error="", status=200):
     return render_template("party.html", code=code, role=role, error=error,
-                           pseudo=current_pseudo(), party_games=GAMES), status
+                           pseudo=current_pseudo(), party_games=GAMES, classroom=code[1:] if len(code)==5 else ""), status
 
 
 def identity():
@@ -49,10 +49,16 @@ def save(conn, code, room):
     conn.execute("UPDATE party_rooms SET state = ? WHERE code = ?", (json.dumps(room), code))
 
 
+def member_key(room):
+    if "classroom" in room:
+        return session.get("av_memberships", {}).get(room["classroom"])
+    return session.get("party_id")
+
+
 def role_of(room):
-    key = session.get("party_id")
+    key = member_key(room)
     if key == room["host"]:
-        return "host"
+        return "captain" if "classroom" in room else "host"
     return "player" if key in room["players"] else ""
 
 
@@ -83,6 +89,8 @@ def create():
 
 @party.get("/<code>")
 def room_page(code):
+    if len(code) != 6:
+        abort(404)
     with db_connection() as conn:
         room = load(conn, code)
     if not room:
@@ -93,6 +101,8 @@ def room_page(code):
 @party.post("/join")
 def join():
     code = request.form.get("code", "").strip().upper()
+    if len(code) != 6:
+        abort(404)
     name = session.get("handle") or clean_pseudo(request.form.get("name"))
     with db_connection() as conn:
         room = load(conn, code, True)
@@ -138,7 +148,7 @@ def state(code):
             abort(403)
         now = time.time()
         room.setdefault("game", "solo")
-        view = snapshot(room, now, session.get("party_id"))
+        view = snapshot(room, now, member_key(room))
         if not write:
             return jsonify(view)
         data = request.get_json(silent=True)
@@ -148,14 +158,18 @@ def state(code):
             return jsonify(view), 409
         action = data.get("action")
         players = room["players"]
-        if action == "vote" and role == "player":
+        if action == "vote" and role in ("player", "captain"):
             number = data.get("number")
             if type(number) is not int or not 1 <= number <= len(view["options"]) or number == view["banned"]:
                 abort(400)
             if view["phase"] != "vote" or view["mine"] or not view["can_vote"]:
                 return jsonify(view), 409
-            room["votes"][session["party_id"]] = number
-        elif action == "next" and role == "host":
+            key = member_key(room)
+            room["votes"][key] = number
+            if room["game"] in ("feu", "pile"):
+                challenge = room["challenge"]
+                challenge["times"][key] = now - challenge["start"] - challenge["signal"]
+        elif action == "next" and role in ("host", "captain"):
             if view["phase"] == "vote" or len(players) < view["minimum"]:
                 return jsonify(view), 409
             # Le score de la manche reste calculé à la lecture jusqu'au tour suivant.
@@ -171,4 +185,4 @@ def state(code):
         else:
             abort(403)
         save(conn, code, room)
-        return jsonify(snapshot(room, now, session.get("party_id")))
+        return jsonify(snapshot(room, now, member_key(room)))

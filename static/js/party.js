@@ -2,6 +2,7 @@
     const byId = id => document.getElementById(id);
     const root = document.querySelector("main.party");
     const host = root.dataset.role === "host";
+    const captain = root.dataset.role === "captain";
     const endpoint = "/party/" + root.dataset.code + "/state";
     const keys = byId("keys");
     const next = byId("next");
@@ -12,7 +13,7 @@
         current = view;
         const {phase, players, mine, turn, rounds, options, game} = view;
         const lobby = phase === "lobby", vote = phase === "vote", end = phase === "end";
-        byId("clock").textContent = vote ? Math.ceil(view.left) + " s" : "";
+        byId("clock").textContent = vote && !view.hide_clock ? Math.ceil(view.left) + " s" : "";
         const signature = JSON.stringify({...view, left: 0});
         if (signature === previous) return;
         previous = signature;
@@ -20,9 +21,24 @@
         const title = lobby ? view.title : end ? "Résultats" : view.title + " · " + turn + " / " + rounds;
         if (byId("phase").textContent !== title) byId("phase").textContent = title;
         byId("question").textContent = view.prompt;
+        const visual = byId("visual");
+        visual.replaceChildren();
+        visual.hidden = !(view.grid || view.sequence || view.word);
+        visual.className = view.grid ? "dots" : "letters";
+        if (view.sequence) visual.textContent = view.sequence.join(" ");
+        if (view.word) {
+            visual.textContent = view.word;
+            visual.dataset.ink = view.ink;
+        }
+        if (view.grid) view.grid.forEach(disc => {
+            const cell = document.createElement("i");
+            if (disc) cell.className = "disc";
+            visual.append(cell);
+        });
+        root.classList.toggle("signal", vote && Boolean(view.signal));
         byId("mission").textContent = vote ? view.secret : "";
         byId("rule").textContent = view.rule;
-        byId("count").textContent = lobby ? players.length + " / 12 joueurs" :
+        byId("count").textContent = lobby ? players.length + " / 25 joueurs" :
             vote ? players.filter(p => p.ready).length + " / " + players.filter(p => !p.out).length + " votes" : "Classement";
         const nodes = sorted.map(p => {
             const row = document.createElement("li");
@@ -35,7 +51,7 @@
             name.textContent = p.name + (p.me ? " (toi)" : "");
             if (vote) score.textContent = p.out ? "Éliminé" : p.ready ? "A voté" : "En jeu";
             if (!vote && !lobby) {
-                name.textContent += p.number ? " · " + options[p.number - 1] + " (+" + p.gain + ")" : p.out ? " · éliminé" : " · absent";
+                name.textContent += p.number ? " · " + (p.detail || options[p.number - 1]) + " (+" + p.gain + ")" : p.out ? " · éliminé" : " · absent";
                 score.textContent = p.score + " pts";
             }
             row.append(name, score);
@@ -44,19 +60,20 @@
         byId("players").replaceChildren(...nodes);
         let message;
         if (lobby) message = host ? view.minimum + " joueurs minimum." : "Tu es dans le salon. Regarde le grand écran.";
-        else if (vote) message = host ? "À vos téléphones !" : !view.can_vote ? "Tu es éliminé. Suis la fin de la partie." :
+        else if (vote) message = view.preview ? "Les choix vont apparaître." : host ? "À vos téléphones !" : !view.can_vote ? "Tu es éliminé. Suis la fin de la partie." :
             mine ? "Choix enregistré : " + options[mine - 1] : "À toi de jouer.";
         else if (end) {
             const winners = sorted.filter(p => p.score === sorted[0].score);
             message = (winners.length > 1 ? "Ex æquo : " : "Victoire de ") + winners.map(p => p.name).join(", ");
         } else message = host ? "Les scores sont à jour." : "La prochaine manche se lance sur le grand écran.";
         if (byId("prompt").textContent !== message) byId("prompt").textContent = message;
-        if (host) {
-            byId("invite").hidden = !lobby;
+        if (host || captain) {
+            if (host) byId("invite").hidden = !lobby;
             next.hidden = vote;
             next.disabled = players.length < view.minimum;
             next.textContent = lobby ? "Lancer la partie" : end ? "Rejouer" : "Manche suivante";
-        } else {
+        }
+        if (!host) {
             keys.hidden = !vote || Boolean(mine) || !view.can_vote;
             const key = JSON.stringify([options, view.banned]);
             if (keyboard !== key) {
@@ -92,6 +109,13 @@
             const response = await fetch(endpoint, options);
             if (active !== request) return;
             if ([403, 404].includes(response.status)) {
+                if (root.dataset.code.length === 5 && response.status === 404) {
+                    const state = await fetch(location.pathname + "/etat", {cache: "no-store"});
+                    if (state.ok && (await state.json()).status !== "party") {
+                        location.reload();
+                        return;
+                    }
+                }
                 byId("problem").textContent = "Ce salon a expiré ou ta session est terminée.";
                 byId("console").hidden = true;
                 delay = 0;
@@ -103,6 +127,9 @@
             render(view);
             byId("problem").textContent = "";
             if (view.phase === "vote") delay = 900;
+            if (view.phase === "vote" && view.signal === false && !view.mine) {
+                delay = Math.max(100, Math.min(900, view.until_signal * 1000));
+            }
         } catch {
             if (active === request) {
                 byId("problem").textContent = "Connexion interrompue. Nouvelle tentative en cours.";
@@ -116,8 +143,8 @@
             }
         }
     }
+    if (host || captain) next.onclick = () => sync("next");
     if (host) {
-        next.onclick = () => sync("next");
         const full = byId("full");
         full.hidden = !document.fullscreenEnabled;
         full.onclick = async () => {

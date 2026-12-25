@@ -1,5 +1,6 @@
 """Comptes joueurs et relations confirmées par les deux joueurs."""
 import re
+import hashlib
 import secrets
 import time
 
@@ -29,7 +30,7 @@ def private(response):
     return response
 
 
-def account_page(error="", status=200):
+def account_page(error="", status=200, recovery=None):
     me = session.get("handle")
     friends, invites = [], []
     code = request.args.get("salon", "")
@@ -57,7 +58,7 @@ def account_page(error="", status=200):
     if "social_token" not in session:
         session["social_token"] = secrets.token_urlsafe(24)
     return render_template("account.html", pseudo=current_pseudo(), me=me, friends=friends,
-                           invites=invites, avatars=AVATARS, code=code, error=error), status
+                           recovery=recovery, invites=invites, avatars=AVATARS, code=code, error=error), status
 
 
 @social.get("")
@@ -67,6 +68,65 @@ def account():
 
 def back():
     return redirect(url_for("social.account"))
+
+
+def new_code():
+    raw = secrets.token_hex(16)
+    return "-".join(raw[i:i + 4] for i in range(0, 32, 4))
+
+
+def digest(code):
+    return hashlib.sha256(code.lower().replace("-", "").strip().encode()).hexdigest()
+
+
+@social.before_app_request
+def check_version():
+    handle = session.get("handle")
+    if handle:
+        with db_connection() as conn:
+            row = conn.execute("SELECT auth_version FROM player_accounts WHERE handle=?", (handle,)).fetchone()
+        if not row or row["auth_version"] != session.get("auth_version"):
+            session.clear()
+
+
+@social.post("/recuperer")
+def recover():
+    if session.get("handle"):
+        return back()
+    handle = "@" + request.form.get("handle", "").strip().lower().removeprefix("@")
+    password = request.form.get("password", "")
+    if not 12 <= len(password) <= 128 or password != request.form.get("confirm"):
+        return account_page("Choisis deux mots de passe identiques de 12 à 128 caractères.", 400)
+    fingerprint = digest(request.form.get("code", ""))
+    replacement = new_code()
+    with db_connection() as conn:
+        result = conn.execute("""UPDATE player_accounts SET password_hash=?, recovery_hash=?,
+            auth_version=auth_version+1 WHERE handle=? AND recovery_hash=?""",
+            (generate_password_hash(password), digest(replacement), handle, fingerprint))
+    if result.rowcount != 1:
+        return account_page("Identifiant ou code de secours incorrect.", 400)
+    session.pop("social_token", None)
+    return account_page(recovery=replacement)
+
+
+@social.post("/nouveau-code")
+def rotate_code():
+    handle = session.get("handle")
+    if not handle:
+        abort(403)
+    code = new_code()
+    with db_connection() as conn:
+        row = conn.execute("SELECT password_hash FROM player_accounts WHERE handle=?", (handle,)).fetchone()
+        if row and check_password_hash(row["password_hash"], request.form.get("password", "")):
+            result = conn.execute("UPDATE player_accounts SET recovery_hash=? WHERE handle=? AND auth_version=?",
+                                  (digest(code), handle, session["auth_version"]))
+            if result.rowcount != 1:
+                abort(409)
+        else:
+            code = None
+    if not code:
+        return account_page("Mot de passe incorrect.", 400)
+    return account_page(recovery=code)
 
 
 @social.post("/acces")
@@ -84,12 +144,13 @@ def access():
                         (handle, name)).fetchone():
             abort(403)
         if signup:
-            result = conn.execute("""INSERT INTO player_accounts(handle,password_hash,avatar)
-                VALUES (?,?,0) ON CONFLICT DO NOTHING""", (handle, generate_password_hash(password)))
+            code = new_code()
+            result = conn.execute("""INSERT INTO player_accounts(handle,password_hash,avatar,recovery_hash)
+                VALUES (?,?,0,?) ON CONFLICT DO NOTHING""", (handle, generate_password_hash(password), digest(code)))
             failed = not result.rowcount
             avatar = 0
         else:
-            row = conn.execute("SELECT password_hash,avatar FROM player_accounts WHERE handle=?",
+            row = conn.execute("SELECT password_hash,avatar,auth_version FROM player_accounts WHERE handle=?",
                                (handle,)).fetchone()
             failed = not row or not check_password_hash(row["password_hash"], password)
             avatar = row["avatar"] if row else 0
@@ -100,8 +161,9 @@ def access():
     session.sid = secrets.token_urlsafe(32)
     session.pop("current_game", None)
     session.pop("social_token", None)
-    session.update(handle=handle, pseudo=handle, avatar=avatar)
-    return back()
+    session.update(handle=handle, pseudo=handle, avatar=avatar,
+                   auth_version=1 if signup else row["auth_version"])
+    return account_page(recovery=code) if signup else back()
 
 
 @social.post("/sortir")

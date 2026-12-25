@@ -111,6 +111,44 @@ def check_accounts(browser, base):
     print("Comptes, avatars, amitié et invitation Party OK")
 
 
+def check_class(browser, base):
+    errors = []
+    host, guest = [browser.new_page(viewport={"width": w, "height": 844}) for w in (390, 320)]
+    for page in [host, guest]:
+        page.set_default_timeout(12000)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                   else route.abort())
+        page.on("pageerror", lambda error: errors.append(str(error)))
+    prefix = base + "/action-verite/classe/"
+    host.goto(prefix + "creer")
+    host.fill('[name="name"]', "Maya")
+    host.fill('[name="age"]', "18")
+    host.locator("form.av-simple-form button").last.click()
+    host.locator("#class-game").wait_for()
+    code = host.url.split("/")[-1]
+    guest.goto(prefix + "rejoindre?code=" + code)
+    guest.fill('[name="name"]', "Jules")
+    guest.fill('[name="age"]', "16")
+    guest.locator("form.av-simple-form button").last.click()
+    guest.get_by_text("Le créateur lancera la partie.").wait_for()
+    host.reload()
+    host.select_option("#class-game", "flash")
+    host.locator(".class-choice button").click()
+    guest.locator("#phase").wait_for()
+    host.locator("#next").click()
+    guest.locator("#visual").wait_for()
+    for page in (host, guest):
+        page.locator("#keys button").first.click()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    host.get_by_text("Manche suivante", exact=True).wait_for()
+    host.get_by_text("Retour en classe et choix du jeu").click()
+    guest.get_by_text("Le créateur lancera la partie.").wait_for()
+    assert not errors, errors
+    for page in (host, guest):
+        page.context.close()
+    print("Classe mobile, Flash mémoire et retour au choix OK")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
@@ -121,6 +159,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_class(browser, f"http://127.0.0.1:{server.server_port}")
             check_accounts(browser, f"http://127.0.0.1:{server.server_port}")
             check_party(browser, f"http://127.0.0.1:{server.server_port}")
             check(browser, f"http://127.0.0.1:{server.server_port}")

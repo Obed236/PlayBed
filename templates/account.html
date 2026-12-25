@@ -7,6 +7,14 @@
 {% block content %}
 <main class="party social">
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if recovery %}
+    <section class="party-box backup" role="status">
+        <h2>{{ 'Ton code de secours' if me else 'Mot de passe modifié' }}</h2>
+        <p>Enregistre ce code à usage unique maintenant dans ton gestionnaire de mots de passe. Il ne sera plus affiché. Tout code précédent est annulé.</p>
+        <code id="recovery-code">{{ recovery }}</code>
+        {% if not me %}<p>Tes autres sessions sont déconnectées. Connecte-toi avec ton nouveau mot de passe.</p>{% endif %}
+    </section>
+    {% endif %}
     {% if not me %}
     <section class="party-intro"><div><h1>Ton coin de jeu</h1><p>Un identifiant pour retrouver tes amis et tes prochaines parties sur tous tes appareils.</p></div>{{ face(2,104) }}</section>
     <div class="party-grid">
@@ -16,11 +24,23 @@
             <h2>{{ title }}</h2>
             <label>Identifiant<input name="handle" autocomplete="username" pattern="@?[a-zA-Z0-9_]{3,18}" placeholder="@pseudo" required></label>
             <label>Mot de passe<input name="password" type="password" minlength="12" maxlength="128" autocomplete="{{ 'new' if mode=='register' else 'current' }}-password" required></label>
-            {% if mode=='register' %}<p>3 à 18 lettres sans accent, chiffres ou _. Choisis un mot de passe de 12 caractères minimum. Garde-le précieusement, la récupération n’est pas encore disponible.</p><p>Les scores invités restent séparés.</p>{% endif %}
+            {% if mode=='register' %}<p>3 à 18 lettres sans accent, chiffres ou _. Choisis un mot de passe de 12 caractères minimum. Un code de secours sera affiché une seule fois.</p><p>Les scores invités restent séparés.</p>{% endif %}
             <button>{{ title }}</button>
+            {% if mode=='login' %}<a href="?oubli=1#oubli">Mot de passe oublié ?</a>{% endif %}
         </form>
     {% endfor %}
     </div>
+    <details id="oubli" class="party-box" {% if error or request.args.get("oubli") %}open{% endif %}>
+        <summary>Récupérer mon compte</summary>
+        <form method="post" action="{{ url_for('social.recover') }}">
+            {{ token() }}
+            <label>Identifiant<input name="handle" autocomplete="username" maxlength="19" required></label>
+            <label>Code de secours<input name="code" autocomplete="off" maxlength="48" required></label>
+            <label>Nouveau mot de passe<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+            <label>Confirme le mot de passe<input name="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+            <button>Réinitialiser mon mot de passe</button>
+        </form>
+    </details>
     {% else %}
     <section class="party-intro"><div><h1>{{ me }}</h1><a href="{{ url_for('platform_profile') }}">Mes statistiques</a> · <a href="{{ url_for('party.home') }}">PlayBed Party</a></div>{{ face(session.avatar,96) }}</section>
     {% if code %}<p><a href="{{ url_for('party.room_page',code=code) }}">Retour au salon {{ code }}</a></p>{% endif %}
@@ -56,6 +76,12 @@
             {% else %}<p>Partage ton identifiant pour recevoir des demandes.</p>{% endfor %}
         </section>
     </div>
+    <details class="party-box"><summary>Remplacer mon code de secours</summary>
+        <form method="post" action="{{ url_for('social.rotate_code') }}">
+            {{ token() }}<label>Mot de passe actuel<input name="password" type="password" maxlength="128" autocomplete="current-password" required></label>
+            <button>Annuler l’ancien code et en créer un nouveau</button>
+        </form>
+    </details>
     <form method="post" action="{{ url_for('social.logout') }}">{{ token() }}<button>Se déconnecter</button></form>
     {% endif %}
 </main>

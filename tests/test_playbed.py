@@ -191,11 +191,11 @@ class PlayBedTest(unittest.TestCase):
                                                 turn=turn, match=1, number=number))
 
         self.assertEqual(post(host, 0).status_code, 409)
-        phones = [app.app.test_client() for _ in range(13)]
+        phones = [app.app.test_client() for _ in range(26)]
         self.assertEqual(phones[0].get(state).status_code, 403)
         for i, phone in enumerate(phones):
             response = phone.post("/party/join", data=dict(code=code, name=f"Joueur{i}"))
-            self.assertEqual(response.status_code, 302 if i < 12 else 409)
+            self.assertEqual(response.status_code, 302 if i < 25 else 409)
         self.assertEqual(post(phones[0], 0).status_code, 403)
         self.assertEqual(post(host, 0).json["phase"], "vote")
         self.assertEqual(post(host, 0).status_code, 409)
@@ -206,11 +206,11 @@ class PlayBedTest(unittest.TestCase):
             view = host.get(state).json
             self.assertIsNone(view["mine"])
             self.assertNotIn("number", view["players"][0])
-            for phone in phones[1:12]:
+            for phone in phones[1:25]:
                 post(phone, turn, 9)
             result = host.get(state).json
             self.assertEqual(result["phase"], "end" if turn == 5 else "reveal")
-            self.assertEqual([p["score"] for p in result["players"]], [8 * turn] + [0] * 11)
+            self.assertEqual([p["score"] for p in result["players"]], [8 * turn] + [0] * 24)
             after = post(host, turn).json
         self.assertEqual(after["phase"], "lobby")
         self.assertEqual(after["match"], 2)
@@ -246,7 +246,7 @@ class PlayBedTest(unittest.TestCase):
         password = "test-playbed-only"
         for client, handle in ((a, "Maya"), (b, "Ivan")):
             response = form(client, "acces", mode="register", handle=handle, password=password)
-            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.status_code, 200)
             self.assertIn("@" + handle.lower(), client.get("/compte").text)
         self.assertEqual(a.post("/compte/avatar", data={"avatar": "5"}).status_code, 403)
         self.assertEqual(form(a, "avatar", avatar=5).status_code, 302)
@@ -315,6 +315,88 @@ class PlayBedTest(unittest.TestCase):
                     if view["phase"] == "end":
                         break
                 self.assertEqual(view["phase"], "end")
+
+    def test_password_recovery(self):
+        def form(client, endpoint, **fields):
+            client.get("/compte")
+            with client.session_transaction() as state:
+                fields["token"] = state["social_token"]
+            return client.post("/compte/" + endpoint, data=fields)
+
+        owner, reset = self.client, app.app.test_client()
+        original = "Mot-de-passe-initial"
+        password = "Mot-de-passe-remplace"
+        response = form(owner, "acces", mode="register", handle="aicha", password=original)
+        code = response.text.split('id="recovery-code">')[1].split("<")[0]
+        self.assertNotIn(code, owner.get("/compte").text)
+        fields = dict(handle="@aicha", password=password, confirm=password)
+        self.assertEqual(form(reset, "recuperer", code="incorrect", **fields).status_code, 400)
+        self.assertEqual(form(reset, "recuperer", code=code, **fields).status_code, 200)
+        self.assertEqual(form(reset, "recuperer", code=code, **fields).status_code, 400)
+        self.assertNotIn("@aicha", owner.get("/compte").text)
+        self.assertEqual(form(reset, "acces", handle="aicha", password=original).status_code, 400)
+        self.assertEqual(form(reset, "acces", handle="aicha", password=password).status_code, 302)
+        self.assertIn('id="recovery-code"', form(reset, "nouveau-code", password=password).text)
+
+    def test_classroom(self):
+        prefix = "/action-verite/classe/"
+        host = self.client
+        path = host.post(prefix+"creer", data=dict(name="Capitaine", age=18)).location
+        code = path.split("/")[-1]
+        phones = [host]
+        for i in range(25):
+            phone = app.app.test_client()
+            response = phone.post(prefix+"rejoindre", data=dict(name=f"Eleve{i}", age=16, code=code))
+            if i < 24:
+                self.assertEqual(response.location, path)
+                phones.append(phone)
+            else:
+                self.assertIn("déjà 25 joueurs", response.text)
+        self.assertIn("25/25", host.get(path).text)
+        state = "/party/C"+code+"/state"
+        host.post(path+"/demarrer", data={"game": "coffre"})
+        self.assertIn('data-role="captain"', host.get(path).text)
+        self.assertEqual(phone.get(state).status_code, 403)
+        match = host.get(state).json["match"]
+        self.assertEqual(phones[1].post(path+"/retour").status_code, 403)
+        host.post(state, json=dict(action="next", turn=0, match=match))
+        for client in phones:
+            response = client.post(state, json=dict(action="vote", number=1, turn=1, match=match))
+            self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["phase"], "reveal")
+        self.assertEqual([p["score"] for p in response.json["players"]], [1]*25)
+        host.post(path+"/retour")
+        self.assertEqual(host.get(state).status_code, 404)
+        self.assertIn("25/25", phones[1].get(path).text)
+        host.post(path+"/demarrer")
+        self.assertEqual(host.get(path+"/etat").json["status"], "playing")
+
+    def test_all_games_25(self):
+        from party_games import begin, snapshot, GAMES
+        self.assertEqual(len(GAMES), 15)
+        for game in GAMES:
+            with self.subTest(game=game):
+                players = {str(i): dict(name=f"Joueur{i}", score=0) for i in range(25)}
+                room = dict(players=players, game=game, match=1)
+                for turn in range(1, 26):
+                    room.update(turn=turn, votes={})
+                    begin(room, 100)
+                    for i, key in enumerate(players):
+                        view = snapshot(room, 106, key)
+                        if view["can_vote"]:
+                            number = i % len(view["options"]) + 1
+                            room["votes"][key] = number if number != view["banned"] else number % 25 + 1
+                            if game in ("feu", "pile"):
+                                room["challenge"]["times"][key] = i / 10
+                    result = snapshot(room, 200, None)
+                    self.assertIn(result["phase"], ("reveal", "end"))
+                    for p, row in zip(players.values(), result["players"]):
+                        p.update(score=row["score"], out=row.get("out", False))
+                    if result["phase"] == "end":
+                        break
+                self.assertEqual(result["phase"], "end")
+                if game == "amis":
+                    self.assertEqual(turn, 25)
 
     def test_pom(self):
         state = core.new_game("pom")

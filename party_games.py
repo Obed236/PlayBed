@@ -1,6 +1,7 @@
 """Règles des jeux Party. Seule la vue du destinataire contient sa consigne."""
 from collections import Counter
 import secrets
+from class_games import EXTRA, prepare, challenge
 
 GAMES = {
     "solo": ("Solo ou zéro", 2, 20, "Choisis un nombre. Tu gagnes sa valeur si personne d’autre ne le joue."),
@@ -9,6 +10,7 @@ GAMES = {
     "mot": ("Dernier Mot", 2, 15, "Trouve le bon mot avant la fin. Une erreur t’élimine. Le temps diminue à chaque manche."),
     "amis": ("Qui me connaît ?", 2, 25, "Une personne répond pour elle-même. Les autres gagnent un point en devinant son choix."),
 }
+GAMES.update(EXTRA)
 PLACES = [
     ("une laverie", "un pressing"), ("une gare", "un aéroport"),
     ("une patinoire", "une piste de ski"), ("un cinéma", "un théâtre"),
@@ -28,6 +30,19 @@ QUESTIONS = [
     ("Mon dessert ?", "Glace", "Tarte", "Crêpe", "Mousse au chocolat"),
     ("Mon premier choix au karaoké ?", "Rap", "Rock", "Pop", "Soul"),
     ("Ma saison préférée ?", "Printemps", "Été", "Automne", "Hiver"),
+    ("Mon petit-déjeuner ?", "Tartines", "Céréales", "Omelette", "Rien"),
+    ("Ma boisson ?", "Thé", "Café", "Jus", "Eau"),
+    ("Ma matière préférée ?", "Sport", "Sciences", "Langues", "Arts"),
+    ("Le lieu de mes vacances ?", "Montagne", "Mer", "Campagne", "Ville"),
+    ("Mon moyen de transport ?", "Vélo", "Voiture", "Train", "Marche"),
+    ("Mon jeu favori ?", "Cartes", "Stratégie", "Quiz", "Sport"),
+    ("Mon jour préféré ?", "Vendredi", "Samedi", "Dimanche", "Lundi"),
+    ("Mon rêve ?", "Explorer", "Créer", "Diriger", "Enseigner"),
+    ("Je choisis un instrument", "Piano", "Guitare", "Batterie", "Violon"),
+    ("Mon cadeau idéal ?", "Un livre", "Des places de concert", "Un voyage", "Une surprise"),
+    ("Ma couleur ?", "Rouge", "Bleu", "Vert", "Noir"),
+    ("Mon sport ?", "Football", "Natation", "Basket", "Tennis"),
+    ("À minuit je suis…", "Au lit", "Sur un jeu", "En cuisine", "En soirée"),
     ("Mon samedi idéal ?", "Une grasse matinée", "Une randonnée", "Un match", "Un concert"),
     ("Je commande quoi ?", "Une pizza", "Un burger", "Des sushis", "Un plat maison"),
     ("Mon superpouvoir ?", "Voler", "Lire les pensées", "Arrêter le temps", "Me téléporter"),
@@ -63,6 +78,8 @@ def begin(room, now):
         room["deck"] = RNG.sample(range(len(BANKS[game])), 5) if game in BANKS else []
         if game == "amis":
             room["deck"] = RNG.sample(range(len(QUESTIONS)), len(QUESTIONS))
+    if game in EXTRA:
+        prepare(room, now)
     seconds = GAMES[game][2]
     if game == "mot":
         seconds -= 2 * (turn - 1)
@@ -90,6 +107,9 @@ def snapshot(room, now, key):
     reveal = now >= room["deadline"] or len(votes) == len(active)
     view.update(phase=("end" if turn == rounds else "reveal") if reveal else "vote",
                 left=max(0, room["deadline"] - now))
+    if game in EXTRA:
+        challenge(room, view, now, me, reveal)
+        return view
     target = room.get("order", [0])[(turn - 1) % len(rows)] if game != "solo" else None
     card = BANKS[game][room["deck"][turn - 1]] if game in BANKS else None
     counts = Counter(votes.values())

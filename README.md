@@ -6,7 +6,7 @@ PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navig
 
 ## Compte joueur
 
-Sur `/compte`, choisir un identifiant et un mot de passe de 12 à 128 caractères. Le préfixe @ distingue les comptes des pseudos invités. Les scores déjà associés aux pseudos invités restent séparés. Les mots de passe sont hachés avec Werkzeug. Cette version ne propose pas de récupération par courriel.
+Sur `/compte`, choisir un identifiant et un mot de passe de 12 à 128 caractères. Le préfixe @ distingue les comptes des pseudos invités. Les scores déjà associés aux pseudos invités restent séparés. Les mots de passe sont hachés avec Werkzeug. Conserver le code de secours affiché à l’inscription. Le lien « Mot de passe oublié ? » demande cet identifiant et ce code. La réinitialisation invalide les sessions et fournit un nouveau code à usage unique. Un joueur connecté peut remplacer son code avec son mot de passe. Sans code ni mot de passe, il n’y a pas de récupération par courriel.
 
 Chaque joueur peut choisir parmi six avatars et envoyer une demande à un autre identifiant. Le destinataire peut accepter ou refuser. Dans le salon, l’hôte connecté peut inviter ses amis. L’invitation apparaît sur leur page de compte à la prochaine ouverture ou actualisation.
 
@@ -14,16 +14,20 @@ Chaque joueur peut choisir parmi six avatars et envoyer une demande à un autre 
 
 Sur le grand écran, ouvrir `/party` et créer un salon. Chaque joueur scanne le QR code ou saisit le code à six caractères depuis son téléphone. Utiliser une adresse accessible depuis les téléphones pour tester en réseau local. Le navigateur qui crée la salle reste la télécommande de l’hôte.
 
-Dans **Solo ou zéro**, 2 à 12 joueurs choisissent un nombre par manche. Seuls les choix uniques rapportent des points. Les choix sont révélés après le dernier vote ou après 20 secondes. Après cinq manches, le classement tient compte des égalités.
+Dans **Solo ou zéro**, 2 à 25 joueurs choisissent un nombre par manche. Seuls les choix uniques rapportent des points. Les choix sont révélés après le dernier vote ou après 20 secondes. Après cinq manches, le classement tient compte des égalités.
 
-Quatre autres jeux sont disponibles dans le salon.
+Autres jeux disponibles dans le salon et dans les classes privées de 25 joueurs maximum.
 
 - **Alibi**, dès trois joueurs. Le groupe interroge les participants et essaie de démasquer le bluffeur.
 - **Double Jeu**, dès trois joueurs. Deux joueurs défendent secrètement des choix opposés.
 - **Dernier Mot**, dès deux joueurs. Une erreur élimine le joueur et le temps de réponse décroît.
 - **Qui me connaît ?**, dès deux joueurs. Chaque joueur devient le sujet d’une question à tour de rôle.
 
-Les salons expirent au bout de deux heures. La création d’un salon supprime les anciennes salles expirées. Le navigateur récupère les scores de sa session après un rechargement. Les points restent dans le salon. Les migrations 003 et 004 sont appliquées au démarrage.
+Dix jeux courts complètent la sélection. Feu vert et Pile à temps mesurent les temps côté serveur, donc le délai réseau peut influencer les résultats. Flash mémoire, Coup d’œil, Encre folle et Méli-mélo sollicitent la mémoire et l’observation. Casse du siècle, À contre-courant, Qui serait capable ? et Sur le fil reposent sur les décisions du groupe.
+
+Depuis /action-verite, le créateur sélectionne un jeu de classe et joue aussi sur son téléphone. Il peut revenir au choix des jeux sans changer le code de classe. Le mode local sur un seul téléphone reste limité à cinq personnes.
+
+Les salons expirent au bout de deux heures. La création d’un salon supprime les anciennes salles expirées. Le navigateur récupère les scores de sa session après un rechargement. Les points restent dans le salon. Les migrations 003, 004 et 005 sont appliquées au démarrage.
 
 ## Fonctionnalités principales
 - Flask + Gunicorn

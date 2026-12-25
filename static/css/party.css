@@ -73,3 +73,22 @@
 #invite a{color:inherit;text-decoration:underline}
 .party-grid:has(.game-list) form+form{align-self:start}
 .social .friend a{color:inherit;text-decoration:underline}
+.social .backup{margin-bottom:20px;background:#ffcf39}
+#recovery-code{font:bold 1.15rem monospace;user-select:all;overflow-wrap:anywhere}
+.social summary{cursor:pointer;font-weight:800}
+.social .party-box a{color:inherit;text-decoration:underline}
+.social details{display:block}
+.social details label{display:block;margin-top:12px}
+.party .game-list{max-height:24rem;overflow:auto;padding-right:6px}
+#visual{background:#fff;border-radius:12px;padding:12px;text-align:center}
+.letters{font-size:clamp(1.45rem,4vw,2.4rem);font-weight:900}
+.letters[data-ink="0"]{color:#bd1822}
+.letters[data-ink="1"]{color:#1454bf}
+.letters[data-ink="2"]{color:#14703c}
+.letters[data-ink="3"]{color:#84239d}
+.dots{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;max-width:230px;width:100%;margin:auto}
+.dots i{aspect-ratio:1;background:#393658}
+.dots .disc{border-radius:50%;background:#ffbf00;border:1px solid #995500}
+.party.signal #keys button{background:#51e298}
+.party.signal #question{background:#51e298;padding:12px;border-radius:10px}
+@media(min-width:1000px){#players:has(li:nth-child(14)){columns:2;column-gap:18px}#players li{break-inside:avoid}#players:has(li:nth-child(14)) li{font-size:.87rem;gap:5px}}

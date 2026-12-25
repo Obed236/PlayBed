@@ -10,18 +10,19 @@
     <div class="party-title">
         <a href="{{ url_for('party.home') }}">PlayBed Party</a>
         {% if role == "host" %}<button id="full" hidden>Plein écran</button>{% endif %}
-        <span>{{ code or '2 à 12 joueurs' }}</span>
+        <span>{{ classroom or code or '2 à 25 joueurs' }}</span>
     </div>
     {% if not role %}
     <section class="party-intro">
         <div>
             <h1>À vos téléphones !</h1>
             <p>Un écran pour la table, un téléphone par joueur. Scanne le QR code ou entre le code du salon.</p>
-            <strong>5 jeux à partager</strong>
+            <strong>{{ party_games|length }} jeux à partager</strong>
         </div>
         <div class="party-cards" aria-hidden="true"><i>3</i><i>6</i><i>3</i></div>
     </section>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if not code %}<a class="party-strip" href="{{ url_for('av_home') }}"><strong>Classe privée</strong><span>De 2 à 25 joueurs, sans grand écran</span></a>{% endif %}
     <div class="party-grid">
         {% if not code %}
         <form class="party-box" method="post" action="{{ url_for('party.create') }}">
@@ -46,7 +47,7 @@
     <h1 id="phase" aria-live="polite">PlayBed Party</h1>
     <div class="party-grid">
         <section class="party-box" id="console">
-            <strong id="question"></strong><p id="mission"></p>
+            <strong id="question"></strong><div id="visual" hidden></div><p id="mission"></p>
             {% if role == 'host' %}
             <div id="invite">
                 <img alt="QR code pour rejoindre le salon" width="220" height="220" src="{{ url_for('party.qr', code=code) }}">
@@ -54,8 +55,11 @@
                 <strong>{{ code }}</strong>
                 {% if session.handle %}<p><a href="{{ url_for('social.account', salon=code) }}">Inviter mes amis</a></p>{% endif %}
             </div>
+            {% endif %}
+            {% if role in ('host','captain') %}
             <button id="next" disabled>Attente des joueurs</button>
-            {% else %}
+            {% endif %}
+            {% if role != 'host' %}
             <div id="keys" hidden></div>
             {% endif %}
             <strong id="clock" role="timer"></strong>
@@ -68,7 +72,9 @@
         </section>
     </div>
     <p id="problem" role="alert"></p>
-    <a href="{{ url_for('party.home') }}">Retour à PlayBed Party</a>
+    {% if role == 'captain' %}
+    <form method="post" action="{{ url_for('av_room_return',code=classroom) }}"><button>Retour en classe et choix du jeu</button></form>
+    {% else %}<a href="{{ url_for('party.home') }}">Retour à PlayBed Party</a>{% endif %}
     {% endif %}
 </main>
 {% endblock %}
