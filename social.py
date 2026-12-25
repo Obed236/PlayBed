@@ -116,8 +116,8 @@ def recover():
         return back()
     handle = "@" + request.form.get("handle", "").strip().lower().removeprefix("@")
     password = request.form.get("password", "")
-    if not 12 <= len(password) <= 128 or password != request.form.get("confirm"):
-        return account_page("Choisis deux mots de passe identiques de 12 à 128 caractères.", 400)
+    if not 8 <= len(password) <= 128 or password != request.form.get("confirm"):
+        return account_page("Choisis deux mots de passe identiques de 8 à 128 caractères.", 400)
     fingerprint = digest(request.form.get("code", ""))
     replacement = new_code()
     with db_connection() as conn:
@@ -156,8 +156,8 @@ def access():
         return back()
     name = request.form.get("handle", "").strip().lower().removeprefix("@")
     password = request.form.get("password", "")
-    if not re.fullmatch("[a-z0-9_]{3,18}", name) or not 12 <= len(password) <= 128:
-        return account_page("Vérifie ton identifiant et la longueur du mot de passe.", 400)
+    if not re.fullmatch("[a-z0-9_]{3,18}", name) or not 8 <= len(password) <= 128:
+        return account_page("Vérifie ton identifiant et choisis un mot de passe de 8 à 128 caractères.", 400)
     handle = "@" + name
     signup = request.form.get("mode") == "register"
     with db_connection() as conn:

@@ -523,3 +523,32 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(response.json["die"], 6)
             moves = self.ludo_action(client, path, "bot" if mode=="solo" else "move", piece=0)
             self.assertEqual(moves.json["pieces"][1].count(0), 1)
+
+    def test_password_eight_character_minimum(self):
+        def form(client, endpoint, **fields):
+            response = client.get("/compte")
+            if endpoint == "acces":
+                self.assertIn('minlength="8"', response.text)
+            with client.session_transaction() as state:
+                fields["token"] = state["social_token"]
+            return client.post("/compte/" + endpoint, data=fields, environ_overrides={"REMOTE_ADDR": "192.0.2.8"})
+        owner = self.client
+        self.assertEqual(form(owner, "acces", mode="register", handle="huitcar",
+                              password="Abcd123").status_code, 400)
+        response = form(owner, "acces", mode="register", handle="huitcar", password="Abcd1234")
+        self.assertEqual(response.status_code, 200)
+        code = response.text.split('id="recovery-code">')[1].split("<")[0]
+        login = app.app.test_client()
+        self.assertEqual(form(login, "acces", handle="huitcar", password="Abcd1234").status_code, 302)
+        recovery = app.app.test_client()
+        self.assertEqual(form(recovery, "recuperer", handle="huitcar", code=code,
+                              password="Efgh567", confirm="Efgh567").status_code, 400)
+        result = form(recovery, "recuperer", handle="huitcar", code=code, password="Efgh5678", confirm="Efgh5678")
+        self.assertEqual(result.status_code, 200)
+        self.assertNotEqual(result.text.split('id="recovery-code">')[1].split("<")[0], code)
+        self.assertEqual(form(recovery, "recuperer", handle="huitcar", code=code,
+                              password="Ijkl9012", confirm="Ijkl9012").status_code, 400)
+        self.assertNotIn("@huitcar", login.get("/compte").text)
+        self.assertNotIn("@huitcar", owner.get("/compte").text)
+        self.assertEqual(form(recovery, "acces", handle="huitcar", password="Abcd1234").status_code, 400)
+        self.assertEqual(form(recovery, "acces", handle="huitcar", password="Efgh5678").status_code, 302)
