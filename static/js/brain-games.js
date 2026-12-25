@@ -125,6 +125,7 @@
         const cell=document.createElement('div');cell.className='soko-tile';
         [['wall',state.walls.has(i)],['goal',state.goals.has(i)],['box',state.boxes.includes(i)],['player',state.player===i]].forEach(([name,condition])=>{if(condition)cell.classList.add('is-'+name);});
         cell.setAttribute('aria-label',(state.player===i?'Personnage':state.boxes.includes(i)?'Caisse':state.walls.has(i)?'Mur':state.goals.has(i)?'Cible':'Sol')+' '+(Math.floor(i/state.w)+1)+', '+(i%state.w+1));
+        if(state.player===i||state.boxes.includes(i)){const piece=document.createElement('span');piece.className='soko-piece '+(state.player===i?'soko-player':'soko-box');piece.dataset.motionKey=state.player===i?'player':'box';piece.setAttribute('aria-hidden','true');cell.append(piece);}
         board.append(cell);
       }
       const best=get('soko-'+level.value);
@@ -222,7 +223,7 @@
     function render(){
       const focused=document.activeElement?.dataset.tile;board.replaceChildren();
       tiles.forEach(t=>{
-        const b=document.createElement('button');b.type='button';b.className='mah-tile';b.dataset.tile=t.id;b.dataset.type=t.type;
+        const b=document.createElement('button');b.type='button';b.className='mah-tile';b.dataset.tile=t.id;b.dataset.type=t.type;b.dataset.motionKey=String(t.id)+':'+t.type;
         b.style.left=((t.x+.16+t.z*.105)/8.5*100)+'%';b.style.top=((t.y+.13-t.z*.065)/5.5*100)+'%';
         b.style.width=(.92/8.5*100)+'%';b.style.height=(.91/5.5*100)+'%';b.style.zIndex=String(1+t.z*15);
         const symbol=document.createElement('span');symbol.textContent=symbols[t.type];const mark=document.createElement('span');mark.className='mah-mark';mark.textContent=String(t.type+1).padStart(2,'0');b.append(symbol,mark);
@@ -240,6 +241,7 @@
       if(selected===null){selected=id;status.textContent='Choisis une tuile identique.';render();return;}
       const next=mahPair(tiles,selected,id);
       if(!next){selected=id;status.textContent='Sélection modifiée.';render();return;}
+      for(const tileId of [selected,id])window.PlayBedMotion?.vanish(board.querySelector('[data-tile="'+tileId+'"]'));
       history.push(tiles);tiles=next;selected=null;status.textContent=findPair(tiles)?'Paire retirée.':tiles.length?'Plus de paire libre. Annule ou mélange.':'';
       if(!tiles.length){
         complete=true;stop=Date.now();clearInterval(timer);const time=Math.max(1,elapsed());

@@ -1,0 +1,39 @@
+/* Gameplay-first motion: no layout changes, no animation on clocks or inputs. */
+.pb-motion-game button:not(:disabled),.pb-motion-game .play-actions a{
+  -webkit-tap-highlight-color:transparent;
+}
+@media (prefers-reduced-motion:no-preference){
+  .pb-motion-game :is(button:not(:disabled),.play-actions a):active{
+    filter:brightness(.91);
+  }
+  .pb-motion-game :is(.ag-score,.bp-score,.classics-score,.strategy-score,.nc-players,.tt-players) :is(.active,[data-player]){
+    transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease;
+  }
+  .pb-motion-game :is(.casual-cell,.sudoku-cell,.nono-cell,.wl-cell,.pipe-cell,.gg-letter,.nc-grid button){
+    transition:background-color .14s ease,border-color .14s ease;
+  }
+  .pb-motion-game .points-earned,.pb-motion-game .message:not(:empty){
+    animation:pb-feedback .24s cubic-bezier(.18,.78,.28,1) both;
+  }
+  @keyframes pb-feedback{from{opacity:.55;translate:0 6px}to{opacity:1;translate:0 0}}
+  [data-game="puissance4"] .strategy-cell.changed::after{animation:pb-drop .34s cubic-bezier(.2,.7,.25,1)}
+  [data-game="reversi"] .strategy-cell.changed::after{animation:pb-flip .26s cubic-bezier(.2,.8,.25,1)}
+  @keyframes pb-drop{0%{translate:0 -80%;opacity:.65}75%{translate:0 7%}100%{translate:0 0;opacity:1}}
+  @keyframes pb-flip{0%{scale:1 .06}100%{scale:1 1}}
+}
+@media(prefers-reduced-motion:reduce){
+  .pb-motion-game :is(button,a,.points-earned,.message){transition-duration:0s!important;animation-duration:0s!important}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  .yams-die.rolling{animation:pb-die-roll .065s ease-in-out both}
+  @keyframes pb-die-roll{from{rotate:-9deg;scale:.94}to{rotate:6deg;scale:1}}
+  .av-shell .av-prompt,.im-room-grid .im-role{animation:pb-feedback .24s ease-out both}
+  .ludo-piece.travelling{transition-timing-function:cubic-bezier(.15,.55,.3,1)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .memory-card .face{transition:opacity .15s ease,scale .2s cubic-bezier(.18,.78,.28,1);scale:.84;transform:none}
+  .memory-card.revealed .face,.memory-card.matched .face{scale:1;transform:none}
+  .memory-card.matched{transition:background-color .2s ease,border-color .2s ease}
+}
+@media(prefers-reduced-motion:reduce){.memory-card .face{transition:none!important}}

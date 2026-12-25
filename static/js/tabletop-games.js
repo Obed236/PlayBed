@@ -55,8 +55,8 @@ const root=document.querySelector('[data-tabletop]');if(!root)return;
 const $=id=>document.getElementById(id),kind=root.dataset.tabletop;let s=null,shown=null,selected=[],timer=null,gen=0;
 const btn=(str,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=str;b.onclick=fn;return b;};
 const name=i=>s.mode==='solo'&&i>0?'Robot '+i:'Joueur '+(i+1);
-const face=(c,fn)=>{const el=fn?btn('',fn):document.createElement('div');el.className='tt-card'+([1,2].includes(suit(c))?' red':'');const a=document.createElement('strong');a.textContent=ranks[rank(c)];const b=document.createElement('small');b.textContent=suits[suit(c)];el.append(a,b);return el;};
-const domino=(d,fn)=>{const el=fn?btn('',fn):document.createElement('div');el.className='tt-domino';for(const n of d){const a=document.createElement('span');a.textContent=n;el.append(a);}return el;};
+const face=(c,fn)=>{const el=fn?btn('',fn):document.createElement('div');el.dataset.motionKey=String(c);el.className='tt-card'+([1,2].includes(suit(c))?' red':'');const a=document.createElement('strong');a.textContent=ranks[rank(c)];const b=document.createElement('small');b.textContent=suits[suit(c)];el.append(a,b);return el;};
+const domino=(d,fn)=>{const el=fn?btn('',fn):document.createElement('div');el.dataset.motionKey=d.slice().sort((a,b)=>a-b).join('-');el.className='tt-domino';for(const n of d){const a=document.createElement('span');a.textContent=n;el.append(a);}return el;};
 function action(fn){if(!s||s.winner!==null||(s.mode==='solo'&&s.turn!==0))return;const turn=s.turn;if(fn()){selected=[];if(s.turn!==turn)shown=null;render();}}
 function render(){
  if(!s)return;clearTimeout(timer);$('tt-match').hidden=false;$('tt-menu').hidden=true;

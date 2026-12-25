@@ -120,15 +120,17 @@
     let best=loadBest();
     function announce(text){find('aaStatus').textContent=text;}
     function currentName(){return round===0 ? (main.dataset.player || 'Joueur 1') : 'Joueur 2';}
-    function newGame(){game=isSnake?new Snake(seed):new Bricks();acc=0;last=0;pressed.clear();}
+    let priorBody=null,impactPoint=null;
+    function newGame(){priorBody=null;impactPoint=null;game=isSnake?new Snake(seed):new Bricks();acc=0;last=0;pressed.clear();}
+    const setText=(el,v)=>{v=String(v);if(el.textContent!==v)el.textContent=v;};
     function update(){
-        score.textContent=game.score;level.textContent=game.level;
-        find('aaScoreLabel').textContent=mode==='duel'?currentName():'Score';
-        record.textContent=mode==='duel'?(results[0]??0):best;
-        find('aaRecordLabel').textContent=mode==='duel'?'Premier score':'Record local';
-        if(lives) lives.textContent=game.lives;
+        setText(score,game.score);setText(level,game.level);
+        setText(find('aaScoreLabel'),mode==='duel'?currentName():'Score');
+        setText(record,mode==='duel'?(results[0]??0):best);
+        setText(find('aaRecordLabel'),mode==='duel'?'Premier score':'Record local');
+        if(lives) setText(lives,game.lives);
         pause.disabled=phase!=='playing'&&phase!=='paused';
-        pause.textContent=phase==='paused'?'Reprendre':'Pause';
+        {const label=phase==='paused'?'Reprendre':'Pause';if(pause.textContent!==label)pause.textContent=label;}
         if(launch) launch.disabled=phase!=='playing'||game.launched;
     }
     function banner(heading,description,label){
@@ -175,8 +177,10 @@
         if(isSnake){
             for(let y=0;y<20;y++)for(let x=0;x<20;x++){ctx.fillStyle=(x+y)%2?'#1b2b35':'#192831';ctx.fillRect(x*20,y*20,20,20);}
             if(game.food){let x=game.food[0]*20+10,y=game.food[1]*20+10;ctx.fillStyle='#ff8055';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fbbe82';ctx.beginPath();ctx.arc(x-2,y-2,2,0,Math.PI*2);ctx.fill();}
-            game.body.slice().reverse().forEach((p,i)=>{const head=i===game.body.length-1;rect(p[0]*20+1,p[1]*20+1,18,18,head?5:3,head?'#c3fc72':'#72cc75');});
-            const h=game.body[0],x=h[0]*20+10,y=h[1]*20+10;
+            const f=window.PlayBedMotion?.enabled()&&priorBody&&!game.done?Math.min(1,acc/Math.min(game.delay,100)):1;
+            const visual=game.body.map((p,i)=>{const old=priorBody?.[Math.min(i,priorBody.length-1)]||p;return [old[0]+(p[0]-old[0])*f,old[1]+(p[1]-old[1])*f];});
+            visual.slice().reverse().forEach((p,i)=>{const head=i===visual.length-1;rect(p[0]*20+1,p[1]*20+1,18,18,head?5:3,head?'#c3fc72':'#72cc75');});
+            const h=visual[0],x=h[0]*20+10,y=h[1]*20+10;
             ctx.fillStyle='#10231d';const d=game.dir;
             for(const sign of [-1,1]){ctx.beginPath();ctx.arc(x+d[0]*4-d[1]*sign*4,y+d[1]*4+d[0]*sign*4,2,0,Math.PI*2);ctx.fill();}
         }else{
@@ -186,16 +190,17 @@
             ctx.fillStyle='#fff5cf';ctx.beginPath();ctx.arc(game.ball.x,game.ball.y,game.ball.r,0,2*Math.PI);ctx.fill();
             if(!game.launched && phase==='playing'){ctx.fillStyle='#bdcad1';ctx.font='13px system-ui';ctx.textAlign='center';ctx.fillText('Prêt à lancer',200,430);}
         }
+        window.PlayBedMotion?.canvasImpact(ctx,game,game.score,impactPoint);
     }
     function frame(now){
         if(!last)last=now;
         const ms=Math.min(now-last,50);last=now;
         if(phase==='playing'){
-            if(isSnake){acc+=ms;while(acc>=game.delay && !game.done){acc-=game.delay;game.step();}}
+            if(isSnake){acc+=ms;while(acc>=game.delay && !game.done){acc-=game.delay;priorBody=game.body.map(p=>p.slice());const n=game.score;game.step();if(game.score!==n)impactPoint={x:game.body[0][0]*20+10,y:game.body[0][1]*20+10};}}
             else{
                 const direction=Number(pressed.has('right'))-Number(pressed.has('left'));
                 if(direction)game.move(game.paddle+direction*360*ms/1000);
-                game.step(ms/1000);
+                const n=game.score;game.step(ms/1000);if(game.score!==n)impactPoint={x:game.ball.x,y:game.ball.y};
             }
             if(game.done)finish();
             update();draw();

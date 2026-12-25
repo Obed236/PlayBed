@@ -159,9 +159,9 @@ def register_engagement(app, games, db_connection, current_pseudo):
     # its first visit. Only the common shell is precached; immutable game
     # resources are cached when they are actually requested.
     shell_names = {"css/style.css", "css/platform.css", "css/engagement.css", "css/growth.css",
-                   "css/navigation.css", "css/app-layout.css", "css/arcade.css",
+                   "css/navigation.css", "css/app-layout.css", "css/arcade.css", "css/game-motion.css",
                    "js/main.js", "js/platform.js", "js/pwa.js", "js/growth.js",
-                   "js/navigation-swipe.js", "js/mobile-drawer.js", "js/csp-events.js",
+                   "js/navigation-swipe.js", "js/mobile-drawer.js", "js/csp-events.js", "js/game-motion.js",
                    "icons/playbed-192.png", "icons/playbed-512.png"}
     shell = [f"/static/{name}?v={version}" for name, version in versions.items() if name in shell_names]
     shell.append("/static/offline.html")

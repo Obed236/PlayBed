@@ -255,7 +255,7 @@
       function makeCard(id,up=true){
         const b=document.createElement('button');b.type='button';b.className='sol-card';
         if(!up){b.classList.add('is-facedown');b.setAttribute('aria-label','Carte cachée');b.disabled=true;return b;}
-        if(red(id))b.classList.add('is-red');
+        b.dataset.motionKey=String(id);if(red(id))b.classList.add('is-red');
         const corner=document.createElement('span');corner.className='sol-corner';corner.textContent=RANKS[rank(id)-1];
         const small=document.createElement('span');small.className='sol-suit';small.textContent=SUITS[suit(id)];corner.append(small);
         const large=document.createElement('span');large.className='sol-big-suit';large.textContent=SUITS[suit(id)];

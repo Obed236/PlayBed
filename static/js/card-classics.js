@@ -99,7 +99,7 @@ const solo=['freecell','spider','pyramide'].includes(kind);
 const names=['Toi','Robot 1','Partenaire / Robot 2','Robot 3'];
 const elem=(tag,text,cls)=>{const a=document.createElement(tag);if(text!==undefined)a.textContent=text;if(cls)a.className=cls;return a;};
 function btn(text,fn,cls){const b=elem('button',text,cls);b.type='button';b.onclick=fn;return b;}
-function card(c,fn,chosen=false,back=false,disabled=false){const e=fn?btn('',fn):elem('div');e.className='cc-card'+(red(c)?' red':'')+(chosen?' chosen':'')+(back?' cc-back':'');e.append(elem('strong',back?'PB':RANKS[rank(c)]),elem('small',back?'':SUITS[suit(c)]));if(fn){e.disabled=disabled;e.setAttribute('aria-label',back?'Carte retournée':RANKS[rank(c)]+' '+SUITS[suit(c)]);}return e;}
+function card(c,fn,chosen=false,back=false,disabled=false){const e=fn?btn('',fn):elem('div');if(!back)e.dataset.motionKey=String(c);e.className='cc-card'+(red(c)?' red':'')+(chosen?' chosen':'')+(back?' cc-back':'');e.append(elem('strong',back?'PB':RANKS[rank(c)]),elem('small',back?'':SUITS[suit(c)]));if(fn){e.disabled=disabled;e.setAttribute('aria-label',back?'Carte retournée':RANKS[rank(c)]+' '+SUITS[suit(c)]);}return e;}
 function same(a,b){return a&&b&&a.type===b.type&&a.col===b.col&&a.index===b.index&&a.row===b.row;}
 function doMove(fn){const snapshot=copy(s);if(fn()){history.push(snapshot);if(history.length>100)history.shift();selected=null;render();return true;}return false;}
 function pickFree(at){if(selected&&same(selected,at)){selected=null;render();return;}if(selected&&doMove(()=>freeMove(s,selected,at)))return;if(at.type==='cell'&&s.cells[at.col]!==null||at.type==='col'&&s.cols[at.col].length&&freeRun(s.cols[at.col].slice(at.index))){selected=at;render();}}

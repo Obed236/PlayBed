@@ -5,6 +5,8 @@ assert.deepEqual(mergeLine([2,0,2,4]), {line:[4,4,0,0],points:4});
 assert.deepEqual(mergeLine([4,4,8,0]), {line:[8,8,0,0],points:8});
 const row=[2,2,0,2,...Array(12).fill(0)];
 assert.deepEqual(move(row,'right').board.slice(0,4),[0,0,2,4]);
+assert.deepEqual(move(row,'right').paths,[{sources:[3,1],to:3},{sources:[0],to:2}]);
+assert.deepEqual(move(row,'left').paths,[{sources:[0,1],to:0},{sources:[3],to:1}]);
 assert.equal(move(row,'up').changed,false);
 assert.equal(move(row,'down').board[12],2);
 assert.equal(canMove([2,4,2,4,4,2,4,2,2,4,2,4,4,2,4,2]),false);

@@ -291,6 +291,7 @@
             vote ? players.filter(p => p.ready).length + " / " + players.filter(p => !p.out).length + " votes" : "Classement";
         const nodes = sorted.map(p => {
             const row = document.createElement("li");
+            row.dataset.motionKey=p.name;
             if (Number.isInteger(p.avatar)) {
                 const icon = byId("face-" + p.avatar).content.cloneNode(true);
                 row.append(icon);

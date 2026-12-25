@@ -36,7 +36,24 @@ def main():
                 go('anagrammes');expect(page.locator('.gg-letter')).to_have_count(6)
                 for c in 'CARTE':page.locator('.gg-letter:not([disabled])').filter(has_text=c).first.click()
                 page.locator('#gg-submit').click();expect(page.locator('#gg-stat1')).to_have_text('5')
-                go('memoire-sequentielle');page.locator('#gg-start').click();page.locator('.gg-color.flash').wait_for();color=page.locator('.gg-color.flash').get_attribute('data-color');expect(page.locator('#gg-status')).to_have_text('À toi.');page.locator(f'[data-color="{color}"]').click();expect(page.locator('#gg-stat1')).to_have_text('1')
+                go('memoire-sequentielle')
+                # Observe the actual visible flash from the moment the game starts.
+                # A loaded CI runner can return from click after the 488 ms flash.
+                page.evaluate('''() => {
+                    window.firstFlash=null;
+                    const watcher=new MutationObserver(records=>{
+                        for(const {target} of records)if(target.matches('.gg-color.flash')&&target.getClientRects().length&&window.firstFlash===null){
+                            window.firstFlash=target.dataset.color;watcher.disconnect();
+                        }
+                    });
+                    document.querySelectorAll('.gg-color').forEach(el=>watcher.observe(el,{attributes:true,attributeFilter:['class']}));
+                }''')
+                page.locator('#gg-start').click()
+                page.wait_for_function('() => window.firstFlash!==null')
+                color=page.evaluate('window.firstFlash')
+                expect(page.locator('#gg-status')).to_have_text('À toi.')
+                page.locator(f'[data-color="{color}"]').click()
+                expect(page.locator('#gg-stat1')).to_have_text('1')
                 go('tir-arc');page.locator('#gg-canvas').click();page.locator('#gg-fire').click();expect(page.locator('#gg-stat2')).to_have_text('1/10')
                 go('anneaux');page.locator('#gg-power').fill('42');page.locator('#gg-fire').click();expect(page.locator('#gg-stat2')).to_have_text('1/10');expect(page.locator('#gg-stat1')).to_have_text('5')
                 page.context.close()

@@ -12,7 +12,7 @@
     return {line:out, points};
   }
   function move(board, direction) {
-    const next = Array(16).fill(0);
+    const next = Array(16).fill(0), paths=[];
     let points=0;
     for(let i=0;i<4;i++){
       const indexes=Array.from({length:4},(_,j) => {
@@ -24,8 +24,15 @@
       const merged=mergeLine(indexes.map(i=>board[i]));
       indexes.forEach((i,j)=>{next[i]=merged.line[j];});
       points+=merged.points;
+      const occupied=indexes.filter(j=>board[j]);
+      let dest=0;
+      for(let j=0;j<occupied.length;j++){
+        const from=occupied[j],to=indexes[dest++],sources=[from];
+        if(board[from]===board[occupied[j+1]])sources.push(occupied[++j]);
+        paths.push({sources,to});
+      }
     }
-    return {board:next,points,changed:next.some((v,i)=>v!==board[i])};
+    return {board:next,points,paths,changed:next.some((v,i)=>v!==board[i])};
   }
   function addTile(board, random=Math.random) {
     const open=board.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
@@ -89,7 +96,9 @@
       }
       grid.append(row);
     }
-    function draw(pop=-1){
+    function draw(pop=-1,paths=[]){
+      const motion=window.PlayBedMotion;
+      const origins=paths.length&&motion?.enabled()?tiles.map(c=>{motion.stop(c);return c.getBoundingClientRect();}):null;
       tiles.forEach((cell,i)=>{
         const value=board[i];cell.textContent=value||'';cell.dataset.value=value;
         cell.dataset.large=value>2048?'true':'false';
@@ -97,10 +106,17 @@
         cell.classList.remove('puzzle-pop');
         if(i===pop){void cell.offsetWidth;cell.classList.add('puzzle-pop');}
       });
+      if(origins)for(const {sources,to} of paths){
+        const from=sources[0],x=origins[from].left-origins[to].left,y=origins[from].top-origins[to].top;
+        if(sources.length>1){
+          motion.effect(tiles[to],[{translate:x+'px '+y+'px',scale:'1'},{translate:'0 0',scale:'1.08',offset:.72},{translate:'0 0',scale:'1'}],{duration:190});
+        }else if(from!==to)motion.slide(tiles[to],x,y);
+      }
       $('puzzle-score').textContent=score;
       $('puzzle-best').textContent=best;
     }
     function reset(){
+      for(const tile of tiles)window.PlayBedMotion?.stop(tile);
       board=Array(16).fill(0);addTile(board);addTile(board);
       score=0;won=false;finished=false;overlay.hidden=true;
       draw();status.textContent='Nouvelle partie.';
@@ -111,7 +127,7 @@
       if(!result.changed) return;
       board=result.board;score+=result.points;
       if(score>best){best=score;save('2048',best);}
-      draw(addTile(board));status.textContent='Score '+score;
+      draw(addTile(board),result.paths);status.textContent='Score '+score;
       if(!won&&board.includes(2048)){
         won=true;$('puzzle-continue').hidden=false;
         show('2048 atteint !','Score : '+score+'. Jusqu’où peux-tu aller ?',$('puzzle-continue'));

@@ -38,7 +38,7 @@
  }
  function renderNaval(s){ grid('nc-own',s,false);$('nc-enemy-panel').hidden=s.phase==='placement';if(s.phase!=='placement')grid('nc-enemy',s,true);$('nc-place').hidden=s.phase!=='placement'||s.ready[s.seat];
  $('nc-ships').replaceChildren(...[5,4,3,3,2].map((n,i)=>{const b=button('Navire '+(i+1)+' ('+n+')',()=>{selected=i;renderNaval(s)});b.classList.toggle('active',i===selected);return b;}));}
- function cardFace(card,click){const b=click?button('',click):document.createElement('div');b.className='nc-card'+([1,2].includes(Math.floor(card/13))?' red':'');const a=document.createElement('strong');a.textContent=ranks[card%13];const c=document.createElement('small');c.textContent=suits[Math.floor(card/13)];b.append(a,c);return b;}
+ function cardFace(card,click){const b=click?button('',click):document.createElement('div');b.dataset.motionKey=String(card);b.className='nc-card'+([1,2].includes(Math.floor(card/13))?' red':'');const a=document.createElement('strong');a.textContent=ranks[card%13];const c=document.createElement('small');c.textContent=suits[Math.floor(card/13)];b.append(a,c);return b;}
  function renderCards(s){
   $('nc-top-card').replaceChildren(cardFace(s.top));$('nc-suit').textContent='Couleur : '+suits[s.suit];$('nc-deck-count').textContent=s.deck_count+' cartes';
   const handoff=s.mode==='local'&&s.phase==='play'&&revealSeat!==s.hand_seat;
