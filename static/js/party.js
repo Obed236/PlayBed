@@ -11,56 +11,92 @@
     let keyboard = "";
     const drawing = byId("party-drawing"), canvas = byId("party-drawing-canvas");
     const drawingActions = byId("party-drawing-actions"), drawSubmit = byId("party-drawing-submit");
-    let drawingTurn = "", strokes = [], stroke = null;
+    let drawingTurn = "", strokes = [], stroke = null, activePointer = null, activePath = null;
+    let drawingEditable = false;
     const svgNS = "http://www.w3.org/2000/svg";
+    function strokePath(line) {
+        const path = document.createElementNS(svgNS, "polyline");
+        path.setAttribute("points", line.map(p => p.join(",")).join(" "));
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#18171b");
+        path.setAttribute("stroke-width", "12");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+        return path;
+    }
     function paint(lines) {
-        canvas.replaceChildren(...lines.filter(line => line.length > 1).map(line => {
-            const path = document.createElementNS(svgNS, "polyline");
-            path.setAttribute("points", line.map(p => p.join(",")).join(" "));
-            path.setAttribute("fill", "none");
-            path.setAttribute("stroke", "#18171b");
-            path.setAttribute("stroke-width", "12");
-            path.setAttribute("stroke-linecap", "round");
-            path.setAttribute("stroke-linejoin", "round");
-            return path;
-        }));
+        canvas.replaceChildren(...lines.filter(line => line.length > 1).map(strokePath));
     }
     function point(event) {
         const rect = canvas.getBoundingClientRect();
         return [event.clientX - rect.left, event.clientY - rect.top].map((v,i) =>
             Math.round(Math.max(0, Math.min(1000, v * 1000 / (i ? rect.height : rect.width)))));
     }
-    canvas.addEventListener("pointerdown", event => {
-        if (!current?.can_draw || pending || strokes.length >= (current.chain_draw ? 12 : 25) || stroke) return;
-        event.preventDefault();
-        canvas.setPointerCapture(event.pointerId);
-        stroke = [point(event)]; strokes.push(stroke);
-    });
-    canvas.addEventListener("pointermove", event => {
+    function appendPoint(event) {
         if (!stroke || stroke.length >= (current.chain_draw ? 50 : 100)) return;
         const p = point(event), last = stroke.at(-1);
         if (Math.hypot(p[0]-last[0],p[1]-last[1]) < 8) return;
-        stroke.push(p); paint(strokes); drawSubmit.disabled = false;
+        stroke.push(p);
+        activePath.setAttribute("points",stroke.map(p=>p.join(",")).join(" "));
+        drawSubmit.disabled = false;
+    }
+    canvas.addEventListener("pointerdown", event => {
+        if (!current?.can_draw || pending || strokes.length >= (current.chain_draw ? 12 : 25) ||
+            activePointer !== null || event.button !== 0 || !event.isPrimary) return;
+        event.preventDefault();
+        activePointer = event.pointerId;
+        stroke = [point(event)]; strokes.push(stroke);
+        // Keep the live SVG path mounted. Replacing the subtree during a
+        // pointer stream or a status poll can interrupt browser pointer capture.
+        activePath = strokePath(stroke); canvas.append(activePath);
+        try { canvas.setPointerCapture(event.pointerId); } catch (_) { /* pointer ended */ }
     });
-    const finishStroke = () => {
-        if (!stroke) return;
-        if (stroke.length < 2) strokes.pop();
-        stroke = null; drawSubmit.disabled = !strokes.length;
+    canvas.addEventListener("pointermove", event => {
+        if (event.pointerId === activePointer) appendPoint(event);
+    });
+    function finishStroke(event=null, complete=false) {
+        if (!stroke || (event && event.pointerId !== activePointer)) return;
+        if (complete) appendPoint(event);
+        if (stroke.length < 2) {
+            if (complete) {
+                // A deliberate tap is a dot, not a lost drawing. Store a tiny
+                // real line for both local and remote SVG renderers.
+                const [x,y]=stroke[0];
+                stroke.push([x===1000?999:x+1,y]);
+                activePath.setAttribute("points",stroke.map(p=>p.join(",")).join(" "));
+            } else {
+                strokes.pop(); activePath.remove();
+            }
+        }
+        activePointer=null; activePath=null; stroke=null;
+        drawSubmit.disabled = !strokes.length;
+    }
+    canvas.addEventListener("pointerup", event => finishStroke(event,true));
+    canvas.addEventListener("pointercancel", event => finishStroke(event));
+    canvas.addEventListener("lostpointercapture", event => finishStroke(event));
+    // Some mobile engines may reject capture if a pointer ends during the
+    // initial event. Clear that stream even if its final event lands outside.
+    window.addEventListener("pointerup", event => finishStroke(event,true));
+    window.addEventListener("pointercancel", event => finishStroke(event));
+    byId("party-drawing-clear").onclick = () => {
+        finishStroke(); strokes=[]; paint(strokes); drawSubmit.disabled=true;
     };
-    canvas.addEventListener("pointerup", finishStroke);
-    canvas.addEventListener("pointercancel", finishStroke);
-    canvas.addEventListener("lostpointercapture", finishStroke);
-    byId("party-drawing-clear").onclick = () => { strokes=[]; stroke=null; paint(strokes); drawSubmit.disabled=true; };
     drawSubmit.onclick = () => { finishStroke(); if (strokes.length) sync(current.chain_draw?"chain_draw":"draw", null, strokes,{stage:current.chain_stage}); };
     function renderDrawing(view) {
         const turnKey = view.match + ":" + view.turn + ":" + (view.chain_stage??"");
-        if (turnKey !== drawingTurn) {
-            drawingTurn = turnKey; strokes=[]; stroke=null; drawSubmit.disabled=true;
+        const changed = turnKey !== drawingTurn;
+        if (changed) {
+            finishStroke(); drawingTurn=turnKey; strokes=[]; drawSubmit.disabled=true;
         }
+        const editable=Boolean(view.can_draw);
+        if (!editable && drawingEditable) finishStroke();
         drawing.hidden = !view.drawing;
-        drawingActions.hidden = !view.can_draw;
-        canvas.classList.toggle("editable", Boolean(view.can_draw));
-        if (view.drawing) paint(view.can_draw ? strokes : view.strokes || []);
+        drawingActions.hidden = !editable;
+        canvas.classList.toggle("editable", editable);
+        // Polls may update the clock, other players' readiness and phase
+        // labels. They must never replace a player's active drawing.
+        if (view.drawing && (changed || !editable || !drawingEditable)) paint(editable ? strokes : view.strokes || []);
+        drawingEditable=editable;
     }
     const group = byId("party-group"), groupForm = byId("party-group-write");
     const groupFields = byId("party-group-fields"), groupReview = byId("party-group-review");

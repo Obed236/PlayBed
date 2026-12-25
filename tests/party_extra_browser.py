@@ -7,6 +7,37 @@ from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
 
 
+def begin_drawing(phone):
+    canvas=phone.locator("#party-drawing-canvas")
+    expect(canvas).to_be_visible()
+    expect(phone.locator("#party-drawing-actions")).to_be_visible()
+    expect(canvas).to_have_class("editable")
+    canvas.scroll_into_view_if_needed()
+    # Use the unobstructed center rather than a top corner that can land
+    # beneath the fixed navigation on a small viewport.
+    phone.wait_for_function("""() => {
+        const c=document.querySelector('#party-drawing-canvas');
+        const r=c.getBoundingClientRect();
+        return c.contains(document.elementFromPoint(r.left+r.width*.35,r.top+r.height*.4));
+    }""")
+    rect=canvas.bounding_box()
+    x=rect["x"]+rect["width"]*.35
+    y=rect["y"]+rect["height"]*.4
+    phone.mouse.move(x,y);phone.mouse.down()
+    phone.mouse.move(x+rect["width"]*.18,y+rect["height"]*.13,steps=10)
+    path=canvas.locator("polyline").last
+    expect(path).to_be_visible()
+    expect(phone.locator("#party-drawing-submit")).to_be_enabled()
+    return path,x+rect["width"]*.18,y+rect["height"]*.13
+
+
+def finish_drawing(phone):
+    path,_,_=begin_drawing(phone)
+    phone.mouse.up()
+    expect(path).to_be_visible()
+    expect(phone.locator("#party-drawing-submit")).to_be_enabled()
+
+
 def check_party_extra(browser,base):
     contexts=[browser.new_context(viewport={"width":w,"height":844}) for w in (1280,320,375,430,360,390)]
     pages=[c.new_page() for c in contexts]; host,*phones=pages;errors=[]
@@ -56,11 +87,27 @@ def check_party_extra(browser,base):
                             phone.locator("#party-extra-fields input").fill("Un chat")
                             phone.locator("#party-extra-submit").click()
                         else:
-                            canvas=phone.locator("#party-drawing-canvas")
-                            canvas.scroll_into_view_if_needed();rect=canvas.bounding_box()
-                            phone.mouse.move(rect["x"]+20,rect["y"]+20);phone.mouse.down()
-                            phone.mouse.move(rect["x"]+100,rect["y"]+85,steps=10);phone.mouse.up()
-                            phone.locator("#party-drawing-submit").click()
+                            if phone==players[0]:
+                                # Paint a real draft on player 1, start a
+                                # different player's pointer stroke, then submit
+                                # the first draft. The second player must receive
+                                # that changed readiness poll while drawing.
+                                finish_drawing(players[1])
+                                path,x,y=begin_drawing(phone)
+                                before=path.get_attribute("points")
+                                players[1].locator("#party-drawing-submit").click()
+                                expect(phone.locator("#party-extra-results")).to_contain_text("1 / 3 contributions")
+                                expect(path).to_have_attribute("points",before)
+                                phone.mouse.move(x+18,y+10,steps=4);phone.mouse.up()
+                                expect(path).not_to_have_attribute("points",before)
+                                expect(path).to_be_visible()
+                                expect(phone.locator("#party-drawing-submit")).to_be_enabled()
+                                phone.locator("#party-drawing-submit").click()
+                            elif phone==players[1]:
+                                continue  # submitted real draft above
+                            else:
+                                finish_drawing(phone)
+                                phone.locator("#party-drawing-submit").click()
                 expect(host.locator("#party-extra-results section")).to_have_count(3)
             elif game=="motcommun":
                 for phone in players:
