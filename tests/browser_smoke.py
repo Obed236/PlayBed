@@ -38,6 +38,66 @@ def check(browser, base):
     print("21 affichages, navigation clavier et page hors connexion OK")
 
 
+
+def check_opening(browser, base):
+    """The first entrance is branded, short and cannot obstruct gameplay."""
+    def fresh(width=390, **options):
+        page = browser.new_page(viewport={"width": width, "height": 844}, **options)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                   else route.abort())
+        page.add_init_script("""window.entrySeen = false;
+            new MutationObserver(() => {
+                if (document.documentElement?.classList.contains('pb-entry-open'))
+                    window.entrySeen = true;
+            }).observe(document, {subtree: true, attributes: true, childList: true});""")
+        return page
+
+    for width in (320, 390, 1440):
+        page = fresh(width)
+        path = "/jeux" if width == 320 else "/"
+        page.goto(base + path, wait_until="domcontentloaded")
+        assert page.evaluate("window.entrySeen"), width
+        assert page.locator(".pb-entry").get_attribute("aria-hidden") == "true"
+        assert page.evaluate("getComputedStyle(document.querySelector('.pb-entry')).pointerEvents === 'none'")
+        expect(page.locator("html")).not_to_have_class(re.compile(r"\bpb-entry-open\b"), timeout=3000)
+        expect(page.locator(".pb-entry")).to_be_hidden()
+        page.reload(wait_until="domcontentloaded")
+        assert not page.evaluate("window.entrySeen"), "replayed on refresh"
+        page.goto(base + ("/jeux" if path == "/" else "/"))
+        assert not page.evaluate("window.entrySeen"), "replayed within the tab"
+        page.context.close()
+
+    reduced = fresh(reduced_motion="reduce")
+    reduced.goto(base + "/")
+    assert not reduced.evaluate("window.entrySeen")
+    expect(reduced.locator(".pb-entry")).to_be_hidden()
+    reduced.context.close()
+
+    no_js = browser.new_page(java_script_enabled=False)
+    no_js.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                else route.abort())
+    no_js.goto(base + "/")
+    expect(no_js.locator(".pb-entry")).to_be_hidden()
+    expect(no_js.locator("main h1")).to_be_visible()
+    no_js.context.close()
+
+    direct = fresh()
+    direct.goto(base + "/ludo")
+    assert direct.locator(".pb-entry").count() == 0
+    direct.context.close()
+
+    interrupted = fresh()
+    interrupted.goto(base + "/", wait_until="domcontentloaded")
+    interrupted.keyboard.press("Tab")
+    expect(interrupted.locator(".pb-entry")).to_be_hidden(timeout=500)
+    # Force just the visual class to verify the independent CSS fail-safe
+    # (as if an error interrupted the initializer after the class was added).
+    interrupted.wait_for_timeout(2500)
+    interrupted.evaluate("document.documentElement.classList.add('pb-entry-open')")
+    expect(interrupted.locator(".pb-entry")).to_be_hidden(timeout=3000)
+    interrupted.context.close()
+    print("Ouverture: 320/390/1440 px, première visite, retour, clavier, sans JS et mouvement réduit OK")
+
 def check_party(browser, base):
     errors = []
 
@@ -396,6 +456,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_opening(browser, f"http://127.0.0.1:{server.server_port}")
             check_ludo_animation(browser, f"http://127.0.0.1:{server.server_port}")
             check_ludo(browser, f"http://127.0.0.1:{server.server_port}")
             check_class(browser, f"http://127.0.0.1:{server.server_port}")
