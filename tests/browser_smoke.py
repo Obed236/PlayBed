@@ -180,6 +180,10 @@ def check_ludo(browser, base):
     for page in (host, guest):
         page.locator("#ludo-pieces button").first.wait_for()
         assert page.locator("#ludo-pieces button").count() == 8
+        expect(page.locator('[data-seat="0"].ludo-seat-label')).to_have_text("Camille")
+        expect(page.locator('[data-seat="1"].ludo-seat-label')).to_have_text("Jules")
+        expect(page.locator('[data-seat="0"].ludo-seat-label')).to_have_attribute("data-slot","3")
+        expect(page.locator('[data-seat="1"].ludo-seat-label')).to_have_attribute("data-slot","1")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.locator("#ludo-board").bounding_box()["width"] <= page.viewport_size["width"]
     host.locator("#ludo-roll").click()

@@ -124,6 +124,18 @@
       li.setAttribute("aria-label",colorNames[colorOf(i,n)]+", "+name.textContent+", "+scores.textContent);
       li.append(dot,name,scores);return li;
     }));
+    const seatLabels=by("seat-labels");
+    const labelKey=JSON.stringify([state.players.map(p=>p.name),state.slots,palette,state.turn]);
+    if(seatLabels.dataset.key!==labelKey){
+      seatLabels.dataset.key=labelKey;
+      seatLabels.replaceChildren(...state.players.map((p,i)=>{
+        const label=document.createElement("span");
+        label.className="ludo-seat-label"+(state.turn===i?" is-turn":"");
+        label.dataset.seat=i;label.dataset.slot=slotOf(i,n);
+        label.textContent=p.name;label.title=p.name;
+        return label;
+      }));
+    }
     if(!state.started)return;
     const color=colorOf(state.turn,n);
     tickText(by("turn"),colorNames[color]+" / "+state.players[state.turn].name);
