@@ -159,7 +159,8 @@ def check_class(browser, base):
 def check_ludo(browser, base):
     errors = []
     def screen(width):
-        page = browser.new_page(viewport={"width": width, "height": 844})
+        page = browser.new_page(viewport={"width": width, "height": 844},
+                                has_touch=width<=390,is_mobile=width<=390)
         page.set_default_timeout(10000)
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -176,9 +177,18 @@ def check_ludo(browser, base):
     guest.goto(host.url)
     guest.locator('[name="name"]').fill("Jules")
     guest.get_by_role("button", name="Rejoindre").click()
-    host.locator("#ludo-start").click()
     for page in (host, guest):
+        expect(page.locator("#ludo-lobby")).to_be_visible()
+        expect(page.locator("#ludo-board")).to_be_hidden()
+        expect(page.locator("#ludo-code-block")).to_be_visible()
+        expect(page.locator("#ludo-chat-lobby #ludo-chat")).to_be_visible()
+    host.locator("#ludo-start").click()
+    expect(host.locator("#ludo-countdown")).to_be_visible()
+    expect(guest.locator("#ludo-countdown")).to_be_visible()
+    for page in (host, guest):
+        expect(page.locator("#ludo-code-block")).to_be_hidden()
         page.locator("#ludo-pieces button").first.wait_for()
+        expect(page.locator("#ludo-chat-anchor #ludo-chat")).to_be_visible()
         assert page.locator("#ludo-pieces button").count() == 8
         expect(page.locator('[data-seat="0"].ludo-seat-label')).to_have_text("Camille")
         expect(page.locator('[data-seat="1"].ludo-seat-label')).to_have_text("Jules")
@@ -186,8 +196,47 @@ def check_ludo(browser, base):
         expect(page.locator('[data-seat="1"].ludo-seat-label')).to_have_attribute("data-slot","1")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.locator("#ludo-board").bounding_box()["width"] <= page.viewport_size["width"]
+        expect(page.locator("#ludo-code-block")).to_be_hidden()
+        if page.viewport_size["width"] <= 780:
+            control=page.locator("#ludo-controls").bounding_box()
+            board=page.locator("#ludo-board").bounding_box()
+            assert board["width"] >= page.viewport_size["width"] * .85,board
+            nav=page.locator(".pb-mobile-nav").bounding_box()
+            assert control["y"]+control["height"] <= board["y"], (control,board)
+            assert nav and nav["y"]+nav["height"]<=page.viewport_size["height"]+2,nav
+            assert control["y"]+control["height"] < nav["y"],(control,nav)
+            assert page.locator("#ludo-controls").evaluate("(e)=>!!e.closest('.ludo-playfield')")
+            page.locator("#ludo-fullscreen").click()
+            expect(page.locator(".ludo-shell")).to_have_class(re.compile("ludo-focus-mode"))
+            assert abs(page.locator(".ludo-shell").bounding_box()["width"]-page.viewport_size["width"])<2
+            expect(page.locator("#ludo-fullscreen")).to_have_attribute("aria-pressed","true")
+            page.locator("#ludo-fullscreen").click()
+            expect(page.locator("#ludo-fullscreen")).to_have_attribute("aria-pressed","false")
+
+    room_url=guest.url
+    assert guest.evaluate('matchMedia("(pointer: coarse)").matches')
+    for origin,target in ((260,100),(100,260)):
+        guest.evaluate("""([origin,target])=>{
+          const board=document.querySelector(".ludo-board");
+          board.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,touches:[new Touch({identifier:1,target:board,clientX:origin,clientY:120})]}));
+          board.dispatchEvent(new TouchEvent("touchend",{bubbles:true,changedTouches:[new Touch({identifier:1,target:board,clientX:target,clientY:120})]}));
+        }""",[origin,target])
+        guest.wait_for_timeout(250)
+        assert guest.url==room_url
+    dialogs=[]
+    guest.once("dialog",lambda dialog:(dialogs.append(dialog.message),dialog.dismiss()))
+    guest.locator('.pb-mobile-link[data-swipe-tab="home"]').click()
+    assert dialogs and guest.url==room_url
+    guest.once("dialog",lambda dialog:dialog.accept())
+    guest.locator('.pb-mobile-link[data-swipe-tab="home"]').click()
+    guest.wait_for_url(base+"/")
+    guest.get_by_role("link",name=re.compile("Reprendre le Ludo")).click()
+    guest.wait_for_url(room_url)
+    guest.locator("#ludo-pieces button").first.wait_for()
+    guest.context.set_offline(True)
     host.locator("#ludo-roll").click()
     expect(host.locator("#ludo-dice")).to_have_attribute("aria-label", re.compile(r"^Dé :"))
+    guest.context.set_offline(False)
     expect(guest.locator("#ludo-dice")).to_have_attribute("aria-label", re.compile(r"^Dé :"))
     assert host.locator("#ludo-dice").get_attribute("aria-label") == guest.locator("#ludo-dice").get_attribute("aria-label")
     solo = screen(390)

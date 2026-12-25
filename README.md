@@ -1,4 +1,4 @@
-# PlayBed 4.1.2
+# PlayBed 4.1.3
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -186,7 +186,7 @@ PlayBed évolue d’un projet de mini-jeux vers une plateforme web de jeu légè
 ## Ludo (4.1)
 Le catalogue et l'accueil donnent accès à `/ludo`. La partie peut être jouée avec
 1 à 3 robots, sur un même écran ou dans un salon privé de 2 à 4 participants.
-Le code à cinq chiffres du salon permet de le rejoindre ; seuls les membres peuvent lire et modifier
+Le code à cinq chiffres du salon permet de le rejoindre avant le compte à rebours. La salle d'attente se ferme lorsque l'hôte lance le jeu ; seuls les joueurs déjà inscrits peuvent retrouver leur place ; seuls les membres peuvent lire et modifier
 son état. Les dés, les coups légaux, les captures et la victoire sont déterminés sur
 le serveur. Les salons expirent après huit heures sans modification. Un joueur
 connecté utilise son compte et peut retrouver son salon depuis un autre appareil.
@@ -197,10 +197,11 @@ un jet exact. La revanche conserve le nombre de manches gagnées dans le salon.
 
 ### Chat des salons Ludo
 
-Les salons en ligne proposent un chat textuel et un vocal WebRTC facultatif, repliés
-dans le panneau de jeu. Aucun accès au microphone au chargement ; l'utilisateur
-choisit de rejoindre le vocal, puis active son micro s'il souhaite parler. Quitter
-le vocal, la page ou passer en arrière-plan arrête les pistes audio locales.
+Les salons en ligne proposent une messagerie repliable et un vocal WebRTC dans le
+cadre du plateau. Après une interaction volontaire avec le plateau, le joueur
+reçoit le vocal sans demander son microphone. Le bouton micro permet de parler
+après autorisation explicite ; le couper arrête la piste sortante sans interrompre
+l'écoute. Quitter la page ou passer en arrière-plan arrête le vocal et ses pistes.
 L'audio circule entre les joueurs, chiffré par WebRTC ; PlayBed ne l'enregistre
 pas et ne reçoit que de la signalisation de connexion.
 
@@ -210,8 +211,8 @@ actifs, expire après 45 secondes et est éliminée lorsqu'elle est acquittée.
 Les états expirés sont nettoyés lors de l'activité du salon ou de la création d'un
 nouveau salon. Seuls les membres d'un salon Ludo en ligne ont accès au chat.
 
-Le vocal requiert un navigateur compatible WebRTC, HTTPS et une autorisation du
-microphone. La découverte d'adresse utilise par défaut le serveur STUN public
+L'écoute requiert un navigateur compatible WebRTC et HTTPS. Parler requiert en plus
+l'autorisation explicite du microphone. La découverte d'adresse utilise par défaut le serveur STUN public
 `stun:stun.l.google.com:19302`. Une connexion directe peut révéler l'adresse IP
 aux autres participants. Sur certains réseaux restrictifs, STUN ne suffit pas ;
 un serveur TURN (non inclus dans PlayBed) peut relayer la connexion.

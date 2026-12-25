@@ -52,10 +52,10 @@ def check_chat(browser, base, connected_audio=True):
         for page in (host, guest):
             expect(page.locator("#ludo-chat-panel")).to_be_hidden()
             assert page.evaluate("window.testMicrophones.length") == 0
-            board_width = page.locator("#ludo-board").bounding_box()["width"]
+            expect(page.locator("#ludo-board")).to_be_hidden()
             page.locator("#ludo-chat-toggle").click()
             expect(page.locator("#ludo-chat-panel")).to_be_visible()
-            assert page.locator("#ludo-board").bounding_box()["width"] == board_width
+            expect(page.locator("#ludo-board")).to_be_hidden()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert page.locator("#ludo-chat-log").bounding_box()["height"] <= 170
         guest.locator("#ludo-chat-message").fill("<b>Salut Camille !</b>")
@@ -70,45 +70,64 @@ def check_chat(browser, base, connected_audio=True):
         expect(host.locator("#ludo-chat-log")).to_contain_text("Nouveau message")
         expect(host.locator("#ludo-chat-badge")).to_be_hidden()
 
-        # Same-machine, direct WebRTC mesh. Tests deliberately disable STUN
-        # and TURN; external NAT traversal cannot be inferred from this.
+        # Both listeners enter via an actual gesture on the playing board,
+        # without obtaining a microphone. Only an explicit mic button captures.
+        host.locator("#ludo-start").click()
         for page in (host, guest):
-            page.locator("#ludo-voice-join").click()
-            expect(page.locator("#ludo-voice-mute")).to_be_visible()
-            expect(page.locator("#ludo-voice-mute")).to_have_attribute("aria-pressed", "false")
-            assert page.evaluate("window.testMicrophones.length === 1 && !window.testMicrophones[0].getAudioTracks()[0].enabled")
+            page.locator("#ludo-pieces button").first.wait_for()
+            expect(page.locator("#ludo-chat-anchor #ludo-chat")).to_be_visible()
+            expect(page.locator("#ludo-chat-panel")).to_be_hidden()
+            page.wait_for_timeout(400)  # wait for the deliberate board entrance animation
+            board = page.locator("#ludo-board").bounding_box()
+            page.locator("#ludo-chat-toggle").click()
+            expect(page.locator("#ludo-chat-panel")).to_be_visible()
+            assert abs(page.locator("#ludo-board").bounding_box()["width"] - board["width"]) < 2
+            page.locator("#ludo-chat-toggle").click()
+            page.locator("#ludo-grid").click(position={"x":30,"y":30},force=True)
+            expect(page.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
+            expect(page.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
+            assert page.evaluate("window.testMicrophones.length === 0")
         for page in (host, guest):
-            deadline = time.monotonic() + 15
-            while not page.evaluate("""() => window.testPeers.length === 1 &&
+            deadline=time.monotonic()+15
+            while not page.evaluate("""() => window.testPeers.length===1 &&
                 window.testPeers[0].localDescription !== null &&
                 window.testPeers[0].remoteDescription !== null &&
-                window.testPeers[0].signalingState === 'stable'"""):
-                assert time.monotonic() < deadline, "La négociation WebRTC ne s'est pas stabilisée"
+                window.testPeers[0].signalingState==='stable'"""):
+                assert time.monotonic()<deadline
                 page.wait_for_timeout(100)
             if connected_audio:
-                expect(page.locator("#ludo-chat")).to_have_attribute("data-voice-connected", "1", timeout=25000)
+                expect(page.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
                 expect(page.locator("#ludo-voice-audio audio")).to_have_count(1)
-                assert page.locator("#ludo-voice-audio audio").evaluate("a => a.srcObject.getAudioTracks().length === 1")
-        host.locator("#ludo-voice-mute").click()
-        expect(host.locator("#ludo-voice-mute")).to_have_attribute("aria-pressed", "true")
-        assert host.evaluate("window.testMicrophones[0].getAudioTracks()[0].enabled")
-        host.locator("#ludo-chat-toggle").click()
-        expect(host.locator("#ludo-chat-voice-mini")).to_have_text("Micro ouvert")
-        host.locator("#ludo-chat-toggle").click()
-        expect(guest.locator("#ludo-voice-players")).to_contain_text("Micro ouvert")
-        host.locator("#ludo-voice-mute").click()
-        expect(host.locator("#ludo-voice-mute")).to_have_attribute("aria-pressed", "false")
-        assert not host.evaluate("window.testMicrophones[0].getAudioTracks()[0].enabled")
-        host.locator("#ludo-voice-leave").click()
-        expect(host.locator("#ludo-voice-join")).to_be_visible()
-        assert host.evaluate("window.testMicrophones[0].getAudioTracks()[0].readyState") == "ended"
-        expect(guest.locator("#ludo-voice-count")).to_have_text("1 connecté")
-        expect(guest.locator("#ludo-chat")).to_have_attribute("data-voice-connected", "0")
-        guest.locator("#ludo-voice-leave").click()
-        assert guest.evaluate("window.testMicrophones[0].getAudioTracks()[0].readyState") == "ended"
+        for speaker,listener in ((host,guest),(guest,host)):
+            speaker.locator("#ludo-voice-toggle").click()
+            expect(speaker.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","true")
+            assert speaker.evaluate("window.testMicrophones.length===1 && window.testMicrophones[0].getAudioTracks()[0].enabled")
+            if connected_audio:
+                deadline=time.monotonic()+12
+                while not listener.evaluate("""async () => [...(await window.testPeers[0].getStats()).values()].some(
+                    s=>s.type==='inbound-rtp' && (s.kind==='audio'||s.mediaType==='audio') && s.bytesReceived>0)"""):
+                    assert time.monotonic()<deadline,"Pas de flux audio reçu"
+                    listener.wait_for_timeout(200)
+            expect(listener.locator("#ludo-voice-players")).to_contain_text("Micro ouvert")
+            speaker.locator("#ludo-chat-toggle").click()
+            expect(speaker.locator("#ludo-chat-voice-mini")).to_have_text("Micro actif")
+            speaker.locator("#ludo-voice-toggle").click()
+            expect(speaker.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
+            assert speaker.evaluate("window.testMicrophones[0].getAudioTracks()[0].readyState")== "ended"
+            deadline=time.monotonic()+5
+            while not speaker.evaluate("window.testPeers[0].getSenders()[0].track===null"):
+                assert time.monotonic()<deadline,"La piste d'envoi n'a pas été retirée."
+                speaker.wait_for_timeout(100)
+            expect(speaker.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
+            if connected_audio:expect(speaker.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1")
+            speaker.locator("#ludo-chat-toggle").click()
+        host.goto(base+"/ludo")
+        expect(guest.locator("#ludo-voice-count")).to_have_text("1 connecté", timeout=30000)
         assert not errors, errors
     except Exception:
         for page in (host, guest):
+            if not page.locator("#ludo-voice-status").count():
+                continue
             print("Voice diagnostic:", page.locator("#ludo-voice-status").text_content(),
                   page.evaluate("""async () => Promise.all(window.testPeers.map(async p => ({
                     connection: p.connectionState, ice: p.iceConnectionState,
@@ -125,9 +144,9 @@ def check_chat(browser, base, connected_audio=True):
         for page in (host, guest):
             page.context.close()
     if connected_audio:
-        print("Chat Ludo compact (320/1280 px), messages privés, WebRTC audio connecté, micro coupé/activé et sortie OK")
+        print("Chat Ludo compact (320/1280 px), messages privés, écoute silencieuse, WebRTC audio dans les deux sens et micro coupé sans quitter OK")
     else:
-        print("Chat Ludo compact, messages, SDP offre/réponse, micro et sortie OK; ICE/audio non vérifié (mode local explicite)")
+        print("Chat Ludo compact, messages, SDP offre/réponse, écoute silencieuse et micro indépendant OK; ICE/audio non vérifié (mode local explicite)")
 
 
 def start_local_turn(temp):

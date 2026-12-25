@@ -17,10 +17,17 @@
     {% if room %}
     <header class="ludo-heading">
         <div><p class="ludo-kicker">PLAYBED / CLASSIQUE 01</p><h1>Ludo<span>.</span></h1><p id="ludo-mode"></p></div>
-        <a class="ludo-secondary" href="{{ url_for('ludo.home') }}">Nouvelle partie</a>
+        <div class="ludo-heading-actions"><button class="ludo-secondary" id="ludo-fullscreen" type="button" aria-pressed="false" hidden>Plein écran</button><a class="ludo-secondary ludo-new-game" href="{{ url_for('ludo.home') }}">Nouvelle partie</a></div>
     </header>
-    <div class="ludo-table">
+    <div class="ludo-table" data-phase="{{ 'starting' if room.starting else 'playing' if room.started else 'lobby' }}">
         <section class="ludo-playfield" aria-label="Plateau de Ludo">
+            <div id="ludo-controls" hidden>
+                <p class="ludo-kicker" id="ludo-turn"></p>
+                <div class="ludo-dice-row"><div id="ludo-dice" class="ludo-dice" aria-label="Dé" data-face="0"></div><div><h2 id="ludo-instruction">Lance le dé</h2><p id="ludo-message" aria-live="polite"></p></div></div>
+                <button class="ludo-primary" type="button" id="ludo-roll">Lancer le dé</button>
+                <div id="ludo-moves" class="ludo-moves" aria-label="Pions jouables"></div>
+            </div>
+            {% if room.mode == 'online' %}<div id="ludo-chat-anchor"></div>{% endif %}
             <div class="ludo-board" id="ludo-board">
                 <svg id="ludo-grid" viewBox="0 0 15 15" role="img" aria-label="Plateau à quatre couleurs"></svg>
                 <div id="ludo-seat-labels" class="ludo-seat-labels" aria-label="Places des joueurs"></div>
@@ -29,17 +36,12 @@
         </section>
         <aside class="ludo-panel">
             {% if room.mode == 'online' %}
-            <div class="ludo-code"><p>CODE PRIVÉ</p><strong id="ludo-code">{{ code }}</strong><button class="ludo-secondary" type="button" id="ludo-copy">Copier le lien</button></div>
+            <div class="ludo-code" id="ludo-code-block" {% if room.started %}hidden{% endif %}><p>CODE PRIVÉ</p><strong id="ludo-code">{{ code }}</strong><button class="ludo-secondary" type="button" id="ludo-copy">Copier le lien</button></div>
             {% endif %}
-            <div id="ludo-lobby" hidden><h2>En attente des joueurs</h2><p>Partage le code avec tes amis.</p><button class="ludo-primary" id="ludo-start" type="button" hidden>Démarrer</button></div>
-            <div id="ludo-controls" hidden>
-                <p class="ludo-kicker" id="ludo-turn"></p>
-                <div class="ludo-dice-row"><div id="ludo-dice" class="ludo-dice" aria-label="Dé" data-face="0"></div><div><h2 id="ludo-instruction">Lance le dé</h2><p id="ludo-message" aria-live="polite"></p></div></div>
-                <button class="ludo-primary" type="button" id="ludo-roll">Lancer le dé</button>
-                <div id="ludo-moves" class="ludo-moves" aria-label="Pions jouables"></div>
-            </div>
+            <div id="ludo-lobby" hidden><p class="ludo-kicker">SALON PRIVÉ</p><h2>Salle d’attente</h2><p id="ludo-lobby-count"></p><p>Partage ton code avec tes amis. L’hôte lance la partie quand tout le monde est prêt.</p><button class="ludo-primary" id="ludo-start" type="button" hidden>Démarrer</button></div>
+            <div id="ludo-countdown" class="ludo-countdown" hidden role="status" aria-live="polite"><p class="ludo-kicker">PRÊTS À JOUER ?</p><strong id="ludo-count-number">3</strong><h2>La partie commence</h2><p>La table s’ouvre pour tous les joueurs.</p></div>
             <div id="ludo-victory" class="ludo-victory" hidden><p class="ludo-kicker">FIN DE PARTIE</p><h2 id="ludo-winner"></h2><ol id="ludo-ranking" class="ludo-ranking" aria-label="Classement final"></ol><button class="ludo-primary" id="ludo-rematch" type="button" hidden>Revanche</button></div>
-            {% if room.mode == 'online' %}{% include "ludo_chat.html" %}{% endif %}
+            {% if room.mode == 'online' %}<div id="ludo-chat-lobby">{% include "ludo_chat.html" %}</div>{% endif %}
             <h2 class="ludo-player-title">Joueurs</h2><ol id="ludo-players" class="ludo-players"></ol>
             <p id="ludo-status" role="status" class="ludo-status"></p>
         </aside>
@@ -56,6 +58,7 @@
     <header class="ludo-hero"><div><p class="ludo-kicker">PLAYBED / CLASSIQUE 01</p><h1>Ludo<span>.</span></h1><p>Quatre pions. Un dé. Des décisions qui changent tout. Crée ta table et sois le premier à terminer la course.</p><a href="#ludo-modes" class="ludo-primary">Choisir mon mode</a></div>
         <div class="ludo-preview" aria-hidden="true"><div class="ludo-preview-grid"><i></i><i></i><i></i><i></i><b> L </b></div></div>
     </header>
+    {% if resume %}<a class="ludo-primary ludo-resume" href="{{ url_for('ludo.resume') }}">Reprendre ma partie en cours</a>{% endif %}
     <div id="ludo-modes" class="ludo-modes">
         {% for mode, title, caption in [('solo','Contre les robots','Un à trois adversaires stratégiques.'),('local','En local','Partage le même écran avec tes proches.'),('online','En ligne','Un salon privé accessible par un code.')] %}
         <form class="ludo-card" method="post" action="{{ url_for('ludo.create') }}">
@@ -74,6 +77,6 @@
         <button class="ludo-primary">Rejoindre</button>
     </form>
     {% endif %}
-    <details class="ludo-rules"><summary>Règles du jeu</summary><ul><li>Obtiens un six pour sortir un pion et rejouer.</li><li>Avance un pion du nombre exact de cases indiqué par le dé. Avec un seul pion en jeu et un résultat de 1 à 5, il avance automatiquement si le coup est légal. Sur un six ou avec plusieurs pions, choisis.</li><li>Capture un adversaire sur une case non protégée pour le renvoyer en base et rejouer. Deux pions de même couleur forment un barrage infranchissable pour les adversaires. Le propriétaire peut déplacer l’un de ses pions.</li><li>Pour gagner, amène tes quatre pions exactement à l’arrivée. Le classement se complète au fil des arrivées ; les joueurs classés peuvent regarder la fin du jeu.</li></ul></details>
+    <details class="ludo-rules"><summary>Règles du jeu</summary><ul><li>Obtiens un six pour sortir un pion et rejouer.</li><li>Avance un pion du nombre exact de cases indiqué par le dé. Avec un seul pion en jeu et un résultat de 1 à 5, il avance automatiquement si le coup est légal. Sur un six ou avec plusieurs pions, choisis. Quand trois pions sont arrivés, le dernier avance automatiquement si le coup est possible, y compris sur un six.</li><li>Capture un adversaire sur une case non protégée pour le renvoyer en base et rejouer. Deux pions de même couleur forment un barrage infranchissable pour les adversaires. Le propriétaire peut déplacer l’un de ses pions.</li><li>Pour gagner, amène tes quatre pions exactement à l’arrivée. Le classement se complète au fil des arrivées ; les joueurs classés peuvent regarder la fin du jeu.</li></ul></details>
 </main>
 {% endblock %}

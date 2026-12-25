@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "4.1.2")
+            self.assertEqual(self.client.get("/health").json["version"], "4.1.3")
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):
@@ -415,8 +415,11 @@ class PlayBedTest(unittest.TestCase):
         current = client.get(path).json
         with client.session_transaction() as state:
             token = state["ludo_token"]
-        return client.post(path, headers={"X-Ludo-Token": token},
-                           json=dict(action=action, revision=current["revision"] if revision is None else revision, **fields))
+        payload=dict(action=action, revision=current["revision"] if revision is None else revision, **fields)
+        if action in ("start","rematch"):
+            with patch("ludo_routes.START_DELAY",0):
+                return client.post(path, headers={"X-Ludo-Token": token}, json=payload)
+        return client.post(path, headers={"X-Ludo-Token": token}, json=payload)
 
     def test_ludo_engine(self):
         from ludo_engine import Ludo, FINISH
@@ -595,6 +598,9 @@ class PlayBedTest(unittest.TestCase):
             ([8,-1,-1,-1],6,[8,-1,-1,-1],6),
             ([55,-1,-1,-1],2,[55,-1,-1,-1],0),
             ([56,56,56,55],1,[56,56,56,56],0),
+            ([56,56,56,50],6,[56,56,56,56],0),
+            ([56,56,56,-1],6,[56,56,56,0],0),
+            ([56,56,56,55],6,[56,56,56,55],0),
         ]:
             client = app.app.test_client()
             path = self.ludo_form(client, "create", mode="local", capacity=2, name="Auto").location
@@ -746,3 +752,33 @@ class PlayBedTest(unittest.TestCase):
         self.assertEqual(guest.post("/ludo/join",data=dict(code=code,name="Tentative",token=csrf),
                                    environ_overrides={"REMOTE_ADDR":"192.0.2.52"}).status_code,429)
         self.assertEqual(self.ludo_form(guest,"join",code=code,name="InviteCourt").status_code,302)
+
+    def test_ludo_online_countdown_and_closed_lobby(self):
+        host=self.client
+        page=self.ludo_form(host,"create",mode="online",capacity=4,name="Hote").location
+        code=page.rsplit("/",1)[-1];path=page+"/state"
+        guest=app.app.test_client()
+        self.assertEqual(self.ludo_form(guest,"join",code=code,name="Invite").status_code,302)
+        prior=host.get(path).json
+        self.assertFalse(prior["started"])
+        with host.session_transaction() as state:
+            token=state["ludo_token"]
+        result=host.post(path,headers={"X-Ludo-Token":token},json={"action":"start","revision":prior["revision"]})
+        self.assertEqual(result.status_code,200)
+        started=result.json
+        self.assertTrue(started["starting"]);self.assertGreater(started["start_remaining_ms"],0)
+        self.assertFalse(started["can_play"])
+        self.assertTrue(guest.get(path).json["starting"])
+        self.assertEqual(self.ludo_action(host,path,"roll").status_code,403)
+        other=app.app.test_client()
+        self.assertEqual(self.ludo_form(other,"join",code=code,name="Nouveau").status_code,409)
+        self.assertEqual(self.ludo_form(guest,"join",code=code,name="Invite").status_code,302)
+        self.assertIn("Reprendre le Ludo",guest.get("/").text)
+        self.assertEqual(guest.get("/ludo/reprendre").location,page)
+        self.assertEqual(other.get("/ludo/reprendre").location,"/ludo")
+        now=time.time()
+        with patch("ludo_routes.time.time",return_value=now+5):
+            ready=host.get(path).json
+            self.assertFalse(ready["starting"]);self.assertTrue(ready["can_play"])
+            self.assertEqual(ready["revision"],started["revision"])
+            self.assertFalse(guest.get(path).json["starting"])

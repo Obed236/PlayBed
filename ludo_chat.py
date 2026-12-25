@@ -215,11 +215,12 @@ def register_chat(blueprint, load_room, identity, member):
                                               text=text, at=now))
                 state["messages"] = state["messages"][-40:]
             elif action == "join":
-                if not valid_voice_id(voice_id):
+                muted = data.get("muted", True)
+                if not valid_voice_id(voice_id) or type(muted) is not bool:
                     abort(400)
                 if active_key in state["voices"] and not current:
                     return jsonify(error="voice_already_active"), 409
-                state["voices"][active_key] = dict(id=voice_id, muted=True, last=now)
+                state["voices"][active_key] = dict(id=voice_id, muted=muted, last=now)
             elif action == "leave":
                 if current:
                     del state["voices"][active_key]

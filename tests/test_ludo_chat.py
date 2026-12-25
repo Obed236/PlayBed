@@ -131,3 +131,15 @@ class LudoChatTests(unittest.TestCase):
         with test_playbed.db_connection() as conn:
             row = conn.execute("SELECT code FROM ludo_chat WHERE code=?", (stale,)).fetchone()
         self.assertIsNone(row)
+
+
+    def test_listener_join_default_and_explicit_microphone_state(self):
+        default=self.post(self.host,action="join",voice=self.host_voice)
+        self.assertTrue(default.json["voices"][0]["muted"])
+        self.assertEqual(self.post(self.guest,action="join",voice=self.guest_voice,muted="false").status_code,400)
+        joined=self.post(self.guest,action="join",voice=self.guest_voice,muted=False)
+        self.assertFalse(joined.json["voices"][1]["muted"])
+        self.assertEqual(self.post(self.guest,action="mute",voice=self.guest_voice,muted=True).status_code,200)
+        result=self.post(self.guest,action="poll",voice=self.guest_voice,after=0)
+        self.assertTrue(result.json["voice_active"])
+        self.assertTrue(result.json["voices"][1]["muted"])
