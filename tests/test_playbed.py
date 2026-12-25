@@ -55,6 +55,36 @@ class PlayBedTest(unittest.TestCase):
                          "/affronter", "/admin/login", "/contact"]:
                 self.assertEqual(client.get(path).status_code, 200, path)
 
+    def test_new_strategy_rooms_and_legacy_scoring_isolation(self):
+        host, guest, outsider = [self.player(name) for name in ("StratHost", "StratGuest", "StratOther")]
+        for game in ("puissance4", "reversi"):
+            path = "/api/strategy/" + game
+            for client in (host, guest, outsider):
+                self.assertEqual(client.get("/start/" + game, follow_redirects=True).status_code, 200)
+            def post(client, **data):
+                with client.session_transaction() as state:
+                    token = state["strategy_token"]
+                return client.post(path, json=data, headers={"X-Strategy-Token": token})
+            created = post(host, action="create", mode="online")
+            self.assertEqual(created.status_code, 200)
+            code = created.json["code"]
+            self.assertRegex(code, r"^[0-9]{5}$")
+            self.assertEqual(post(guest, action="join", code=code).status_code, 200)
+            self.assertEqual(post(outsider, action="join", code=code).status_code, 404)
+            current = host.get(path, query_string={"code": code}).json
+            moved = post(host, action="move", code=code, move=current["legal"][0], revision=current["revision"])
+            self.assertEqual(moved.status_code, 200)
+            guest_state = guest.get(path, query_string={"code": code}).json
+            self.assertEqual(guest_state["board"], moved.json["board"])
+            self.assertEqual(post(guest, action="move", code=code, move=guest_state["legal"][0], revision=guest_state["revision"]).status_code, 200)
+            self.assertEqual(outsider.get(path, query_string={"code": code}).status_code, 404)
+        for slug in ("puissance4", "reversi", "2048", "demineur", "snake", "casse-briques"):
+            self.assertNotIn(slug, app.versus_games)
+            self.assertIn(slug, app.NON_SCORED_GAMES)
+            self.assertEqual(host.get("/jeux/"+slug).status_code, 200)
+        with db_connection() as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS count FROM scores WHERE game IN ('puissance4', 'reversi', '2048', 'demineur', 'snake', 'casse-briques')").fetchone()["count"], 0)
+
     def test_ranks_and_migrations(self):
         with db_connection() as conn:
             for name, points in [("Alice", 50), ("Alice", 50), ("Zoe", 100), ("Bob", 100)]:
