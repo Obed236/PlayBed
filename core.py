@@ -198,7 +198,16 @@ def new_game(game):
 
 @app.route("/")
 def home():
-    return render_template("index.html", games=GAMES, pseudo=current_pseudo())
+    resume_ludo = False
+    if session.get("ludo_last_room"):
+        from ludo_routes import resumable_code
+        try:
+            resume_ludo = bool(resumable_code())
+        except Exception:
+            # Keep the home page usable and the room pointer intact if the
+            # database is temporarily unreachable.
+            app.logger.exception("Impossible de vérifier la partie Ludo à reprendre")
+    return render_template("index.html", games=GAMES, pseudo=current_pseudo(), resume_ludo=resume_ludo)
 
 
 @app.route("/a-propos")
@@ -548,7 +557,7 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "4.1.4",
+        "version": "4.1.5",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 
