@@ -186,12 +186,12 @@ def register_action_verite_preferences(app, db_connection, game_content):
     content = game_content.get("action-verite")
     if content:
         content["objective"] = (
-            "Action ou Vérité se joue de 2 à 5 personnes. Chaque majeur choisit pour lui-même entre Classique, Osé et Très osé. "
+            "Jouez de 2 à 5 sur un téléphone, ou de 2 à 25 dans une classe privée. Chaque majeur choisit pour lui-même entre Classique, Osé et Très osé. "
             "Très osé est réservé aux adultes et contient des questions très intimes, y compris sur la vie sexuelle, sans détails graphiques. "
             "Un joueur peut toujours passer une question ou une action."
         )
         content["rules"] = [
-            "Le groupe doit contenir entre 2 et 5 joueurs.",
+            "Il faut au moins deux joueurs pour démarrer.",
             "Chaque joueur indique son prénom ou pseudo et son âge avant de commencer.",
             "Chaque majeur choisit pour lui-même : Classique, Osé ou Très osé.",
             "Classique reste sur les questions et actions normales.",
@@ -246,7 +246,9 @@ def register_action_verite_preferences(app, db_connection, game_content):
         if not re.fullmatch(r"\d{4}", code) or not token:
             return empty
         players = players_for(code)
-        mapping = {player["player_token"]: preference_level(player["player_token"]) for player in players}
+        with db_connection() as conn:
+            preferences = conn.execute("SELECT player_token, daring FROM av_preferences WHERE room_code=?", (code,))
+            mapping = {r["player_token"]: max(0, min(2, int(r["daring"]))) for r in preferences}
         available = bool(players) and all(bool(player["is_adult"]) for player in players)
         return {
             "av_level_by_token": mapping,

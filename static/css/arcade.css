@@ -133,3 +133,11 @@ body :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
  .catalogue .pseudo-form{width:100%;min-width:0}
  .catalogue .pseudo-form input{min-width:0}
 }
+
+.party-strip{display:grid;grid-template-columns:1fr auto;align-items:center;margin-top:18px;padding:14px 5%;border-radius:16px;background:#b49aff;color:#19181b;line-height:1.25}
+.party-strip strong{font:900 clamp(1.35rem,3vw,2.1rem)/1.2 system-ui;letter-spacing:-.05em}
+.party-strip b{grid-area:1/2/3/3;font-size:2rem}
+.party-strip:hover{background:#96e0bb;color:#19181b}
+.class-choice{display:grid;gap:12px;padding:18px;border-radius:16px;background:#b49aff;color:#18171b;margin-bottom:24px}
+.class-choice label{font-size:1.35rem;font-weight:850;color:inherit}
+.class-choice select{width:100%;min-width:0;font:inherit;background:#fff6e3;color:#18171b;padding:12px;border:2px solid;border-radius:10px}

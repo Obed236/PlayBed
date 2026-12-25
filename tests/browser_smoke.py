@@ -38,6 +38,117 @@ def check(browser, base):
     print("21 affichages, navigation clavier et page hors connexion OK")
 
 
+def check_party(browser, base):
+    errors = []
+
+    def screen(width):
+        page = browser.new_page(viewport={"width": width, "height": 844})
+        page.set_default_timeout(8000)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                   else route.abort())
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        return page
+
+    host = screen(1280)
+    host.goto(base + "/party")
+    host.get_by_text("Créer le salon").click()
+    image = host.locator("#invite img")
+    image.wait_for()
+    assert image.evaluate("async img => { await img.decode(); return img.naturalWidth > 0; }")
+    phones = [screen(320), screen(390)]
+    for phone, name in zip(phones, ("Mina", "Paul")):
+        phone.goto(host.url)
+        phone.fill('input[name="name"]', name)
+        phone.get_by_text("Rejoindre").click()
+        phone.locator("#players li").first.wait_for()
+    host.locator("#next").click()
+    for phone, number in zip(phones, ("4", "6")):
+        phone.get_by_role("button", name=number, exact=True).click()
+        assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    host.get_by_text("6 pts", exact=True).wait_for()
+    phones[0].reload()
+    phones[0].get_by_text("4 pts", exact=True).wait_for()
+    assert not errors, errors
+    for page in [host, *phones]:
+        page.context.close()
+    print("Party, votes et reconnexion OK")
+
+
+def check_accounts(browser, base):
+    pages = []
+    for name, width in [("Jade", 1280), ("Sami", 320)]:
+        page = browser.new_page(viewport={"width": width, "height": 844})
+        pages.append(page)
+        page.set_default_timeout(6000)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                   else route.abort())
+        page.goto(base + "/compte")
+        form = page.locator("form").filter(has=page.locator('input[value="register"]'))
+        form.locator("[name=handle]").fill(name)
+        form.locator("[name=password]").fill("browser-test-only")
+        form.locator("button").click()
+        page.locator('[name=avatar][value="3"]').check()
+        page.get_by_role("button", name="Enregistrer", exact=True).click()
+        assert page.locator('[name=avatar][value="3"]').is_checked()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    host, guest = pages
+    host.locator("main [name=handle]").fill("@sami")
+    host.get_by_text("Envoyer une demande").click()
+    guest.reload()
+    guest.get_by_text("Accepter", exact=True).click()
+    host.goto(base + "/party")
+    host.locator('input[value="amis"]').check()
+    host.get_by_text("Créer le salon").click()
+    host.get_by_text("Inviter mes amis").click()
+    host.get_by_text("Inviter dans", exact=False).click()
+    guest.reload()
+    guest.get_by_text("Rejoindre le salon", exact=False).click()
+    guest.get_by_role("button", name="Rejoindre", exact=True).click()
+    host.locator("#players svg").wait_for()
+    assert "@sami" in host.locator("#players").inner_text()
+    for page in pages:
+        page.context.close()
+    print("Comptes, avatars, amitié et invitation Party OK")
+
+
+def check_class(browser, base):
+    errors = []
+    host, guest = [browser.new_page(viewport={"width": w, "height": 844}) for w in (390, 320)]
+    for page in [host, guest]:
+        page.set_default_timeout(12000)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                   else route.abort())
+        page.on("pageerror", lambda error: errors.append(str(error)))
+    prefix = base + "/action-verite/classe/"
+    host.goto(prefix + "creer")
+    host.fill('[name="name"]', "Maya")
+    host.fill('[name="age"]', "18")
+    host.locator("form.av-simple-form button").last.click()
+    host.locator("#class-game").wait_for()
+    code = host.url.split("/")[-1]
+    guest.goto(prefix + "rejoindre?code=" + code)
+    guest.fill('[name="name"]', "Jules")
+    guest.fill('[name="age"]', "16")
+    guest.locator("form.av-simple-form button").last.click()
+    guest.get_by_text("Le créateur lancera la partie.").wait_for()
+    host.reload()
+    host.select_option("#class-game", "flash")
+    host.locator(".class-choice button").click()
+    guest.locator("#phase").wait_for()
+    host.locator("#next").click()
+    guest.locator("#visual").wait_for()
+    for page in (host, guest):
+        page.locator("#keys button").first.click()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    host.get_by_text("Manche suivante", exact=True).wait_for()
+    host.get_by_text("Retour en classe et choix du jeu").click()
+    guest.get_by_text("Le créateur lancera la partie.").wait_for()
+    assert not errors, errors
+    for page in (host, guest):
+        page.context.close()
+    print("Classe mobile, Flash mémoire et retour au choix OK")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
@@ -48,6 +159,9 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_class(browser, f"http://127.0.0.1:{server.server_port}")
+            check_accounts(browser, f"http://127.0.0.1:{server.server_port}")
+            check_party(browser, f"http://127.0.0.1:{server.server_port}")
             check(browser, f"http://127.0.0.1:{server.server_port}")
         finally:
             server.shutdown()

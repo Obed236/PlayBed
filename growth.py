@@ -124,9 +124,10 @@ def register_growth(app, games, db_connection, current_pseudo):
         if not pseudo or len(pseudo) > 20:
             abort(404)
         stats = _aggregate(db_connection, pseudo)
-        if stats["games_played"] == 0:
-            abort(404)
         with db_connection() as conn:
+            account = conn.execute("SELECT avatar FROM player_accounts WHERE handle=?", (pseudo,)).fetchone()
+            if not account and stats["games_played"] == 0:
+                abort(404)
             recent = conn.execute(
                 "SELECT game, points, created_at FROM scores WHERE pseudo = ? ORDER BY created_at DESC LIMIT 10",
                 (pseudo,),
@@ -143,6 +144,7 @@ def register_growth(app, games, db_connection, current_pseudo):
         return render_template(
             "public_profile.html",
             viewed_pseudo=pseudo,
+            avatar=account["avatar"] if account else None,
             pseudo=current_pseudo(),
             stats=stats,
             progression=progression_for(db_connection, pseudo),

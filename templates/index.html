@@ -24,6 +24,7 @@
         </div>
         {% include "joystick.html" %}
     </section>
+    <a class="party-strip" href="{{ url_for('party.home') }}"><strong>PlayBed Party</strong><span>Un écran, 2 à 25 téléphones</span><b aria-hidden="true">→</b></a>
     <div class="arcade-heading">
         <h2>À l’affiche</h2>
         <a href="{{ url_for('games_catalog') }}">Tous les jeux <span aria-hidden="true">→</span></a>
@@ -39,6 +40,7 @@
         </a>
         {% endfor %}
     </div>
+    <p><a href="{{ url_for('social.account') }}">{{ 'Mon compte et mes amis' if session.handle else 'Se connecter ou créer un compte' }}</a></p>
     <div class="arcade-links">
         <a href="{{ url_for('versus_home') }}">Affronter un ami <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
         <a href="{{ url_for('av_home') }}">Action ou Vérité <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
