@@ -253,6 +253,8 @@ def check_ludo_animation(browser, base):
     own=[int(p) for key,p in moves if key=="0:0"]
     assert all(v in own for v in (4,5,6,7)), moves
     assert moves.index(["0:0","7"])<moves.index(["1:1","-1"]),moves
+    reverse=[int(p) for key,p in moves if key=="1:1"]
+    assert reverse[reverse.index(32):reverse.index(-1)+1]==list(range(32,-2,-1)),reverse
     # One active pawn: no extra click, but every intermediate cell remains visible.
     from unittest.mock import patch
     with patch("ludo_engine.randbelow", return_value=1):
