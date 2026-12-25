@@ -9,7 +9,7 @@ from flask import Blueprint, abort, jsonify, redirect, render_template, request,
 
 from core import clean_pseudo, current_pseudo
 from database import db_connection
-from ludo_engine import Ludo, FINISH
+from ludo_engine import Ludo, FINISH, TRACK_STEPS
 
 ludo = Blueprint("ludo", __name__, url_prefix="/ludo")
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -68,7 +68,7 @@ def save(conn, code, room):
 
 def engine(room):
     data = room["game"]
-    game = Ludo(len(room["players"]))
+    game = Ludo(len(room["players"]), rules_version=room.get("rules_version", 1))
     for key in ("pieces", "turn", "die", "winner"):
         setattr(game, key, data[key])
     return game
@@ -79,6 +79,8 @@ def save_engine(room, game):
 
 
 def start(room):
+    room["rules_version"] = 2
+    room["events"] = []
     save_engine(room, Ludo(len(room["players"])))
     room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])))
 
@@ -104,7 +106,10 @@ def view(room, key):
                 last_die=room["last_die"], winner=game.winner if game else None,
                 legal=game.legal() if can_play else [], can_play=can_play,
                 can_bot=bool(host and bot_turn), message=room["message"],
-                wins=room.get("wins", []), finish=FINISH)
+                wins=room.get("wins", []), finish=game.finish if game else FINISH,
+                track_steps=game.track_steps if game else TRACK_STEPS,
+                slots=[game.slot(i) for i in range(len(room["players"]))] if game else [],
+                events=room.get("events", []))
 
 
 def page(error="", status=200, code="", room=None):
@@ -214,6 +219,7 @@ def state(code):
         if data["revision"] != room["revision"]:
             return jsonify(current), 409
         action = data.get("action")
+        event = None
         if action == "start" and current["host"] and not current["started"] and len(room["players"]) >= 2:
             start(room)
         elif action == "rematch" and current["host"] and current["winner"] is not None:
@@ -224,17 +230,21 @@ def state(code):
             if not (current["can_bot"] if automated else current["can_play"]):
                 abort(403)
             try:
-                name = room["players"][game.turn]["name"]
+                seat = game.turn
+                name = room["players"][seat]["name"]
                 if action == "roll" or (automated and not game.die):
                     value = game.roll()
+                    event = dict(kind="roll", seat=seat, value=value)
                     room["last_die"] = value
                     room["message"] = f"{name} obtient {value}." + (" Aucun coup possible." if not game.die else "")
                 else:
                     index = game.bot_choice() if automated else data.get("piece")
                     if type(index) is not int:
                         abort(400)
-                    game.move(index)
+                    event = game.move(index)
                     room["message"] = f"{name} avance son pion {index + 1}."
+                    if event["captured"]:
+                        room["message"] = f"{name} capture {len(event['captured'])} pion(s) et rejoue."
                     if game.winner is not None:
                         room["wins"][game.winner] += 1
                         room["message"] = f"{name} remporte la partie !"
@@ -244,5 +254,8 @@ def state(code):
         else:
             abort(403)
         room["revision"] += 1
+        if event:
+            event["revision"] = room["revision"]
+            room["events"] = (room.get("events", []) + [event])[-24:]
         save(conn, code, room)
         return jsonify(view(room, key))

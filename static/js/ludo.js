@@ -5,9 +5,9 @@
   const api = "/ludo/" + encodeURIComponent(root.dataset.ludoRoom) + "/state";
   const colorNames = ["Rouge", "Vert", "Or", "Bleu"];
   const colors = ["#d75a60", "#4cad81", "#e7b24a", "#5795d0"];
-  const base = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8]];
+  const base = [[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]];
   const safe = new Set([0,8,13,21,26,34,39,47]);
-  const rotate = (p, n) => { let [x,y] = p; while(n--) [x,y] = [y,14-x]; return [x,y]; };
+  const rotate = (p, n) => { let [x,y] = p; while(n--) [x,y] = [14-y,x]; return [x,y]; };
   const path = Array.from({length:52}, (_,i) => rotate(base[i%13],Math.floor(i/13)));
   const svg = by("grid"), ns = "http://www.w3.org/2000/svg";
   function shape(tag, attrs, parent=svg) {
@@ -17,28 +17,50 @@
   }
   shape("rect",{width:15,height:15,fill:"#f1ebda"});
   const rect=(x,y,w,h,fill,stroke="#b5ac99",sw=.045,rx=0)=>shape("rect",{x,y,width:w,height:h,fill,stroke,"stroke-width":sw,rx});
-  const baseCenter = [[1.8,1.8],[4.2,1.8],[1.8,4.2],[4.2,4.2]];
-  const corners = [[0,0],[0,9],[9,9],[9,0]];
+  const baseCenter = [[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]];
+  const corners = [[0,0],[9,0],[9,9],[0,9]];
   for(let i=0;i<4;i++){
     const [x,y]=corners[i]; rect(x+.12,y+.12,5.76,5.76,colors[i],"#1b243044",.08,.44);
     rect(x+.65,y+.65,4.7,4.7,"#fffbef","#fff7",.06,.34);
     baseCenter.forEach(p=>{const [cx,cy]=rotate(p,i);shape("circle",{cx:cx+.5,cy:cy+.5,r:.54,fill:colors[i],"fill-opacity":.28,stroke:colors[i],"stroke-width":.07});});
   }
   path.forEach(([x,y],i)=>{
-    rect(x,y,1,1,i%13===0?colors[Math.floor(i/13)]:"#fffaf0");
-    if(safe.has(i)) shape("path",{d:`M ${x+.5} ${y+.21} L ${x+.79} ${y+.5} ${x+.5} ${y+.79} ${x+.21} ${y+.5} Z`,fill:i%13===0?"#fff6":"#aa9e86"});
+    const cell=rect(x,y,1,1,i%13===0?colors[Math.floor(i/13)]:"#fffaf0");
+    if(i%13===0)cell.setAttribute("data-protected-start",i);
+    if(safe.has(i) && i%13!==0){
+      const points=Array.from({length:10},(_,k)=>{
+        const a=-Math.PI/2+k*Math.PI/5,r=k%2?.17:.38;
+        return [x+.5+Math.cos(a)*r,y+.5+Math.sin(a)*r].join(",");
+      }).join(" ");
+      shape("polygon",{points,fill:"#fffaf0",stroke:"#706c65","stroke-width":.055,"data-protected-star":i});
+    }
   });
-  for (let i=0;i<4;i++) for(let j=1;j<=5;j++){
-    const [x,y]=rotate([7,j],i);rect(x,y,1,1,colors[i],"#fff8",.07);
+  for (let i=0;i<4;i++) {
+    for(let j=1;j<=5;j++){
+      const [x,y]=rotate([j,7],i);rect(x,y,1,1,colors[i],"#fff8",.07);
+    }
+    const [x,y]=rotate([0,7],i);
+    shape("path",{d:"M .25 .5 H .75 M .55 .28 L .77 .5 .55 .72",fill:"none",stroke:colors[i],"stroke-width":.07,"stroke-linecap":"round","stroke-linejoin":"round",transform:`translate(${x} ${y}) rotate(${i*90} .5 .5)`,"data-home-arrow":i});
   }
-  const triangles=["6,6 9,6 7.5,7.5","6,9 6,6 7.5,7.5","9,9 6,9 7.5,7.5","9,6 9,9 7.5,7.5"];
+  const triangles=["6,9 6,6 7.5,7.5","6,6 9,6 7.5,7.5","9,6 9,9 7.5,7.5","9,9 6,9 7.5,7.5"];
   triangles.forEach((points,i)=>shape("polygon",{points,fill:colors[i],stroke:"#f5ead1","stroke-width":.045}));
   shape("circle",{cx:7.5,cy:7.5,r:.52,fill:"#242a33",stroke:"#fff8","stroke-width":.07});
   for(let i=0;i<9;i++)by("dice").append(document.createElement("span"));
   const faces=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
   let state=null, busy=false, loading=false, botTimer=null, dead=false;
   const nodes=new Map();
-  const colorOf = (seat,n) => n===2 && seat===1 ? 2 : seat;
+  const colorOf = (seat,n) => state?.slots?.length===n ? state.slots[seat] : ((n===2 && seat===1 ? 2 : seat)+3)%4;
+  const pointFor = (p,index,c,track=state.track_steps||52) => {
+    if(p<0)return rotate(baseCenter[index],c);
+    if(p<track)return path[(c*13+p)%52];
+    return rotate([1+p-track,7],c);
+  };
+  const position=(node,point,dx=0,dy=0)=>{
+    node.style.setProperty("--x",(point[0]+.5+dx)*100/15+"%");
+    node.style.setProperty("--y",(point[1]+.5+dy)*100/15+"%");
+  };
+  const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const tickText = (node,value) => {if(node.textContent!==value)node.textContent=value;};
   function render(next){
     const changed = !state || state.revision !== next.revision;
@@ -82,10 +104,7 @@
     }));
     const placements=[];
     state.pieces.forEach((row,seat)=>row.forEach((p,index)=>{
-      const c=colorOf(seat,n);let point;
-      if(p<0)point=rotate(baseCenter[index],c);
-      else if(p<52)point=path[(c*13+p)%52];
-      else point=rotate([7,1+p-52],c);
+      const c=colorOf(seat,n),point=pointFor(p,index,c);
       placements.push({seat,index,c,point,p,id:seat+":"+index});
     }));
     const groups=new Map();
@@ -94,16 +113,74 @@
       let b=nodes.get(item.id);
       if(!b){b=document.createElement("button");b.type="button";b.className="ludo-piece";
         b.addEventListener("click",()=>act("move",item.index));nodes.set(item.id,b);by("pieces").append(b);}
-      b.dataset.color=item.c;b.textContent=item.index+1;
+      b.dataset.color=item.c;b.dataset.piece=item.id;b.dataset.progress=item.p;b.textContent=item.index+1;
       b.disabled=busy||!state.can_play||state.turn!==item.seat||!state.legal.includes(item.index);
-      b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===57?"arrivé":"case "+(item.p+1)}`);
+      b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===state.finish?"arrivé":"case "+(item.p+1)}`);
       const g=groups.get(item.point.join(":")),idx=g.indexOf(item);
       const angle=idx*2*Math.PI/g.length,rad=g.length>1?.23:0;
-      b.style.setProperty("--x",(item.point[0]+.5+Math.cos(angle)*rad)*100/15+"%");
-      b.style.setProperty("--y",(item.point[1]+.5+Math.sin(angle)*rad)*100/15+"%");
+      position(b,item.point,Math.cos(angle)*rad,Math.sin(angle)*rad);
     });
     if(!busy && state.can_bot && !botTimer && !dead){
       botTimer=setTimeout(()=>{botTimer=null;act("bot");},state.die?550:850);
+    }
+  }
+  async function animateEvent(event, working, next){
+    if(event.kind==="roll"){
+      by("dice").setAttribute("aria-label",`Dé : ${event.value}`);
+      [...by("dice").children].forEach((v,i)=>v.classList.toggle("is-on",faces[event.value].includes(i)));
+      by("dice").classList.remove("rolling");void by("dice").offsetWidth;by("dice").classList.add("rolling");
+      tickText(by("message"),next.players[event.seat].name+" obtient "+event.value+".");
+      await delay(260);return;
+    }
+    if(event.kind!=="move" || working[event.seat]?.[event.piece]!==event.origin)return;
+    const node=nodes.get(event.seat+":"+event.piece);
+    if(!node)return;
+    const color=colorOf(event.seat,next.players.length);
+    node.classList.add("travelling");
+    tickText(by("instruction"),"Déplacement");
+    for(let step=event.origin<0?0:event.origin+1;step<=event.target;step++){
+      position(node,pointFor(step,event.piece,color,next.track_steps));
+      node.dataset.progress=step;
+      await delay(180);
+    }
+    working[event.seat][event.piece]=event.target;
+    node.classList.remove("travelling");
+    const captured=event.captured||[];
+    if(captured.length){
+      tickText(by("instruction"),"Capture !");
+      tickText(by("message"),next.players[event.seat].name+" capture "+captured.length+" pion(s).");
+      for(const victim of captured){
+        const piece=nodes.get(victim.seat+":"+victim.piece);
+        if(!piece)continue;
+        piece.classList.add("captured");
+      }
+      await delay(220);
+      for(const victim of captured){
+        const piece=nodes.get(victim.seat+":"+victim.piece);
+        if(!piece)continue;
+        position(piece,pointFor(-1,victim.piece,colorOf(victim.seat,next.players.length),next.track_steps));
+        piece.dataset.progress=-1;
+        working[victim.seat][victim.piece]=-1;
+      }
+      await delay(500);
+      for(const victim of captured)nodes.get(victim.seat+":"+victim.piece)?.classList.remove("captured");
+    }
+  }
+  async function applyState(next){
+    const previous=state;
+    if(!previous||next.revision<=previous.revision||!previous.started||!next.started||reduced()){
+      busy=false;render(next);return;
+    }
+    busy=true;render(previous);
+    try{
+      const events=(next.events||[]).filter(event=>event.revision>previous.revision).sort((a,b)=>a.revision-b.revision);
+      const working=previous.pieces.map(row=>row.slice());
+      // A missed history window (or a new match) should snap to the authoritative state, never invent a movement.
+      if(events.length && events[0].revision===previous.revision+1){
+        for(const event of events)await animateEvent(event,working,next);
+      }
+    }finally{
+      busy=false;render(next);
     }
   }
   async function fetchState(){
@@ -112,7 +189,7 @@
     try{
       const response=await fetch(api,{cache:"no-store"});
       if(!response.ok){if([403,404].includes(response.status))dead=true;throw Error();}
-      const data=await response.json();if(!busy && (!state || data.revision>state.revision)){render(data);tickText(by("status"),"");}
+      const data=await response.json();if(!busy && (!state || data.revision>state.revision)){await applyState(data);tickText(by("status"),"");}
     }catch{tickText(by("status"),dead?"Le salon n’est plus disponible.":"Connexion interrompue. Nouvelle tentative…");}
     finally{loading=false;}
   }
@@ -122,7 +199,7 @@
       const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json","X-Ludo-Token":root.dataset.token},
       body:JSON.stringify({action,piece,revision:state.revision})});
       if(![200,409].includes(response.status))throw Error();
-      const data=await response.json();busy=false;render(data);tickText(by("status"),response.status===409?"La table a été actualisée.":"");
+      const data=await response.json();await applyState(data);tickText(by("status"),response.status===409?"La table a été actualisée.":"");
     }catch{busy=false;render(state);tickText(by("status"),"Action non confirmée. Réessaie.");}
   }
   by("roll").addEventListener("click",()=>act("roll"));

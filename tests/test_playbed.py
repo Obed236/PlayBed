@@ -468,7 +468,7 @@ class PlayBedTest(unittest.TestCase):
                     self.assertIn(choice, game.legal())
                     game.move(choice)
             self.assertIsNotNone(game.winner)
-            self.assertEqual(game.pieces[game.winner], [57] * 4)
+            self.assertEqual(game.pieces[game.winner], [game.finish] * 4)
 
     def test_ludo_online_security_and_replay(self):
         host = self.client
@@ -552,3 +552,34 @@ class PlayBedTest(unittest.TestCase):
         self.assertNotIn("@huitcar", owner.get("/compte").text)
         self.assertEqual(form(recovery, "acces", handle="huitcar", password="Abcd1234").status_code, 400)
         self.assertEqual(form(recovery, "acces", handle="huitcar", password="Efgh5678").status_code, 302)
+
+    def test_ludo_capture_only_on_destination_and_private_lane(self):
+        from ludo_engine import Ludo, SAFE
+        for seats in (2, 3, 4):
+            for mover in range(seats):
+                for rival in range(seats):
+                    if rival == mover:
+                        continue
+                    for target in range(1, 51):
+                        for other in range(51):
+                            game = Ludo(seats)
+                            game.turn = mover
+                            game.pieces[mover][0] = target - 1
+                            game.pieces[rival][0] = other
+                            game.die = 1
+                            square = game.square(mover, target)
+                            expected = square == game.square(rival, other) and square not in SAFE
+                            event = game.move(0)
+                            self.assertEqual(len(event["captured"]), int(expected))
+                            self.assertEqual(game.pieces[rival][0], -1 if expected else other)
+        game = Ludo(4)
+        game.pieces[0][0] = 4
+        game.pieces[1][0] = (game.slot(0)*13 + 6 - game.slot(1)*13) % 52
+        game.die = 4
+        other = game.pieces[1][0]
+        self.assertEqual(game.move(0)["captured"], [])
+        self.assertEqual(game.pieces[1][0], other)
+        self.assertIsNone(game.square(0,51))
+        self.assertEqual(game.slot(0),3)
+        self.assertEqual(Ludo(2).slot(1),1)
+        self.assertEqual(Ludo(2, rules_version=1).finish,57)

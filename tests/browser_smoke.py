@@ -199,6 +199,56 @@ def check_ludo(browser, base):
     print("Ludo en ligne : deux navigateurs synchronisés, solo et responsive OK")
 
 
+
+def check_ludo_animation(browser, base):
+    import json
+    from database import db_connection
+    page=browser.new_page(viewport={"width":390,"height":844}, reduced_motion="no-preference")
+    page.set_default_timeout(10000)
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+    errors=[]
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(base+"/ludo")
+    form=page.locator("form").filter(has=page.locator('input[value="local"]'))
+    form.locator("button").click()
+    code=page.url.rsplit("/",1)[-1]
+    with db_connection() as conn:
+        row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
+        room=json.loads(row["state"])
+        room["game"].update(pieces=[[3,-1,-1,-1],[31,33,-1,-1]],turn=0,die=4,winner=None)
+        conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
+    page.reload()
+    moving=page.locator('[data-piece="0:0"]')
+    victim=page.locator('[data-piece="1:1"]')
+    passed=page.locator('[data-piece="1:0"]')
+    expect(moving).to_have_attribute("data-progress","3")
+    expect(moving).to_have_attribute("data-color","3")
+    expect(victim).to_have_attribute("data-color","1")
+    assert page.locator("[data-protected-star]").count()==4
+    assert page.locator("[data-protected-start]").count()==4
+    assert page.locator("[data-home-arrow]").count()==4
+    page.evaluate("""() => {
+        window.ludoMoveLog=[];
+        const observer=new MutationObserver(records=>{
+            for(const r of records)if(r.attributeName==="data-progress")
+              window.ludoMoveLog.push([r.target.dataset.piece,r.target.dataset.progress]);
+        });
+        observer.observe(document.querySelector("#ludo-pieces"),{subtree:true,attributes:true,attributeFilter:["data-progress"]});
+    }""")
+    page.locator("#ludo-moves button").first.click()
+    expect(moving).to_have_attribute("data-progress","7")
+    expect(victim).to_have_attribute("data-progress","-1")
+    expect(passed).to_have_attribute("data-progress","31")
+    page.wait_for_timeout(650)
+    moves=page.evaluate("window.ludoMoveLog")
+    own=[int(p) for key,p in moves if key=="0:0"]
+    assert all(v in own for v in (4,5,6,7)), moves
+    assert moves.index(["0:0","7"])<moves.index(["1:1","-1"]),moves
+    assert not errors,errors
+    page.context.close()
+    print("Ludo: déplacement case par case, capture à l'arrivée, départs et étoiles OK")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
@@ -209,6 +259,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_ludo_animation(browser, f"http://127.0.0.1:{server.server_port}")
             check_ludo(browser, f"http://127.0.0.1:{server.server_port}")
             check_class(browser, f"http://127.0.0.1:{server.server_port}")
             check_accounts(browser, f"http://127.0.0.1:{server.server_port}")

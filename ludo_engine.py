@@ -3,11 +3,13 @@ from dataclasses import dataclass, field
 from secrets import randbelow
 
 SAFE = {0, 8, 13, 21, 26, 34, 39, 47}
-FINISH = 57
+FINISH = 56
+TRACK_STEPS = 51
 
 @dataclass
 class Ludo:
     seats: int
+    rules_version: int = 2
     pieces: list = field(init=False)
     turn: int = 0
     die: int = 0
@@ -18,15 +20,28 @@ class Ludo:
             raise ValueError("2 to 4 seats required")
         self.pieces = [[-1]*4 for _ in range(self.seats)]
 
+    @property
+    def track_steps(self):
+        return 52 if self.rules_version == 1 else TRACK_STEPS
+
+    @property
+    def finish(self):
+        return 57 if self.rules_version == 1 else FINISH
+
+    def slot(self, seat):
+        offset = 2 if self.seats == 2 and seat == 1 else seat
+        return offset if self.rules_version == 1 else (offset + 3) % 4
+
     def square(self, seat, progress):
-        return ((2 if self.seats == 2 and seat == 1 else seat)*13 + progress) % 52 if 0 <= progress < 52 else None
+        # The private lane starts at the arrow, before passing the start tile again.
+        return (self.slot(seat)*13 + progress) % 52 if 0 <= progress < self.track_steps else None
 
     def legal(self):
         if not self.die or self.winner is not None:
             return []
         return [i for i,p in enumerate(self.pieces[self.turn])
                 if (p == -1 and self.die == 6) or
-                (0 <= p < FINISH and p+self.die <= FINISH)]
+                (0 <= p < self.finish and p+self.die <= self.finish)]
 
     def roll(self):
         if self.die or self.winner is not None:
@@ -56,12 +71,15 @@ class Ludo:
         p = self.pieces[seat][index]
         target = 0 if p == -1 else p+self.die
         captured = self.captures(seat,target)
+        event = dict(kind="move", seat=seat, piece=index, origin=p, target=target,
+                     captured=[dict(seat=s, piece=i, origin=self.pieces[s][i]) for s,i in captured])
         self.pieces[seat][index] = target
         for s,i in captured:
             self.pieces[s][i] = -1
-        if all(p == FINISH for p in self.pieces[seat]):
+        if all(p == self.finish for p in self.pieces[seat]):
             self.winner = seat
         self.advance(self.die == 6 or bool(captured))
+        return event
 
     def bot_choice(self):
         """Score only legal moves, without controlling the dice."""
@@ -71,7 +89,7 @@ class Ludo:
             target = 0 if p == -1 else p+self.die
             square = self.square(seat,target)
             value = (target-max(0,p))*2 + 25*(p == -1)
-            value += 100*(target == FINISH) + 60*len(self.captures(seat,target))
+            value += 100*(target == self.finish) + 60*len(self.captures(seat,target))
             if square is None or square in SAFE:
                 return value+20
             for s,row in enumerate(self.pieces):
