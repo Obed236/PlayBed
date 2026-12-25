@@ -73,11 +73,12 @@ def engine(room):
     game = Ludo(len(room["players"]), rules_version=room.get("rules_version", 1))
     for key in ("pieces", "turn", "die", "winner"):
         setattr(game, key, data[key])
+    game.ranking = data.get("ranking", [game.winner] if game.winner is not None else [])
     return game
 
 
 def save_engine(room, game):
-    room["game"] = dict(pieces=game.pieces, turn=game.turn, die=game.die, winner=game.winner)
+    room["game"] = dict(pieces=game.pieces, turn=game.turn, die=game.die, winner=game.winner, ranking=game.ranking)
 
 
 def start(room):
@@ -96,9 +97,11 @@ def perform_move(room, game, index, name):
     room["message"] = f"{name} avance son pion {index + 1}."
     if event["captured"]:
         room["message"] = f"{name} capture {len(event['captured'])} pion(s) et rejoue."
+    if event.get("rank"):
+        room["message"] = f"{name} termine à la place {event['rank']}."
     if game.winner is not None:
         room["wins"][game.winner] += 1
-        room["message"] = f"{name} remporte la partie !"
+        room["message"] = f"{room['players'][game.winner]['name']} remporte la partie !"
     return event
 
 
@@ -126,7 +129,7 @@ def view(room, key):
                 wins=room.get("wins", []), finish=game.finish if game else FINISH,
                 track_steps=game.track_steps if game else TRACK_STEPS,
                 slots=[game.slot(i) for i in range(len(room["players"]))] if game else [],
-                palette=room.get("palette", [0,1,2,3]), events=room.get("events", []))
+                palette=room.get("palette", [0,1,2,3]), ranking=game.ranking if game else [], events=room.get("events", []))
 
 
 def page(error="", status=200, code="", room=None):

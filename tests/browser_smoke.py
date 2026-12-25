@@ -261,6 +261,30 @@ def check_ludo_animation(browser, base):
     assert ["0:0","8"] in moves and ["0:0","9"] in moves,moves
     faces=page.evaluate("window.ludoDiceLog")
     assert len(set(faces))>=4 and faces[-1]=="2",faces
+    # Blockade markers and real final ranking are visible on mobile.
+    with db_connection() as conn:
+        row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
+        room=json.loads(row["state"])
+        room["game"].update(pieces=[[3,3,-1,-1],[-1]*4],turn=0,die=0,winner=None,ranking=[])
+        conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
+    page.reload()
+    expect(page.locator(".ludo-barrier")).to_have_count(2)
+    with db_connection() as conn:
+        row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
+        room=json.loads(row["state"])
+        previous=room["palette"]
+        room["game"].update(pieces=[[56,56,56,55],[-1]*4],turn=0,die=1,winner=None,ranking=[])
+        conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
+    page.reload()
+    stars=page.locator("[data-protected-star]").evaluate_all("(nodes)=>nodes.map(n=>n.getAttribute('points'))")
+    page.locator("#ludo-moves button").first.click()
+    expect(page.locator("#ludo-ranking li")).to_have_count(2)
+    expect(page.locator("#ludo-ranking li").first).to_contain_text("1re place")
+    expect(page.locator("#ludo-ranking li").last).to_contain_text("2e place")
+    page.locator("#ludo-rematch").click()
+    expect(page.locator('[data-piece="0:0"]')).to_have_attribute("data-progress","-1")
+    assert page.locator('[data-piece="0:0"]').get_attribute("data-color")!=str(previous[3])
+    assert stars==page.locator("[data-protected-star]").evaluate_all("(nodes)=>nodes.map(n=>n.getAttribute('points'))")
     assert not errors,errors
     page.context.close()
     print("Ludo: déplacement case par case, capture à l'arrivée, départs et étoiles OK")

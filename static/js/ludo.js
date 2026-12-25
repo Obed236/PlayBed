@@ -99,20 +99,38 @@
     if(state.winner!==null){
       tickText(by("winner"),state.players[state.winner].name+" gagne !");
       by("rematch").disabled=busy;
+      const rank=state.ranking||[state.winner],key=rank.join(",");
+      if(by("ranking").dataset.positions!==key){
+        by("ranking").dataset.positions=key;
+        by("ranking").replaceChildren(...rank.map((seat,index)=>{
+          const li=document.createElement("li");li.className="ludo-player";li.dataset.color=colorOf(seat,n);
+          li.style.setProperty("--rank",index);
+          const dot=document.createElement("i");dot.setAttribute("aria-hidden","true");
+          const name=document.createElement("strong");name.textContent=state.players[seat].name;
+          const place=document.createElement("small");place.textContent=index===0?"1re place":`${index+1}e place`;
+          li.append(dot,name,place);return li;
+        }));
+      }
+    }else{
+      by("ranking").dataset.positions="";by("ranking").replaceChildren();
     }
     by("players").replaceChildren(...state.players.map((p,i)=>{
       const li=document.createElement("li");li.className="ludo-player"+(state.turn===i?" active":"");li.dataset.color=colorOf(i,n);
       const dot=document.createElement("i");dot.setAttribute("aria-hidden","true");const name=document.createElement("strong");
       name.textContent=p.name+(state.you===i?" (toi)":"");const scores=document.createElement("small");
       const finished=state.started?state.pieces[i].filter(v=>v===state.finish).length:0;
-      scores.textContent=`${finished}/4 · ${state.wins[i]||0} V`;
+      const place=(state.ranking||[]).indexOf(i);
+      scores.textContent=place>=0?`${place+1}${place===0?"re":"e"} place`:`${finished}/4 · ${state.wins[i]||0} V`;
       li.setAttribute("aria-label",colorNames[colorOf(i,n)]+", "+name.textContent+", "+scores.textContent);
       li.append(dot,name,scores);return li;
     }));
     if(!state.started)return;
     const color=colorOf(state.turn,n);
     tickText(by("turn"),colorNames[color]+" / "+state.players[state.turn].name);
-    tickText(by("instruction"),state.can_play?(state.die?"Choisis un pion":"Lance le dé"):state.can_bot?"Le robot réfléchit":"Tour adverse");
+    const finished=(state.ranking||[]).indexOf(state.you);
+    tickText(by("instruction"),finished>=0&&state.mode!=="local"?
+      `Ta place : ${finished+1}${finished===0?"re":"e"} · Spectateur`:
+      state.can_play?(state.die?"Choisis un pion":"Lance le dé"):state.can_bot?"Le robot réfléchit":"Tour adverse");
     tickText(by("message"),state.message);
     by("roll").disabled=busy||!state.can_play||!!state.die;
     showFace(state.last_die);
@@ -135,6 +153,9 @@
       b.disabled=busy||!state.can_play||state.turn!==item.seat||!state.legal.includes(item.index);
       b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===state.finish?"arrivé":"case "+(item.p+1)}`);
       const g=groups.get(item.point.join(":")),idx=g.indexOf(item);
+      const barrier=item.p>=0 && item.p<(state.track_steps||52) && g.filter(o=>o.seat===item.seat).length>=2;
+      b.classList.toggle("ludo-barrier",barrier);
+      if(barrier)b.setAttribute("aria-label",b.getAttribute("aria-label")+", barrage");
       const angle=idx*2*Math.PI/g.length,rad=g.length>1?.23:0;
       position(b,item.point,Math.cos(angle)*rad,Math.sin(angle)*rad);
     });

@@ -452,7 +452,9 @@ class PlayBedTest(unittest.TestCase):
         self.assertEqual(game.legal(), [])
         game.die = 1
         game.move(3)
-        self.assertEqual(game.winner, 0)
+        self.assertIsNone(game.winner)
+        self.assertEqual(game.ranking, [0])
+        self.assertEqual(game.turn, 1)
         self.assertEqual(game.legal(), [])
 
     def test_ludo_bots_complete_games(self):
@@ -469,6 +471,7 @@ class PlayBedTest(unittest.TestCase):
                     game.move(choice)
             self.assertIsNotNone(game.winner)
             self.assertEqual(game.pieces[game.winner], [game.finish] * 4)
+            self.assertEqual(sorted(game.ranking), list(range(seats)))
 
     def test_ludo_online_security_and_replay(self):
         host = self.client
@@ -633,3 +636,82 @@ class PlayBedTest(unittest.TestCase):
         self.assertEqual(sorted(second["palette"]), [0,1,2,3])
         self.assertTrue(all(a != b for a,b in zip(first["palette"],second["palette"])))
         self.assertEqual(second["palette"], guest.get(path).json["palette"])
+
+    def test_ludo_four_player_rank_order_and_spectators(self):
+        from ludo_engine import Ludo
+        game=Ludo(4)
+        game.pieces=[[56,56,56,55] for _ in range(4)]
+        game.turn=2;game.die=1;game.move(3)
+        self.assertEqual(game.ranking,[2]);self.assertIsNone(game.winner)
+        self.assertEqual(game.turn,3)
+        game.die=1;game.move(3)
+        self.assertEqual(game.ranking,[2,3]);self.assertEqual(game.turn,0)
+        game.die=1;game.move(3)
+        self.assertEqual(game.ranking,[2,3,0,1]);self.assertEqual(game.winner,2)
+        with self.assertRaises(ValueError):
+            game.roll()
+
+    def test_ludo_online_first_place_becomes_spectator(self):
+        host=self.client
+        page=self.ludo_form(host,"create",mode="online",capacity=3,name="Premier").location
+        code=page.rsplit("/",1)[-1];players=[host]
+        for name in ("Deuxieme","Troisieme"):
+            client=app.app.test_client();self.ludo_form(client,"join",code=code,name=name);players.append(client)
+        path=page+"/state"
+        self.ludo_action(host,path,"start")
+        with db_connection() as conn:
+            row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()
+            room=json.loads(row["state"])
+            room["game"].update(pieces=[[56,56,56,55],[56,56,56,55],[-1]*4],turn=0,die=1,winner=None)
+            conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+        one=self.ludo_action(host,path,"move",piece=3).json
+        self.assertEqual(one["ranking"],[0]);self.assertIsNone(one["winner"])
+        self.assertFalse(one["can_play"]);self.assertEqual(one["turn"],1)
+        self.assertEqual(self.ludo_action(host,path,"roll").status_code,403)
+        with patch("ludo_engine.randbelow",return_value=0):
+            end=self.ludo_action(players[1],path,"roll").json
+        self.assertEqual(end["ranking"],[0,1,2]);self.assertEqual(end["winner"],0)
+        self.assertEqual(end["wins"],[1,0,0])
+        self.assertEqual(host.get(path).json["ranking"],[0,1,2])
+
+    def test_ludo_blockade_stops_landing_and_crossing(self):
+        from ludo_engine import Ludo
+        game=Ludo(4)
+        game.pieces[0][0]=3
+        # Seat 0 starts on global 39; seat 1 on global 0.
+        game.pieces[1][:2]=[44,44]
+        game.die=4
+        self.assertEqual(game.legal(),[])
+        with self.assertRaises(ValueError):
+            game.move(0)
+        game.die=2
+        self.assertEqual(game.legal(),[])
+        self.assertEqual(game.captures(0,5),[])
+        game.die=1
+        self.assertEqual(game.legal(),[0])
+        game.move(0)
+        self.assertEqual(game.pieces[0][0],4)
+        # Owner may move one member of the blockade.
+        game.turn=1;game.die=1
+        self.assertIn(0,game.legal())
+        game.move(0)
+        self.assertEqual(game.pieces[1][:2],[45,44])
+        game.turn=0;game.die=1
+        self.assertIn(0,game.legal())
+        self.assertEqual(len(game.move(0)["captured"]),1)
+        self.assertEqual(game.pieces[1][1],-1)
+
+    def test_ludo_blockade_at_safe_exit_and_private_lane(self):
+        from ludo_engine import Ludo
+        game=Ludo(4)
+        game.pieces[1][:2]=[39,39]
+        game.die=6
+        self.assertEqual(game.legal(),[])  # rival blockade guards spawn, even on a safe tile
+        game.pieces[1][:2]=[39,-1]
+        self.assertEqual(game.legal(),[0,1,2,3])
+        game.move(0)
+        self.assertEqual(game.pieces[1][0],39)
+        game.pieces[0]=[51,51,-1,-1]
+        game.turn=1
+        game.pieces[1][0]=37;game.die=2
+        self.assertIn(0,game.legal()) # private lane does not block the common track
