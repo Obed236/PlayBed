@@ -160,3 +160,22 @@ body.pb-ludo-page{overflow-anchor:none}
 .ludo-offline-tool{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:34px;padding:6px;gap:3px;border:1px solid #626a79;border-radius:8px;color:#aab1bf;background:#292e38;font:inherit;font-weight:750;font-size:.77rem;white-space:nowrap;opacity:.65;cursor:default}
 .ludo-offline-tool svg{flex-shrink:0}
 @media(max-width:360px){.ludo-offline-tool{padding:4px;font-size:.7rem;min-width:32px}}
+
+/* Use the whole available viewport on a live game: the board is centered in
+   the space above a bottom control bar, not glued to the top of the screen. */
+body.pb-ludo-page:has(.ludo-table[data-phase="playing"][data-finished="false"]){padding-bottom:0!important}
+.ludo-shell:has(.ludo-table[data-phase="playing"][data-finished="false"]){box-sizing:border-box;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.ludo-shell:has(.ludo-table[data-phase="playing"][data-finished="false"]) .ludo-exit{align-self:flex-start;flex-shrink:0}
+.ludo-shell .ludo-table[data-phase="playing"][data-finished="false"]{display:flex;flex-direction:column;flex:1;align-items:stretch;gap:0}
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield{display:flex;flex-direction:column;flex:1;gap:12px;background:transparent;box-shadow:none;padding-block:3px;min-height:0}
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-board{flex:0 0 auto;margin-block:auto;width:100%;outline:3px solid #bea174;outline-offset:0;box-shadow:0 6px 18px #0005}
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield #ludo-controls{flex:0 0 auto;margin-top:0;margin-bottom:0;min-height:60px;border:1px solid #ffffff35;box-shadow:0 4px 14px #0004}
+.ludo-shell.ludo-focus-mode:has(.ludo-table[data-phase="playing"][data-finished="false"]){height:100%;min-height:0}
+.ludo-focus-mode:has(.ludo-table[data-phase="playing"][data-finished="false"]) .ludo-heading{width:100%;min-height:32px;padding:0;justify-content:flex-end;background:transparent;border:0}
+.ludo-focus-mode:has(.ludo-table[data-phase="playing"][data-finished="false"]) .ludo-heading>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:781px){
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-board{max-width:min(100%,calc(100dvh - 165px));margin-inline:auto}
+.ludo-shell.ludo-focus-mode:has(.ludo-table[data-phase="playing"][data-finished="false"]) .ludo-table{width:100%}
+}
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield #ludo-controls{order:1}
+@media(max-width:780px){.ludo-focus-mode .ludo-table[data-phase="playing"][data-finished="false"]{width:100%;max-width:100%}}
