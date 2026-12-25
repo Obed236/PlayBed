@@ -163,8 +163,10 @@ def apply_move(room,move):
             room["passed"]=nxt
 
 
-def bot_response(room):
+def bot_response(room,motion_frames=None):
     while room["winner"] is None and room["turn"]==2:
+        if motion_frames is not None and len(motion_frames)<8:
+            motion_frames.append({**{k:room[k] for k in ("board","turn","revision","changed","passed","winner")}, "wins":list(room["wins"])})
         apply_move(room,ai_move(room["game"],room["board"],2))
 
 
@@ -313,6 +315,7 @@ def register_strategy_games(app):
             if type(data.get("revision")) is not int or data["revision"]!=room["revision"]:
                 return jsonify(error="Partie actualisée.",state=public_state(room,key,code)),409
             if len(room["players"])!=2: abort(409)
+            motion_frames=[]
             if action=="rematch":
                 if room["winner"] is None or seat!=1: abort(409)
                 reset(room)
@@ -320,9 +323,11 @@ def register_strategy_games(app):
                 if room["winner"] is not None or (room["mode"]!="local" and room["turn"]!=seat): abort(409)
                 try: apply_move(room,data.get("move"))
                 except ValueError: return jsonify(error="Coup impossible."),400
-                if room["mode"]=="solo": bot_response(room)
+                if room["mode"]=="solo": bot_response(room,motion_frames)
             save(conn,room,code)
-            return jsonify(public_state(room,key,code))
+            result=public_state(room,key,code)
+            if motion_frames: result["motion_frames"]=motion_frames
+            return jsonify(result)
 
     @app.after_request
     def strategy_private(response):

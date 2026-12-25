@@ -110,4 +110,12 @@ class AbstractAPI(unittest.TestCase):
                 moved=self.post(self.a,game,action='move',code=code,move=room['legal'][0],revision=room['revision'])
                 self.assertEqual(moved.status_code,200)
                 self.assertEqual(self.post(self.a,game,action='move',code=code,move=room['legal'][0],revision=room['revision']).status_code,409)
-                self.assertEqual(self.a.get('/api/abstract/'+game+'?code='+code).json['state'],moved.json['state'])
+                resumed=self.a.get('/api/abstract/'+game+'?code='+code).json
+                self.assertEqual(resumed['state'],moved.json['state'])
+                self.assertEqual(resumed['motion_frames'],[])
+                if mode=='solo':
+                    first=moved.json['motion_frames'][0]
+                    self.assertEqual(first['last'],room['legal'][0])
+                    self.assertEqual(first['turn'],2)
+                    self.assertNotIn('history',first)
+                else:self.assertEqual(moved.json['motion_frames'],[])

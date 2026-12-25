@@ -147,9 +147,16 @@ def check_party(browser, base):
     for phone, number in zip(phones, ("4", "6")):
         phone.get_by_role("button", name=number, exact=True).click()
         assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    host.get_by_text("6 pts", exact=True).wait_for()
+    # The moving scoreboard row has an inert visual copy outside the
+    # actual list. Verify each player's authoritative row, not decoration.
+    paul=host.locator('#players li[data-motion-key="Paul"]')
+    mina=host.locator('#players li[data-motion-key="Mina"]')
+    expect(paul.locator("b")).to_have_text("6 pts")
+    expect(mina.locator("b")).to_have_text("4 pts")
+    expect(paul).not_to_have_attribute("data-motion-in-transit","",timeout=3000)
+    expect(host.locator("#players li")).to_have_count(2)
     phones[0].reload()
-    phones[0].get_by_text("4 pts", exact=True).wait_for()
+    expect(phones[0].locator('#players li[data-motion-key="Mina"] b')).to_have_text("4 pts")
     assert not errors, errors
     for page in [host, *phones]:
         page.context.close()

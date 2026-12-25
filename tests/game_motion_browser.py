@@ -15,15 +15,19 @@ INSTRUMENT = """(() => {
   window.motionEvents=[];
   const native=Element.prototype.animate;
   Element.prototype.animate=function(frames,options){
-    window.motionEvents.push({cls:this.getAttribute('class')||'',key:this.dataset.motionKey||'',frames});
-    return native.call(this,frames,options);
+    window.motionEvents.push({cls:this.dataset.motionKind||this.getAttribute('class')||'',key:this.dataset.motionKey||'',frames,options,at:performance.now()});
+    const animation=native.call(this,frames,options);
+    if(window.motionHold&&this.classList.contains('pb-motion-flight')&&!this.dataset.motionKind.startsWith('capture')){
+      animation.pause();animation.currentTime=0;
+    }
+    return animation;
   };
 })()"""
 
 def wait_motion(page, cls):
     page.wait_for_function(
         """cls => motionEvents.some(e => e.cls.includes(cls) &&
-          Array.isArray(e.frames) && e.frames.some(f => f.translate && f.translate !== '0 0'))""",
+          Array.isArray(e.frames) && e.frames.some(f => (f.translate && f.translate !== '0 0') || (f.transform && f.transform.includes('translate3d'))))""",
         arg=cls,
     )
 
@@ -43,7 +47,11 @@ def main():
             page=phone()
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
-            # The entire curated catalogue loads with the shared motion engine.
+            # Enter as a disposable guest so even legacy games open their
+            # actual play screen instead of redirecting to the pseudo form.
+            page.goto(base+"/")
+            page.locator("#pseudoInput").fill("MotionGuestTest")
+            page.get_by_role("button",name="Jouer en invité").click()
             page.goto(base+"/jeux")
             entries=page.locator("[data-game-card]").evaluate_all("(els)=>els.map(e=>[e.dataset.gameSlug,e.dataset.gameStartUrl])")
             assert len(entries)==100
@@ -53,27 +61,86 @@ def main():
             for slug,url in standalone:
                 result=page.goto(urljoin(base,url),wait_until="domcontentloaded")
                 assert result.status==200,(slug,result.status)
+                assert "need_pseudo" not in page.url,(slug,page.url)
                 assert page.evaluate("Boolean(window.PlayBedMotion)"),slug
                 assert not errors,(slug,errors)
-            # Verify actual movement (not a decorative animation on page load).
+            # Verify the actual rendered path, not just animate() being called.
             page.goto(base+"/arcade/classics/echecs")
             page.locator("[data-mode=local]").click()
             expect(page.locator(".classics-board")).to_be_visible()
             page.wait_for_timeout(350)
             page.evaluate("motionEvents=[]")
-            page.locator(".classics-square:enabled").first.click()
-            page.wait_for_timeout(250)
+            origin=page.locator('.classics-square[data-index="52"] .classics-piece').bounding_box()
+            page.locator('.classics-square[data-index="52"]').click()
+            page.wait_for_timeout(200)
             assert not page.evaluate("motionEvents.some(e=>e.cls.includes('classics-piece'))"),"Selection moved an unchanged piece"
-            page.locator(".classics-square.target").first.click()
+            page.evaluate("window.motionHold=true")
+            page.locator('.classics-square[data-index="36"]').click()
+            flight=page.locator('.pb-motion-flight[data-motion-kind*="classics-piece"]')
+            expect(flight).to_have_count(1)
             wait_motion(page,"classics-piece")
-            page.wait_for_timeout(350)
-            assert page.locator(".classics-piece").count()==32
-            assert page.locator(".classics-board").bounding_box()["width"]<=390
-            # Locally selecting another piece must not replay old motion.
+            page.evaluate("window.motionHold=false")
+            # Pause the real browser animation briefly at three positions and
+            # verify the piece traverses the actual e2/e4 geometry above the grid.
+            result=flight.evaluate("""ghost=>{
+              const a=ghost.getAnimations()[0];a.pause();const d=a.effect.getTiming().duration;
+              const to=document.querySelector('.classics-square[data-index="36"] .classics-piece');
+              const r=()=>{const b=ghost.getBoundingClientRect();return [b.x,b.y]};
+              a.currentTime=0;const start=r();a.currentTime=d/2;const mid=r();a.currentTime=d-1;const end=r();
+              const dst=to.getBoundingClientRect();
+              const data={start,mid,end,dst:[dst.x,dst.y],visible:getComputedStyle(ghost).visibility,
+                hidden:getComputedStyle(to).opacity,above:ghost.parentElement.parentElement===document.body,
+                inert:ghost.parentElement.hasAttribute('inert'),
+                pathPaint:getComputedStyle(ghost.querySelector('path')).fill,
+                sourcePaint:getComputedStyle(to.querySelector('path')).fill};
+              a.currentTime=d/3;return data;
+            }""")
+            assert abs(result["start"][0]-origin["x"])<2 and abs(result["start"][1]-origin["y"])<2,result
+            assert result["dst"][1]<result["mid"][1]<result["start"][1],result
+            assert abs(result["end"][1]-result["dst"][1])<2,result
+            assert result["above"] and result["inert"] and result["visible"]=="visible" and result["hidden"]=="0"
+            assert result["pathPaint"]==result["sourcePaint"]
+            # Selection rebuilds SVG pieces. The current flight must survive
+            # the rebuild with no duplicate and must reveal the new final node.
             page.evaluate("motionEvents=[]")
-            page.locator(".classics-square:enabled").first.click()
-            page.wait_for_timeout(350)
+            page.locator('.classics-square:enabled').first.click()
+            page.wait_for_timeout(60)
+            expect(flight).to_have_count(1)
+            expect(page.locator('.classics-square[data-index="36"] .classics-piece')).to_have_attribute("data-motion-in-transit","")
             assert not page.evaluate("motionEvents.some(e=>e.cls.includes('classics-piece'))")
+            flight.evaluate("g=>g.getAnimations()[0].play()")
+            expect(flight).to_have_count(0,timeout=2000)
+            assert page.locator(".classics-board .classics-piece").count()==32
+            assert page.locator(".classics-board").bounding_box()["width"]<=390
+            # Actual solo moves arrive as two sequential public snapshots.
+            for game,klass in (("echecs","classics-piece"),("dames","classics-disc")):
+                page.goto(base+"/arcade/classics/"+game)
+                page.locator("[data-mode=solo]").click()
+                expect(page.locator(".classics-board")).to_be_visible()
+                page.wait_for_timeout(250)
+                page.evaluate("motionEvents=[]")
+                page.locator(".classics-square:enabled").first.click()
+                page.locator(".classics-square.target").first.click()
+                page.wait_for_function("""cls=>motionEvents.filter(e=>e.cls.includes(cls)&&e.frames.some(f=>f.transform?.includes('translate3d'))).length>=2""",arg=klass,timeout=10000)
+                moves=page.evaluate("""cls=>motionEvents.filter(e=>e.cls.includes(cls)&&e.frames.some(f=>f.transform?.includes('translate3d'))).map(e=>[e.key,e.at])""",klass)
+                assert moves[1][1]-moves[0][1]>150,moves
+                assert moves[0][0]!=moves[1][0],moves
+                expect(page.locator('.pb-motion-flight')).to_have_count(0,timeout=2000)
+            # Connect Four drops from the actual entry, even for the bottom row.
+            page.goto(urljoin(base,dict(standalone)["puissance4"]))
+            page.locator("[data-mode=local]").click()
+            expect(page.locator(".strategy-board")).to_be_visible()
+            page.wait_for_timeout(150);page.evaluate("motionEvents=[]")
+            page.evaluate("window.motionHold=true")
+            page.locator('.strategy-cell[data-index="0"]').click()
+            flight=page.locator('.pb-motion-flight[data-motion-kind*="strategy-disc"]')
+            expect(flight).to_have_count(1)
+            page.evaluate("window.motionHold=false")
+            delta=flight.evaluate("""g=>{const a=g.getAnimations()[0];a.pause();a.currentTime=0;
+              const start=g.getBoundingClientRect().y;a.currentTime=a.effect.getTiming().duration-1;
+              const end=g.getBoundingClientRect().y;a.play();return end-start}""")
+            assert delta>page.locator(".strategy-cell").first.bounding_box()["height"]*4,delta
+            expect(flight).to_have_count(0,timeout=2000)
             page.goto(base+"/arcade/brain/sokoban")
             page.wait_for_timeout(100)
             page.evaluate("motionEvents=[]")
@@ -118,9 +185,61 @@ def main():
             host.locator(".classics-square.target").first.click()
             expect(guest.locator(".classics-status")).to_contain_text("MotionGuest")
             wait_motion(guest,"classics-piece")
-            guest.wait_for_timeout(350);guest.evaluate("motionEvents=[]")
+            expect(guest.locator(".pb-motion-flight")).to_have_count(0,timeout=2000);guest.evaluate("motionEvents=[]")
             guest.wait_for_timeout(2800)
             assert not guest.evaluate("motionEvents.some(e=>e.cls.includes('classics-piece'))"),"Online polling replayed the same move"
+            assert not errors,errors
+            host.context.close();guest.context.close()
+            # The remote viewer must see an actual forced two-jump sequence
+            # through the intermediate landing, rather than a diagonal shortcut.
+            import json
+            import classics_draughts as draughts
+            from database import db_connection
+            host,guest=phone(),phone(width=320)
+            for peer,name in ((host,"JumpHost"),(guest,"JumpGuest")):
+                peer.on("pageerror",lambda e:errors.append(str(e)))
+                peer.goto(base+"/arcade/classics/dames")
+                peer.locator("#classics-name").fill(name)
+            host.locator("[data-mode=online]").click()
+            expect(host.locator(".classics-room-code")).to_be_visible()
+            code=host.locator(".classics-room-code").inner_text()
+            guest.locator("#classics-code").fill(code)
+            guest.locator(".classics-join button").click()
+            expect(host.locator(".classics-board")).to_be_visible()
+            forced=draughts.new();forced["board"]=[0]*100
+            for i,v in {61:1,52:-1,34:-1,65:1,56:-1}.items():forced["board"][i]=v
+            forced["history"]={draughts.key(forced):1}
+            assert draughts.legal(forced)==[[61,43,25]]
+            with db_connection() as conn:
+                row=conn.execute("SELECT state FROM classics_rooms WHERE code=?",(code,)).fetchone()
+                room=json.loads(row["state"]);room["state"]=forced;room["revision"]+=1
+                conn.execute("UPDATE classics_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            host.goto(base+"/arcade/classics/dames?resume=1")
+            guest.goto(base+"/arcade/classics/dames?resume=1")
+            expect(host.locator('.classics-square[data-index="61"]')).to_be_enabled()
+            expect(guest.locator('.classics-square[data-index="61"] .classics-disc')).to_be_visible()
+            guest.evaluate("motionEvents=[];window.motionHold=true")
+            host.locator('.classics-square[data-index="61"]').click()
+            host.locator('.classics-square[data-index="43"]').click()
+            expect(host.locator('.classics-square[data-index="43"] .classics-disc')).to_be_attached()
+            host.locator('.classics-square[data-index="25"]').click()
+            guest.bring_to_front()
+            flight=guest.locator('.pb-motion-flight[data-motion-kind*="classics-disc"]:not([data-motion-kind^="capture"])')
+            expect(flight).to_have_count(1,timeout=5000)
+            guest.evaluate("window.motionHold=false")
+            path=flight.evaluate("""g=>{
+              const a=g.getAnimations()[0];a.pause();const frames=a.effect.getKeyframes();
+              const d=a.effect.getTiming().duration;
+              a.currentTime=frames[1].offset*d;
+              const p=g.getBoundingClientRect(),c=document.querySelector('.classics-square[data-index="43"]').getBoundingClientRect();
+              const out=[frames.length,Math.hypot((p.x+p.width/2)-(c.x+c.width/2),(p.y+p.height/2)-(c.y+c.height/2))];
+              a.play();return out;
+            }""")
+            assert path[0]==3 and path[1]<3,path
+            expect(guest.locator('.classics-square[data-index="25"] .classics-disc')).to_be_attached()
+            expect(guest.locator('.classics-square[data-index="52"] .classics-disc')).to_have_count(0)
+            expect(guest.locator('.classics-square[data-index="34"] .classics-disc')).to_have_count(0)
+            expect(guest.locator('.pb-motion-flight')).to_have_count(0,timeout=2000)
             assert not errors,errors
             host.context.close();guest.context.close()
             # Reduced motion disables the shared WAAPI animations without disabling games.

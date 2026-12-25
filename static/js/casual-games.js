@@ -69,7 +69,7 @@ if(game==='morpion'){
    if(!matches.size){status.textContent='Cet échange ne crée pas de ligne.';draw(false);motion?.effect(gemAt(source),[{translate:'-3px 0'},{translate:'3px 0'},{translate:'0 0'}],{duration:135});return;}
    const old=gemRects();b=next;moves--;busy=true;const id=generation;
    if(motion?.enabled()){
-     draw();motion.slide(gemAt(i),old[source].left-old[i].left,old[source].top-old[i].top);motion.slide(gemAt(source),old[i].left-old[source].left,old[i].top-old[source].top);
+     draw();motion.slide(gemAt(i),old[source].left-old[i].left,old[source].top-old[i].top,{duration:145});motion.slide(gemAt(source),old[i].left-old[source].left,old[i].top-old[source].top,{duration:145});
      await new Promise(r=>setTimeout(r,160));if(id!==generation)return;
    }
    let cascade=1;
@@ -78,7 +78,7 @@ if(game==='morpion'){
      if(motion?.enabled()){for(const j of matches)motion.effect(gemAt(j),[{scale:'1',opacity:1},{scale:'.12',opacity:0}],{duration:115});await new Promise(r=>setTimeout(r,115));if(id!==generation)return;}
      for(const j of matches)b[j]=-1;draw();await new Promise(r=>setTimeout(r,60));if(id!==generation)return;
      const origins=gemRects();b=collapse(b,matches,w);draw();
-     if(motion?.enabled())for(let c=0;c<w;c++){let dest=w-1;for(let r=w-1;r>=0;r--){const src=r*w+c;if(matches.has(src))continue;const to=dest--*w+c;if(src!==to)motion.slide(gemAt(to),0,origins[src].top-origins[to].top);}for(let r=dest;r>=0;r--){const to=r*w+c;motion.effect(gemAt(to),[{translate:'0 -28px',opacity:.25},{translate:'0 0',opacity:1}],{duration:145});}}
+     if(motion?.enabled())for(let c=0;c<w;c++){let dest=w-1;for(let r=w-1;r>=0;r--){const src=r*w+c;if(matches.has(src))continue;const to=dest--*w+c;if(src!==to)motion.slide(gemAt(to),0,origins[src].top-origins[to].top,{duration:145});}for(let r=dest;r>=0;r--){const to=r*w+c;motion.slide(gemAt(to),0,origins[c].top-origins[to].top-Math.max(14,origins[c].height*.65),{duration:145});}}
      await new Promise(r=>setTimeout(r,160));if(id!==generation)return;matches=matchSet(b,w);cascade++;
    }
    if(matches.size||!matchMove(b,w)){b=matchBoard(w);}busy=false;done=moves===0||score>=target;if(done)bestWrite(game,total+score);draw();

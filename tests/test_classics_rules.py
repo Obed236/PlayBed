@@ -139,6 +139,17 @@ class ClassicsAPI(unittest.TestCase):
             solo=self.post(self.a,game,action='create',mode='solo',level='difficile').json
             moved=self.post(self.a,game,action='move',code=solo['code'],move=solo['legal'][0],revision=solo['revision'])
             self.assertEqual(moved.status_code,200);self.assertEqual(moved.json['turn'],1)
+            engine=c if game=='echecs' else d
+            expected=engine.play(engine.new(),solo['legal'][0])
+            frame=moved.json['motion_frames'][0]
+            self.assertEqual(frame['board'],expected['board'])
+            self.assertEqual(frame['last'],solo['legal'][0])
+            self.assertEqual(frame['turn'],2)
+            self.assertNotIn('history',frame)
+            self.assertNotEqual(frame['board'],moved.json['board'])
+            resumed=self.a.get('/api/classics/'+game+'?code='+solo['code']).json
+            self.assertNotIn('motion_frames',resumed)
+            self.assertEqual(resumed['board'],moved.json['board'])
 
     def test_bad_values_and_rate_limit(self):
         for code in (None,[],{},5,'x'):

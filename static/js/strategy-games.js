@@ -32,6 +32,7 @@
     }
     function render(next) {
         const animate = state && state.code === next.code && lastRevision !== next.revision;
+        const oldBoard=animate?state.board.flat():[];
         const changed = animate ? next.changed : [];
         state = next; saved = next.code; lastRevision = next.revision;
         if (!next.ready) {
@@ -65,10 +66,30 @@
             b.disabled = !available;
             b.tabIndex = available && primary ? 0 : -1;
             b.dataset.value = value;
+            let disc=b.querySelector('.strategy-disc');
+            if(value){
+                if(!disc){disc=document.createElement('span');disc.className='strategy-disc';disc.setAttribute('aria-hidden','true');b.append(disc);}
+                disc.dataset.motionKey=String(value);
+                if(animate&&changed.includes(i)&&oldBoard[i]!==value)disc.dataset.animate='true';
+            }else if(disc)disc.remove();
             b.classList.toggle("legal", available && !value);
             if (animate) { b.classList.remove("changed"); if (changed.includes(i)) { void b.offsetWidth; b.classList.add("changed"); } }
             b.setAttribute("aria-label", game === "puissance4" ? "Colonne "+(i%width+1)+(value ? ", jeton "+next.players[value-1] : ", vide") : "Ligne "+(Math.floor(i/width)+1)+", colonne "+(i%width+1)+(value ? ", disque "+next.players[value-1] : ", vide"));
         });
+        // The Connect Four token travels down its column from the entry
+        // rather than popping up from inside the destination hole.
+        for(const b of cells){
+            const disc=b.querySelector('.strategy-disc[data-animate]');
+            if(!disc)continue;
+            delete disc.dataset.animate;
+            const i=Number(b.dataset.index),motion=window.PlayBedMotion;
+            if(game==='puissance4'){
+                const entry=cells[i%width].getBoundingClientRect(),at=b.getBoundingClientRect();
+                motion?.slide(disc,0,entry.top-at.top-entry.height*.75,{duration:310+Math.floor(i/width)*30});
+            }else{
+                motion?.effect(disc,[{transform:'scaleX(.06)',opacity:.75},{transform:'scaleX(1)',opacity:1}],{duration:280});
+            }
+        }
         const turn = find(".strategy-turn");
         const win = next.winner;
         if (win !== null) turn.textContent = win === 0 ? "Match nul" : next.players[win-1] + " remporte la partie !";
@@ -80,7 +101,15 @@
     async function act(data) {
         if (pending) return;
         pending = true; message("");
-        try { render(await api(data)); failures=0; }
+        try {
+            const next=await api(data);
+            if(state&&next.code===state.code&&window.PlayBedMotion?.enabled()){
+                for(const frame of next.motion_frames||[]){
+                    render({...next,...frame,legal:[]});await window.PlayBedMotion.settle();
+                }
+            }
+            render(next);failures=0;
+        }
         catch(e) { message(e.message); }
         finally { pending = false; }
     }

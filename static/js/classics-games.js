@@ -64,7 +64,16 @@
       }
     }
     cells.forEach((b,i)=>{
-      const p=preview[i];b.replaceChildren();const obj=piece(p);if(obj)b.append(obj);
+      const p=preview[i];b.replaceChildren();const obj=piece(p);
+      if(obj){
+        const trail=!chess&&prefix.length>1?prefix:(Array.isArray(state.last)?state.last.filter(Number.isInteger):[]);
+        if(trail.length>1&&trail.at(-1)===i){
+          obj.dataset.motionPath=JSON.stringify(trail);
+          if(chess&&state.last?.length===3)obj.dataset.motionPromote=p===p.toUpperCase()?'P':'p';
+          if(!chess&&Math.abs(p)===2)obj.dataset.motionPromote=String(Math.sign(p));
+        }
+        b.append(obj);
+      }
       const selected=prefix.includes(i);
       b.classList.toggle("captured-preview",captured.has(i));b.classList.toggle("selected",selected);b.classList.toggle("target",targets.has(i));b.classList.toggle("occupied",!!p);
       b.classList.toggle("last",Array.isArray(state.last)&&state.last.includes(i));
@@ -77,6 +86,18 @@
   }
   function render(next){
     const fresh=!state||next.code!==state.code||next.revision!==state.revision;
+    // Keep a captured piece visible at its old square until the incoming
+    // movement is underway. No ghost is made from missed/poll-replayed moves.
+    if(fresh&&state?.code===next.code&&next.revision===state.revision+1&&next.last?.length>1&&window.PlayBedMotion?.enabled()){
+      const old=state.board,src=next.last[0],mover=old[src];
+      const side=v=>chess?(v===v.toUpperCase()?1:2):Math.sign(v);
+      if(mover)for(let i=0;i<old.length;i++){
+        if(old[i]&&side(old[i])!==side(mover)&&old[i]!==next.board[i]){
+          const target=cells[i]?.querySelector('.classics-piece,.classics-disc');
+          if(target)window.PlayBedMotion.vanish(target,{delay:160,duration:190});
+        }
+      }
+    }
     state=next;saved=next.code;
     if(fresh){prefix=[];promotion=[];claimMode=false}
     if(!next.ready){screen(lobby);$(".classics-room-code").textContent=next.code;return}
@@ -97,13 +118,23 @@
   }
   async function act(data){
     if(busy)return;busy=true;msg("");
-    try{render(await api(data));errors=0}
-    catch(e){msg(e.message)}
+    try{
+      const next=await api(data);
+      if(state&&next.code===state.code&&window.PlayBedMotion?.enabled()){
+        for(const frame of next.motion_frames||[]){
+          render({...next,...frame,legal:[],claim_moves:[],claim:false,winner:null,reason:null,check:false,offer:null});
+          await window.PlayBedMotion.settle();
+        }
+      }
+      render(next);errors=0
+    }
+    catch(e){prefix=[];promotion=[];if(state?.ready)redraw();msg(e.message)}
     finally{busy=false}
   }
   function submit(move){
     const data={action:claimMode?"claim":"move",code:state.code,revision:state.revision,move};
-    prefix=[];promotion=[];redraw();act(data)
+    // Keep an already previewed jump visible until the authoritative result.
+    act(data)
   }
   function choose(i){
     if(busy||!state||state.winner!==null)return;

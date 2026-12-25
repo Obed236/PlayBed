@@ -1,6 +1,7 @@
 """Six classic abstract games, with original server-side rules."""
 from collections import deque
 import heapq
+import copy
 import hmac
 import json
 import re
@@ -332,13 +333,14 @@ def bot(game,s):
     return max(moves,key=score)
 
 
-def auto_bot(game,s):
+def auto_bot(game,s,motion_frames=None):
     # A pass may allow another robot turn. Bound work; rare long sequences
     # are continued via an explicit next-step action.
     for _ in range(6):
         if s['winner'] is not None or s['turn']!=2:return
         m=bot(game,s)
         if m is None:return
+        if motion_frames is not None: motion_frames.append(copy.deepcopy({k:v for k,v in s.items() if k!='history'}))
         apply(game,s,m)
 
 
@@ -360,9 +362,9 @@ def register_abstract_games(app):
     @app.route('/api/abstract/<game>',methods=['GET','POST'])
     def abstract_api(game):
         if game not in ABSTRACT_GAMES:abort(404)
-        def output(room,code):
+        def output(room,code,motion_frames=None):
             s=room['state']
-            return jsonify(state={k:v for k,v in s.items() if k!='history'},legal=legal(game,s) if room['mode']=='local' or s['turn']==1 else [],mode=room['mode'],wins=room['wins'],revision=room['revision'],code=code)
+            return jsonify(motion_frames=motion_frames or [],state={k:v for k,v in s.items() if k!='history'},legal=legal(game,s) if room['mode']=='local' or s['turn']==1 else [],mode=room['mode'],wins=room['wins'],revision=room['revision'],code=code)
         if request.method=='GET':
             if not session.get('handle') and not session.get('abstract_identity'):abort(404)
             key=identity();code=request.args.get('code','')
@@ -400,7 +402,7 @@ def register_abstract_games(app):
             room=json.loads(row['state']) if row and row['expires_at']>time.time() else None
             if not room or room.get('owner')!=key or room.get('game')!=game:abort(404)
             if type(data.get('revision')) is not int or data['revision']!=room['revision']:return jsonify(error='Partie actualisée.'),409
-            s=room['state']
+            s=room['state'];motion_frames=[]
             if action=='rematch':
                 if s['winner'] is None:abort(409)
                 room['state']=new(game)
@@ -408,16 +410,16 @@ def register_abstract_games(app):
                 if s['winner'] is not None:abort(409)
                 if action=='bot':
                     if room['mode']!='solo' or s['turn']!=2:abort(409)
-                    auto_bot(game,s)
+                    auto_bot(game,s,motion_frames)
                 else:
                     if room['mode']=='solo' and s['turn']!=1:abort(409)
                     try:apply(game,s,data.get('move'))
                     except ValueError as ex:return jsonify(error=str(ex)),400
-                    if room['mode']=='solo':auto_bot(game,s)
+                    if room['mode']=='solo':auto_bot(game,s,motion_frames)
                 if s['winner'] in (1,2):room['wins'][s['winner']-1]+=1
             room['revision']+=1
             conn.execute('UPDATE strategy_rooms SET state=?,expires_at=? WHERE code=?',(json.dumps(room),int(time.time())+28800,code))
-            return output(room,code)
+            return output(room,code,motion_frames)
     @app.after_request
     def abstract_private(response):
         if request.endpoint in ('abstract_game','abstract_api'):

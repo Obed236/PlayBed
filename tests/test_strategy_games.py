@@ -102,6 +102,14 @@ class StrategyAPI(unittest.TestCase):
                     self.assertEqual(result.status_code,200)
                     self.assertEqual(result.json["turn"],1 if mode=="solo" else 2)
                     self.assertTrue(result.json["legal"])
+                    if mode=="solo":
+                        first,changed=place(game,created["board"],1,created["legal"][0])
+                        frame=result.json["motion_frames"][0]
+                        self.assertEqual(frame["board"],first)
+                        self.assertEqual(frame["changed"],changed)
+                        self.assertEqual(frame["turn"],2)
+                        self.assertNotIn("motion_frames",self.host.get("/api/strategy/"+game+"?code="+code).json)
+                    else:self.assertNotIn("motion_frames",result.json)
 
     def test_bad_input_and_move_rate_limit(self):
         for bad in (None, [], {}, 12345, "garbage"):

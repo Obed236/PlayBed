@@ -12,7 +12,15 @@ async function api(data,code){
  let out;try{out=await res.json()}catch{out={}}
  if(!res.ok){const e=new Error(out.error||(res.status===404?"Partie introuvable.":"Connexion interrompue ou coup impossible."));e.status=res.status;throw e}return out
 }
-async function act(data){if(busy)return;busy=true;msg("");try{render(await api(data))}catch(e){msg(e.message)}finally{busy=false}}
+async function act(data){if(busy)return;busy=true;msg("");try{
+   const next=await api(data);
+   if(match&&next.code===match.code&&window.PlayBedMotion?.enabled()){
+     for(const frame of next.motion_frames||[]){
+       render({...next,state:frame,wins:match.wins,legal:[]});await window.PlayBedMotion.settle();
+     }
+   }
+   render(next);
+ }catch(e){msg(e.message)}finally{busy=false}}
 function move(m){act({action:"move",code:match.code,revision:match.revision,move:m})}
 function choose(i){
  if(busy||!match||match.state.winner!==null)return;
@@ -49,7 +57,14 @@ function redraw(){
    }else if(game==="renard-poules"){
      const [r,c]=points[i];b.style.left=(8+c*14)+"%";b.style.top=(8+r*14)+"%";
    }else if(game==="lignes-action"&&(Math.floor(i/8)+i%8)%2)b.classList.add("dark");
-   if(v)b.append(stone(v));b.addEventListener("click",()=>choose(i));board.append(b)
+   if(v){
+    const piece=stone(v),path=s.last;
+    if(path?.length===2&&path[0]>=0&&path[1]===i){
+      piece.dataset.motionPath=JSON.stringify(path);
+      if(game==='ataxx')piece.dataset.motionCopy='true';
+    }
+    b.append(piece);
+   }b.addEventListener("click",()=>choose(i));board.append(b)
  });
  $(".ag-cancel").hidden=selected===null;
 }

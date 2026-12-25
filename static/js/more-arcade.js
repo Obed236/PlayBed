@@ -137,7 +137,7 @@
     const find=id=>document.getElementById(id);
     const isPong=main.dataset.game==='pong',canvas=find('maCanvas'),ctx=canvas.getContext('2d');
     const overlay=find('maOverlay'),start=find('maStart'),pause=find('maPause'),reset=find('maReset');
-    let game,mode='solo',difficulty='normal',phase='ready',last=0,acc=0;
+    let game,mode='solo',difficulty='normal',phase='ready',last=0,acc=0,blockVisual=null;
     let best=0;try{const n=Number(localStorage.getItem('playbed-blocs-best'));if(Number.isSafeInteger(n)&&n>=0)best=n;}catch{}
     const keys=new Set(),touches=new Map();
     const names=()=>[mode==='solo'?'Ordinateur':'Joueur 2',main.dataset.player||'Joueur 1'];
@@ -161,7 +161,7 @@
         {const label=phase==='paused'?'Reprendre':'Pause';if(pause.textContent!==label)pause.textContent=label;}
     }
     function prepare(){
-        keys.clear();touches.clear();acc=0;last=0;
+        keys.clear();touches.clear();acc=0;last=0;blockVisual=null;
         game=isPong?new Pong(mode,difficulty):new Blocks();
         phase='ready';
         banner('Prêt à jouer ?',isPong?(mode==='solo'?'Déplace la raquette du bas.':'Chacun contrôle sa moitié du terrain.'):'Tourne et déplace les pièces pour remplir les lignes.','Jouer');
@@ -209,7 +209,16 @@
         if(!game.done){
             const p=game.piece,ghost=game.ghostY();
             for(const [x,y] of p.cells)tile(ctx,(p.x+x)*24,(ghost+y)*24,24,colors[p.type],true);
-            for(const [x,y] of p.cells)tile(ctx,(p.x+x)*24,(p.y+y)*24,24,colors[p.type]);
+            // Interpolate the displayed grid piece only; collisions, gravity
+            // and the ghost outline continue to use exact integer grid cells.
+            let vx=p.x,vy=p.y;
+            const now=performance.now(),smooth=phase==='playing'&&window.PlayBedMotion?.enabled();
+            if(smooth&&blockVisual?.piece===p){
+              const t=Math.min(1,(now-blockVisual.at)/blockVisual.duration);
+              vx=blockVisual.x+(blockVisual.tx-blockVisual.x)*t;vy=blockVisual.y+(blockVisual.ty-blockVisual.y)*t;
+              if(p.x!==blockVisual.tx||p.y!==blockVisual.ty)blockVisual={piece:p,x:vx,y:vy,tx:p.x,ty:p.y,at:now,duration:Math.min(90,game.delay*.7)};
+            }else blockVisual={piece:p,x:p.x,y:p.y,tx:p.x,ty:p.y,at:now,duration:1};
+            for(const [x,y] of p.cells)tile(ctx,(vx+x)*24,(vy+y)*24,24,colors[p.type]);
         }
         const nc=find('maNext').getContext('2d');nc.fillStyle='#141f29';nc.fillRect(0,0,100,100);
         const cells=shapes[game.next],w=Math.max(...cells.map(p=>p[0]))+1,h=Math.max(...cells.map(p=>p[1]))+1;

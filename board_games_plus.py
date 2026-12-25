@@ -1,4 +1,5 @@
 """Four original classic board games. Local and solo matches, server-validated moves."""
+import copy
 import hmac
 import json
 import re
@@ -276,14 +277,17 @@ def bot(game,s):
     return max(moves,key=score)
 
 
-def auto_bot(game,s):
+def auto_bot(game,s,motion_frames=None):
     # At most four dice moves plus new turn; no bot can monopolize a worker.
     for _ in range(8):
         if s['winner'] is not None or s['turn']!=2:return
-        if game=='backgammon' and s['phase']=='roll':bg_roll(s)
+        if game=='backgammon' and s['phase']=='roll':
+            if motion_frames is not None: motion_frames.append(copy.deepcopy({k:v for k,v in s.items() if k!='history'}))
+            bg_roll(s)
         else:
             mv=bot(game,s)
             if mv is None:return
+            if motion_frames is not None: motion_frames.append(copy.deepcopy({k:v for k,v in s.items() if k!='history'}))
             apply(game,s,mv)
 
 
@@ -304,9 +308,9 @@ def register_board_plus(app):
     @app.route('/api/board-plus/<game>',methods=['GET','POST'])
     def board_plus_api(game):
         if game not in BOARD_PLUS_GAMES:abort(404)
-        def output(room,code):
+        def output(room,code,motion_frames=None):
             s=room['state']
-            return jsonify(state={k:v for k,v in s.items() if k!='history'},legal=legal(game,s),mode=room['mode'],wins=room['wins'],revision=room['revision'],code=code)
+            return jsonify(motion_frames=motion_frames or [],state={k:v for k,v in s.items() if k!='history'},legal=legal(game,s),mode=room['mode'],wins=room['wins'],revision=room['revision'],code=code)
         if request.method=='GET':
             if not session.get('handle') and not session.get('board_plus_identity'):abort(404)
             key=identity();code=request.args.get('code','')
@@ -345,7 +349,7 @@ def register_board_plus(app):
             room=json.loads(row['state']) if row and row['expires_at']>time.time() else None
             if not room or room.get('owner')!=key or room.get('game')!=game:abort(404)
             if type(data.get('revision')) is not int or data['revision']!=room['revision']:return jsonify(error='Partie actualisée.'),409
-            s=room['state']
+            s=room['state'];motion_frames=[]
             if action=='rematch':
                 if s['winner'] is None:abort(409)
                 room['state']=new(game)
@@ -357,11 +361,11 @@ def register_board_plus(app):
                         bg_roll(s)
                     else:apply(game,s,data.get('move'))
                 except ValueError as ex:return jsonify(error=str(ex)),400
-                if room['mode']=='solo':auto_bot(game,s)
+                if room['mode']=='solo':auto_bot(game,s,motion_frames)
                 if s['winner'] in (1,2):room['wins'][s['winner']-1]+=1
             room['revision']+=1
             conn.execute('UPDATE strategy_rooms SET state=?,expires_at=? WHERE code=?',(json.dumps(room),int(time.time())+28800,code))
-            return output(room,code)
+            return output(room,code,motion_frames)
 
     @app.after_request
     def boardplus_private(response):

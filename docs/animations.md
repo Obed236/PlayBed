@@ -19,3 +19,32 @@ ne rejoue pas un mouvement lorsque la même révision est reçue. Le moteur
 ne crée pas de nouveaux états ou de données cachées. Le mode système
 de réduction des animations supprime les nouveaux mouvements et les effets
 canvas (les contrôles et les règles restent actifs).
+
+## 5.4 : trajectoires visibles et coups distincts
+
+Le moteur n'anime plus une pièce à l'intérieur de sa case d'arrivée : il
+dessine temporairement une copie non interactive au-dessus du plateau,
+avec les couleurs et la géométrie de la pièce réelle. Celle-ci suit le
+trajet depuis sa position précédente, sans être masquée par les autres
+cases. Seule l'apparence de la pièce finale est masquée le temps du trajet;
+la grille, le clavier et l'état serveur restent inchangés. Une sélection
+ou une mise à jour sans nouveau coup conserve le trajet en cours sans le
+rejouer. Les copies sont supprimées lors d'un changement d'écran,
+de dimensions, du mouvement réduit ou de la fin de l'animation.
+
+Aux dames, les prises successives suivent les vrais points d'atterrissage.
+Une prise aux dames ou aux échecs est rendue visible avant la disparition
+de la pièce capturée. Les jeux de plateau contre le robot peuvent présenter
+les états publics intermédiaires réellement calculés, l'un après l'autre,
+sans modifier les dés, les règles, les scores ou la validation des coups.
+Puissance 4 fait tomber les jetons depuis l'entrée de la colonne.
+Le même moteur couvre les pierres, graines, dominos, cartes visibles,
+les caisses, les disques et les fragments des puzzles; les fusions du
+2048 montrent les deux valeurs initiales qui se rejoignent. Le Tangram
+montre le transfert de la pièce entre la réserve et la silhouette, et
+Blocs interpole la pièce courante sans toucher à la collision exacte.
+
+Les jeux sans pièces à déplacer gardent leurs animations adaptées
+(quiz, réponses, dessin, scores, impacts). Le Ludo conserve son moteur
+dédié de déplacement case par case. Le mode de mouvement réduit laisse
+les états finaux et les contrôles entièrement utilisables.
