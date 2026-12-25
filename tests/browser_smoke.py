@@ -39,6 +39,28 @@ def check(browser, base):
 
 
 
+
+def check_pwa_icons(browser, base):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+               else route.abort())
+    page.goto(base + "/")
+    decoded = page.evaluate("""async () => {
+        const manifestLink = document.querySelector('link[rel=manifest]');
+        const manifest = await (await fetch(manifestLink.href)).json();
+        const apple = document.querySelector('link[rel=apple-touch-icon]');
+        const sources = [...manifest.icons.map(icon => [icon.src, icon.sizes]), [apple.href, apple.sizes.value]];
+        return Promise.all(sources.map(async ([src, expected]) => {
+            const img = new Image();
+            img.src = src;
+            await img.decode();
+            return [expected, img.naturalWidth + 'x' + img.naturalHeight, new URL(img.src).searchParams.has('v')];
+        }));
+    }""")
+    assert len(decoded) == 4 and all(expected == actual and versioned for expected, actual, versioned in decoded), decoded
+    page.context.close()
+    print("PWA : quatre PNG décodés, dimensions et URL versionnées OK")
+
 def check_opening(browser, base):
     """The first entrance is branded, short and cannot obstruct gameplay."""
     def fresh(width=390, **options):
@@ -456,6 +478,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_pwa_icons(browser, f"http://127.0.0.1:{server.server_port}")
             check_opening(browser, f"http://127.0.0.1:{server.server_port}")
             check_ludo_animation(browser, f"http://127.0.0.1:{server.server_port}")
             check_ludo(browser, f"http://127.0.0.1:{server.server_port}")

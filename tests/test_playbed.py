@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.3.0")
+            self.assertEqual(self.client.get("/health").json["version"], "5.3.1")
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):
@@ -118,6 +118,58 @@ class PlayBedTest(unittest.TestCase):
             with self.client.get(path) as asset:
                 self.assertEqual(asset.status_code, 200, path)
                 self.assertNotIn("Set-Cookie", asset.headers)
+
+    def test_pwa_icons_are_valid_versioned_and_installable(self):
+        import hashlib
+        import struct
+        import zlib
+        from urllib.parse import parse_qs, urlsplit
+
+        manifest = self.client.get("/manifest.webmanifest")
+        self.assertEqual(manifest.status_code, 200)
+        self.assertEqual(manifest.mimetype, "application/manifest+json")
+        self.assertIn("no-cache", manifest.headers["Cache-Control"])
+        spec = manifest.json
+        self.assertEqual((spec["id"], spec["scope"], spec["start_url"], spec["display"]),
+                         ("/", "/", "/", "standalone"))
+        self.assertEqual(spec["background_color"], "#101013")
+        self.assertIn(("192x192", "any"), [(i["sizes"], i["purpose"]) for i in spec["icons"]])
+        self.assertIn(("512x512", "any"), [(i["sizes"], i["purpose"]) for i in spec["icons"]])
+        self.assertIn(("512x512", "maskable"), [(i["sizes"], i["purpose"]) for i in spec["icons"]])
+        import re
+        home = self.client.get("/").text
+        apple = re.search(r'<link rel="apple-touch-icon" sizes="180x180" href="([^"]+)"', home)
+        self.assertIsNotNone(apple)
+        shell = json.loads(self.client.get("/service-worker.js").text.split("self.playbedShell=")[1].split(";")[0])
+        icons = spec["icons"] + [{"src": apple.group(1), "sizes": "180x180"}]
+        for icon in icons:
+            url = icon["src"]
+            with self.subTest(icon=url):
+                self.assertIn(url, shell)
+                with self.client.get(url) as result:
+                    self.assertEqual(result.status_code, 200)
+                    self.assertEqual(result.mimetype, "image/png")
+                    data = result.data
+                version = parse_qs(urlsplit(url).query)["v"][0]
+                self.assertEqual(version, hashlib.sha256(data).hexdigest()[:12])
+                self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+                pos, image_data, finished = 8, [], False
+                while pos < len(data):
+                    length = struct.unpack_from(">I", data, pos)[0]
+                    chunk = data[pos+4:pos+8]
+                    body = data[pos+8:pos+8+length]
+                    crc = struct.unpack_from(">I", data, pos+8+length)[0]
+                    self.assertEqual(zlib.crc32(chunk+body) & 0xFFFFFFFF, crc)
+                    if chunk == b"IHDR":
+                        n = int(icon["sizes"].split("x")[0])
+                        self.assertEqual(struct.unpack_from(">II", body), (n, n))
+                    elif chunk == b"IDAT":
+                        image_data.append(body)
+                    elif chunk == b"IEND":
+                        finished = True
+                    pos += length + 12
+                self.assertTrue(finished)
+                self.assertTrue(zlib.decompress(b"".join(image_data)))
 
     def test_rooms(self):
         creator = self.player("Leo")

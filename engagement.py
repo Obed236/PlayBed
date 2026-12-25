@@ -5,7 +5,7 @@ from pathlib import Path
 from flask import Response
 from zoneinfo import ZoneInfo
 
-from flask import redirect, render_template, request, send_from_directory, url_for
+from flask import redirect, render_template, request, url_for
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
 VALID_PERIODS = {
@@ -162,7 +162,7 @@ def register_engagement(app, games, db_connection, current_pseudo):
                    "css/navigation.css", "css/app-layout.css", "css/arcade.css", "css/game-motion.css",
                    "js/main.js", "js/platform.js", "js/pwa.js", "js/growth.js",
                    "js/navigation-swipe.js", "js/mobile-drawer.js", "js/csp-events.js", "js/game-motion.js",
-                   "icons/playbed-192.png", "icons/playbed-512.png"}
+                   "icons/playbed-180.png", "icons/playbed-192.png", "icons/playbed-512.png", "icons/playbed-maskable-512.png"}
     shell = [f"/static/{name}?v={version}" for name, version in versions.items() if name in shell_names]
     shell.append("/static/offline.html")
     digest = hashlib.sha256((worker + json.dumps(assets) + json.dumps(shell)).encode() +
@@ -209,12 +209,15 @@ def register_engagement(app, games, db_connection, current_pseudo):
 
     @app.route("/manifest.webmanifest")
     def pwa_manifest():
-        return send_from_directory(
-            static_dir,
-            "manifest.webmanifest",
-            mimetype="application/manifest+json",
-            max_age=3600,
-        )
+        # Keep the installed application's identity stable, but version each
+        # icon URL so an update cannot accidentally reuse the old cached PNG.
+        manifest = json.loads((static_dir / "manifest.webmanifest").read_text(encoding="utf-8"))
+        for icon in manifest["icons"]:
+            filename = icon["src"].removeprefix("/static/")
+            icon["src"] = url_for("static", filename=filename)
+        response = Response(json.dumps(manifest, ensure_ascii=False), mimetype="application/manifest+json")
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @app.route("/service-worker.js")
     def pwa_service_worker():
