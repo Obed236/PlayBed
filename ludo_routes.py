@@ -79,9 +79,9 @@ def save_engine(room, game):
 
 
 def start(room):
-    room["rules_version"] = 2
+    room.setdefault("rules_version", 1)
     room["events"] = []
-    save_engine(room, Ludo(len(room["players"])))
+    save_engine(room, Ludo(len(room["players"]), rules_version=room["rules_version"]))
     room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])))
 
 
@@ -143,7 +143,7 @@ def create():
     name = player_name() or ("Joueur 1" if mode != "online" else None)
     if not name:
         return page("Choisis un pseudo pour le salon.", 400)
-    room = dict(mode=mode, capacity=capacity, players=[player(identity(), name)],
+    room = dict(mode=mode, capacity=capacity, rules_version=2, players=[player(identity(), name)],
                 revision=0, game=None, last_die=0, message="En attente des joueurs.")
     if mode != "online":
         for i in range(1, capacity):
