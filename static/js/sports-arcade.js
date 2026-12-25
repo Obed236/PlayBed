@@ -218,8 +218,8 @@
             if(game.score>best)saveBest(game.score);
             labels=['Distance','Obstacles','Record local'];values=[game.score+' m',game.passed,best+' m'];
         }else{labels=['Trou','Coups','Meilleur total'];values=[Math.min(game.index+1,5)+'/5',game.total,best||'Aucun'];}
-        labels.forEach((v,i)=>{$('saLabel'+(i+1)).textContent=v;$('saStat'+(i+1)).textContent=values[i];});
-        pause.disabled=phase!=='playing'&&phase!=='paused';pause.textContent=phase==='paused'?'Reprendre':'Pause';
+        labels.forEach((v,i)=>{const label=$('saLabel'+(i+1)),stat=$('saStat'+(i+1));if(label.textContent!==v)label.textContent=v;if(stat.textContent!==String(values[i]))stat.textContent=values[i];});
+        pause.disabled=phase!=='playing'&&phase!=='paused';{const label=phase==='paused'?'Reprendre':'Pause';if(pause.textContent!==label)pause.textContent=label;}
         if(aimed){shoot.disabled=!readyToShoot();angle.disabled=!readyToShoot();power.disabled=!readyToShoot();}
     }
     function saveBest(value){best=value;try{localStorage.setItem(storageKey,String(value));}catch{}}
@@ -286,7 +286,12 @@
         if(!game.holed){circle(game.ball.x+2,game.ball.y+3,game.ball.r,'#182a1c');circle(game.ball.x,game.ball.y,game.ball.r,'#f4f3d8');}
         else text('Trou réussi !',200,250,22,'#fff5cf');
     }
-    function draw(){if(kind==='basket')drawBasket();else if(hockey)drawHockey();else if(runner)drawRunner();else drawGolf();}
+    function draw(){
+        if(kind==='basket'){drawBasket();window.PlayBedMotion?.canvasImpact(ctx,game,game.score,game.hoop);}
+        else if(hockey){drawHockey();window.PlayBedMotion?.canvasImpact(ctx,game,game.scores.join('/'),{x:200,y:250});}
+        else if(runner){drawRunner();window.PlayBedMotion?.canvasImpact(ctx,game,game.passed,{x:game.x,y:game.y-22});}
+        else {drawGolf();window.PlayBedMotion?.canvasImpact(ctx,game,game.index+(game.holed?1:0),game.cup);}
+    }
     function frame(now){
         if(!last)last=now;const dt=Math.min(now-last,50)/1000;last=now;
         if(phase==='playing'){

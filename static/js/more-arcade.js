@@ -146,18 +146,19 @@
         find('maTitle').textContent=title;find('maMessage').textContent=message;
         start.textContent=label;overlay.hidden=false;announce(title+'. '+message);
     }
+    const setText=(el,v)=>{v=String(v);if(el.textContent!==v)el.textContent=v;};
     function update(){
         if(isPong){
-            find('maTopName').textContent=names()[0];find('maBottomName').textContent=names()[1];
-            find('maTopScore').textContent=game.scores[0];find('maBottomScore').textContent=game.scores[1];find('maRally').textContent=game.rally;
+            setText(find('maTopName'),names()[0]);setText(find('maBottomName'),names()[1]);
+            setText(find('maTopScore'),game.scores[0]);setText(find('maBottomScore'),game.scores[1]);setText(find('maRally'),game.rally);
         }else{
-            find('maScore').textContent=game.score;find('maLines').textContent=game.lines;
-            find('maLevel').textContent=game.level;
+            setText(find('maScore'),game.score);setText(find('maLines'),game.lines);
+            setText(find('maLevel'),game.level);
             if(game.score>best){best=game.score;try{localStorage.setItem('playbed-blocs-best',String(best));}catch{}}
-            find('maBest').textContent=best;
+            setText(find('maBest'),best);
         }
         pause.disabled=phase!=='playing'&&phase!=='paused';
-        pause.textContent=phase==='paused'?'Reprendre':'Pause';
+        {const label=phase==='paused'?'Reprendre':'Pause';if(pause.textContent!==label)pause.textContent=label;}
     }
     function prepare(){
         keys.clear();touches.clear();acc=0;last=0;
@@ -214,7 +215,7 @@
         const cells=shapes[game.next],w=Math.max(...cells.map(p=>p[0]))+1,h=Math.max(...cells.map(p=>p[1]))+1;
         for(const [x,y] of cells)tile(nc,50-w*10+x*20,50-h*10+y*20,20,colors[game.next]);
     }
-    function draw(){if(isPong)drawPong();else drawBlocks();}
+    function draw(){if(isPong){drawPong();window.PlayBedMotion?.canvasImpact(ctx,game,game.scores.join('/'),{x:200,y:250});}else{drawBlocks();window.PlayBedMotion?.canvasImpact(ctx,game,game.lines,{x:120,y:240});}}
     function action(a){
         if(phase!=='playing'||isPong)return;
         switch(a){case 'left':game.move(-1);break;case 'right':game.move(1);break;case 'rotate':game.rotate();break;case 'down':game.down(true);acc=0;break;case 'drop':game.drop();acc=0;break;}

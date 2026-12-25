@@ -19,9 +19,9 @@
   const name=()=>$("#classics-name")?.value.trim()||"";
   function piece(p) {
       if(!p)return null;
-      if(!chess){const disc=document.createElement("span");disc.className="classics-disc"+(p<0?" black":"")+(Math.abs(p)===2?" king":"");return disc}
+      if(!chess){const disc=document.createElement("span");disc.dataset.motionKey=String(p);disc.className="classics-disc"+(p<0?" black":"")+(Math.abs(p)===2?" king":"");return disc}
       const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg"), path=document.createElementNS(ns,"path");
-      svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("class","classics-piece "+(p===p.toUpperCase()?"white":"black"));svg.setAttribute("aria-hidden","true");
+      svg.dataset.motionKey=p;svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("class","classics-piece "+(p===p.toUpperCase()?"white":"black"));svg.setAttribute("aria-hidden","true");
       path.setAttribute("d",shapes[p.toLowerCase()]);path.setAttribute("fill","currentColor");path.setAttribute("fill-rule","evenodd");path.setAttribute("stroke","var(--edge)");path.setAttribute("stroke-width","1.5");path.setAttribute("stroke-linejoin","round");svg.append(path);return svg
   }
   async function api(data,code){

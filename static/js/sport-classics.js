@@ -231,8 +231,8 @@
     else if(isPool){labels=['Billes','Coups','Fautes'];values=[game.sunk+'/8',game.strokes,game.fouls];}
     else if(isRace){labels=['Tour','Chrono','Chocs'];values=[game.lap+'/3',format(game.time),game.hits];}
     else{labels=['Portes','Chrono','Manquées'];values=[game.passed+'/12',format(game.time),game.missed];}
-    labels.forEach((v,i)=>{$('scLabel'+(i+1)).textContent=v;$('scStat'+(i+1)).textContent=values[i];});
-    pause.disabled=phase!=='playing'&&phase!=='paused';pause.textContent=phase==='paused'?'Reprendre':'Pause';
+    labels.forEach((v,i)=>{const label=$('scLabel'+(i+1)),stat=$('scStat'+(i+1));if(label.textContent!==v)label.textContent=v;if(stat.textContent!==String(values[i]))stat.textContent=values[i];});
+    pause.disabled=phase!=='playing'&&phase!=='paused';{const label=phase==='paused'?'Reprendre':'Pause';if(pause.textContent!==label)pause.textContent=label;}
     if(aimed){shoot.disabled=!readyToShoot();angle.disabled=!readyToShoot();power.disabled=!readyToShoot();}
     if(isPenalty)main.querySelectorAll('[data-zone]').forEach(b=>b.disabled=phase!=='playing'||game.phase==='result');
     if(isDart)$('scThrow').disabled=phase!=='playing'||game.done;
@@ -299,7 +299,12 @@
     for(let i=0;i<5;i++){const [x,y]=zones[i];circle(x,y,29,'#253b37a0','#d3e6ba');text(String(i+1),x,y+5,16);}
     const reveal=game.last;
     let keeper=[200,176],ball=[200,330];
-    if(reveal){keeper=zones[reveal.save];ball=zones[reveal.shot];}
+    if(reveal){
+        const f=window.PlayBedMotion?.enabled()?Math.max(0,Math.min(1,(1.2-game.delay)/.3)):1;
+        const to=zones[reveal.shot],save=zones[reveal.save],e=1-(1-f)**2;
+        keeper=[200+(save[0]-200)*e,176+(save[1]-176)*e];
+        ball=[200+(to[0]-200)*e,330+(to[1]-330)*e-32*Math.sin(Math.PI*e)];
+    }
     rect(keeper[0]-17,keeper[1]-14,34,28,8,'#f3bf63');circle(keeper[0],keeper[1]-20,8,'#e9c2a0');
     circle(ball[0],ball[1],9,'#f6f2cf','#344a3d');
     if(reveal)text(game.result,200,275,28,'#fff5cf');
@@ -333,7 +338,16 @@
     }
     const x=game.x;line(x-8,410,x-13,435,'#24435d',4);line(x+8,410,x+13,435,'#24435d',4);rect(x-10,395,20,30,7,'#e68258');circle(x,389,9,'#31546b');
  }
- function draw(){if(isBow)drawBow();else if(isDart)drawDarts();else if(isPenalty)drawPenalty();else if(isPool)drawPool();else if(isRace)drawRace();else drawSlalom();}
+ let dartImpact=null;
+ function draw(){
+    const fx=window.PlayBedMotion;
+    if(isBow){drawBow();fx?.canvasImpact(ctx,game,game.frames.reduce((n,f)=>n+f.length,0),{x:200,y:100});}
+    else if(isDart){drawDarts();fx?.canvasImpact(ctx,game,game.darts,dartImpact);}
+    else if(isPenalty){drawPenalty();if(game.last){const p=zones[game.last.shot];fx?.canvasImpact(ctx,game,game.attempts.join('/'),{x:p[0],y:p[1]},game.last.goal?'#ffe2a0':'#b8e3f0');}else fx?.canvasImpact(ctx,game,game.attempts.join('/'),null);}
+    else if(isPool){drawPool();const p=game.balls.filter(b=>b.dead&&!b.cue).at(-1);fx?.canvasImpact(ctx,game,game.sunk,p);}
+    else if(isRace){drawRace();fx?.canvasImpact(ctx,game,game.hits,{x:game.x,y:410},'#ffb697');}
+    else{drawSlalom();fx?.canvasImpact(ctx,game,game.passed+game.missed,{x:game.x,y:407});}
+ }
  function frame(now){
     if(!last)last=now;const dt=Math.min(now-last,50)/1000;last=now;
     if(phase==='playing'){
@@ -342,7 +356,7 @@
     }requestAnimationFrame(frame);
  }
  function launch(){if(readyToShoot()){game.launch();canvas.focus({preventScroll:true});update();}}
- function dart(){if(phase==='playing'){game.launch();canvas.focus({preventScroll:true});update();draw();}}
+ function dart(){if(phase==='playing'){dartImpact=game.reticle;game.launch();canvas.focus({preventScroll:true});update();draw();}}
  function penalty(zone){
     if(phase!=='playing')return;
     if(game.choose(zone)&&mode==='local'&&game.phase==='save'){

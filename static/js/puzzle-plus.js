@@ -142,7 +142,7 @@
    const art=svg('svg',{viewBox:[minX-.2,minY-.2,maxX-minX+.4,maxY-minY+.4].join(' ')});
    targets.forEach((shape,i)=>{
     const piece=placed[i],el=svg('polygon',{points:shape.map(p=>p.join(',')).join(' '),class:'tangram-target'+(piece>=0?' is-placed':''),'aria-label':piece<0?'Zone '+(i+1):'Zone '+(i+1)+' occupée','aria-pressed':String(piece>=0)});
-    if(piece>=0)el.style.fill=COLORS[piece];keyboardActivate(el,()=>choose(i));art.append(el);
+    el.dataset.motionKey=String(piece);if(piece>=0)el.style.fill=COLORS[piece];keyboardActivate(el,()=>choose(i));art.append(el);
    });board.replaceChildren(art);tray.replaceChildren();
    TANGRAM_BASE.forEach((shape,i)=>{
     const button=document.createElement('button');button.type='button';button.className='tangram-piece'+(selection===i?' is-selected':'');button.disabled=complete||placed.includes(i);button.setAttribute('aria-label','Pièce '+(i+1)+' angle '+turns[i]*45+' degrés');button.setAttribute('aria-pressed',String(selection===i));
@@ -167,12 +167,12 @@
   function reset(){
    n=4+Number(level.value);state=pipeNetwork(n).masks;history=[];complete=false;cells=[];startOver();
    board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';board.replaceChildren();
-   state.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='pipe-cell'+(i===0?' is-source':'');b.addEventListener('click',()=>{if(complete)return;history.push(state.slice());state[i]=pipeRotate(state[i]);render();});cells.push(b);board.append(b);});render();
+   state.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='pipe-cell'+(i===0?' is-source':'');b.addEventListener('click',()=>{if(complete)return;history.push(state.slice());state[i]=pipeRotate(state[i]);render();window.PlayBedMotion?.effect(b.querySelector('svg'),[{rotate:'-90deg'},{rotate:'0deg'}],{duration:185});});cells.push(b);board.append(b);});render();
   }
   function render(){
    const result=pipeCheck(state,n);
    cells.forEach((b,i)=>{
-    b.classList.toggle('is-powered',result.lit.has(i));const s=svg('svg',{viewBox:'0 0 100 100'});
+    b.dataset.motionKey=String(state[i]);b.classList.toggle('is-powered',result.lit.has(i));const s=svg('svg',{viewBox:'0 0 100 100'});
     const d=[];if(state[i]&1)d.push('M50 50 V0');if(state[i]&2)d.push('M50 50 H100');if(state[i]&4)d.push('M50 50 V100');if(state[i]&8)d.push('M50 50 H0');
     s.append(svg('path',{d:d.join(' '),class:'pipe-tube'}),svg('path',{d:d.join(' '),class:'pipe-inner'}),svg('circle',{cx:50,cy:50,r:8,fill:result.lit.has(i)?'#efc76a':'#b8c2ad'}));b.replaceChildren(s);
     b.setAttribute('aria-label','Tuyau '+(i+1)+', '+['haut','droite','bas','gauche'].filter((_,j)=>state[i]&(1<<j)).join(', ')+(result.lit.has(i)?', connecté':''));
@@ -228,7 +228,7 @@
    board.classList.toggle('is-preview',preview);extra.setAttribute('aria-pressed',String(preview));board.replaceChildren();
    board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';board.style.gridTemplateRows='repeat('+n+',minmax(0,1fr))';
    if(preview){const full=svg('svg',{viewBox:'0 0 300 300'});scene(full,Number(level.value));board.append(full);}
-   else state.forEach((piece,i)=>{const b=document.createElement('button');b.type='button';b.draggable=!complete;b.className='jigsaw-cell'+(selection===i?' is-selected':'');b.setAttribute('aria-label','Pièce '+(piece+1)+', position '+(i+1));b.setAttribute('aria-pressed',String(selection===i));b.append(imagePart(piece));
+   else state.forEach((piece,i)=>{const b=document.createElement('button');b.type='button';b.draggable=!complete;b.className='jigsaw-cell'+(selection===i?' is-selected':'');b.setAttribute('aria-label','Pièce '+(piece+1)+', position '+(i+1));b.setAttribute('aria-pressed',String(selection===i));const art=imagePart(piece);art.classList.add('jigsaw-piece');art.dataset.motionKey=String(piece);b.append(art);
     b.addEventListener('click',()=>choose(i));b.addEventListener('dragstart',e=>{drag=i;e.dataTransfer.setData('text/plain',String(i));});b.addEventListener('dragover',e=>e.preventDefault());b.addEventListener('drop',e=>{e.preventDefault();if(drag!==null)exchange(drag,i);drag=null;});b.addEventListener('dragend',()=>drag=null);board.append(b);});
    stats('Pièces en place',state.filter((v,i)=>v===i).length+' / '+state.length,'Échanges',history.length);undo.disabled=complete||!history.length;
    if(!complete&&solvedPuzzle(state)){complete=true;undo.disabled=true;show('Image reconstituée !',history.length+' échanges.');}
