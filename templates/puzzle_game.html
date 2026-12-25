@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block description %}{{ meta.description }}{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/puzzle-games.css') }}">
+<script defer src="{{ url_for('static', filename='js/puzzle-games.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="puzzle-shell" data-puzzle="{{ game }}">
+  <header class="puzzle-header">
+    <a class="puzzle-exit" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a>
+    <div><p class="puzzle-kicker">PLAYBED / SOLO</p><h1>{{ meta.name }}</h1></div>
+    <button class="puzzle-action" id="puzzle-new" type="button">Rejouer</button>
+  </header>
+  {% if game == '2048' %}
+  <section class="puzzle-scorebar" aria-label="Scores">
+    <div><span>Score</span><strong id="puzzle-score">0</strong></div>
+    <div><span>Record local</span><strong id="puzzle-best">0</strong></div>
+  </section>
+  <div class="puzzle-field">
+    <div id="puzzle-grid" class="puzzle-2048" role="grid" aria-label="Grille de 2048"></div>
+    <div class="puzzle-overlay" id="puzzle-overlay" hidden>
+      <strong id="puzzle-result"></strong><p id="puzzle-result-detail"></p>
+      <button class="puzzle-primary" id="puzzle-continue" type="button">Continuer</button>
+      <button class="puzzle-action" id="puzzle-restart" type="button">Nouvelle partie</button>
+    </div>
+  </div>
+  <div class="puzzle-controls" aria-label="Déplacements">
+    <button type="button" data-direction="left" aria-label="À gauche">←</button>
+    <button type="button" data-direction="up" aria-label="En haut">↑</button>
+    <button type="button" data-direction="down" aria-label="En bas">↓</button>
+    <button type="button" data-direction="right" aria-label="À droite">→</button>
+  </div>
+  <p class="puzzle-hint">Glisse les tuiles ou utilise les flèches. Deux tuiles identiques fusionnent.</p>
+  {% else %}
+  <section class="puzzle-difficulty">
+    <label class="sr-only" for="puzzle-level">Difficulté</label>
+    <select id="puzzle-level"><option value="easy">Facile · 8 × 8</option><option value="normal">Normal · 10 × 10</option><option value="hard">Expert · 12 × 12</option></select>
+    <button class="puzzle-action" id="puzzle-flag" type="button" aria-pressed="false">Drapeau</button>
+  </section>
+  <section class="puzzle-scorebar" aria-label="État de partie">
+    <div><span>Mines restantes</span><strong id="puzzle-score">10</strong></div>
+    <div><span>Temps</span><strong id="puzzle-time">0:00</strong></div>
+    <div><span>Record local</span><strong id="puzzle-best">--</strong></div>
+  </section>
+  <div class="puzzle-field">
+    <div id="puzzle-grid" class="puzzle-mines" role="group" aria-label="Terrain du démineur"></div>
+    <div class="puzzle-overlay" id="puzzle-overlay" hidden>
+      <strong id="puzzle-result"></strong><p id="puzzle-result-detail"></p>
+      <button class="puzzle-primary" id="puzzle-restart" type="button">Nouvelle partie</button>
+      <button class="puzzle-action" id="puzzle-inspect" type="button">Voir le terrain</button>
+    </div>
+  </div>
+  <p class="puzzle-hint">Appuie pour révéler une case. Active Drapeau (ou clic droit) pour marquer une mine.</p>
+  {% endif %}
+  <p id="puzzle-status" class="sr-only" role="status" aria-live="polite"></p>
+  <noscript>Active JavaScript pour jouer.</noscript>
+</main>
+{% endblock %}

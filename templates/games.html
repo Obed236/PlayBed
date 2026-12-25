@@ -1,68 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Tous les jeux | PlayBed{% endblock %}
-{% block description %}Découvre tous les jeux disponibles sur PlayBed : mini-jeux, quiz, défis et jeux multijoueurs.{% endblock %}
+{% block description %}Tous les jeux gratuits de PlayBed, en solo, en local et à plusieurs en ligne.{% endblock %}
 {% block content %}
-<main class="catalogue">
-<section class="content-shell">
-    <header class="catalogue-title">
-        <span class="eyebrow">{{ games|length }} JEUX</span>
-        <h1>Le catalogue</h1>
-
-    </header>
-
-    {% if not pseudo %}
-    <section class="player-panel" id="player">
-        <div>
-
-            <h2>Choisis ton pseudo</h2>
-            <p>Joue en invité ou retrouve ton profil PlayBed.</p>
-            <a class="secondary-button" href="{{ url_for('social.account') }}">Se connecter ou créer un compte</a>
+<main class="playbed-library library-catalog">
+    <div class="library-welcome"><div><span class="library-kicker">LA BIBLIOTHÈQUE · {{ games|length }} JEUX</span><h1>Tous les jeux.</h1><p>Trouve ton prochain jeu préféré.</p></div><a class="library-outline" href="{{ url_for('party.home') }}">PlayBed Party →</a></div>
+    <div class="library-filter" aria-label="Filtrer les jeux">
+        <div class="mode-filters" role="group" aria-label="Mode de jeu">
+            {% for mode, label in [('all','Tous'),('solo','Solo'),('local','Même écran'),('online','En ligne'),('groupe','À plusieurs')] %}<button type="button" data-mode-filter="{{ mode }}" aria-pressed="{{ 'true' if mode==request.args.get('mode','all') else 'false' }}">{{ label }}</button>{% endfor %}
         </div>
-        <form class="pseudo-form" action="{{ url_for('set_pseudo') }}" method="post">
-            <label class="sr-only" for="gamesPseudoInput">Choisir un pseudo</label>
-            <input id="gamesPseudoInput" type="text" name="pseudo" minlength="2" maxlength="20" required placeholder="Ex. Obed" autocomplete="nickname">
-            <button class="primary-button" type="submit">Jouer en invité</button>
-        </form>
-    </section>
-    {% endif %}
-
-    <section class="section">
-        <div class="discovery-tools">
-            <input id="gameSearch" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu">
-            <select id="gameCategory" aria-label="Filtrer par catégorie">
-                <option value="all">Toutes les catégories</option>
-                <option value="Lettres">Lettres</option>
-                <option value="Logique">Logique</option>
-                <option value="Culture">Culture</option>
-                <option value="Quiz">Quiz</option>
-                <option value="Mémoire">Mémoire</option>
-                <option value="Rapidité">Rapidité</option>
-                <option value="Groupe">Groupe</option>
-            </select>
-            <label for="favoritesOnly"><input id="favoritesOnly" type="checkbox"> Mes favoris</label>
-        </div>
-
-        <div class="game-grid" style="margin-top:24px">
-            {% for slug, game in games.items() %}
-            <article class="game-card" data-game-card data-game-slug="{{ slug }}" data-game-name="{{ game.name }}" data-game-tag="{{ game.tag }}" data-game-emoji="{{ game.emoji }}" data-game-start-url="{{ url_for('start_game', game=slug) }}">
-                <div class="card-top">
-                    <div class="game-icon">{{ game.emoji }}</div>
-                    <span class="game-tag">{{ game.tag }}</span>
-                    <button type="button" class="favorite-button" data-favorite-game="{{ slug }}" aria-label="Favori : {{ game.name }}" aria-pressed="false" title="Ajouter aux favoris">+</button>
-                </div>
-                <h3>{{ game.name }}</h3>
-                <p>{{ game.description }}</p>
-                <div class="card-actions">
-                    <a class="text-action" href="{{ url_for('platform_game_detail', game=slug) }}">Règles</a>
-                    <a class="text-action strong" href="{{ url_for('start_game', game=slug) }}" data-game-start="{{ slug }}" data-source="catalog">Jouer <span>→</span></a>
-                </div>
-            </article>
-            {% endfor %}
-        </div>
-        <p class="growth-empty">Tes favoris sont enregistrés dans ce navigateur.</p>
-        <p id="favoriteStorageNotice" class="growth-empty" role="status" hidden>Le stockage du navigateur est indisponible : tes favoris seront perdus en quittant cette page.</p>
-        <div id="gameFilterEmpty" class="filter-empty" role="status" hidden>Aucun jeu ne correspond à ta recherche.</div>
-    </section>
-</section>
+        <div class="library-search"><input id="gameSearch" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu"><select id="gameCategory" aria-label="Filtrer par catégorie"><option value="all">Toutes les catégories</option>{% for tag in games.values()|map(attribute='tag')|unique|sort %}<option value="{{ tag }}">{{ tag }}</option>{% endfor %}</select><label class="library-favorites"><input id="favoritesOnly" type="checkbox"> Mes favoris</label></div>
+    </div>
+    <section aria-label="Catalogue des jeux" class="library-section"><p id="gameFilterEmpty" class="filter-empty" role="status" hidden>Aucun jeu ne correspond à ta recherche.</p><div class="library-grid library-full-grid">{% for slug in catalog_order %}{% set game=games[slug] %}{% set catalog=true %}{% include 'game_tile.html' %}{% endfor %}</div></section>
+    <p class="library-note">Les favoris et les jeux récents sont conservés dans ce navigateur.</p><p id="favoriteStorageNotice" class="library-note" role="status" hidden>Le stockage du navigateur est indisponible : tes favoris ne pourront pas être conservés.</p>
 </main>
 {% endblock %}

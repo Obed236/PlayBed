@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "4.1.7")
+            self.assertEqual(self.client.get("/health").json["version"], "5.0.0")
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):
@@ -43,7 +43,7 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(self.client.get("/health").status_code, 200)
 
     def test_games(self):
-        self.assertEqual(len(app.GAMES), 13)
+        self.assertEqual(len(app.GAMES), 19)
         client = self.player("Camille")
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             for slug in app.GAMES:

@@ -33,18 +33,22 @@
   const category = document.getElementById("gameCategory");
   const favoritesOnly = document.getElementById("favoritesOnly");
   const emptyState = document.getElementById("gameFilterEmpty");
+  const modeButtons = [...document.querySelectorAll("[data-mode-filter]")];
+  let selectedMode = modeButtons.find(button => button.getAttribute("aria-pressed") === "true")?.dataset.modeFilter || "all";
+  const fold = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
   const applyFilters = () => {
-    const query = (search?.value || "").trim().toLowerCase();
+    const query = fold((search?.value || "").trim());
     const selectedCategory = category?.value || "all";
     const favorites = new Set(readList(FAVORITES_KEY));
     let visible = 0;
     gameCards.forEach((card) => {
-      const haystack = `${card.dataset.gameName || ""} ${card.dataset.gameTag || ""}`.toLowerCase();
+      const haystack = fold(`${card.dataset.gameName || ""} ${card.dataset.gameTag || ""}`);
       const matchesSearch = !query || haystack.includes(query);
       const matchesCategory = selectedCategory === "all" || card.dataset.gameTag === selectedCategory;
       const matchesFavorite = !favoritesOnly?.checked || favorites.has(card.dataset.gameSlug);
-      const show = matchesSearch && matchesCategory && matchesFavorite;
+      const matchesMode = selectedMode === "all" || (card.dataset.gameModes || "").split(" ").includes(selectedMode);
+      const show = matchesSearch && matchesCategory && matchesFavorite && matchesMode;
       card.hidden = !show;
       if (show) visible += 1;
     });
@@ -55,6 +59,12 @@
         : "Aucun jeu ne correspond à tes filtres.";
     }
   };
+
+  modeButtons.forEach(button => button.addEventListener("click", () => {
+    selectedMode = button.dataset.modeFilter;
+    modeButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    applyFilters();
+  }));
 
   search?.addEventListener("input", () => {
     applyFilters();
@@ -148,7 +158,7 @@
     }
   });
 
-  const gameMeta = new Map(gameCards.map((card) => [card.dataset.gameSlug, {
+  const gameMeta = new Map([...gameCards, ...document.querySelectorAll("[data-game-meta]")].map((card) => [card.dataset.gameSlug, {
     name: card.dataset.gameName,
     emoji: card.dataset.gameEmoji,
     url: card.dataset.gameStartUrl,
@@ -157,13 +167,15 @@
   const renderGameList = (container, slugs, emptyText) => {
     if (!container) return;
     const items = slugs.map((slug) => ({ slug, ...gameMeta.get(slug) })).filter((item) => item.name && item.url);
+    const homeSection = container.closest(".library-section");
+    if (homeSection) homeSection.hidden = !items.length;
     if (!items.length) {
       container.innerHTML = `<p class="growth-empty">${emptyText}</p>`;
       return;
     }
     container.innerHTML = items.map((item) => `
-      <a class="quick-game-link" href="${item.url}" data-game-start="${item.slug}" data-source="quick-list">
-        <span>${item.emoji || "PB"}</span><strong>${item.name}</strong><small>Jouer →</small>
+      <a class="quick-game-link" href="${escapeHtml(item.url)}" data-game-start="${escapeHtml(item.slug)}" data-source="quick-list">
+        <span>${escapeHtml(item.emoji || "PB")}</span><strong>${escapeHtml(item.name)}</strong><small>Jouer →</small>
       </a>`).join("");
   };
 

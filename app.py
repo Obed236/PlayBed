@@ -18,7 +18,7 @@ from imposteur import IMPOSTEUR_GAME, IMPOSTEUR_GAME_CONTENT, register_imposteur
 from versus import VersusManager
 from creator_routes import register_creator_routes
 from sitemap_routes import register_sitemap_route
-from growth import register_growth
+from growth import register_growth, NON_SCORED_GAMES
 from support_routes import register_support_routes
 from admin_routes import register_admin_routes
 from admin_accounts import register_admin_accounts
@@ -30,6 +30,9 @@ from server_session import register_server_side_sessions
 from party import party
 from social import social
 from ludo_routes import ludo
+from strategy_games import STRATEGY_GAMES, STRATEGY_CONTENT, register_strategy_games
+from puzzle_games import PUZZLE_GAMES, PUZZLE_CONTENT, register_puzzle_games
+from action_arcade import ACTION_ARCADE_GAMES, ACTION_ARCADE_CONTENT, register_action_arcade
 from security import register_security
 from security_hardening import apply_security
 
@@ -46,6 +49,24 @@ GUIDES.update(EDITORIAL_GUIDES)
 GAMES.update(EXTRA_GAMES)
 GAMES.update(ACTION_GAME)
 GAMES.update(IMPOSTEUR_GAME)
+
+# New games have their own rules and records, not legacy score challenges.
+for collection, content, endpoint in (
+    (STRATEGY_GAMES, STRATEGY_CONTENT, "strategy_game"),
+    (PUZZLE_GAMES, PUZZLE_CONTENT, "puzzle_play"),
+    (ACTION_ARCADE_GAMES, ACTION_ARCADE_CONTENT, "action_arcade_game"),
+):
+    for slug, meta in collection.items():
+        GAMES[slug] = dict(meta, arcade_endpoint=endpoint, new_release=True, score_enabled=False)
+    GAME_CONTENT.update(content)
+NEW_GAMES = set(STRATEGY_GAMES) | set(PUZZLE_GAMES) | set(ACTION_ARCADE_GAMES)
+NON_SCORED_GAMES.update(NEW_GAMES | {"ludo", "imposteur"})
+
+from catalog_routes import decorate_catalog
+decorate_catalog(GAMES)
+register_strategy_games(app)
+register_puzzle_games(app)
+register_action_arcade(app)
 GAME_CONTENT.update(EXTRA_GAME_CONTENT)
 GAME_CONTENT.update(ACTION_GAME_CONTENT)
 GAME_CONTENT.update(IMPOSTEUR_GAME_CONTENT)
@@ -54,7 +75,7 @@ GAME_CONTENT.update(IMPOSTEUR_GAME_CONTENT)
 class PlatformGames(dict):
     """Expose le catalogue complet tout en limitant le défi quotidien aux jeux scorés compatibles."""
     def keys(self):
-        excluded = set(EXTRA_GAMES) | set(ACTION_GAME) | set(IMPOSTEUR_GAME) | {"ludo"}
+        excluded = set(EXTRA_GAMES) | set(ACTION_GAME) | set(IMPOSTEUR_GAME) | NEW_GAMES | {"ludo"}
         return [slug for slug in super().keys() if slug not in excluded]
 
 
@@ -64,6 +85,7 @@ DATABASE_OPTIONAL_ENDPOINTS = {
     "static",
     "home",
     "games_catalog",
+    "rooms_catalog",
     "about_page",
     "how_to_play_page",
     "faq_page",
@@ -94,7 +116,7 @@ def isolate_adult_game_from_indexing(response):
     return response
 
 
-versus_games = {slug: meta for slug, meta in GAMES.items() if slug not in {"imposteur", "ludo"}}
+versus_games = {slug: meta for slug, meta in GAMES.items() if slug not in {"imposteur", "ludo"} | NEW_GAMES}
 versus = VersusManager(app, versus_games, db_connection, current_pseudo, save_score)
 # Les jeux historiques appellent core.save_score directement : on branche le
 # gestionnaire de défis pour créditer le solde et enregistrer la manche active.

@@ -1,0 +1,62 @@
+"""Optional mobile/desktop browser smoke test for the puzzle games."""
+import os
+import threading
+import tempfile
+from pathlib import Path
+TEMP = tempfile.TemporaryDirectory()
+os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "puzzle.db"), SECRET_KEY="puzzle-test-only", SESSION_COOKIE_SECURE="0", DATABASE_URL="")
+from playwright.sync_api import sync_playwright
+from werkzeug.serving import make_server
+from app import app
+
+
+def main():
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(
+                executable_path=os.environ.get("CHROMIUM_PATH"),
+                args=["--no-sandbox"],
+            )
+            for width in (320, 390, 800):
+                page = browser.new_page(viewport={"width": width, "height": 844})
+                errors = []
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+                page.goto(base + "/arcade/2048")
+                page.wait_for_selector(".puzzle-tile")
+                assert page.locator(".puzzle-tile").count() == 16
+                assert page.locator('.puzzle-tile:not([data-value="0"])').count() == 2
+                for direction in ("ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"):
+                    page.keyboard.press(direction)
+                assert page.locator('.puzzle-tile:not([data-value="0"])').count() >= 2
+                assert page.locator("#puzzle-grid").bounding_box()["width"] <= width
+                page.locator("#puzzle-new").click()
+                assert page.locator("#puzzle-score").inner_text() == "0"
+                page.goto(base + "/arcade/demineur")
+                assert page.locator(".puzzle-mine").count() == 64
+                page.locator(".puzzle-mine").nth(0).click()
+                assert page.locator(".puzzle-mine.is-revealed").count() >= 4
+                page.locator("#puzzle-flag").click()
+                cell = page.locator(".puzzle-mine:not(.is-revealed)").first
+                cell.click()
+                assert page.locator("#puzzle-score").inner_text() == "9"
+                cell.click()
+                assert page.locator("#puzzle-score").inner_text() == "10"
+                page.locator("#puzzle-level").select_option("hard")
+                assert page.locator(".puzzle-mine").count() == 144
+                assert page.locator("#puzzle-grid").bounding_box()["width"] <= width
+                assert not errors, errors
+                page.close()
+            browser.close()
+    finally:
+        server.shutdown()
+        thread.join()
+    print("Puzzle browser checks passed at 320, 390 and 800 pixels.")
+
+
+if __name__ == "__main__":
+    main()

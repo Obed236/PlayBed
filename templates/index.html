@@ -1,52 +1,21 @@
 {% extends "base.html" %}
 {% block title %}PlayBed | Jeux gratuits en solo et entre amis{% endblock %}
-{% block description %}Une partie de Memory, un duel au Chrono ou une salle privée entre amis ? Choisis parmi treize jeux gratuits, sans inscription.{% endblock %}
+{% block description %}Une sélection de vrais jeux de stratégie, d’arcade et de réflexion. Joue gratuitement en solo, sur le même écran ou avec tes amis en ligne.{% endblock %}
 {% block content %}
-<main class="arcade">
-    <section class="poster" aria-labelledby="titre">
-        <div class="poster-copy">
-            <div class="edition">PlayBed Arcade <i></i> 13 jeux</div>
-            <h1 id="titre">À toi de <br>jouer<span>.</span></h1>
-            {% if pseudo %}
-            <p>Salut {{ pseudo }}. {{ "Tes parties comptent pour ton profil." if session.handle else "Tu joues en invité." }}</p>
-            <a class="insert" href="{{ url_for('games_catalog') }}">Choisir un jeu <span aria-hidden="true">→</span></a>
-            {% else %}
-            {% set selection = request.args.get("jeu") %}
-            <p>{% if selection in games %}Ton pseudo pour lancer {{ games[selection].name }}{% else %}Joue avec un pseudo invité ou connecte-toi pour garder un profil sur tous tes appareils.{% endif %}</p>
-            <form id="player" class="insert" action="{{ url_for('set_pseudo') }}" method="post">
-                {% if selection in games %}<input type="hidden" name="jeu" value="{{ selection }}">{% endif %}
-                <label class="sr-only" for="pseudoInput">Ton pseudo</label>
-                <input id="pseudoInput" name="pseudo" placeholder="Ton pseudo" {% if selection in games or request.args.get('need_pseudo') %}autofocus{% endif %} autocomplete="nickname" minlength="2" maxlength="20" required>
-                <button type="submit">Jouer en invité <span aria-hidden="true">→</span></button>
-            </form>
-            {% if request.args.get('pseudo_error') %}<p role="alert">Choisis un pseudo de 2 à 20 caractères.</p>{% endif %}
-            {% endif %}
-        </div>
-        {% include "joystick.html" %}
+<main class="playbed-library" id="games">
+    <div class="library-welcome"><div><span class="library-kicker">LA SALLE DE JEUX</span><h1>{% if pseudo %}Salut, {{ pseudo }}.{% else %}À toi de jouer.{% endif %}</h1><p>Une partie rapide ou un duel entre amis. À toi de choisir.</p></div><a class="library-outline" href="{{ url_for('games_catalog') }}">Explorer les {{ games|length }} jeux <span aria-hidden="true">→</span></a></div>
+    {% if resume_ludo %}<a class="library-resume" href="{{ url_for('ludo.resume') }}"><span class="resume-dot"></span><strong>Reprendre le Ludo</strong><span aria-hidden="true">→</span></a>{% endif %}
+    <section class="library-hero" aria-label="Jeu à la une">
+        <div class="hero-copy"><span class="hero-label">LE RENDEZ-VOUS ENTRE AMIS</span><h2>Ludo</h2><p>Quatre pions. Un dé. Des retournements de situation jusqu’à la dernière case.</p><div class="hero-modes"><span>Solo</span><span>Local</span><span>En ligne · 2 à 4</span></div><a class="library-action" href="{{ url_for('ludo.home') }}" data-game-start="ludo" data-source="home-hero">Jouer au Ludo <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a></div>
+        <div class="hero-art cover-ludo">{% set slug='ludo' %}{% include 'game_cover.html' %}</div>
     </section>
-    <a class="party-strip" href="{{ url_for('party.home') }}"><strong>PlayBed Party</strong><span>Un écran, 2 à 25 téléphones</span><b aria-hidden="true">→</b></a>
-    {% if resume_ludo %}<a class="party-strip" href="{{ url_for('ludo.resume') }}"><strong>Reprendre le Ludo</strong><span>Retrouve ta partie en ligne</span><b aria-hidden="true">→</b></a>{% endif %}
-    <a class="party-strip" href="{{ url_for('ludo.home') }}"><strong>Ludo</strong><span>Solo, local et en ligne · 2 à 4 joueurs</span><b aria-hidden="true">→</b></a>
-    <div class="arcade-heading">
-        <h2>À l’affiche</h2>
-        <a href="{{ url_for('games_catalog') }}">Tous les jeux <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="picks">
-        {% for slug, label, title, caption in [
-            ('imposteur','3 à 12 joueurs','L’Imposteur','Trouve qui bluffe.'),
-            ('chrono','Solo','Chrono','Arrête le temps à l’aveugle.'),
-            ('memory','Solo','Memory','Retourne les cartes par paires.')] %}
-        <a class="ticket {{ slug }}" href="{{ url_for('im_home') if slug == 'imposteur' else (url_for('start_game', game=slug) if pseudo else url_for('home', jeu=slug, _anchor='player')) }}">
-            <div class="ticket-art">{% include "ticket.html" %}<span>{{ label }}</span></div>
-            <div class="ticket-caption"><h3>{{ title }}</h3><span aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span><p>{{ caption }}</p></div>
-        </a>
-        {% endfor %}
-    </div>
-    <p><a class="secondary-button" href="{{ url_for('platform_profile') if session.handle else url_for('social.account') }}">{{ 'Mon profil et mes amis' if session.handle else 'Se connecter ou sécuriser mon pseudo' }}</a></p>
-    <div class="arcade-links">
-        <a href="{{ url_for('versus_home') }}">Affronter un ami <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
-        <a href="{{ url_for('av_home') }}">Action ou Vérité <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
-        <a href="{{ url_for('leaderboard') }}">Le classement <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17 17 3M4 3h13v13"/></svg></span></a>
-    </div>
+    {% if not pseudo %}{% set selection = request.args.get('jeu') %}<section class="library-account" id="player"><div><strong>{% if selection in games %}Un pseudo pour jouer à {{ games[selection].name }}{% else %}Garde ton pseudo{% endif %}</strong><p>Joue en invité ou <a href="{{ url_for('social.account') }}">connecte-toi</a> pour retrouver ton profil.</p></div><form action="{{ url_for('set_pseudo') }}" method="post">{% if selection in games %}<input type="hidden" name="jeu" value="{{ selection }}">{% endif %}<label class="sr-only" for="pseudoInput">Ton pseudo</label><input id="pseudoInput" name="pseudo" placeholder="Ton pseudo" {% if selection in games or request.args.get('need_pseudo') %}autofocus{% endif %} autocomplete="nickname" minlength="2" maxlength="20" required><button type="submit" class="library-action">Jouer en invité</button></form>{% if request.args.get('pseudo_error') %}<p role="alert">Choisis un pseudo de 2 à 20 caractères.</p>{% endif %}</section>{% endif %}
+    <section class="library-section" id="recentSection" hidden><div class="library-section-title"><h2>À rejouer</h2></div><div class="library-quick-list" id="recentGames"></div></section>
+    <section class="library-section"><div class="library-section-title"><h2>Nouveaux jeux</h2><a href="{{ url_for('games_catalog') }}">Tout découvrir <span aria-hidden="true">→</span></a></div><div class="library-grid">{% for slug in ['puissance4','snake','2048','reversi','casse-briques','demineur'] if slug in games %}{% set game=games[slug] %}{% include 'game_tile.html' %}{% endfor %}</div></section>
+    <section class="library-section"><div class="library-section-title"><h2>Entre amis</h2><a href="{{ url_for('games_catalog', mode='groupe') }}">Les jeux à plusieurs <span aria-hidden="true">→</span></a></div><div class="library-social-grid"><a href="{{ url_for('party.home') }}" class="social-feature"><div class="social-art cover-party">{% set slug='party' %}{% include 'game_cover.html' %}</div><div><span>2 à 25 joueurs</span><h3>PlayBed Party</h3><p>Un écran et des téléphones. Des manches qui s’enchaînent.</p><strong>Créer un salon →</strong></div></a><a href="{{ url_for('im_home') }}" class="social-feature"><div class="social-art cover-imposteur">{% set slug='imposteur' %}{% include 'game_cover.html' %}</div><div><span>3 à 12 joueurs</span><h3>L’Imposteur</h3><p>Qui bluffe ? Trouve l’intrus avant la fin.</p><strong>Jouer ensemble →</strong></div></a></div></section>
+    <section class="library-section" id="favoriteSection" hidden><div class="library-section-title"><h2>Mes favoris</h2></div><div class="library-quick-list" id="favoriteGames"></div></section>
+    <section class="library-section"><div class="library-section-title"><h2>Les classiques</h2><a href="{{ url_for('games_catalog') }}">Voir tous les jeux <span aria-hidden="true">→</span></a></div><div class="library-grid classics-grid">{% for slug in ['memory','quiz','pendu','chrono'] %}{% set game=games[slug] %}{% include 'game_tile.html' %}{% endfor %}</div></section>
+    <div class="library-end"><a href="{{ url_for('platform_daily_challenge') }}"><strong>Défi du jour</strong><span>Un score à battre →</span></a><a href="{{ url_for('leaderboard') }}"><strong>Classement</strong><span>Les meilleurs scores →</span></a><a href="{{ url_for('platform_profile') if session.handle else url_for('social.account') }}"><strong>Mon profil</strong><span>Tes parties et tes amis →</span></a></div>
+    <div hidden>{% for slug, game in games.items() %}<span data-game-meta data-game-slug="{{ slug }}" data-game-name="{{ game.name }}" data-game-emoji="{{ game.emoji }}" data-game-start-url="{{ url_for('start_game', game=slug) }}"></span>{% endfor %}</div>
 </main>
 {% endblock %}
