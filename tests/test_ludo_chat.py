@@ -1,0 +1,133 @@
+"""Private chat and voice signaling authorization via real Flask routes."""
+import os
+import hmac
+import base64
+import unittest
+from unittest.mock import patch
+
+import test_playbed
+
+application = test_playbed.app.app
+
+
+class LudoChatTests(unittest.TestCase):
+    def setUp(self):
+        self.host, self.guest, self.outsider = [application.test_client() for _ in range(3)]
+        self.path = self.form(self.host, "create", mode="online", capacity=4, name="Camille").location
+        self.code = self.path.rsplit("/", 1)[-1]
+        self.assertEqual(self.form(self.guest, "join", code=self.code, name="Jules").status_code, 302)
+        self.api = self.path + "/chat"
+        self.host_voice = "a" * 24
+        self.guest_voice = "b" * 24
+        self.sdp = "v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n"
+
+    def token(self, client):
+        client.get("/ludo")
+        with client.session_transaction() as state:
+            return state["ludo_token"]
+
+    def form(self, client, endpoint, **fields):
+        return client.post("/ludo/" + endpoint, data=dict(token=self.token(client), **fields))
+
+    def post(self, client, **data):
+        return client.post(self.api, json=data, headers={"X-Ludo-Token": self.token(client)})
+
+    def test_text_permissions_and_limits(self):
+        self.assertIn("microphone=(self)", self.host.get(self.path).headers["Permissions-Policy"])
+        self.assertIn("microphone=()", self.outsider.get(self.path).headers["Permissions-Policy"])
+        self.assertIn("microphone=()", self.host.get("/").headers["Permissions-Policy"])
+        self.assertEqual(self.outsider.get(self.api).status_code, 403)
+        self.assertEqual(self.post(self.outsider, action="message", text="intrusion").status_code, 403)
+        self.assertEqual(self.host.post(self.api, json={"action": "message", "text": "csrf"}).status_code, 403)
+        self.assertEqual(self.host.post(self.api, json={"action": "message", "text": "csrf"},
+                         headers={"X-Ludo-Token": self.token(self.host), "Origin": "https://evil.test"}).status_code, 403)
+        self.assertEqual(self.post(self.host, action="message", text="a"*281).status_code, 400)
+        self.assertEqual(self.post(self.host, action="message", text="\u0000").status_code, 400)
+        result = self.post(self.host, action="message", text="<img onerror=alert(1)>\u202e",
+                           name="Spoofed", sender=1)
+        self.assertEqual(result.status_code, 200)
+        saved = self.guest.get(self.api).json["messages"][0]
+        self.assertEqual(saved["name"], "Camille")
+        self.assertEqual(saved["sender"], 0)
+        self.assertEqual(saved["text"], "<img onerror=alert(1)>")
+        self.assertNotIn("voice", saved)
+        for n in range(5):
+            self.assertEqual(self.post(self.host, action="message", text=f"Message {n}").status_code, 200)
+        self.assertEqual(self.post(self.host, action="message", text="Flood").status_code, 429)
+        self.assertEqual(self.post(self.guest, action="message", text="Réponse").status_code, 200)
+        self.assertIn("no-store", self.host.get(self.api).headers["Cache-Control"])
+
+    def test_voice_signals_only_active_recipient_and_epoch(self):
+        with patch.dict(os.environ, {"PLAYBED_STUN_URLS": "", "PLAYBED_TURN_URLS": ""}):
+            join_host = self.post(self.host, action="join", voice=self.host_voice)
+        self.assertEqual(join_host.status_code, 200)
+        self.assertTrue(join_host.json["voices"][0]["muted"])
+        self.assertEqual(join_host.json["ice_servers"], [])
+        self.assertEqual(self.post(self.host, action="join", voice="c"*24).status_code, 409)
+        self.assertEqual(self.post(self.guest, action="join", voice=self.guest_voice).status_code, 200)
+        self.assertNotIn("id", self.host.get(self.api).json["voices"][0])
+        self.assertEqual(self.post(self.host, action="signal", voice=self.host_voice, target=1,
+                        target_id=self.guest_voice, kind="offer", payload={"sdp": self.sdp + "m=video 9 RTP\r\n"}).status_code, 400)
+        self.assertEqual(self.post(self.host, action="signal", voice="x"*24, target=1,
+                        target_id=self.guest_voice, kind="offer", payload={"sdp": self.sdp}).status_code, 409)
+        self.assertEqual(self.post(self.host, action="signal", voice=self.host_voice, target=1,
+                        target_id=self.guest_voice, kind="offer", payload={"sdp": self.sdp}).status_code, 200)
+        candidate = {"candidate": "candidate:1 1 UDP 123 127.0.0.1 55555 typ host", "sdpMid": "0", "sdpMLineIndex": 0}
+        self.assertEqual(self.post(self.host, action="signal", voice=self.host_voice, target=1,
+                        target_id=self.guest_voice, kind="candidate", payload=candidate).status_code, 200)
+        self.assertNotIn("signals", self.guest.get(self.api).json)
+        self.assertEqual(self.post(self.host, action="poll", voice=self.host_voice, after=0).json["signals"], [])
+        self.assertEqual(self.post(self.outsider, action="poll", voice=self.guest_voice, after=0).status_code, 403)
+        data = self.post(self.guest, action="poll", voice=self.guest_voice, after=0).json
+        self.assertEqual([s["kind"] for s in data["signals"]], ["offer", "candidate"])
+        self.assertEqual(data["signals"][0]["sender"], 0)
+        signal_id = data["signals"][-1]["id"]
+        self.assertEqual(self.post(self.guest, action="poll", voice=self.guest_voice, after=signal_id).json["signals"], [])
+        self.assertEqual(self.post(self.guest, action="mute", voice=self.guest_voice, muted=False).status_code, 200)
+        self.assertFalse(self.host.get(self.api).json["voices"][1]["muted"])
+        self.assertEqual(self.post(self.guest, action="leave", voice=self.guest_voice).status_code, 200)
+        self.assertEqual(self.post(self.host, action="signal", voice=self.host_voice, target=1,
+                        target_id=self.guest_voice, kind="offer", payload={"sdp": self.sdp}).status_code, 409)
+        self.assertEqual(self.post(self.guest, action="join", voice="d"*24).status_code, 200)
+        self.assertEqual(self.post(self.guest, action="poll", voice="d"*24, after=0).json["signals"], [])
+
+    def test_voice_timeout_text_retention_and_non_online_rooms(self):
+        t = 1893456000
+        with patch("ludo_chat.time.time", return_value=t), patch("ludo_routes.time.time", return_value=t):
+            # Existing room expires at the normal wall time, so use real
+            # timestamps relative to a new room created under the test clock.
+            path = self.form(self.host, "create", mode="online", capacity=2, name="Camille").location
+            self.api = path + "/chat"
+            self.assertEqual(self.post(self.host, action="join", voice=self.host_voice).status_code, 200)
+            self.assertEqual(self.post(self.host, action="message", text="Éphémère").status_code, 200)
+        with patch("ludo_chat.time.time", return_value=t+25), patch("ludo_routes.time.time", return_value=t+25):
+            self.assertEqual(self.host.get(self.api).json["voices"], [])
+            self.assertEqual(self.post(self.host, action="poll", voice=self.host_voice, after=0).status_code, 409)
+        with patch("ludo_chat.time.time", return_value=t+1801), patch("ludo_routes.time.time", return_value=t+1801):
+            self.assertEqual(self.host.get(self.api).json["messages"], [])
+        solo = self.form(self.host, "create", mode="solo", capacity=2, name="Solo").location
+        self.assertNotIn('id="ludo-chat"', self.host.get(solo).text)
+        self.assertEqual(self.host.get(solo+"/chat").status_code, 404)
+        self.assertIn("microphone=()", self.host.get(solo).headers["Permissions-Policy"])
+
+    def test_turn_rest_credentials_are_short_lived(self):
+        from ludo_chat import ice_servers
+        with patch.dict(os.environ, {"PLAYBED_STUN_URLS": "",
+                                     "PLAYBED_TURN_URLS": "turn:127.0.0.1:3478",
+                                     "PLAYBED_TURN_SECRET": "fixture-secret"}):
+            result = ice_servers(1000)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["username"].split(":")[0], "4600")
+        expected = base64.b64encode(hmac.digest(b"fixture-secret", result[0]["username"].encode(), "sha1")).decode()
+        self.assertEqual(result[0]["credential"], expected)
+        self.assertNotEqual(result[0]["credential"], "fixture-secret")
+
+
+    def test_expired_chat_rows_are_cleaned_after_authenticated_write(self):
+        stale = self.form(self.host, "create", mode="online", capacity=2, name="Camille").location.rsplit("/", 1)[-1]
+        with test_playbed.db_connection() as conn:
+            conn.execute("INSERT INTO ludo_chat(code,state,expires_at) VALUES (?,?,?)", (stale, "{}", 1))
+        self.assertEqual(self.post(self.host, action="message", text="Nettoyage").status_code, 200)
+        with test_playbed.db_connection() as conn:
+            row = conn.execute("SELECT code FROM ludo_chat WHERE code=?", (stale,)).fetchone()
+        self.assertIsNone(row)

@@ -1,11 +1,12 @@
 """Private, server-authoritative Ludo rooms."""
 import hmac
+from itertools import permutations
 import json
 import re
 import secrets
 import time
 
-from flask import Blueprint, abort, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session, url_for
 
 from core import clean_pseudo, current_pseudo
 from database import db_connection
@@ -14,6 +15,7 @@ from ludo_engine import Ludo, FINISH, TRACK_STEPS
 ludo = Blueprint("ludo", __name__, url_prefix="/ludo")
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 LIFETIME = 8 * 3600
+PALETTES = tuple(permutations(range(4)))
 
 
 def identity():
@@ -81,6 +83,10 @@ def save_engine(room, game):
 def start(room):
     room.setdefault("rules_version", 1)
     room["events"] = []
+    if room["rules_version"] >= 2:
+        previous = room.get("palette")
+        options = [p for p in PALETTES if not previous or all(a != b for a,b in zip(p,previous))]
+        room["palette"] = list(secrets.choice(options))
     save_engine(room, Ludo(len(room["players"]), rules_version=room["rules_version"]))
     room.update(last_die=0, message="La partie commence.", wins=room.get("wins", [0] * len(room["players"])))
 
@@ -120,7 +126,7 @@ def view(room, key):
                 wins=room.get("wins", []), finish=game.finish if game else FINISH,
                 track_steps=game.track_steps if game else TRACK_STEPS,
                 slots=[game.slot(i) for i in range(len(room["players"]))] if game else [],
-                events=room.get("events", []))
+                palette=room.get("palette", [0,1,2,3]), events=room.get("events", []))
 
 
 def page(error="", status=200, code="", room=None):
@@ -167,6 +173,9 @@ def create():
         if not guest_name_allowed(conn, name):
             abort(403)
         conn.execute("DELETE FROM ludo_rooms WHERE expires_at<=?", (now,))
+        # Parent rows are deleted first, the same lock order as chat/game
+        # requests. SQLite may not have foreign-key cascades enabled.
+        conn.execute("DELETE FROM ludo_chat WHERE expires_at<=? OR NOT EXISTS (SELECT 1 FROM ludo_rooms WHERE ludo_rooms.code=ludo_chat.code)", (now,))
         for _ in range(5):
             code = "".join(secrets.choice(ALPHABET) for _ in range(8))
             result = conn.execute("INSERT INTO ludo_rooms(code,state,expires_at) VALUES (?,?,?) ON CONFLICT DO NOTHING",
@@ -187,6 +196,7 @@ def room(code):
         if data["mode"] != "online":
             abort(404)
         return page(code=code)
+    g.ludo_voice_allowed = data["mode"] == "online"
     return page(code=code, room=view(data, key))
 
 
@@ -271,3 +281,8 @@ def state(code):
             room["events"] = (room.get("events", []) + events)[-24:]
         save(conn, code, room)
         return jsonify(view(room, key))
+
+
+from ludo_chat import register_chat
+
+register_chat(ludo, load, identity, member)

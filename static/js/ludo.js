@@ -3,7 +3,7 @@
   if (!root || !root.dataset.ludoRoom) return;
   const by = id => document.getElementById("ludo-" + id);
   const api = "/ludo/" + encodeURIComponent(root.dataset.ludoRoom) + "/state";
-  const colorNames = ["Rouge", "Vert", "Or", "Bleu"];
+  const colorNames = ["Rouge", "Vert", "Jaune", "Bleu"];
   const colors = ["#d75a60", "#4cad81", "#e7b24a", "#5795d0"];
   const base = [[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]];
   const safe = new Set([0,8,13,21,26,34,39,47]);
@@ -15,17 +15,20 @@
     Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,String(v)));
     parent.append(node); return node;
   }
-  shape("rect",{width:15,height:15,fill:"#f1ebda"});
+  let palette=[0,1,2,3];
   const rect=(x,y,w,h,fill,stroke="#b5ac99",sw=.045,rx=0)=>shape("rect",{x,y,width:w,height:h,fill,stroke,"stroke-width":sw,rx});
   const baseCenter = [[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]];
   const corners = [[0,0],[9,0],[9,9],[0,9]];
+  function drawBoard(){
+  svg.replaceChildren();
+  shape("rect",{width:15,height:15,fill:"#f1ebda"});
   for(let i=0;i<4;i++){
-    const [x,y]=corners[i]; rect(x+.12,y+.12,5.76,5.76,colors[i],"#1b243044",.08,.44);
+    const [x,y]=corners[i]; rect(x+.12,y+.12,5.76,5.76,colors[palette[i]],"#1b243044",.08,.44);
     rect(x+.65,y+.65,4.7,4.7,"#fffbef","#fff7",.06,.34);
-    baseCenter.forEach(p=>{const [cx,cy]=rotate(p,i);shape("circle",{cx:cx+.5,cy:cy+.5,r:.54,fill:colors[i],"fill-opacity":.28,stroke:colors[i],"stroke-width":.07});});
+    baseCenter.forEach(p=>{const [cx,cy]=rotate(p,i);shape("circle",{cx:cx+.5,cy:cy+.5,r:.54,fill:colors[palette[i]],"fill-opacity":.28,stroke:colors[palette[i]],"stroke-width":.07});});
   }
   path.forEach(([x,y],i)=>{
-    const cell=rect(x,y,1,1,i%13===0?colors[Math.floor(i/13)]:"#fffaf0");
+    const cell=rect(x,y,1,1,i%13===0?colors[palette[Math.floor(i/13)]]:"#fffaf0");
     if(i%13===0)cell.setAttribute("data-protected-start",i);
     if(safe.has(i) && i%13!==0){
       const points=Array.from({length:10},(_,k)=>{
@@ -37,19 +40,22 @@
   });
   for (let i=0;i<4;i++) {
     for(let j=1;j<=5;j++){
-      const [x,y]=rotate([j,7],i);rect(x,y,1,1,colors[i],"#fff8",.07);
+      const [x,y]=rotate([j,7],i);rect(x,y,1,1,colors[palette[i]],"#fff8",.07);
     }
     const [x,y]=rotate([0,7],i);
-    shape("path",{d:"M .25 .5 H .75 M .55 .28 L .77 .5 .55 .72",fill:"none",stroke:colors[i],"stroke-width":.07,"stroke-linecap":"round","stroke-linejoin":"round",transform:`translate(${x} ${y}) rotate(${i*90} .5 .5)`,"data-home-arrow":i});
+    shape("path",{d:"M .25 .5 H .75 M .55 .28 L .77 .5 .55 .72",fill:"none",stroke:colors[palette[i]],"stroke-width":.07,"stroke-linecap":"round","stroke-linejoin":"round",transform:`translate(${x} ${y}) rotate(${i*90} .5 .5)`,"data-home-arrow":i});
   }
   const triangles=["6,9 6,6 7.5,7.5","6,6 9,6 7.5,7.5","9,6 9,9 7.5,7.5","9,9 6,9 7.5,7.5"];
-  triangles.forEach((points,i)=>shape("polygon",{points,fill:colors[i],stroke:"#f5ead1","stroke-width":.045}));
+  triangles.forEach((points,i)=>shape("polygon",{points,fill:colors[palette[i]],stroke:"#f5ead1","stroke-width":.045}));
   shape("circle",{cx:7.5,cy:7.5,r:.52,fill:"#242a33",stroke:"#fff8","stroke-width":.07});
+  }
+  drawBoard();
   for(let i=0;i<9;i++)by("dice").append(document.createElement("span"));
   const faces=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
   let state=null, busy=false, loading=false, botTimer=null, dead=false;
   const nodes=new Map();
-  const colorOf = (seat,n) => state?.slots?.length===n ? state.slots[seat] : ((n===2 && seat===1 ? 2 : seat)+3)%4;
+  const slotOf = (seat,n) => state?.slots?.length===n ? state.slots[seat] : ((n===2 && seat===1 ? 2 : seat)+3)%4;
+  const colorOf = (seat,n) => palette[slotOf(seat,n)];
   const pointFor = (p,index,c,track=state.track_steps||52) => {
     if(p<0)return rotate(baseCenter[index],c);
     if(p<track)return path[(c*13+p)%52];
@@ -62,9 +68,25 @@
   const reduced=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const tickText = (node,value) => {if(node.textContent!==value)node.textContent=value;};
+  function showFace(value, announce=true){
+    by("dice").dataset.face=String(value);
+    if(announce)by("dice").setAttribute("aria-label",value?`Dé : ${value}`:"Dé non lancé");
+    [...by("dice").children].forEach((v,i)=>v.classList.toggle("is-on",faces[value].includes(i)));
+  }
+  async function rollAnimation(value){
+    const dice=by("dice");
+    dice.setAttribute("aria-label","Dé en cours");
+    dice.classList.remove("rolling");void dice.offsetWidth;dice.classList.add("rolling");
+    for(let i=0;i<7;i++){
+      showFace((value+i*5+2)%6+1,false);
+      await delay(85);
+    }
+    showFace(value);dice.classList.remove("rolling");
+  }
   function render(next){
-    const changed = !state || state.revision !== next.revision;
     state=next;
+    const proposed=next.palette||[0,1,2,3];
+    if(proposed.join(",")!==palette.join(",")){palette=proposed;drawBoard();}
     const n=state.players.length;
     const modeNames={solo:"Contre les robots",local:"En local",online:"Salon privé en ligne"};
     tickText(by("mode"),modeNames[state.mode]);
@@ -93,18 +115,14 @@
     tickText(by("instruction"),state.can_play?(state.die?"Choisis un pion":"Lance le dé"):state.can_bot?"Le robot réfléchit":"Tour adverse");
     tickText(by("message"),state.message);
     by("roll").disabled=busy||!state.can_play||!!state.die;
-    by("dice").setAttribute("aria-label",state.last_die?`Dé : ${state.last_die}`:"Dé non lancé");
-    [...by("dice").children].forEach((v,i)=>v.classList.toggle("is-on",faces[state.last_die].includes(i)));
-    if(changed && state.message.includes("obtient")){
-      by("dice").classList.remove("rolling");void by("dice").offsetWidth;by("dice").classList.add("rolling");
-    }
+    showFace(state.last_die);
     by("moves").replaceChildren(...state.legal.map(index=>{
       const b=document.createElement("button");b.type="button";b.textContent="Pion "+(index+1);b.disabled=busy;
       b.addEventListener("click",()=>act("move",index));return b;
     }));
     const placements=[];
     state.pieces.forEach((row,seat)=>row.forEach((p,index)=>{
-      const c=colorOf(seat,n),point=pointFor(p,index,c);
+      const slot=slotOf(seat,n),c=colorOf(seat,n),point=pointFor(p,index,slot);
       placements.push({seat,index,c,point,p,id:seat+":"+index});
     }));
     const groups=new Map();
@@ -113,7 +131,7 @@
       let b=nodes.get(item.id);
       if(!b){b=document.createElement("button");b.type="button";b.className="ludo-piece";
         b.addEventListener("click",()=>act("move",item.index));nodes.set(item.id,b);by("pieces").append(b);}
-      b.dataset.color=item.c;b.dataset.piece=item.id;b.dataset.progress=item.p;b.textContent=item.index+1;
+      b.dataset.color=item.c;b.dataset.slot=slotOf(item.seat,n);b.dataset.piece=item.id;b.dataset.progress=item.p;b.textContent=item.index+1;
       b.disabled=busy||!state.can_play||state.turn!==item.seat||!state.legal.includes(item.index);
       b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===state.finish?"arrivé":"case "+(item.p+1)}`);
       const g=groups.get(item.point.join(":")),idx=g.indexOf(item);
@@ -126,20 +144,19 @@
   }
   async function animateEvent(event, working, next){
     if(event.kind==="roll"){
-      by("dice").setAttribute("aria-label",`Dé : ${event.value}`);
-      [...by("dice").children].forEach((v,i)=>v.classList.toggle("is-on",faces[event.value].includes(i)));
-      by("dice").classList.remove("rolling");void by("dice").offsetWidth;by("dice").classList.add("rolling");
+      tickText(by("instruction"),"Le dé roule");
+      await rollAnimation(event.value);
       tickText(by("message"),next.players[event.seat].name+" obtient "+event.value+".");
-      await delay(260);return;
+      return;
     }
     if(event.kind!=="move" || working[event.seat]?.[event.piece]!==event.origin)return;
     const node=nodes.get(event.seat+":"+event.piece);
     if(!node)return;
-    const color=colorOf(event.seat,next.players.length);
+    const slot=slotOf(event.seat,next.players.length);
     node.classList.add("travelling");
     tickText(by("instruction"),"Déplacement");
     for(let step=event.origin<0?0:event.origin+1;step<=event.target;step++){
-      position(node,pointFor(step,event.piece,color,next.track_steps));
+      position(node,pointFor(step,event.piece,slot,next.track_steps));
       node.dataset.progress=step;
       await delay(180);
     }
@@ -158,7 +175,7 @@
       for(const victim of captured){
         const piece=nodes.get(victim.seat+":"+victim.piece);
         if(!piece)continue;
-        position(piece,pointFor(-1,victim.piece,colorOf(victim.seat,next.players.length),next.track_steps));
+        position(piece,pointFor(-1,victim.piece,slotOf(victim.seat,next.players.length),next.track_steps));
         piece.dataset.progress=-1;
         working[victim.seat][victim.piece]=-1;
       }

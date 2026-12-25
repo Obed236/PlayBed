@@ -215,6 +215,7 @@ def check_ludo_animation(browser, base):
     with db_connection() as conn:
         row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
         room=json.loads(row["state"])
+        room["palette"] = [0,1,2,3]
         room["game"].update(pieces=[[3,-1,-1,-1],[31,33,-1,-1]],turn=0,die=4,winner=None)
         conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
     page.reload()
@@ -229,6 +230,12 @@ def check_ludo_animation(browser, base):
     assert page.locator("[data-home-arrow]").count()==4
     page.evaluate("""() => {
         window.ludoMoveLog=[];
+        window.ludoDiceLog=[];
+        const diceObserver=new MutationObserver(records=>{
+            for(const r of records)if(r.attributeName==="data-face")
+              window.ludoDiceLog.push(r.target.dataset.face);
+        });
+        diceObserver.observe(document.querySelector("#ludo-dice"),{attributes:true,attributeFilter:["data-face"]});
         const observer=new MutationObserver(records=>{
             for(const r of records)if(r.attributeName==="data-progress")
               window.ludoMoveLog.push([r.target.dataset.piece,r.target.dataset.progress]);
@@ -252,6 +259,8 @@ def check_ludo_animation(browser, base):
     page.wait_for_timeout(250)
     moves=page.evaluate("window.ludoMoveLog")
     assert ["0:0","8"] in moves and ["0:0","9"] in moves,moves
+    faces=page.evaluate("window.ludoDiceLog")
+    assert len(set(faces))>=4 and faces[-1]=="2",faces
     assert not errors,errors
     page.context.close()
     print("Ludo: déplacement case par case, capture à l'arrivée, départs et étoiles OK")

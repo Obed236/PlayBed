@@ -17,3 +17,6 @@
 .ludo-piece.travelling{z-index:7;transition:left .16s ease-out,top .16s ease-out;box-shadow:inset 0 -4px 2px #0003,0 4px 0 var(--piece-dark),0 8px 8px #0007}
 .ludo-piece.captured{z-index:8;outline:3px solid #fff;outline-offset:2px;transition:left .45s cubic-bezier(.36,.1,.25,1),top .45s cubic-bezier(.36,.1,.25,1)}
 @media(prefers-reduced-motion:reduce){.ludo-piece.travelling,.ludo-piece.captured{transition:none!important}}
+.ludo-dice.rolling{animation:ludo-dice-tumble .6s cubic-bezier(.36,.1,.4,1)}
+@keyframes ludo-dice-tumble{0%{transform:rotate(0) scale(1)}15%{transform:translateY(-5px) rotate(25deg) scale(.93)}40%{transform:translateY(2px) rotate(-23deg) scale(1.05)}65%{transform:translateY(-4px) rotate(18deg) scale(.95)}85%{transform:rotate(-8deg) scale(1.03)}100%{transform:rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.ludo-dice.rolling{animation:none}}

@@ -611,3 +611,25 @@ class PlayBedTest(unittest.TestCase):
                 self.assertEqual(state["events"][0]["revision"], state["events"][1]["revision"])
             else:
                 self.assertEqual([e["kind"] for e in state["events"]], ["roll"])
+
+    def test_ludo_colors_change_but_positions_remain_on_rematch(self):
+        host = self.client
+        page = self.ludo_form(host, "create", mode="online", capacity=2, name="CouleurA").location
+        code = page.rsplit("/", 1)[-1]
+        guest = app.app.test_client()
+        self.ludo_form(guest, "join", code=code, name="CouleurB")
+        path = page+"/state"
+        first = self.ludo_action(host, path, "start").json
+        self.assertEqual(sorted(first["palette"]), [0,1,2,3])
+        self.assertEqual(first["slots"], [3,1])
+        self.assertEqual(guest.get(path).json["palette"], first["palette"])
+        with db_connection() as conn:
+            row = conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
+            room = json.loads(row["state"])
+            room["game"].update(pieces=[[56]*4,[-1]*4], winner=0)
+            conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
+        second = self.ludo_action(host, path, "rematch").json
+        self.assertEqual(second["slots"], first["slots"])
+        self.assertEqual(sorted(second["palette"]), [0,1,2,3])
+        self.assertTrue(all(a != b for a,b in zip(first["palette"],second["palette"])))
+        self.assertEqual(second["palette"], guest.get(path).json["palette"])
