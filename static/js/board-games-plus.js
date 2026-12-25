@@ -14,7 +14,15 @@ async function api(data,code){
 }
 async function act(data){
  if(busy)return;busy=true;msg("");
- try{render(await api(data))}
+ try{
+   const next=await api(data);
+   if(match&&next.code===match.code&&window.PlayBedMotion?.enabled()){
+     for(const frame of next.motion_frames||[]){
+       render({...next,state:frame,wins:match.wins,legal:[]});await window.PlayBedMotion.settle();
+     }
+   }
+   render(next);
+ }
  catch(e){msg(e.message)}
  finally{busy=false}
 }
@@ -56,7 +64,11 @@ function redraw(){
    const top=el("div","bp-awale-total");top.append(el("span","","Camp 2"),el("span","",s.captures[1]+" graines capturées"));board.append(top);
    for(const indices of [[11,10,9,8,7,6],[0,1,2,3,4,5]]){
       const row=el("div","bp-awale-row");
-      for(const i of indices){const v=s.board[i],b=button(i,"","Case "+(i+1)+", "+v+" graines");b.disabled=!match.legal.some(m=>m[0]===i);for(let n=0;n<Math.min(v,12);n++)b.append(el("i","bp-seed"));b.append(el("strong","",v));row.append(b)}
+      for(const i of indices){const v=s.board[i],b=button(i,"","Case "+(i+1)+", "+v+" graines");b.disabled=!match.legal.some(m=>m[0]===i);for(let n=0;n<Math.min(v,12);n++){
+       const seed=el("i","bp-seed");
+       if(s.last?.length===1&&s.last[0]!==i){seed.dataset.motionPath=JSON.stringify([s.last[0],i]);seed.dataset.motionCopy='true';}
+       b.append(seed);
+      }b.append(el("strong","",v));row.append(b)}
       board.append(row)
    }
    const bottom=el("div","bp-awale-total");bottom.append(el("span","","Camp 1"),el("span","",s.captures[0]+" graines capturées"));board.append(bottom);
@@ -66,14 +78,26 @@ function redraw(){
    const b2=s.board.slice();
    if(prefix.length>=2){if(prefix[0]>=0)b2[prefix[0]]=0;b2[prefix[1]]=s.turn}
    for(let i=0;i<24;i++){const r=Math.floor(i/8),p=i%8,a=8+14*r,z=100-a,xy=[[a,a],[50,a],[z,a],[z,50],[z,z],[50,z],[a,z],[a,50]][p];
-      const b=button(i,"","Intersection "+(i+1)+(b2[i]?", pion "+(b2[i]===1?"noir":"blanc"):", vide"));b.style.left=xy[0]+"%";b.style.top=xy[1]+"%";toggle(b,i);if(b2[i])b.append(stone(b2[i]));board.append(b)}
+      const b=button(i,"","Intersection "+(i+1)+(b2[i]?", pion "+(b2[i]===1?"noir":"blanc"):", vide"));b.style.left=xy[0]+"%";b.style.top=xy[1]+"%";toggle(b,i);
+      if(b2[i]){
+        const piece=stone(b2[i]),path=prefix.length>=2?prefix.slice(0,2):s.last?.slice(0,2);
+        if(path?.length===2&&path[0]>=0&&path[1]===i)piece.dataset.motionPath=JSON.stringify(path);
+        b.append(piece);
+      }
+      board.append(b)}
  }else{
    const row=(indices,dir)=>{
       const r=el("div","bp-bg-row "+dir);
       indices.forEach((i,n)=>{
         if(n===6)r.append(el("div","bp-bar-area"));
         const v=s.board[i],b=button(i,"bp-point","Point "+(i+1)+", "+Math.abs(v)+" pions"+(v>0?" noirs":v<0?" blancs":""));
-        toggle(b,i);for(let k=0;k<Math.min(5,Math.abs(v));k++)b.append(stone(v>0?1:2));if(Math.abs(v)>5)b.append(el("strong","",Math.abs(v)));r.append(b)
+        toggle(b,i);for(let k=0;k<Math.min(5,Math.abs(v));k++){
+          const piece=stone(v>0?1:2);
+          if(k===Math.min(5,Math.abs(v))-1&&s.last?.length===3&&s.last[1]===i&&s.last[0]>=0){
+            piece.dataset.motionPath=JSON.stringify(s.last.slice(0,2));piece.dataset.motionCopy='true';
+          }
+          b.append(piece);
+        }if(Math.abs(v)>5)b.append(el("strong","",Math.abs(v)));r.append(b)
       });return r
    };
    board.append(row([12,13,14,15,16,17,18,19,20,21,22,23],"top"));

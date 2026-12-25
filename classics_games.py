@@ -159,6 +159,7 @@ def register_classics_games(app):
             if type(data.get('revision')) is not int or data['revision']!=room['revision']:
                 return jsonify(error='Partie actualisée.',state=public_state(room,key,code)),409
             if len(room['players'])!=2: abort(409)
+            motion_frames=[]
             if action=='rematch':
                 if room['winner'] is None or seat!=1: abort(409)
                 reset(room)
@@ -195,9 +196,13 @@ def register_classics_games(app):
                         if game=='echecs' and chess.claimable(room['state']):
                             room.update(winner=0,reason='Nulle réclamée',revision=room['revision']+1)
                         else:
+                            st=room['state']
+                            motion_frames.append(dict(board=list(st['board']),last=list(st['last']),turn=st['turn'],revision=room['revision'],wins=list(room['wins'])))
                             apply(room,ENGINES[game].ai(room['state'],room['level']))
             save(conn,room,code)
-            return jsonify(public_state(room,key,code))
+            result=public_state(room,key,code)
+            if motion_frames: result['motion_frames']=motion_frames
+            return jsonify(result)
 
     @app.after_request
     def classics_private(response):

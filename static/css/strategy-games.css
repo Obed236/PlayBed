@@ -50,15 +50,15 @@
 .strategy-board .strategy-cell{display:grid;place-items:center;position:relative;min-width:0;min-height:0;width:100%;aspect-ratio:1;padding:0;line-height:1;opacity:1;border-radius:50%;border:0;background:#153d83;box-shadow:inset 0 3px 4px #0006}
 .strategy-board .strategy-cell.legal{cursor:pointer;box-shadow:inset 0 3px 4px #0006,0 0 0 1px #b3d2ff88}
 .strategy-board .strategy-cell.legal:hover{background:#376bd1}
-.strategy-cell[data-value="1"]::after,.strategy-cell[data-value="2"]::after{content:"";position:absolute;inset:5%;border-radius:50%;background:var(--red);box-shadow:inset 0 -4px #0003,inset 0 2px #fff3}
-.strategy-cell[data-value="2"]::after{background:var(--gold-token)}
+.strategy-disc{display:block;position:absolute;inset:5%;border-radius:50%;background:var(--red);box-shadow:inset 0 -4px #0003,inset 0 2px #fff3}
+.strategy-cell[data-value="2"] .strategy-disc{background:var(--gold-token)}
 [data-board=reversi] .strategy-cell{border-radius:1px;background:#19845c;box-shadow:none}
 [data-board=reversi] .strategy-cell.legal{box-shadow:inset 0 0 0 1px #8cebc0}
 [data-board=reversi] .strategy-cell.legal::before{content:"";width:20%;aspect-ratio:1;border:2px solid #d5efdc;border-radius:50%}
 [data-board=reversi] .strategy-cell.legal:hover{background:#299b70}
-[data-board=reversi] .strategy-cell[data-value="1"]::after{background:#171f26}
-[data-board=reversi] .strategy-cell[data-value="2"]::after{background:#fff3df}
-.strategy-cell.changed::after{animation:strategy-place .24s cubic-bezier(.15,.55,.3,1)}
+[data-board=reversi] .strategy-cell[data-value="1"] .strategy-disc{background:#171f26}
+[data-board=reversi] .strategy-cell[data-value="2"] .strategy-disc{background:#fff3df}
+
 @keyframes strategy-place{from{transform:scale(.3);opacity:.25}to{transform:none;opacity:1}}
 .strategy-turn{text-align:center;min-height:1.5em;margin:19px 0 12px;font-size:1.12rem;font-weight:800}
 .strategy-actions{display:flex;justify-content:center;gap:10px}
@@ -68,6 +68,6 @@
 .strategy-lobby{text-align:center}
 .strategy-error{padding:10px;border:1px solid #be714b;color:var(--text);font-size:.9rem;border-radius:8px;margin-bottom:10px}
 @media(min-width:850px){.strategy-shell{margin-top:25px}.strategy-play{width:min(100%,520px);margin:auto}}
-@media(prefers-reduced-motion:reduce){.strategy-cell.changed::after{animation:none}}
+
 .strategy-board .strategy-cell:disabled{opacity:1}
 body:has(.strategy-shell) .pb-site-footer{display:none}

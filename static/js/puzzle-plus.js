@@ -135,9 +135,18 @@
  if(game==='tangram'){
   levels(['Carré','Flèche','Étoile']);const tray=$('plus-pieces');
   let targets,turns,placed,selection,history,complete;
-  function reset(){targets=tangram(Number(level.value));turns=Array.from({length:7},()=>Math.floor(Math.random()*8));placed=Array(7).fill(-1);selection=0;history=[];complete=false;startOver();render();}
+  function reset(){targets=tangram(Number(level.value));turns=Array.from({length:7},()=>Math.floor(Math.random()*8));placed=Array(7).fill(-1);selection=0;history=[];complete=false;startOver();render(false);}
   function remember(){history.push({turns:turns.slice(),placed:placed.slice(),selection});}
-  function render(){
+  function render(animate=true){
+   const motion=window.PlayBedMotion,origins=new Map();
+   if(animate&&motion?.enabled()){
+    for(let i=0;i<7;i++){
+     const was=board.querySelector('.tangram-target.is-placed[data-motion-key="'+i+'"]'),is=placed.includes(i);
+     if(Boolean(was)===is)continue;
+     const from=was||tray.querySelector('polygon[data-motion-key="'+i+'"]');
+     if(from){motion.stop(from);origins.set(i,motion.snapshot(from));}
+    }
+   }
    const points=targets.flat(),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
    const art=svg('svg',{viewBox:[minX-.2,minY-.2,maxX-minX+.4,maxY-minY+.4].join(' ')});
    targets.forEach((shape,i)=>{
@@ -147,8 +156,12 @@
    TANGRAM_BASE.forEach((shape,i)=>{
     const button=document.createElement('button');button.type='button';button.className='tangram-piece'+(selection===i?' is-selected':'');button.disabled=complete||placed.includes(i);button.setAttribute('aria-label','Pièce '+(i+1)+' angle '+turns[i]*45+' degrés');button.setAttribute('aria-pressed',String(selection===i));
     const icon=svg('svg',{viewBox:'-2.7 -2.7 5.4 5.4'}),poly=svg('polygon',{points:rotation(centered(shape),turns[i]).map(p=>p.join(',')).join(' '),fill:COLORS[i],stroke:'#17292c','stroke-width':'.1'});
-    icon.append(poly);button.append(icon);button.addEventListener('click',()=>{selection=i;status.textContent='Pièce '+(i+1)+' sélectionnée.';render();});tray.append(button);
+    poly.dataset.motionKey=String(i);poly.classList.add('tangram-tray-piece');icon.append(poly);button.append(icon);button.addEventListener('click',()=>{selection=i;status.textContent='Pièce '+(i+1)+' sélectionnée.';render();});tray.append(button);
    });
+   for(const [i,source] of origins){
+    const to=board.querySelector('.tangram-target.is-placed[data-motion-key="'+i+'"]')||tray.querySelector('polygon[data-motion-key="'+i+'"]');
+    motion.slideFrom(to,source,{duration:360});
+   }
    stats('Pièces placées',placed.filter(n=>n>=0).length+' / 7','Rotation',selection>=0?turns[selection]*45+'°':'--');undo.disabled=complete||!history.length;extra.disabled=complete||selection<0;
   }
   function choose(i){

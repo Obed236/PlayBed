@@ -16,10 +16,6 @@
     animation:pb-feedback .24s cubic-bezier(.18,.78,.28,1) both;
   }
   @keyframes pb-feedback{from{opacity:.55;translate:0 6px}to{opacity:1;translate:0 0}}
-  [data-game="puissance4"] .strategy-cell.changed::after{animation:pb-drop .34s cubic-bezier(.2,.7,.25,1)}
-  [data-game="reversi"] .strategy-cell.changed::after{animation:pb-flip .26s cubic-bezier(.2,.8,.25,1)}
-  @keyframes pb-drop{0%{translate:0 -80%;opacity:.65}75%{translate:0 7%}100%{translate:0 0;opacity:1}}
-  @keyframes pb-flip{0%{scale:1 .06}100%{scale:1 1}}
 }
 @media(prefers-reduced-motion:reduce){
   .pb-motion-game :is(button,a,.points-earned,.message){transition-duration:0s!important;animation-duration:0s!important}
@@ -37,3 +33,10 @@
   .memory-card.matched{transition:background-color .2s ease,border-color .2s ease}
 }
 @media(prefers-reduced-motion:reduce){.memory-card .face{transition:none!important}}
+
+/* The flight is above every square but below site navigation and dialogs.
+   It is a visual copy, never a second interactive game piece. */
+.pb-motion-flight-layer{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}
+.pb-motion-flight{position:absolute;pointer-events:none;box-sizing:border-box;will-change:transform}
+[data-motion-in-transit]{opacity:0!important}
+@media(prefers-reduced-motion:reduce){.pb-motion-flight-layer{display:none}[data-motion-in-transit]{opacity:1!important}}

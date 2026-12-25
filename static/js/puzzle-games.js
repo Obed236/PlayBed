@@ -98,7 +98,11 @@
     }
     function draw(pop=-1,paths=[]){
       const motion=window.PlayBedMotion;
-      const origins=paths.length&&motion?.enabled()?tiles.map(c=>{motion.stop(c);return c.getBoundingClientRect();}):null;
+      let origins=null;
+      if(paths.length&&motion?.enabled()){
+        tiles.forEach(c=>motion.stop(c));origins=new Map();
+        for(const {sources} of paths)for(const source of sources)if(!origins.has(source))origins.set(source,motion.snapshot(tiles[source]));
+      }
       tiles.forEach((cell,i)=>{
         const value=board[i];cell.textContent=value||'';cell.dataset.value=value;
         cell.dataset.large=value>2048?'true':'false';
@@ -107,10 +111,10 @@
         if(i===pop){void cell.offsetWidth;cell.classList.add('puzzle-pop');}
       });
       if(origins)for(const {sources,to} of paths){
-        const from=sources[0],x=origins[from].left-origins[to].left,y=origins[from].top-origins[to].top;
         if(sources.length>1){
-          motion.effect(tiles[to],[{translate:x+'px '+y+'px',scale:'1'},{translate:'0 0',scale:'1.08',offset:.72},{translate:'0 0',scale:'1'}],{duration:190});
-        }else if(from!==to)motion.slide(tiles[to],x,y);
+          // Both real, pre-merge values remain visible until they meet.
+          sources.forEach((source,index)=>motion.slideFrom(tiles[to],origins.get(source),{duration:220,allowStationary:true,decoration:index>0}));
+        }else if(sources[0]!==to)motion.slideFrom(tiles[to],origins.get(sources[0]),{duration:210});
       }
       $('puzzle-score').textContent=score;
       $('puzzle-best').textContent=best;
