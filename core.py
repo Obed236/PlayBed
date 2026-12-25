@@ -259,24 +259,28 @@ def clear_pseudo():
 
 @app.route("/start/<game>")
 def start_game(game):
+    if GAMES.get(game, {}).get("arcade_endpoint"):
+        return redirect(url_for(GAMES[game]["arcade_endpoint"], game=game))
     if game == "ludo":
         return redirect(url_for("ludo.home"))
     if game not in GAMES:
         return redirect(url_for("home"))
     if not current_pseudo():
-        return redirect(url_for("home", need_pseudo=1) + "#player")
+        return redirect(url_for("home", need_pseudo=1, jeu=game) + "#player")
     session["current_game"] = new_game(game)
     return redirect(url_for("play_game", game=game))
 
 
 @app.route("/play/<game>", methods=["GET", "POST"])
 def play_game(game):
+    if GAMES.get(game, {}).get("arcade_endpoint"):
+        return redirect(url_for(GAMES[game]["arcade_endpoint"], game=game))
     if game == "ludo":
         return redirect(url_for("ludo.home"))
     if game not in GAMES:
         return redirect(url_for("home"))
     if not current_pseudo():
-        return redirect(url_for("home", need_pseudo=1) + "#player")
+        return redirect(url_for("home", need_pseudo=1, jeu=game) + "#player")
 
     state = session.get("current_game")
     if not state or state.get("game") != game:
@@ -520,6 +524,8 @@ def memory_score():
 
 @app.route("/restart/<game>")
 def restart_game(game):
+    if GAMES.get(game, {}).get("arcade_endpoint"):
+        return redirect(url_for(GAMES[game]["arcade_endpoint"], game=game))
     if game in GAMES:
         session["current_game"] = new_game(game)
         return redirect(url_for("play_game", game=game))
@@ -557,7 +563,7 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "4.1.7",
+        "version": "5.0.0",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

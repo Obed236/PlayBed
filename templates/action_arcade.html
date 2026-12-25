@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/action-arcade.css') }}">
+<script defer src="{{ url_for('static', filename='js/action-arcade.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="action-arcade" id="arcadeAction" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+    <div class="aa-top">
+        <a href="{{ url_for('games_catalog') }}" class="aa-exit">Tous les jeux</a>
+        <span class="aa-kicker">PLAYBED / ARCADE</span>
+    </div>
+    <header class="aa-header">
+        <div><h1>{{ meta.name }}</h1><p id="aaHint">{{ "Glisse pour tourner. Attrape les fruits." if game == "snake" else "Glisse la raquette. Vise les briques." }}</p></div>
+        <div class="aa-mode" role="group" aria-label="Mode de jeu">
+            <button type="button" class="aa-active" data-mode="solo" aria-pressed="true">Solo</button>
+            <button type="button" data-mode="duel" aria-pressed="false">Duel local</button>
+        </div>
+    </header>
+    <div class="aa-scorebar">
+        <div><span id="aaScoreLabel">Score</span><strong id="aaScore">0</strong></div>
+        <div><span id="aaRecordLabel">Record local</span><strong id="aaRecord">0</strong></div>
+        <div><span>{{ "Vitesse" if game == "snake" else "Niveau" }}</span><strong id="aaLevel">1</strong></div>
+        {% if game == "casse-briques" %}<div><span>Vies</span><strong id="aaLives">3</strong></div>{% endif %}
+    </div>
+    <div class="aa-playfield">
+        <canvas id="aaCanvas" width="400" height="{{ 400 if game == 'snake' else 500 }}" tabindex="0" role="img" aria-label="{{ 'Terrain du serpent' if game == 'snake' else 'Terrain de casse-briques' }}" aria-describedby="aaHint"></canvas>
+        <div id="aaOverlay" class="aa-overlay">
+            <div class="aa-overlay-card">
+                <span id="aaTurn" class="aa-kicker">{{ pseudo or 'Joueur 1' }}</span>
+                <h2 id="aaTitle">Prêt à jouer ?</h2>
+                <p id="aaMessage">{{ "Évite les murs et la queue du serpent." if game == "snake" else "Trois vies pour franchir les niveaux." }}</p>
+                <button id="aaStart" type="button">Jouer</button>
+            </div>
+        </div>
+    </div>
+    <div class="aa-controls">
+        {% if game == 'snake' %}
+        <div class="aa-dpad" role="group" aria-label="Diriger le serpent">
+            <button type="button" data-dir="up" aria-label="Haut">↑</button>
+            <button type="button" data-dir="left" aria-label="Gauche">←</button>
+            <button type="button" data-dir="down" aria-label="Bas">↓</button>
+            <button type="button" data-dir="right" aria-label="Droite">→</button>
+        </div>
+        {% else %}
+        <button type="button" id="aaLaunch">Lancer</button>
+        {% endif %}
+        <button type="button" id="aaPause" disabled>Pause</button>
+        <button type="button" id="aaReset">Recommencer</button>
+    </div>
+    <p class="aa-note">Les records sont enregistrés sur cet appareil. Le duel se joue à tour de rôle.</p>
+    <p class="sr-only" id="aaStatus" role="status" aria-live="polite"></p>
+</main>
+{% endblock %}

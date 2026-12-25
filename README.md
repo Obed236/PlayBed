@@ -1,4 +1,4 @@
-# PlayBed 4.1.7
+# PlayBed 5.0.0
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -32,7 +32,7 @@ Les salons expirent au bout de deux heures. La création d’un salon supprime l
 ## Fonctionnalités principales
 - Flask + Gunicorn
 - PostgreSQL en production, SQLite possible en local
-- 13 jeux : Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono, Action ou Vérité, L’Imposteur et Ludo
+- 19 jeux : Puissance 4, Reversi, 2048, Démineur, Snake, Casse-briques, Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono, Action ou Vérité, L’Imposteur et Ludo
 - pseudo sans création de compte obligatoire
 - scores persistants et classements général, quotidien, hebdomadaire et mensuel
 - XP, niveaux, missions quotidiennes et hebdomadaires
@@ -239,3 +239,7 @@ Dans un environnement isolé qui ne fournit pas de candidats ICE au navigateur,
 le texte, les contrôles du micro et leur arrêt, sans prétendre avoir testé l'audio.
 Ce test local n'établit pas à lui seul la traversée de NAT ou le fonctionnement
 d'un fournisseur TURN externe, à vérifier séparément après configuration.
+
+### Nouveautés 5.0
+
+Catalogue illustré, navigation par mode de jeu, favoris et jeux récents. Six nouveaux jeux : Puissance 4 et Reversi (solo contre robot, duo local, salon privé), 2048 et Démineur (solo), Snake et Casse-briques (solo ou duel local). Les records d’arcade et de réflexion restent sur l’appareil ; aucun score client non vérifié n’est publié dans le classement. Les jeux historiques, comptes, salons Party et Ludo restent disponibles.

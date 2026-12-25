@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Jouer entre amis | PlayBed{% endblock %}
+{% block description %}Choisis un jeu pour créer une salle et invite tes amis sur PlayBed.{% endblock %}
+{% block content %}
+<main class="playbed-library">
+    <div class="library-welcome"><div><span class="library-kicker">SALONS PRIVÉS</span><h1>Jouez ensemble.</h1><p>Choisissez votre jeu, créez un salon et partagez le code.</p></div><a class="library-outline" href="{{ url_for('games_catalog') }}">Tous les jeux →</a></div>
+    <section class="library-hero room-hero" aria-label="PlayBed Party"><div class="hero-copy"><span class="hero-label">2 À 25 TÉLÉPHONES</span><h2>Party</h2><p>Un écran pour le groupe, des défis sur les téléphones. Idéal pour une soirée ou une classe.</p><a class="library-action" href="{{ url_for('party.home') }}">Créer ou rejoindre →</a></div><div class="hero-art">{% set slug='party' %}{% include 'game_cover.html' %}</div></section>
+    <section class="library-section"><div class="library-section-title"><h2>Les jeux en ligne</h2></div><div class="library-grid">{% for slug in ['ludo','puissance4','reversi','imposteur','action-verite'] if slug in games %}{% set game=games[slug] %}{% include 'game_tile.html' %}{% endfor %}</div></section>
+    <div class="library-end"><a href="{{ url_for('versus_home') }}"><strong>Défis de score</strong><span>Affronte un autre joueur →</span></a><a href="{{ url_for('games_catalog', mode='local') }}"><strong>Même écran</strong><span>Jouez côte à côte →</span></a></div>
+</main>
+{% endblock %}

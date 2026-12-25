@@ -1,0 +1,8 @@
+<article class="library-tile{% if catalog|default(false) %} game-card{% endif %}" {% if catalog|default(false) %}data-game-card{% else %}data-game-meta{% endif %} data-game-slug="{{ slug }}" data-game-name="{{ game.name }}" data-game-tag="{{ game.tag }}" data-game-emoji="{{ game.emoji }}" data-game-modes="{{ game.modes|join(' ') }}" data-game-start-url="{{ url_for('start_game', game=slug) }}">
+    <a class="tile-cover cover-{{ slug }}" href="{{ url_for('start_game', game=slug) }}" data-game-start="{{ slug }}" data-source="{{ 'catalog' if catalog|default(false) else 'home' }}" aria-label="Jouer à {{ game.name }}">
+        {% include 'game_cover.html' %}
+        {% if game.new_release %}<span class="tile-new">Nouveau</span>{% endif %}
+        <span class="tile-play" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20"><path d="M6 3.5v13L16 10Z" fill="currentColor"/></svg></span>
+    </a>
+    <div class="tile-info"><div class="tile-heading"><h3><a href="{{ url_for('start_game', game=slug) }}" data-game-start="{{ slug }}" data-source="{{ 'catalog' if catalog|default(false) else 'home' }}">{{ game.name }}</a></h3><button type="button" class="favorite-button tile-favorite" data-favorite-game="{{ slug }}" aria-label="Favori : {{ game.name }}" aria-pressed="false" title="Ajouter aux favoris">+</button></div><p>{{ game.short or game.description }}</p><div class="tile-footer"><span>{{ game.mode_label or game.tag }}</span><a href="{{ url_for('platform_game_detail', game=slug) }}">Règles</a></div></div>
+</article>

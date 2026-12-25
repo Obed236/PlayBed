@@ -20,7 +20,7 @@
         </div>
     </header>
 
-    <section class="public-profile-grid"><div><span>Points</span><strong>{{ stats.total_points }}</strong></div><div><span>Parties</span><strong>{{ stats.games_played }}</strong></div><div><span>Meilleur score</span><strong>{{ stats.best_score }}</strong></div><div><span>Jeux explorés</span><strong>{{ stats.distinct_games }}/{{ games|length }}</strong></div></section>
+    <section class="public-profile-grid"><div><span>Points</span><strong>{{ stats.total_points }}</strong></div><div><span>Parties</span><strong>{{ stats.games_played }}</strong></div><div><span>Meilleur score</span><strong>{{ stats.best_score }}</strong></div><div><span>Jeux avec un score</span><strong>{{ stats.distinct_games }}</strong></div></section>
 
     <section class="content-card prose"><h2>Progression</h2><div class="level-line"><strong>Niveau {{ progression.level }}</strong><span>{{ progression.current }} / {{ progression.needed }} XP</span></div><div class="growth-bar"><span style="width: {{ progression.percent }}%"></span></div></section>
 

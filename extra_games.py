@@ -246,7 +246,7 @@ def register_extra_games(app, games, current_pseudo, save_score, load_words):
     def start_dispatch(game):
         if game in route_by_game:
             if not current_pseudo():
-                return redirect(url_for("home", need_pseudo=1) + "#player")
+                return redirect(url_for("home", need_pseudo=1, jeu=game) + "#player")
             if game == "calcul":
                 session["extra_calcul"] = _new_calcul_state()
             elif game == "melange":

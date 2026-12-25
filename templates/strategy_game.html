@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.name }} | PlayBed{% endblock %}
+{% block robots %}noindex,follow{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/strategy-games.css') }}">
+<script defer src="{{ url_for('static', filename='js/strategy-games.js') }}"></script>
+{% endblock %}
+{% block content %}
+<main class="strategy-shell" data-strategy data-game="{{ game }}" data-endpoint="{{ url_for('strategy_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
+  <header class="strategy-top"><a href="{{ url_for('games_catalog') }}" class="strategy-back" aria-label="Retour aux jeux">← Jeux</a><h1>{{ meta.name }}</h1><span class="strategy-label">DUEL</span></header>
+  <div class="strategy-error" role="status" hidden></div>
+  <section class="strategy-menu">
+    <div class="strategy-hero" data-hero="{{ game }}" aria-hidden="true"><div class="strategy-illustration"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <h2>Choisis ton adversaire.</h2>
+    <p>{{ meta.description }}</p>
+    {% if not pseudo %}<label class="strategy-input-label" for="strategy-name">Ton pseudo</label><input id="strategy-name" maxlength="20" placeholder="Joueur" autocomplete="nickname">{% endif %}
+    <div class="strategy-modes">
+      <button type="button" class="strategy-mode" data-mode="solo"><strong>Solo</strong><span>Affronte le robot</span></button>
+      <button type="button" class="strategy-mode" data-mode="local"><strong>À deux</strong><span>Sur le même écran</span></button>
+      <button type="button" class="strategy-mode" data-mode="online"><strong>Créer un salon</strong><span>Inviter un ami en ligne</span></button>
+    </div>
+    <form class="strategy-join"><label for="strategy-code">Rejoindre un salon privé</label><div><input id="strategy-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" autocomplete="off"><button type="submit">Rejoindre</button></div></form>
+    <button class="strategy-resume" type="button" hidden>Reprendre la partie</button>
+    <details><summary>Comment jouer</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+  </section>
+  <section class="strategy-lobby" hidden><h2>Salle d’attente</h2><p>Envoie ce code à un ami pour commencer.</p><div class="strategy-code-display"></div><button type="button" class="strategy-copy">Copier le lien</button><p class="strategy-lobby-status" role="status">En attente du deuxième joueur…</p><button class="strategy-menu-back" type="button">Retour aux modes</button></section>
+  <section class="strategy-play" hidden>
+    <div class="strategy-score"><div class="strategy-player" data-player="1"><span class="strategy-disc p1"></span><strong></strong><small></small></div><div class="strategy-versus">VS</div><div class="strategy-player" data-player="2"><span class="strategy-disc p2"></span><strong></strong><small></small></div></div>
+    <div class="strategy-board" data-board="{{ game }}" aria-label="Plateau de jeu"></div>
+    <div class="strategy-turn" aria-live="polite"></div>
+    <div class="strategy-actions"><button type="button" class="strategy-rematch" hidden>Revanche</button><button type="button" class="strategy-menu-back">Retour aux modes</button></div>
+  </section>
+  <noscript>Active JavaScript pour jouer à {{ meta.name }}.</noscript>
+</main>
+{% endblock %}
