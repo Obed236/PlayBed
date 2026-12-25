@@ -6,3 +6,11 @@
 @media(max-width:780px){.ludo-table{grid-template-columns:1fr}.ludo-panel{position:static}.ludo-modes{grid-template-columns:1fr}.ludo-join{grid-template-columns:1fr}.ludo-hero{gap:10px}.ludo-preview{width:24vw;border-width:4px;padding:5px}.ludo-preview-grid i{box-shadow:inset 0 0 0 3px #ffffff50}.ludo-heading{padding:16px;flex-wrap:wrap}.ludo-player-title{margin-top:12px!important}.ludo-players{grid-template-columns:repeat(2,minmax(0,1fr))}.ludo-piece{border-width:1px;font-size:clamp(.63rem,2vw,.9rem)}}
 @media(max-width:390px){.ludo-shell{padding-inline:8px}.ludo-player small{grid-column:2}.ludo-preview{display:none}.ludo-playfield{padding:6px}.ludo-caption{padding-inline:3px}}
 @media(prefers-reduced-motion:reduce){.ludo-piece,.ludo-dice{transition:none!important;animation:none!important}}
+/* A compact match header leaves room for both the board and the turn controls. */
+.ludo-heading{padding:18px 24px}.ludo-heading h1{font-size:clamp(2rem,4vw,3.8rem);margin:4px 0 8px}.ludo-heading p:last-child{margin-bottom:0}
+@media(max-width:780px){
+.ludo-shell[data-ludo-room]:not([data-ludo-room=""]){padding-top:8px}
+.ludo-shell[data-ludo-room]:not([data-ludo-room=""]) .ludo-back{font-size:.76rem;margin-bottom:8px}
+.ludo-heading{flex-wrap:nowrap;padding:12px;gap:7px}.ludo-heading .ludo-kicker{display:none}.ludo-heading h1{font-size:2rem;margin:0 0 3px}.ludo-heading p{font-size:.8rem;margin:0}.ludo-heading .ludo-secondary{white-space:nowrap;font-size:.78rem;padding:8px 10px}
+.ludo-table{gap:10px;margin-top:10px}.ludo-panel{padding:12px}.ludo-dice-row{margin:5px 0 10px;gap:10px}.ludo-dice{width:48px;padding:8px;gap:3px}.ludo-player-title{margin-top:14px!important}
+}

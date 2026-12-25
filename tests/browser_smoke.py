@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 
 
@@ -176,8 +176,8 @@ def check_ludo(browser, base):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert page.locator("#ludo-board").bounding_box()["width"] <= page.viewport_size["width"]
     host.locator("#ludo-roll").click()
-    host.wait_for_function("document.querySelector('#ludo-dice').getAttribute('aria-label').startsWith('Dé :')")
-    guest.wait_for_function("document.querySelector('#ludo-dice').getAttribute('aria-label').startsWith('Dé :')")
+    expect(host.locator("#ludo-dice")).to_have_attribute("aria-label", re.compile(r"^Dé :"))
+    expect(guest.locator("#ludo-dice")).to_have_attribute("aria-label", re.compile(r"^Dé :"))
     assert host.locator("#ludo-dice").get_attribute("aria-label") == guest.locator("#ludo-dice").get_attribute("aria-label")
     solo = screen(390)
     solo.goto(base + "/ludo")

@@ -1,4 +1,4 @@
-# PlayBed 4.0
+# PlayBed 4.1
 
 PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navigateur sur mobile et ordinateur.
 
@@ -32,7 +32,7 @@ Les salons expirent au bout de deux heures. La création d’un salon supprime l
 ## Fonctionnalités principales
 - Flask + Gunicorn
 - PostgreSQL en production, SQLite possible en local
-- 12 jeux : Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono, Action ou Vérité et L’Imposteur
+- 13 jeux : Pendu, Plus ou Moins, Vrai ou Faux, Quiz Express, Memory, Calcul Mental, Mot Mélangé, Suite Logique, Pair ou Impair, Chrono, Action ou Vérité, L’Imposteur et Ludo
 - pseudo sans création de compte obligatoire
 - scores persistants et classements général, quotidien, hebdomadaire et mensuel
 - XP, niveaux, missions quotidiennes et hebdomadaires
