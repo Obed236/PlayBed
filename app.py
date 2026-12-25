@@ -28,12 +28,14 @@ from admin_action_verite import register_admin_action_verite
 from catalog_routes import register_catalog_routes
 from server_session import register_server_side_sessions
 from party import party
+from social import social
 from security import register_security
 from security_hardening import apply_security
 
 init_db()
 register_server_side_sessions(app, db_connection)
 app.register_blueprint(party)
+app.register_blueprint(social)
 
 GUIDES.update(EDITORIAL_GUIDES)
 GAMES.update(EXTRA_GAMES)
@@ -200,6 +202,8 @@ def apply_admin_runtime_controls():
             return render_template("maintenance.html", message=maintenance_message), 503
 
         if blocked:
+            if session.get("handle"):
+                session.clear()
             session.pop("pseudo", None)
             session.pop("current_game", None)
             return redirect(url_for("home", pseudo_blocked=1))

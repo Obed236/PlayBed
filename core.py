@@ -222,6 +222,8 @@ def terms_page():
 
 @app.route("/pseudo", methods=["POST"])
 def set_pseudo():
+    if session.get("handle"):
+        return redirect(url_for("social.account"))
     pseudo = clean_pseudo(request.form.get("pseudo"))
     if pseudo:
         session["pseudo"] = pseudo
@@ -234,6 +236,8 @@ def set_pseudo():
 
 @app.route("/logout")
 def clear_pseudo():
+    if session.get("handle"):
+        return redirect(url_for("social.account"))
     session.pop("pseudo", None)
     session.pop("current_game", None)
     return redirect(url_for("home"))

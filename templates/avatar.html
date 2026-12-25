@@ -1,0 +1,9 @@
+{% macro face(n, size=48) %}
+<svg aria-hidden="true" width="{{ size }}" height="{{ size }}" viewBox="0 0 64 64" fill="none" stroke="#18171b" stroke-width="3" stroke-linecap="round">
+    <rect x="2" y="2" width="60" height="60" rx="18" fill="{{ ['#ffcf39','#95e0b7','#b49aff','#ff8664','#82ccff','#ff9bce'][n] }}"/>
+    <path d="{{ ['M24 17L18 9M40 17L46 9','M32 17V9M27 9H37','M19 19Q32 0 45 19','M24 17V10M40 17V10','M32 17L26 10H38Z','M21 19L12 12M43 19L52 12'][n] }}"/>
+    <rect x="10" y="18" width="44" height="29" rx="{{ [10,14,6,12,8,14][n] }}" fill="#18171b"/>
+    <path d="{{ ['M23 28V36M41 28V36','M19 34L24 29L28 34M36 34L40 29L45 34','M20 32H27M41 28V36','M19 29L26 34L19 37M45 29L38 34L45 37','M21 29V35H26V29ZM38 29V35H43V29Z','M20 32H27M36 32H43'][n] }}" stroke="#fff6e3" stroke-width="4"/>
+    <path d="M26 53Q32 57 38 53"/>
+</svg>
+{% endmacro %}

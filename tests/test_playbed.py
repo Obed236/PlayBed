@@ -235,6 +235,87 @@ class PlayBedTest(unittest.TestCase):
             conn.execute("UPDATE party_rooms SET expires_at = 0 WHERE code = ?", (code,))
         self.assertEqual(self.client.get(state).status_code, 404)
 
+    def test_accounts_and_friends(self):
+        def form(client, endpoint, **fields):
+            client.get("/compte")
+            with client.session_transaction() as state:
+                fields["token"] = state["social_token"]
+            return client.post("/compte/" + endpoint, data=fields)
+
+        a, b = self.client, app.app.test_client()
+        password = "test-playbed-only"
+        for client, handle in ((a, "Maya"), (b, "Ivan")):
+            response = form(client, "acces", mode="register", handle=handle, password=password)
+            self.assertEqual(response.status_code, 302)
+            self.assertIn("@" + handle.lower(), client.get("/compte").text)
+        self.assertEqual(a.post("/compte/avatar", data={"avatar": "5"}).status_code, 403)
+        self.assertEqual(form(a, "avatar", avatar=5).status_code, 302)
+        self.assertIn("#ff9bce", b.get("/joueur/@maya").text)
+        self.assertNotIn("googletagmanager.com", a.get("/compte").text)
+        self.assertEqual(form(a, "amis", action="add", handle="MAYA").status_code, 400)
+        self.assertEqual(form(a, "amis", action="add", handle="@ivan").status_code, 302)
+        self.assertEqual(form(a, "amis", action="accept", handle="ivan").status_code, 403)
+        self.assertIn("Accepter", b.get("/compte").text)
+        self.assertEqual(form(b, "amis", action="accept", handle="maya").status_code, 302)
+        self.assertIn("Retirer", a.get("/compte").text)
+        path = a.post("/party/create").location
+        code = path.split("/")[-1]
+        self.assertEqual(form(b, "amis", action="invite", handle="maya", code=code).status_code, 403)
+        self.assertEqual(form(a, "amis", action="invite", handle="ivan", code=code).location, path)
+        self.assertIn(path, b.get("/compte").text)
+        b.post("/party/join", data=dict(code=code, name="Maya"))
+        self.assertEqual(a.get(path + "/state").json["players"][0]["name"], "@ivan")
+        form(b, "amis", action="remove", handle="maya")
+        self.assertNotIn(path, b.get("/compte").text)
+        self.assertNotIn("@ivan", a.get("/compte").text)
+        a.post("/pseudo", data=dict(pseudo="Maya"))
+        self.assertIn("@maya", a.get("/profil").text)
+        form(a, "sortir")
+        self.assertEqual(a.get("/profil").status_code, 302)
+        self.assertEqual(form(a, "acces", handle="maya", password=password+"1").status_code, 400)
+        self.assertEqual(form(a, "acces", handle="@Maya", password=password).status_code, 302)
+        with a.session_transaction() as state:
+            self.assertEqual(state["avatar"], 5)
+        with db_connection() as conn:
+            row = conn.execute("SELECT password_hash FROM player_accounts WHERE handle='@maya'").fetchone()
+            self.assertNotIn(password, row["password_hash"])
+
+    def test_party_modes(self):
+        for game in ("alibi", "double", "mot", "amis"):
+            with self.subTest(game=game):
+                self.client.environ_base["REMOTE_ADDR"] = "192.0.2.10"
+                path = self.client.post("/party/create", data={"game": game}).location
+                state = path + "/state"
+                phones = [app.app.test_client() for _ in range(3)]
+                for i, phone in enumerate(phones):
+                    phone.environ_base["REMOTE_ADDR"] = f"192.0.2.{i+1}"
+                    phone.post("/party/join", data=dict(code=path.split("/")[-1], name=f"Test{i}"))
+                for turn in range(1, 13):
+                    view = self.client.post(state, json=dict(action="next", turn=turn-1, match=1)).json
+                    self.assertEqual(view["game"], game)
+                    self.assertEqual(view["secret"], "")
+                    self.assertNotIn("agents", view)
+                    self.assertNotIn("deck", view)
+                    private = [phone.get(state).json for phone in phones]
+                    if game == "alibi":
+                        self.assertEqual(sum("bluffes" in v["secret"] for v in private), 1)
+                        self.assertEqual(phones[0].post(state, json=dict(action="vote", number=1,
+                                         turn=turn, match=1)).status_code, 400)
+                    if game == "double":
+                        self.assertEqual(sum("Fais gagner" in v["secret"] for v in private), 2)
+                    for i, phone in enumerate(phones):
+                        if private[i]["can_vote"]:
+                            choice = (i+1) % 3 + 1 if game == "alibi" else 1
+                            self.assertEqual(phone.post(state, json=dict(action="vote", number=choice,
+                                             turn=turn, match=1)).status_code, 200)
+                    view = self.client.get(state).json
+                    self.assertIn(view["phase"], ("reveal", "end"))
+                    if game == "amis":
+                        self.assertEqual(sum(p["gain"] for p in view["players"]), 2)
+                    if view["phase"] == "end":
+                        break
+                self.assertEqual(view["phase"], "end")
+
     def test_pom(self):
         state = core.new_game("pom")
         with app.app.test_request_context(method="POST", data={"guess": state["secret"]}):

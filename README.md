@@ -4,13 +4,26 @@ PlayBed est une plateforme gratuite de mini-jeux web, accessible depuis un navig
 
 **Créé et développé par Obed Gelly Ousmane Tassango.**
 
+## Compte joueur
+
+Sur `/compte`, choisir un identifiant et un mot de passe de 12 à 128 caractères. Le préfixe @ distingue les comptes des pseudos invités. Les scores déjà associés aux pseudos invités restent séparés. Les mots de passe sont hachés avec Werkzeug. Cette version ne propose pas de récupération par courriel.
+
+Chaque joueur peut choisir parmi six avatars et envoyer une demande à un autre identifiant. Le destinataire peut accepter ou refuser. Dans le salon, l’hôte connecté peut inviter ses amis. L’invitation apparaît sur leur page de compte à la prochaine ouverture ou actualisation.
+
 ## PlayBed Party
 
 Sur le grand écran, ouvrir `/party` et créer un salon. Chaque joueur scanne le QR code ou saisit le code à six caractères depuis son téléphone. Utiliser une adresse accessible depuis les téléphones pour tester en réseau local. Le navigateur qui crée la salle reste la télécommande de l’hôte.
 
 Dans **Solo ou zéro**, 2 à 12 joueurs choisissent un nombre par manche. Seuls les choix uniques rapportent des points. Les choix sont révélés après le dernier vote ou après 20 secondes. Après cinq manches, le classement tient compte des égalités.
 
-Les salons expirent au bout de deux heures. La création d’un salon supprime les anciennes salles expirées. Le navigateur récupère les scores de sa session après un rechargement. Les points restent dans le salon. La migration 003 est appliquée au démarrage.
+Quatre autres jeux sont disponibles dans le salon.
+
+- **Alibi**, dès trois joueurs. Le groupe interroge les participants et essaie de démasquer le bluffeur.
+- **Double Jeu**, dès trois joueurs. Deux joueurs défendent secrètement des choix opposés.
+- **Dernier Mot**, dès deux joueurs. Une erreur élimine le joueur et le temps de réponse décroît.
+- **Qui me connaît ?**, dès deux joueurs. Chaque joueur devient le sujet d’une question à tour de rôle.
+
+Les salons expirent au bout de deux heures. La création d’un salon supprime les anciennes salles expirées. Le navigateur récupère les scores de sa session après un rechargement. Les points restent dans le salon. Les migrations 003 et 004 sont appliquées au démarrage.
 
 ## Fonctionnalités principales
 - Flask + Gunicorn

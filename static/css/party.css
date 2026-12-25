@@ -47,3 +47,29 @@
  #invite img{width:180px}
  #invite strong{font-size:3rem}
 }
+.social .party-intro a{color:inherit;text-decoration:underline;font-weight:700}
+.social .party-intro svg{flex-shrink:0;max-width:23%}
+.social .faces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.faces label{display:grid;place-items:center;cursor:pointer;font-size:.95rem;font-weight:bold}
+.faces input{width:18px;height:18px;accent-color:#19181b}
+.social .friend,.friend strong{display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.social .friend{border-top:1px solid #18171b55;padding-top:12px}
+.friend strong{width:100%}
+.social form button{margin-top:10px}
+.social .friend button{width:auto;padding:8px 12px;font-size:.95rem;margin:0}
+.social .friend button[value=remove]{background:transparent;color:inherit}
+.party .game-list{display:grid;gap:8px;min-width:0;border:0;padding:0;margin:0}
+.game-list label{cursor:pointer;padding:9px;border-radius:10px;border:2px solid #18171b40}
+.game-list input{display:inline-block;width:16px;height:16px;accent-color:#18171b;margin-right:8px}
+.game-list span{display:none;font-size:.95rem}
+.game-list label:has(:checked){background:#ffcf39;border-color:#18171b}
+.game-list label:has(:checked) span{display:block}
+#question{font-size:1.35rem;overflow-wrap:anywhere}
+#mission:not(:empty){background:#ffcf39;color:#18171b;border-radius:8px;padding:12px}
+#question:empty,#mission:empty,#clock:empty{display:none}
+#keys.text-keys{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#keys.text-keys button{font:800 1rem system-ui;overflow-wrap:anywhere;padding:12px 6px}
+#players span{flex:1;min-width:0}
+#invite a{color:inherit;text-decoration:underline}
+.party-grid:has(.game-list) form+form{align-self:start}
+.social .friend a{color:inherit;text-decoration:underline}

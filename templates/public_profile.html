@@ -6,9 +6,13 @@
 <main class="content-shell">
     <header class="content-hero">
         <span class="eyebrow">PROFIL PUBLIC</span>
+        {% if avatar is not none %}{% from "avatar.html" import face %}{{ face(avatar,76) }}{% endif %}
         <h1>{{ viewed_pseudo }}</h1>
         <p>Un aperçu public des performances enregistrées sous ce pseudo sur PlayBed.</p>
         <div class="share-inline">
+            {% if session.handle and avatar is not none and session.handle != viewed_pseudo %}
+            <a class="secondary-button" href="{{ url_for('social.account', ami=viewed_pseudo) }}">Amis</a>
+            {% endif %}
             <span class="season-pill">Niveau {{ progression.level }}</span>
             <span class="season-pill">Rang {% if rank %}#{{ rank }}{% else %}-{% endif %}</span>
             {% if pseudo != viewed_pseudo %}<button class="secondary-button" type="button" data-follow-player="{{ viewed_pseudo }}" aria-pressed="false">Suivre ce joueur</button>{% endif %}

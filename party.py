@@ -1,5 +1,5 @@
 """Solo ou zéro, un écran commun et une manette par session."""
-from collections import Counter
+from party_games import begin, snapshot, GAMES
 import json
 import secrets
 import time
@@ -13,8 +13,6 @@ from core import clean_pseudo, current_pseudo
 from database import db_connection
 
 party = Blueprint("party", __name__, url_prefix="/party")
-ROUNDS = 5
-DURATION = 20
 CAPACITY = 12
 
 
@@ -27,7 +25,7 @@ def private(response):
 
 def page(code="", role="", error="", status=200):
     return render_template("party.html", code=code, role=role, error=error,
-                           pseudo=current_pseudo()), status
+                           pseudo=current_pseudo(), party_games=GAMES), status
 
 
 def identity():
@@ -65,9 +63,13 @@ def home():
 
 @party.post("/create")
 def create():
-    room = dict(host=identity(), players={}, turn=0, deadline=0, votes={}, match=1)
+    game = request.form.get("game", "solo")
+    if game not in GAMES:
+        abort(400)
+    room = dict(game=game, host=identity(), players={}, turn=0, deadline=0, votes={}, match=1)
     now = int(time.time())
     with db_connection() as conn:
+        conn.execute("DELETE FROM party_invites WHERE code IN (SELECT code FROM party_rooms WHERE expires_at <= ?)", (now,))
         conn.execute("DELETE FROM party_rooms WHERE expires_at <= ?", (now,))
         for _ in range(5):
             code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))
@@ -91,7 +93,7 @@ def room_page(code):
 @party.post("/join")
 def join():
     code = request.form.get("code", "").strip().upper()
-    name = clean_pseudo(request.form.get("name"))
+    name = session.get("handle") or clean_pseudo(request.form.get("name"))
     with db_connection() as conn:
         room = load(conn, code, True)
         if not room:
@@ -106,7 +108,7 @@ def join():
                 return page(code, error="Choisis un autre pseudo.", status=400)
             if any(p["name"].casefold() == name.casefold() for p in players.values()):
                 return page(code, error="Ce pseudo est déjà pris.", status=409)
-            players[identity()] = dict(name=name, score=0)
+            players[identity()] = dict(name=name, score=0, avatar=session.get("avatar"))
             save(conn, code, room)
     return redirect(url_for("party.room_page", code=code))
 
@@ -124,29 +126,6 @@ def qr(code):
     return buffer.getvalue(), 200, {"Content-Type": "image/svg+xml"}
 
 
-def snapshot(room, now):
-    players, votes = room["players"], room["votes"]
-    turn = room["turn"]
-    phase = "lobby"
-    if turn:
-        phase = "vote"
-        if now >= room["deadline"] or len(votes) == len(players):
-            phase = "end" if turn == ROUNDS else "reveal"
-    counts = Counter(votes.values())
-    rows = []
-    for key, player in players.items():
-        row = dict(player, ready=key in votes, me=key == session.get("party_id"))
-        if phase in ("reveal", "end"):
-            number = votes.get(key)
-            gain = number if number and counts[number] == 1 else 0
-            row.update(number=number, gain=gain, score=player["score"] + gain)
-        rows.append(row)
-    return dict(phase=phase, turn=turn, rounds=ROUNDS, match=room["match"],
-                left=max(0, room["deadline"] - now), players=rows,
-                maximum=9 if len(players) > 6 else 6,
-                mine=votes.get(session.get("party_id")))
-
-
 @party.route("/<code>/state", methods=["GET", "POST"])
 def state(code):
     write = request.method == "POST"
@@ -158,7 +137,8 @@ def state(code):
         if not role:
             abort(403)
         now = time.time()
-        view = snapshot(room, now)
+        room.setdefault("game", "solo")
+        view = snapshot(room, now, session.get("party_id"))
         if not write:
             return jsonify(view)
         data = request.get_json(silent=True)
@@ -170,21 +150,25 @@ def state(code):
         players = room["players"]
         if action == "vote" and role == "player":
             number = data.get("number")
-            if type(number) is not int or not 1 <= number <= view["maximum"]:
+            if type(number) is not int or not 1 <= number <= len(view["options"]) or number == view["banned"]:
                 abort(400)
-            if view["phase"] != "vote" or view["mine"]:
+            if view["phase"] != "vote" or view["mine"] or not view["can_vote"]:
                 return jsonify(view), 409
             room["votes"][session["party_id"]] = number
         elif action == "next" and role == "host":
-            if view["phase"] == "vote" or len(players) < 2:
+            if view["phase"] == "vote" or len(players) < view["minimum"]:
                 return jsonify(view), 409
             # Le score de la manche reste calculé à la lecture jusqu'au tour suivant.
             replay = view["phase"] == "end"
             for player, row in zip(players.values(), view["players"]):
+                player["out"] = False if replay else row.get("out", False)
                 player["score"] = 0 if replay else row["score"]
             room.update(turn=0 if replay else room["turn"] + 1,
-                        match=room["match"] + int(replay), votes={}, deadline=now + DURATION)
+                        match=room["match"] + int(replay), votes={}, deadline=0)
+            if not replay:
+                begin(room, now)
+                conn.execute("DELETE FROM party_invites WHERE code=?", (code,))
         else:
             abort(403)
         save(conn, code, room)
-        return jsonify(snapshot(room, now))
+        return jsonify(snapshot(room, now, session.get("party_id")))

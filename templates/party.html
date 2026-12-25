@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}PlayBed Party | Solo ou zéro{% endblock %}
+{% block title %}PlayBed Party | Jeux entre amis{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/party.css') }}">
@@ -15,9 +15,9 @@
     {% if not role %}
     <section class="party-intro">
         <div>
-            <h1>Solo ou zéro</h1>
-            <p>Choisis un nombre en secret. Si tu es le seul à le jouer, tu gagnes autant de points. Sinon, tu marques zéro.</p>
-            <strong>5 manches de 20 secondes</strong>
+            <h1>À vos téléphones !</h1>
+            <p>Un écran pour la table, un téléphone par joueur. Scanne le QR code ou entre le code du salon.</p>
+            <strong>5 jeux à partager</strong>
         </div>
         <div class="party-cards" aria-hidden="true"><i>3</i><i>6</i><i>3</i></div>
     </section>
@@ -26,26 +26,33 @@
         {% if not code %}
         <form class="party-box" method="post" action="{{ url_for('party.create') }}">
             <h2>Sur le grand écran</h2>
-            <p>Ouvre ce salon sur un ordinateur ou une télé. Chaque joueur utilisera son téléphone, toi compris.</p>
+            <fieldset class="game-list"><legend>Choisis le jeu</legend>
+            {% for slug, info in party_games.items() %}
+            <label><input type="radio" name="game" value="{{ slug }}" {% if loop.first %}checked{% endif %}><strong>{{ info[0] }}</strong> · dès {{ info[1] }} joueurs<span>{{ info[3] }}</span></label>
+            {% endfor %}</fieldset>
             <button>Créer le salon</button>
         </form>
         {% endif %}
         <form class="party-box" method="post" action="{{ url_for('party.join') }}">
             <h2>Sur ton téléphone</h2>
             <label>Code du salon<input name="code" value="{{ code }}" minlength="6" maxlength="6" required autocapitalize="characters" autocomplete="off"></label>
-            <label>Ton pseudo<input name="name" value="{{ pseudo or '' }}" minlength="2" maxlength="20" required autocomplete="nickname"></label>
+            {% if session.handle %}<p>Tu joues avec {{ session.handle }}</p>{% else %}<label>Ton pseudo<input name="name" value="{{ pseudo or '' }}" minlength="2" maxlength="20" required autocomplete="nickname"></label>{% endif %}
             <button>Rejoindre</button>
         </form>
     </div>
     {% else %}
-    <h1 id="phase" aria-live="polite">Solo ou zéro</h1>
+    {% from "avatar.html" import face %}
+    {% for n in range(6) %}<template id="face-{{ n }}">{{ face(n,28) }}</template>{% endfor %}
+    <h1 id="phase" aria-live="polite">PlayBed Party</h1>
     <div class="party-grid">
         <section class="party-box" id="console">
+            <strong id="question"></strong><p id="mission"></p>
             {% if role == 'host' %}
             <div id="invite">
                 <img alt="QR code pour rejoindre le salon" width="220" height="220" src="{{ url_for('party.qr', code=code) }}">
                 <p>Scanne le code ou ouvre <b>{{ request.host }}/party</b> et saisis</p>
                 <strong>{{ code }}</strong>
+                {% if session.handle %}<p><a href="{{ url_for('social.account', salon=code) }}">Inviter mes amis</a></p>{% endif %}
             </div>
             <button id="next" disabled>Attente des joueurs</button>
             {% else %}
@@ -53,7 +60,7 @@
             {% endif %}
             <strong id="clock" role="timer"></strong>
             <p id="prompt" role="status"></p>
-            <p class="rule">Un nombre joué une seule fois rapporte sa valeur. En double ou plus, il vaut zéro.</p>
+            <p id="rule" class="rule"></p>
         </section>
         <section class="party-box">
             <h2 id="count">Joueurs</h2>

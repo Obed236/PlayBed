@@ -74,6 +74,43 @@ def check_party(browser, base):
     print("Party, votes et reconnexion OK")
 
 
+def check_accounts(browser, base):
+    pages = []
+    for name, width in [("Jade", 1280), ("Sami", 320)]:
+        page = browser.new_page(viewport={"width": width, "height": 844})
+        pages.append(page)
+        page.set_default_timeout(6000)
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                   else route.abort())
+        page.goto(base + "/compte")
+        form = page.locator("form").filter(has=page.locator('input[value="register"]'))
+        form.locator("[name=handle]").fill(name)
+        form.locator("[name=password]").fill("browser-test-only")
+        form.locator("button").click()
+        page.locator('[name=avatar][value="3"]').check()
+        page.get_by_role("button", name="Enregistrer", exact=True).click()
+        assert page.locator('[name=avatar][value="3"]').is_checked()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    host, guest = pages
+    host.locator("main [name=handle]").fill("@sami")
+    host.get_by_text("Envoyer une demande").click()
+    guest.reload()
+    guest.get_by_text("Accepter", exact=True).click()
+    host.goto(base + "/party")
+    host.locator('input[value="amis"]').check()
+    host.get_by_text("Créer le salon").click()
+    host.get_by_text("Inviter mes amis").click()
+    host.get_by_text("Inviter dans", exact=False).click()
+    guest.reload()
+    guest.get_by_text("Rejoindre le salon", exact=False).click()
+    guest.get_by_role("button", name="Rejoindre", exact=True).click()
+    host.locator("#players svg").wait_for()
+    assert "@sami" in host.locator("#players").inner_text()
+    for page in pages:
+        page.context.close()
+    print("Comptes, avatars, amitié et invitation Party OK")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
@@ -84,6 +121,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_accounts(browser, f"http://127.0.0.1:{server.server_port}")
             check_party(browser, f"http://127.0.0.1:{server.server_port}")
             check(browser, f"http://127.0.0.1:{server.server_port}")
         finally:

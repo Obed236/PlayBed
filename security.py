@@ -142,6 +142,12 @@ def register_security(app, db_connection):
             abort(403)
 
         try:
+            if request.path.startswith("/compte/") and request.method == "POST":
+                auth = request.path == "/compte/acces"
+                limited, retry_after = hit_rate_limit("account" if auth else "friends", 15 if auth else 90, 60)
+                if limited:
+                    return reject_rate_limit(retry_after)
+
             if request.path == "/admin/login" and request.method == "POST":
                 limited, retry_after = hit_rate_limit("admin-login", 10, 15 * 60)
                 if limited:
@@ -170,6 +176,8 @@ def register_security(app, db_connection):
                     return reject_rate_limit(retry_after)
         except Exception:
             app.logger.exception("Rate limiting temporairement indisponible")
+            if request.path.startswith("/compte/") and request.method == "POST":
+                abort(503)
             if request.path == "/admin/login" and request.method == "POST":
                 return app.response_class(
                     "Connexion administrateur temporairement indisponible.",
