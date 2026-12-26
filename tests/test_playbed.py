@@ -146,7 +146,7 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(self.client.get("/health").status_code, 200)
 
     def test_games(self):
-        self.assertEqual(len(app.GAMES), 80)
+        self.assertEqual(len(app.GAMES), 81)
         client = self.player("Camille")
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             for slug in app.GAMES:

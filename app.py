@@ -51,6 +51,7 @@ from sport_classics import SPORT_CLASSICS_GAMES, SPORT_CLASSICS_CONTENT, registe
 from puzzle_plus import PUZZLE_PLUS_GAMES, PUZZLE_PLUS_CONTENT, register_puzzle_plus
 from abstract_games import ABSTRACT_GAMES, ABSTRACT_CONTENT, register_abstract_games
 from general_games import GENERAL_GAMES, GENERAL_CONTENT, register_general_games
+from studio.originals import ORIGINALS, ORIGINAL_CONTENT, register_originals
 from room_hub import register_rooms_hub
 from advertising import register_advertising
 from security import register_security
@@ -92,6 +93,7 @@ for collection, content, endpoint in (
     (PUZZLE_PLUS_GAMES, PUZZLE_PLUS_CONTENT, "puzzle_plus_game"),
     (ABSTRACT_GAMES, ABSTRACT_CONTENT, "abstract_game"),
     (GENERAL_GAMES, GENERAL_CONTENT, "general_game"),
+    (ORIGINALS, ORIGINAL_CONTENT, "original_game"),
 ):
     for slug, meta in collection.items():
         GAMES[slug] = dict(meta, arcade_endpoint=endpoint, new_release=True, score_enabled=False)
@@ -123,6 +125,7 @@ register_sport_classics(app)
 register_puzzle_plus(app)
 register_abstract_games(app)
 register_general_games(app)
+register_originals(app)
 GAME_CONTENT.update(EXTRA_GAME_CONTENT)
 GAME_CONTENT.update(ACTION_GAME_CONTENT)
 GAME_CONTENT.update(IMPOSTEUR_GAME_CONTENT)

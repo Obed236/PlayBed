@@ -38,7 +38,7 @@ def main():
                     assert not re.search(r'[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u2013\u2014]', page.locator('main').inner_text()), path
                 page.goto(base+'/jeux')
                 cards=page.locator('[data-game-card]')
-                expect(cards).to_have_count(100)
+                expect(cards).to_have_count(101)
                 page.locator('[data-mode-filter="online"]').click()
                 online_count = page.locator('[data-game-card][data-game-modes~="online"]').count()
                 expect(page.locator('[data-game-card]:visible')).to_have_count(online_count)

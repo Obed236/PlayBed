@@ -1,6 +1,19 @@
 {# Original vector illustrations, decorative only. #}
 <svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-{% if slug in ['dames', 'gomoku', 'renard-poules', 'lignes-action', 'ataxx', 'huit-americain', 'freecell', 'spider', 'rami', 'president', 'coeurs', 'whist', 'belote', 'dominos', 'mahjong', 'yams', 'sudoku', 'nonogramme', 'code-secret', 'mots-mystere', 'mots-meles', 'labyrinthe', 'tangram', 'tuyaux', 'puzzle', 'ponts', 'futoshiki', 'kakuro', 'mots-croises', 'grille-mots', 'anagrammes', 'memoire-sequentielle', 'taquin', 'slalom', 'tir-arc', 'anneaux', 'action-verite', 'quiz'] or slug.startswith('party-') %}
+{% if slug == 'courrier-des-iles' %}
+<rect width="320" height="180" fill="#115369"/>
+<circle cx="238" cy="55" r="36" fill="#ffcc76"/>
+<path d="M0 94Q44 67 95 92T190 92T320 87V180H0Z" fill="#207d8a"/>
+<path d="M0 126Q54 99 104 126T210 126T320 127V180H0Z" fill="#10485b"/>
+<path d="M17 133Q51 158 104 141T223 145T307 127" stroke="#a8e8d8" stroke-dasharray="6 6" stroke-width="3"/>
+<g transform="rotate(-7 147 99)" stroke="#12374a" stroke-width="4" stroke-linejoin="round">
+<path d="M70 95H221L197 126H96Z" fill="#f87354"/>
+<path d="M96 95V59H152V95Z" fill="#faf2cc"/>
+<path d="M108 59V41H120V59M111 72H136V83H111Z" fill="#276679"/>
+<rect x="155" y="61" width="57" height="34" rx="3" fill="#fff3cd"/>
+<path d="M157 64L183 82L210 64" stroke="#d4713b"/></g>
+<path d="M30 50q10-11 20 0q8-11 19 0M63 27q7-7 14 0q6-7 14 0" stroke="#e0faf7" stroke-width="3"/>
+{% elif slug in ['dames', 'gomoku', 'renard-poules', 'lignes-action', 'ataxx', 'huit-americain', 'freecell', 'spider', 'rami', 'president', 'coeurs', 'whist', 'belote', 'dominos', 'mahjong', 'yams', 'sudoku', 'nonogramme', 'code-secret', 'mots-mystere', 'mots-meles', 'labyrinthe', 'tangram', 'tuyaux', 'puzzle', 'ponts', 'futoshiki', 'kakuro', 'mots-croises', 'grille-mots', 'anagrammes', 'memoire-sequentielle', 'taquin', 'slalom', 'tir-arc', 'anneaux', 'action-verite', 'quiz'] or slug.startswith('party-') %}
 {% include 'game_cover_custom.html' %}
 {% elif slug == 'ludo' %}
 <g transform="translate(160 94) rotate(-12)"><rect x="-73" y="-73" width="146" height="146" rx="8" fill="#fff3d4" stroke="#1c242c" stroke-width="3"/><path d="M-68-68h46v46h-46z" fill="#e45c4f"/><path d="M22-68h46v46H22z" fill="#51966b"/><path d="M-68 22h46v46h-46z" fill="#4c8ad5"/><path d="M22 22h46v46H22z" fill="#f2bd46"/><path d="M-22-68v136M22-68v136M-68-22h136M-68 22h136M-7-68V68M7-68V68M-68-7H68M-68 7H68" stroke="#958c7c" stroke-width="1"/><path d="M-22-22 0 0-22 22Z" fill="#4c8ad5"/><path d="M-22-22 22-22 0 0Z" fill="#e45c4f"/><path d="M22-22 22 22 0 0Z" fill="#51966b"/><path d="M-22 22 22 22 0 0Z" fill="#f2bd46"/>{% for x,y,c in [(-45,-45,'#e45c4f'),(45,-45,'#51966b'),(-45,45,'#4c8ad5'),(45,45,'#f2bd46')] %}<circle cx="{{x}}" cy="{{y}}" r="11" fill="{{c}}" stroke="#fff3d4" stroke-width="3"/><circle cx="{{x-3}}" cy="{{y-3}}" r="3" fill="#fff" opacity=".55"/>{% endfor %}</g><g transform="translate(218 110) rotate(15)"><rect width="50" height="50" rx="9" fill="#222129" transform="translate(3 5)"/><rect width="50" height="50" rx="9" fill="#fff3d4" stroke="#222129" stroke-width="2"/>{% for x,y in [(12,12),(38,12),(25,25),(12,38),(38,38)] %}<circle cx="{{x}}" cy="{{y}}" r="4" fill="#222129"/>{% endfor %}</g>
