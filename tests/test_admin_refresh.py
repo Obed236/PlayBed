@@ -28,13 +28,13 @@ class AdminRefreshTests(unittest.TestCase):
         self.super = application.test_client()
         self.super.environ_base["REMOTE_ADDR"] = "192.0.2.111"
 
-    def login(self, client, username="adminrefresh"):
+    def login(self, client, username="adminrefresh", password=None):
         self.assertEqual(client.get("/admin/login").status_code, 200)
         with client.session_transaction() as state:
             login_token = state["admin_login_token"]
             old_sid = state.sid
         result = client.post("/admin/login", data={
-            "username": username, "password": self.password, "login_token": login_token,
+            "username": username, "password": password or self.password, "login_token": login_token,
         })
         self.assertEqual(result.status_code, 302)
         with client.session_transaction() as state:
@@ -112,6 +112,98 @@ class AdminRefreshTests(unittest.TestCase):
             self.assertEqual(delegated.get(route).status_code, 403, route)
         self.assertEqual(delegated.get("/admin/signalements").status_code, 200)
         self.assertIn("no-store", page.headers["Cache-Control"])
+
+    def test_delegated_password_change_revokes_all_old_logins_only(self):
+        self.login(self.super)
+        username = "a" + self.nonce[:6]
+        other_name = "b" + self.nonce[:6]
+        for name in (username, other_name):
+            self.post(self.super, "/admin/administrateurs/ajouter", username=name,
+                      password=self.password, permissions="reports")
+        with db_connection() as conn:
+            row = conn.execute("SELECT id,password_hash FROM admin_accounts WHERE username=?", (username,)).fetchone()
+            account_id, old_hash = row["id"], row["password_hash"]
+        first, second, unrelated = (application.test_client() for _ in range(3))
+        for client, address in zip((first, second, unrelated), ("192.0.2.121", "192.0.2.122", "192.0.2.123")):
+            client.environ_base["REMOTE_ADDR"] = address
+        # First browser also has a separately authenticated player account.
+        player_name = "player" + self.nonce
+        self.player_account(first, player_name)
+        self.login(first, username)
+        self.login(second, username)
+        self.login(unrelated, other_name)
+        old_tokens = []
+        for client in (first, second):
+            self.assertEqual(client.get("/admin/signalements").status_code, 200)
+            with client.session_transaction() as state:
+                self.assertEqual(state["admin_account_id"], account_id)
+                self.assertNotEqual(state["admin_credential_version"], old_hash)
+                self.assertNotIn(old_hash, str(dict(state)))
+                old_tokens.append(state["admin_csrf"])
+        self.assertNotEqual(old_tokens[0], old_tokens[1])
+
+        update = dict(id=account_id, username=username, active="1", permissions="reports")
+        # A settings-only change neither rotates the hash nor signs the user out.
+        self.assertEqual(self.post(self.super, "/admin/administrateurs/modifier", **update).status_code, 302)
+        for client in (first, second):
+            self.assertEqual(client.get("/admin/signalements").status_code, 200)
+        replacement = "new-password-" + self.nonce
+        self.assertEqual(self.super.post("/admin/administrateurs/modifier", data={**update, "new_password":replacement}).status_code, 400)
+        self.assertEqual(first.get("/admin/signalements").status_code, 200)
+        self.assertEqual(self.post(self.super, "/admin/administrateurs/modifier", **update, new_password=replacement).status_code, 302)
+        with db_connection() as conn:
+            new_hash = conn.execute("SELECT password_hash FROM admin_accounts WHERE id=?", (account_id,)).fetchone()["password_hash"]
+        self.assertNotEqual(new_hash, old_hash)
+
+        # First browser attempts a stale mutation before any GET. Second visits
+        # the login page directly; neither can retain or recertify its session.
+        blocked = first.post("/admin/signalements/statut", data={"csrf_token": old_tokens[0], "id": self.nonce, "status":"resolved"})
+        self.assertIn("/admin/login", blocked.location)
+        self.assertEqual(second.get("/admin/login").status_code, 200)
+        for client in (first, second):
+            self.assertIn("/admin/login", client.get("/admin/signalements").location)
+            with client.session_transaction() as state:
+                self.assertNotIn("playbed_admin", state)
+                self.assertNotIn("admin_credential_version", state)
+                self.assertNotIn("admin_csrf", state)
+        with first.session_transaction() as state:
+            self.assertEqual(state["handle"], "@" + player_name)
+        self.assertEqual(unrelated.get("/admin/signalements").status_code, 200)
+        self.assertEqual(self.super.get("/admin/administrateurs").status_code, 200)
+
+        first.get("/admin/login")
+        with first.session_transaction() as state:
+            login_token = state["admin_login_token"]
+        denied = first.post("/admin/login", data={"username":username, "password":self.password, "login_token":login_token})
+        self.assertEqual(denied.status_code, 200)
+        self.assertIn("incorrect", denied.text)
+        self.login(first, username, replacement)
+        self.assertEqual(first.get("/admin/signalements").status_code, 200)
+        self.assertEqual(first.post("/admin/signalements/statut", data={"csrf_token":old_tokens[0]}).status_code, 400)
+        with first.session_transaction() as state:
+            self.assertNotEqual(state["admin_csrf"], old_tokens[0])
+        # Permission updates without a password continue taking effect on the
+        # next request; disabling still revokes the newly authenticated session.
+        self.post(self.super, "/admin/administrateurs/modifier", **{**update, "permissions":"users"})
+        self.assertEqual(first.get("/admin/signalements").status_code, 403)
+        self.assertEqual(first.get("/admin/utilisateurs").status_code, 200)
+        self.post(self.super, "/admin/administrateurs/modifier", **{**update, "active":"0"})
+        self.assertIn("/admin/login", first.get("/admin/utilisateurs").location)
+        self.assertEqual(unrelated.get("/admin/signalements").status_code, 200)
+
+    def test_legacy_delegated_session_without_version_must_reauthenticate(self):
+        self.login(self.super)
+        username = "z" + self.nonce[:6]
+        self.post(self.super, "/admin/administrateurs/ajouter", username=username,
+                  password=self.password, permissions="reports")
+        delegated = application.test_client()
+        delegated.environ_base["REMOTE_ADDR"] = "192.0.2.124"
+        self.login(delegated, username)
+        with delegated.session_transaction() as state:
+            del state["admin_credential_version"]
+        self.assertIn("/admin/login", delegated.get("/admin/signalements").location)
+        self.login(delegated, username)
+        self.assertEqual(delegated.get("/admin/signalements").status_code, 200)
 
     def test_guest_cannot_claim_admin_badge_or_self_link(self):
         guest = application.test_client()

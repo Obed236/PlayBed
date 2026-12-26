@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 import json
 import os
@@ -107,6 +108,7 @@ def register_admin_accounts(app, db_connection):
             "admin_account_id",
             "admin_source",
             "admin_authenticated_at",
+            "admin_credential_version",
         ):
             session.pop(key, None)
 
@@ -137,6 +139,12 @@ def register_admin_accounts(app, db_connection):
         if fresh or not session.get("admin_authenticated_at"):
             session["admin_authenticated_at"] = now_iso()
 
+    def credential_version(row):
+        # Derive a server-side session version from the salted password hash.
+        # Regenerating the hash revokes every prior login, without a schema
+        # change or storing the password/hash in the session itself.
+        return hashlib.sha256(row["password_hash"].encode("utf-8")).hexdigest()
+
     def set_database_admin_session(row, fresh=False):
         if fresh:
             clear_admin_session()
@@ -146,6 +154,8 @@ def register_admin_accounts(app, db_connection):
         session["admin_permissions"] = parse_permissions(row["permissions_json"])
         session["admin_source"] = "database"
         session["admin_account_id"] = row["id"]
+        if fresh:
+            session["admin_credential_version"] = credential_version(row)
         if fresh or not session.get("admin_csrf"):
             session["admin_csrf"] = secrets.token_urlsafe(32)
         if fresh or not session.get("admin_authenticated_at"):
@@ -216,6 +226,11 @@ def register_admin_accounts(app, db_connection):
         if not row or int(row["active"]) != 1:
             clear_admin_session()
             return False
+        version = session.get("admin_credential_version")
+        if not isinstance(version, str) or not hmac.compare_digest(version, credential_version(row)):
+            # Missing versions from older releases must reauthenticate too.
+            clear_admin_session()
+            return False
         set_database_admin_session(row, fresh=False)
         return True
 
@@ -270,9 +285,12 @@ def register_admin_accounts(app, db_connection):
 
     def multi_admin_login():
         if session.get("playbed_admin"):
-            if admin_session_is_fresh():
-                return redirect(url_for("admin_dashboard"))
-            clear_admin_session()
+            try:
+                if refresh_current_admin():
+                    return redirect(url_for("admin_dashboard"))
+            except Exception:
+                app.logger.exception("Impossible de vérifier le compte administrateur")
+                clear_admin_session()
 
         error = None
         if request.method == "POST":

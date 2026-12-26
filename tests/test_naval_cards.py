@@ -1,3 +1,5 @@
+import json
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -5,7 +7,7 @@ from pathlib import Path
 from flask import Flask
 import database
 from naval_cards import (random_fleet,ship_cells,naval_reset,naval_shot,bot_target,
-                         card_reset,card_move,legal_card,register_naval_cards)
+                         card_reset,card_move,legal_card,register_naval_cards,NAVAL_CARDS_CONTENT)
 
 class NavalRules(unittest.TestCase):
     def test_fleet_and_victory(self):
@@ -41,6 +43,21 @@ class NavalRules(unittest.TestCase):
         card_move(room,0,1)
         self.assertEqual(room["winner"],0)
 
+    def test_empty_deck_documented_fallback_and_tie(self):
+        for counts,winner in (([10,20,21],0),([17,17,17],-1)):
+            cards=list(range(1,52));hands=[]
+            for n in counts:hands.append(cards[:n]);cards=cards[n:]
+            room=dict(players=[{}, {}, {}],wins=[0,0,0],hands=hands,deck=[],discard=[0],
+                      suit=0,phase="play",turn=0,winner=None,passes=0,last=None)
+            for seat in range(3):card_move(room,seat,draw=True)
+            self.assertEqual(room["phase"],"end")
+            self.assertEqual(room["winner"],winner)
+            self.assertEqual(room["wins"],[1,0,0] if winner==0 else [0,0,0])
+            self.assertEqual(list(map(len,room["hands"])),counts)
+        rules=" ".join(NAVAL_CARDS_CONTENT["huit-americain"]["rules"])
+        self.assertIn("main la plus courte",rules)
+        self.assertIn("manche est nulle",rules)
+
 class NavalAPI(unittest.TestCase):
     def setUp(self):
         self.app=Flask(__name__);self.app.secret_key='naval-test';register_naval_cards(self.app)
@@ -75,6 +92,36 @@ class NavalAPI(unittest.TestCase):
         b=self.get(self.b,g,code).json
         self.assertEqual(b['incoming'],[0]);self.assertEqual(a['turn'],1)
         self.assertEqual(self.post(self.a,g,action='shot',code=code,cell=1,revision=a['revision']-1).status_code,409)
+    def test_naval_hits_are_independent_of_secret_fleet_order(self):
+        g="bataille-navale"
+        created=self.post(self.a,g,action="create",mode="online").json
+        code=created["code"]
+        self.assertEqual(self.post(self.b,g,action="join",code=code).status_code,200)
+        # Both hidden fleets are legal; the same two shots touch two ships
+        # without sinking either. Only the secret order of the ships differs.
+        fleets=(
+            [[10,11,12,13,14],[80,81,82,83],[20,21,22],[30,31,32],[40,41]],
+            [[80,81,82,83,84],[10,11,12,13],[20,21,22],[30,31,32],[40,41]],
+        )
+        with database.db_connection() as conn:
+            room=json.loads(conn.execute("SELECT state FROM strategy_rooms WHERE code=?",(code,)).fetchone()["state"])
+            room.update(phase="play",placed=[True,True],turn=1,last={"seat":0,"cell":80,"result":"touché"})
+            room["shots"][0]=[80,10]
+        views=[]
+        for fleet in fleets:
+            self.assertEqual(list(map(len,fleet)),[5,4,3,3,2])
+            self.assertEqual(len(set(sum(fleet,[]))),17)
+            room["fleets"][1]=fleet
+            with database.db_connection() as conn:
+                conn.execute("UPDATE strategy_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            view=self.get(self.a,g,code)
+            self.assertEqual(view.status_code,200)
+            views.append(view.json)
+        self.assertEqual(views[0]["hits"],[10,80])
+        self.assertEqual(views[0]["sunk"],[])
+        self.assertNotIn("enemy_fleet",views[0])
+        self.assertEqual(views[0],views[1])
+
     def test_cards_private_four_and_local(self):
         g='huit-americain';a=self.post(self.a,g,action='create',mode='online',capacity=4).json;code=a['code']
         d=self.client('Ami D')
@@ -89,3 +136,9 @@ class NavalAPI(unittest.TestCase):
         s=self.post(self.a,g,action='create',mode='local',capacity=3).json
         s=self.post(self.a,g,action='draw',code=s['code'],revision=s['revision']).json
         self.assertEqual(s['hand_seat'],1)
+
+
+class NavalCardsDOM(unittest.TestCase):
+    def test_choice_resume_and_revenge(self):
+        subprocess.run(["node",str(Path(__file__).with_name("naval_cards_dom.cjs"))],
+                       check=True,timeout=15)

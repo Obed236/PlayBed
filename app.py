@@ -1,6 +1,6 @@
 import os
 
-from flask import redirect, render_template, request, session, url_for
+from flask import g, jsonify, redirect, render_template, request, session, url_for
 
 import core as core_module
 import identity_policy
@@ -243,6 +243,8 @@ def apply_admin_runtime_controls():
     game_slug = None
     if request.view_args:
         game_slug = request.view_args.get("game")
+    if endpoint == "memory_flip":
+        game_slug = "memory"
     if not game_slug:
         game_slug = {
             "/arcade/calcul": "calcul",
@@ -311,6 +313,11 @@ def apply_admin_runtime_controls():
             return redirect(url_for("home", pseudo_blocked=1))
 
         if disabled_game:
+            if endpoint == "memory_flip":
+                # Preserve the normal origin, rate and account checks before
+                # returning the game-unavailable response for this API.
+                g.memory_game_disabled = True
+                return None
             return render_template(
                 "game_disabled.html",
                 meta=GAMES[game_slug],
@@ -330,6 +337,13 @@ apply_security(app)
 @app.before_request
 def enforce_player_account():
     return identity_policy.enforce()
+
+
+@app.before_request
+def enforce_memory_runtime():
+    if g.get("memory_game_disabled"):
+        return jsonify(ok=False, error="game_disabled",
+                       message="Memory est temporairement indisponible."), 503
 
 
 
