@@ -84,26 +84,141 @@ def check_targets(browser,base):
             chance.focus();page.keyboard.press("Enter")
             expect(page.locator(".yams-sheet tbody tr").filter(has_text="Chance").locator(".score-cell").first).to_have_text(str(total))
 
+        def tap_or_click(control):
+            if width<700:
+                control.tap()
+            else:
+                control.click()
+
+        def assert_grid_fits(selector):
+            # All the playable cells remain within the full board and within
+            # the horizontal viewport; no hidden/cropped 44px oversized grid.
+            result=page.locator(selector).evaluate("""(el)=>{
+              const r=el.getBoundingClientRect();
+              const cells=[...el.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+              return r.x>=-1 && r.right<=innerWidth+1 && cells.every(c=>
+                c.left>=r.left-1 && c.right<=r.right+1 && c.top>=r.top-1 && c.bottom<=r.bottom+1);
+            }""")
+            assert result,(width,selector)
+
         def sudoku():
+            cells=page.locator(".sudoku-cell")
+            expect(cells).to_have_count(81)
+            expect(page.locator('.sudoku-cell[tabindex="0"]')).to_have_count(1)
             c=page.locator(".sudoku-cell:not(.is-given)").first
-            c.focus();page.keyboard.press("Enter")
-            page.locator('[data-number="3"]').click()
-            expect(c).to_contain_text("3")
             index=c.evaluate("(el)=>Array.from(el.parentElement.children).indexOf(el)")
+            c.focus()
+            expect(c).to_have_attribute("tabindex","0")
+            expect(c).to_have_attribute("aria-pressed","true")
+            expect(page.locator("#classic-cell-coordinate")).to_have_text(f"Ligne {index//9+1}, colonne {index%9+1}")
+            page.locator("#classic-notes").click()
+            c.focus(); page.keyboard.press("3"); page.keyboard.press("4")
+            expect(c).to_have_attribute("aria-label",f"Ligne {index//9+1}, colonne {index%9+1}, notes : 3, 4")
+            expect(page.locator("#classic-cell-notes")).to_have_text("Notes : 3, 4")
+            if width<=452:
+                expect(page.locator(".sudoku-cell-detail")).to_be_visible()
+            else:
+                expect(page.locator(".sudoku-cell-detail")).not_to_be_visible()
+            page.locator("#classic-undo").click()
+            expect(page.locator("#classic-cell-notes")).to_have_text("Notes : 3")
+            page.locator("#classic-undo").click()
+            expect(page.locator("#classic-cell-notes")).to_have_text("Case vide")
+            page.locator("#classic-notes").click()
+            keypad=page.locator("#classic-keypad button")
+            def assert_keypad_size(view_width):
+                assert keypad.count()==9
+                for b in keypad.all():
+                    rect=b.bounding_box()
+                    assert min(rect["width"],rect["height"])>=44-.01,(view_width,rect)
+                columns=page.locator("#classic-keypad").evaluate("(el)=>getComputedStyle(el).gridTemplateColumns.split(' ').length")
+                assert columns==(5 if view_width<=452 else 9),(view_width,columns)
+            assert_keypad_size(width)
+            if width==390:
+                # The two immediate neighbours of the responsive breakpoint
+                # must both fit nine buttons with real 44px touch targets.
+                for boundary in (452,453):
+                    page.set_viewport_size({"width":boundary,"height":height})
+                    assert_keypad_size(boundary)
+                page.set_viewport_size({"width":width,"height":height})
+                assert_keypad_size(width)
+            tap_or_click(page.locator('[data-number="3"]'))
+            expect(c).to_have_text("3")
+            expect(page.locator("#classic-cell-notes")).to_have_text("Chiffre : 3")
             c.focus();page.keyboard.press("ArrowRight" if index%9!=8 else "ArrowLeft")
-            expect(page.locator(".sudoku-cell").nth(index+(1 if index%9!=8 else -1))).to_be_focused()
+            next_cell=cells.nth(index+(1 if index%9!=8 else -1))
+            expect(next_cell).to_be_focused()
+            expect(next_cell).to_have_attribute("aria-pressed","true")
+            expect(next_cell).to_have_attribute("tabindex","0")
+            expect(c).to_have_attribute("tabindex","-1")
+            expect(page.locator('.sudoku-cell[tabindex="0"]')).to_have_count(1)
+            cells.nth(8).focus(); page.keyboard.press("ArrowRight")
+            expect(cells.nth(8)).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(keypad.first).to_be_focused()
+            page.keyboard.press("Shift+Tab")
+            expect(cells.nth(8)).to_be_focused()
+            assert_grid_fits("#classic-board")
 
         def nonogram():
             page.locator("#brain-level").select_option("7");page.wait_for_timeout(120)
-            c=page.locator(".nono-cell").first
+            cells=page.locator(".nono-cell")
+            expect(cells).to_have_count(100)
+            expect(page.locator('.nono-cell[tabindex="0"]')).to_have_count(1)
+            c=cells.first
+            expect(c).to_have_attribute("aria-describedby","nono-clue-row-0 nono-clue-col-0")
+            expect(page.locator("#nono-clue-row-0")).to_have_text("Indices ligne 1 : 10")
+            expect(page.locator("#nono-clue-col-0")).to_have_text("Indices colonne 1 : 10")
             c.focus();page.keyboard.press("Enter")
             expect(c).to_have_class("nono-cell is-filled")
+            expect(c).to_be_focused()
+            page.keyboard.press("ArrowRight")
+            second=cells.nth(1)
+            expect(second).to_be_focused()
+            expect(second).to_have_attribute("tabindex","0")
+            expect(c).to_have_attribute("tabindex","-1")
+            page.keyboard.press("x")
+            expect(second).to_have_class("nono-cell is-cross")
+            expect(second).to_have_attribute("aria-describedby","nono-clue-row-0 nono-clue-col-1")
+            assert second.evaluate("(el)=>getComputedStyle(el).outlineColor")=="rgb(20, 46, 39)"
+            page.keyboard.press("x")
+            expect(second).to_have_class("nono-cell")
+            expect(second).to_be_focused()
+            tap_or_click(second)
+            expect(second).to_have_class("nono-cell is-filled")
+            expect(page.locator('.nono-cell[tabindex="0"]')).to_have_count(1)
+            cells.nth(9).focus();page.keyboard.press("ArrowRight")
+            expect(cells.nth(9)).to_be_focused()
+            page.keyboard.press("ArrowDown")
+            expect(cells.nth(19)).to_be_focused()
+            page.keyboard.press("Tab")
+            assert not page.locator("#brain-board").evaluate("(el)=>el.contains(document.activeElement)")
+            assert_grid_fits("#brain-board")
 
         def pipes():
             page.locator("#plus-level").select_option("2");page.wait_for_timeout(120)
-            c=page.locator(".pipe-cell").nth(1);before=c.get_attribute("aria-label")
+            cells=page.locator(".pipe-cell")
+            expect(cells).to_have_count(36)
+            expect(page.locator('.pipe-cell[tabindex="0"]')).to_have_count(1)
+            c=cells.nth(1);before=c.get_attribute("aria-label")
+            assert "ligne 1, colonne 2" in before and "fuite" in before
             c.focus();page.keyboard.press("Enter")
             expect(c).not_to_have_attribute("aria-label",before)
+            expect(c).to_be_focused()
+            expect(c).to_have_attribute("tabindex","0")
+            page.keyboard.press("ArrowRight")
+            expect(cells.nth(2)).to_be_focused()
+            page.keyboard.press("ArrowDown")
+            expect(cells.nth(8)).to_be_focused()
+            expect(cells.nth(8)).to_have_attribute("tabindex","0")
+            expect(c).to_have_attribute("tabindex","-1")
+            tap_or_click(c)
+            expect(c).to_have_attribute("tabindex","0")
+            expect(page.locator('.pipe-cell[tabindex="0"]')).to_have_count(1)
+            cells.nth(5).focus();page.keyboard.press("ArrowRight")
+            expect(cells.nth(5)).to_be_focused()
+            page.keyboard.press("Tab")
+            assert not page.locator("#plus-board").evaluate("(el)=>el.contains(document.activeElement)")
+            assert_grid_fits("#plus-board")
 
         run("/arcade/casual/yams",yams,"yams-die")
         run("/arcade/classic-puzzle/sudoku",sudoku,"sudoku-cell")

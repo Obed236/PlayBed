@@ -177,11 +177,21 @@
   undo.addEventListener('click',()=>{if(!complete&&history.length){({turns,placed,selection}=history.pop());render();}});
   $('plus-reset').addEventListener('click',reset);level.addEventListener('change',reset);$('plus-next').addEventListener('click',()=>{next();reset();});reset();
  }else if(game==='tuyaux'){
-  levels(['4 × 4','5 × 5','6 × 6']);let n,state,history,complete,cells;
+  levels(['4 × 4','5 × 5','6 × 6']);let n,state,history,complete,cells,focusIndex;
   function reset(){
-   n=4+Number(level.value);state=pipeNetwork(n).masks;history=[];complete=false;cells=[];startOver();
+   const wasInGrid=board.contains(document.activeElement);
+   n=4+Number(level.value);state=pipeNetwork(n).masks;history=[];complete=false;cells=[];focusIndex=0;startOver();
    board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';board.replaceChildren();
-   state.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='pipe-cell'+(i===0?' is-source':'');b.addEventListener('click',()=>{if(complete)return;history.push(state.slice());state[i]=pipeRotate(state[i]);render();window.PlayBedMotion?.effect(b.querySelector('svg'),[{rotate:'-90deg'},{rotate:'0deg'}],{duration:185});});cells.push(b);board.append(b);});render();
+   state.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.className='pipe-cell'+(i===0?' is-source':'');b.tabIndex=i===focusIndex?0:-1;
+    b.addEventListener('focus',()=>moveFocus(i));
+    b.addEventListener('click',()=>{if(complete)return;moveFocus(i,true,true);history.push(state.slice());state[i]=pipeRotate(state[i]);render();window.PlayBedMotion?.effect(b.querySelector('svg'),[{rotate:'-90deg'},{rotate:'0deg'}],{duration:185});});
+    b.addEventListener('keydown',e=>{const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}[e.key];if(delta===undefined)return;e.preventDefault();const j=i+delta;if(cells[j]&&!(e.key==='ArrowLeft'&&i%n===0)&&!(e.key==='ArrowRight'&&i%n===n-1))moveFocus(j,true);});
+    cells.push(b);board.append(b);
+   });render();if(wasInGrid)cells[focusIndex].focus({preventScroll:true});
+  }
+  function moveFocus(i,focus=false,preventScroll=false){
+   if(i!==focusIndex){cells[focusIndex].tabIndex=-1;focusIndex=i;cells[focusIndex].tabIndex=0;}
+   if(focus)cells[focusIndex].focus({preventScroll});
   }
   function render(){
    const result=pipeCheck(state,n);
@@ -189,7 +199,8 @@
     b.dataset.motionKey=String(state[i]);b.classList.toggle('is-powered',result.lit.has(i));const s=svg('svg',{viewBox:'0 0 100 100'});
     const d=[];if(state[i]&1)d.push('M50 50 V0');if(state[i]&2)d.push('M50 50 H100');if(state[i]&4)d.push('M50 50 V100');if(state[i]&8)d.push('M50 50 H0');
     s.append(svg('path',{d:d.join(' '),class:'pipe-tube'}),svg('path',{d:d.join(' '),class:'pipe-inner'}),svg('circle',{cx:50,cy:50,r:8,fill:result.lit.has(i)?'#efc76a':'#b8c2ad'}));b.replaceChildren(s);
-    b.setAttribute('aria-label','Tuyau '+(i+1)+', '+['haut','droite','bas','gauche'].filter((_,j)=>state[i]&(1<<j)).join(', ')+(result.lit.has(i)?', connecté':''));
+    const near=pipeNeighbors(i,n),localLeaks=DIRS.filter(([,,bit])=>(state[i]&bit)&&!near.some(([j,edge,back])=>edge===bit&&(state[j]&back))).length;
+    b.setAttribute('aria-label','Tuyau '+(i+1)+', ligne '+(Math.floor(i/n)+1)+', colonne '+(i%n+1)+', '+['haut','droite','bas','gauche'].filter((_,j)=>state[i]&(1<<j)).join(', ')+(result.lit.has(i)?', connecté':', non connecté')+(localLeaks?', fuites : '+localLeaks:', sans fuite'));
    });
    stats('Tuyaux connectés',result.lit.size+' / '+state.length,'Fuites',result.leaks);undo.disabled=complete||!history.length;
    if(!complete&&result.won){complete=true;undo.disabled=true;show('Réseau connecté !','Tous les tuyaux sont reliés sans fuite.');}

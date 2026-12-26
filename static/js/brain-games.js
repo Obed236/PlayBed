@@ -157,37 +157,47 @@
     $('brain-next').addEventListener('click',()=>{if(Number(level.value)<MAPS.length-1)level.value=String(Number(level.value)+1);reset();});
     reset();
   } else if(main.dataset.brain==='nonogramme'){
-    let game,marks,history,complete,cross,cellButtons,rowClues,colClues;
+    let game,marks,history,complete,cross,cellButtons,rowClues,colClues,focusIndex;
     const level=$('brain-level');DIAGRAMS.forEach((rows,i)=>level.add(new Option('N° '+(i+1)+' · '+rows.length+'×'+rows[0].length,String(i))));
     function reset(){
-      game=nonogram(Number(level.value));marks=Array(game.w*game.h).fill(0);history=[];complete=false;cross=false;cellButtons=[];rowClues=[];colClues=[];
+      const wasInGrid=board.contains(document.activeElement);
+      game=nonogram(Number(level.value));marks=Array(game.w*game.h).fill(0);history=[];complete=false;cross=false;cellButtons=[];rowClues=[];colClues=[];focusIndex=0;
       $('brain-mark').setAttribute('aria-pressed','false');board.replaceChildren();overlay.hidden=true;status.textContent='';
       const left=Math.max(...game.rowClues.map(r=>r.length)),top=Math.max(...game.colClues.map(r=>r.length));
       board.style.gridTemplateColumns=Math.max(36,left*13)+'px repeat('+game.w+',minmax(0,1fr))';
       board.style.gridTemplateRows='minmax('+Math.max(30,top*14)+'px,auto) repeat('+game.h+',auto)';
       const corner=document.createElement('div');corner.className='nono-corner';board.append(corner);
-      function clue(numbers,kind){
+      function clue(numbers,kind,index){
         const el=document.createElement('div');el.className='nono-clue-'+kind;
-        numbers.forEach(n=>{const s=document.createElement('span');s.textContent=n;el.append(s);});return el;
+        const description=document.createElement('span');description.id='nono-clue-'+kind+'-'+index;description.className='sr-only';
+        description.textContent='Indices '+(kind==='row'?'ligne ':'colonne ')+(index+1)+' : '+numbers.join(', ');el.append(description);
+        numbers.forEach(n=>{const s=document.createElement('span');s.textContent=n;s.setAttribute('aria-hidden','true');el.append(s);});return el;
       }
-      game.colClues.forEach(c=>{const el=clue(c,'col');colClues.push(el);board.append(el);});
+      game.colClues.forEach((c,x)=>{const el=clue(c,'col',x);colClues.push(el);board.append(el);});
       for(let y=0;y<game.h;y++){
-        const el=clue(game.rowClues[y],'row');rowClues.push(el);board.append(el);
+        const el=clue(game.rowClues[y],'row',y);rowClues.push(el);board.append(el);
         for(let x=0;x<game.w;x++){
           const i=y*game.w+x,b=document.createElement('button');b.type='button';b.className='nono-cell';
+          b.tabIndex=i===focusIndex?0:-1;b.setAttribute('aria-describedby','nono-clue-row-'+y+' nono-clue-col-'+x);
           if((x+1)%5===0&&x+1<game.w)b.classList.add('is-group-right');
           if((y+1)%5===0&&y+1<game.h)b.classList.add('is-group-bottom');
-          b.addEventListener('click',()=>choose(i,cross?2:1));b.addEventListener('contextmenu',e=>{e.preventDefault();choose(i,2);});
+          b.addEventListener('focus',()=>moveFocus(i));
+          b.addEventListener('click',()=>{if(complete)return;moveFocus(i,true,true);choose(i,cross?2:1);});
+          b.addEventListener('contextmenu',e=>{e.preventDefault();if(complete)return;moveFocus(i,true,true);choose(i,2);});
           b.addEventListener('keydown',e=>{
             if(e.key==='x'||e.key==='X'){e.preventDefault();choose(i,2);return;}
             if(!e.key.startsWith('Arrow'))return;const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-game.w,ArrowDown:game.w}[e.key];if(offset===undefined)return;
             e.preventDefault();const n=i+offset;
-            if(n>=0&&n<marks.length&&!(e.key==='ArrowLeft'&&x===0)&&!(e.key==='ArrowRight'&&x===game.w-1))cellButtons[n].focus();
+            if(n>=0&&n<marks.length&&!(e.key==='ArrowLeft'&&x===0)&&!(e.key==='ArrowRight'&&x===game.w-1))moveFocus(n,true);
           });
           cellButtons.push(b);board.append(b);
         }
       }
-      render();
+      render();if(wasInGrid)cellButtons[focusIndex].focus({preventScroll:true});
+    }
+    function moveFocus(i,focus=false,preventScroll=false){
+      if(i!==focusIndex){cellButtons[focusIndex].tabIndex=-1;focusIndex=i;cellButtons[focusIndex].tabIndex=0;}
+      if(focus)cellButtons[focusIndex].focus({preventScroll});
     }
     function render(){
       cellButtons.forEach((b,i)=>{b.classList.toggle('is-filled',marks[i]===1);b.classList.toggle('is-cross',marks[i]===2);b.setAttribute('aria-label','Ligne '+(Math.floor(i/game.w)+1)+', colonne '+(i%game.w+1)+', '+['vide','remplie','croix'][marks[i]]);});

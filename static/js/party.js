@@ -3,6 +3,7 @@
     const root = document.querySelector("main.party");
     const host = root.dataset.role === "host";
     const captain = root.dataset.role === "captain";
+    const classroom = root.dataset.classroom === "true";
     const endpoint = "/party/" + root.dataset.code + "/state";
     const keys = byId("keys");
     const next = byId("next");
@@ -106,6 +107,20 @@
         button.type = "button"; button.textContent = text; button.onclick = callback;
         return button;
     }
+    function peerVoteButton(peer, label, callback) {
+        const button = actionButton((peer.mine ? "Retirer mon vote" : label) + " (" + peer.count + "/" + peer.needed + ")", callback);
+        button.setAttribute("aria-pressed", String(peer.mine));
+        return button;
+    }
+    function appendPeerVote(row, peer, label, callback) {
+        if (!peer || peer.needed === null) return;
+        if (peer.can_vote) row.append(peerVoteButton(peer,label,callback));
+        else if (peer.count) {
+            const status=document.createElement("small");
+            status.textContent=label+" : "+peer.count+"/"+peer.needed;
+            row.append(status);
+        }
+    }
     function renderGroup(view) {
         group.hidden = !view.group_game;
         if (!view.group_game) return;
@@ -169,7 +184,10 @@
                     text.textContent=entry.name+" : "+(entry.text||"Sans réponse")+" (+"+entry.gain+")";
                     row.append(text);
                     if(view.group_judge&&entry.eligible) row.append(actionButton(entry.rejected?"Rétablir":"Refuser",()=>sync("judge_bac",null,null,{seat:entry.seat,category:categoryIndex})));
-                    else if (!entry.valid) row.classList.add("invalid");
+                    else {
+                        if (!entry.valid) row.classList.add("invalid");
+                        appendPeerVote(row,entry.peer,"Contester",()=>sync("judge_bac",null,null,{seat:entry.seat,category:categoryIndex,reject:!entry.peer.mine}));
+                    }
                     section.append(row);
                 }
                 groupReview.append(section);
@@ -180,13 +198,22 @@
                 const row=document.createElement("div"); row.textContent=guess.name+" : "+guess.text;
                 if(guess.approved) row.classList.add("approved");
                 if(view.group_judge) row.append(actionButton(guess.approved?"Refuser":"Valider",()=>sync("judge_guess",null,null,{index:guess.index})));
+                else appendPeerVote(row,guess.peer,"Valider",()=>sync("judge_guess",null,null,{index:guess.index,approve:!guess.peer.mine}));
                 groupReview.append(row);
             }
         }
         const disqualify=byId("party-group-disqualify");
-        disqualify.hidden=!(view.guess_review&&view.group_judge);
-        disqualify.textContent=view.group_disqualified?"Rétablir les points de la manche":"Annuler les points de la manche";
-        disqualify.onclick=()=>sync("disqualify");
+        const peer=view.group_peer_disqualify;
+        disqualify.hidden=!(view.guess_review&&view.group_judge) && !peer?.can_vote;
+        if (peer?.can_vote) {
+            disqualify.textContent=(peer.mine?"Retirer mon vote":"Contester les points")+" ("+peer.count+"/"+peer.needed+")";
+            disqualify.setAttribute("aria-pressed",String(peer.mine));
+            disqualify.onclick=()=>sync("disqualify",null,null,{index:peer.index,disqualify:!peer.mine});
+        } else {
+            disqualify.removeAttribute("aria-pressed");
+            disqualify.textContent=view.group_disqualified?"Rétablir les points de la manche":"Annuler les points de la manche";
+            disqualify.onclick=()=>sync("disqualify");
+        }
     }
 
     const extraForm=byId("party-extra-write"),extraFields=byId("party-extra-fields");
@@ -259,12 +286,20 @@
         current = view;
         const {phase, players, mine, turn, rounds, options, game} = view;
         const lobby = phase === "lobby", vote = phase === "vote", end = phase === "end";
-        byId("clock").textContent = vote && !view.hide_clock ? Math.ceil(view.left) + " s" : "";
-        const signature = JSON.stringify({...view, left: 0});
+        const waitingReview = view.group_review_remaining > 0;
+        byId("clock").textContent = vote && !view.hide_clock ? Math.ceil(view.left) + " s" : waitingReview ? "Validation collective : " + view.group_review_remaining + " s" : "";
+        // Refresh the countdown without remounting controls every second. A
+        // change from open to closed review still triggers a full render.
+        if (host || captain) {
+            next.hidden=vote;
+            next.disabled=players.length < view.minimum || waitingReview;
+            next.textContent=waitingReview?"Validation collective":lobby?"Lancer la partie":end?"Rejouer":"Manche suivante";
+        }
+        const signature = JSON.stringify({...view, left: 0, group_review_remaining: waitingReview?1:0});
         if (signature === previous) return;
         previous = signature;
         const sorted = players.slice().sort((a, b) => b.score - a.score);
-        const title = lobby ? view.title : end ? "Résultats" : view.title + " · " + turn + " / " + rounds;
+        const title = waitingReview ? "Résultats provisoires" : lobby ? view.title : end ? "Résultats" : view.title + " · " + turn + " / " + rounds;
         if (byId("phase").textContent !== title) byId("phase").textContent = title;
         byId("question").textContent = view.prompt;
         const visual = byId("visual");
@@ -288,7 +323,7 @@
         byId("mission").textContent = vote ? view.secret : "";
         byId("rule").textContent = view.rule;
         byId("count").textContent = lobby ? players.length + " / 25 joueurs" :
-            vote ? players.filter(p => p.ready).length + " / " + players.filter(p => !p.out).length + " votes" : "Classement";
+            vote ? players.filter(p => p.ready).length + " / " + players.filter(p => !p.out).length + " votes" : waitingReview ? "Classement provisoire" : "Classement";
         const nodes = sorted.map(p => {
             const row = document.createElement("li");
             row.dataset.motionKey=p.name;
@@ -309,20 +344,21 @@
         });
         byId("players").replaceChildren(...nodes);
         let message;
-        if (lobby) message = host ? view.minimum + " joueurs minimum." : "Tu es dans le salon. Regarde le grand écran.";
+        if (lobby) message = host ? view.minimum + " joueurs minimum." : classroom ? "Tu es dans la classe. La partie démarre sur ton téléphone quand le capitaine lance la manche." : "Tu es dans le salon. Regarde le grand écran.";
         else if (vote && view.group_game && !view.can_vote) message = view.group_game==="bingo" ? "Observe les numéros tirés." :
             view.group_actor ? (game==="verites"?"Prépare tes affirmations.":game==="qui"?"Pose des questions pour trouver ton personnage.":"Fais deviner le mot au groupe.") :
             (view.group_can_write||view.extra_write||view.can_draw||view.never_options||view.village_targets?.length||view.who_answer) ? "À toi de jouer." : host ? "Les joueurs sont en train de jouer." : "En attente des autres joueurs.";
         else if (vote) message = view.preview ? "Les choix vont apparaître." : host ? "À vos téléphones !" : !view.can_vote ? (view.drawing ? (view.can_draw ? "À toi de dessiner." : "En attente du dessin ou des réponses.") : "Tu es éliminé. Suis la fin de la partie.") :
             mine ? "Choix enregistré : " + options[mine - 1] : "À toi de jouer.";
+        else if (waitingReview) message = "Les scores sont provisoires. Vote sur les réponses des autres joueurs si tu peux participer à la validation.";
         else if (end && (game==="jamais"||game==="telephone")) message="Fin de la partie. Rejouez quand vous voulez."
         else if (end && sorted.length) {
             const winners = sorted.filter(p => p.score === sorted[0].score);
             message = (winners.length > 1 ? "Ex æquo : " : "Victoire de ") + winners.map(p => p.name).join(", ");
-        } else message = host ? "Les scores sont à jour." : "La prochaine manche se lance sur le grand écran.";
+        } else message = host ? "Les scores sont à jour." : classroom ? "Le capitaine lance la prochaine manche sur les téléphones." : "La prochaine manche se lance sur le grand écran.";
         if (byId("prompt").textContent !== message) byId("prompt").textContent = message;
         let outcome=null,label=null;
-        if(end){
+        if(end && !waitingReview){
             if(game==="jamais"||game==="telephone"||!sorted.length)outcome="complete";
             else {
                 const winners=game==="village"?sorted.filter(p=>p.gain>0):sorted.filter(p=>p.score===sorted[0].score);
@@ -338,9 +374,6 @@
         window.PlayBedMotion?.result(byId("prompt"),outcome,label);
         if (host || captain) {
             if (host) byId("invite").hidden = !lobby;
-            next.hidden = vote;
-            next.disabled = players.length < view.minimum;
-            next.textContent = lobby ? "Lancer la partie" : end ? "Rejouer" : "Manche suivante";
         }
         if (!host) {
             keys.hidden = !vote || Boolean(mine) || !view.can_vote;
