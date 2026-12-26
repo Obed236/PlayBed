@@ -1,0 +1,28 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; font:16px/1.45 system-ui,sans-serif; --accent:#cbb8ff; background:#0d1220; color:#f7f8ff }
+body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 30% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 65%) }
+main { width:min(100%,650px); margin:auto; padding:clamp(12px,4vw,25px) }
+small { font-weight:750; text-transform:uppercase; letter-spacing:.14em; color:var(--accent) }
+h1 { margin:.12em 0; font-size:clamp(1.8rem,6vw,2.8rem); line-height:1.15; letter-spacing:-.04em }
+p { color:#cdd6eb; margin:10px 0 16px }
+button,select,summary { font:inherit; font-weight:650; cursor:pointer; min-height:46px; touch-action:manipulation }
+button,select { color:#f2f5ff; background:#212d44; border:1px solid #495675; border-radius:12px; padding:8px 13px }
+button:enabled:hover,select:hover { border-color:var(--accent) }
+button:active:enabled { transform:translateY(1px) }
+:focus-visible { outline:3px solid #fff; outline-offset:3px }
+button:disabled { opacity:.48; cursor:default }
+.primary { background:var(--accent); color:#101625; border:0 }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-block:12px }
+#info { min-height:3em; font-weight:650; color:var(--accent) }
+details { border-top:1px solid #44536c; padding-top:10px }
+ul { padding-left:1.4em; color:#d5ddef }
+li { margin-block:.55em }
+[hidden] { display:none!important }
+canvas { display:block; width:min(100%,46vh,460px); height:auto; margin:auto; background:radial-gradient(circle,#253050,#0d1220 70%); border-radius:50% }
+.readout { text-align:center; font-variant-numeric:tabular-nums }
+#degrees { display:block; color:#bcd3ec }
+.commands button { flex:1; padding-inline:8px }
+#action { flex:2; min-height:54px }
+label { display:flex; align-items:center; min-height:44px; cursor:pointer }
+input { accent-color:var(--accent); width:20px; height:20px; margin-right:8px }
+#sector { color:var(--accent); letter-spacing:.04em }

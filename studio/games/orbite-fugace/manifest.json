@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "orbite-fugace",
+  "title": "Orbite fugace",
+  "category": "arcade",
+  "design_id": "passage-radial-anneaux-dephases",
+  "objective": "Pilote la navette vers le haut et traverse cinq anneaux mobiles sans épuiser tes boucliers.",
+  "rules": [
+    "La pointe marque le passage à viser. Traverse quand le trait vertical passe dans la brèche du cercle coloré.",
+    "Une collision coûte un bouclier et décale l’anneau. Chaque secteur redonne trois boucliers.",
+    "Les trois secteurs augmentent la vitesse des anneaux et réduisent les ouvertures."
+  ],
+  "controls": [
+    "Appuie sur Décoller puis sur Traverser. Au clavier, utilise Entrée sur le bouton et Échap pour la pause.",
+    "En mode pas à pas, le bouton Avancer ou la flèche droite fait passer un dixième de seconde."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "ae5f161f791754049e15b1420f4b1cddfebffb79c306babd69423ca4427d48df",
+    "index.html": "896d71ed97f947780501668b4eb669d5fdcb04ecbe8119897281cc3cd7c32fe2",
+    "style.css": "037d59b005ab81c462ce627d8f6357d531ce793bd836bcdb0b7aae7966aec820"
+  }
+}

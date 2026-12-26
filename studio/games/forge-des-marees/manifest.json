@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "slug": "forge-des-marees",
+  "title": "Forge des marées",
+  "category": "strategie",
+  "design_id": "moules-sequentiels-bonus-alterne",
+  "objective": "Distribue les lingots entre deux forges. Remplis chaque moule à la mesure près, sans gaspiller de métal.",
+  "rules": [
+    "Les lingots arrivent dans l’ordre affiché. La bordure claire indique le prochain lingot.",
+    "Le bonus de marée alterne entre A et B. Seule la forge indiquée reçoit une unité en plus.",
+    "Un moule plein est remplacé par le suivant. Un débordement ou un manque de métal fait échouer la commande."
+  ],
+  "controls": [
+    "Utilise A ou B au clavier ou touche la forge choisie. Annuler permet de revenir sur chaque décision."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "5e64a9bf205f30dc414b0b7fef99d35348869129267b6688387975127beae5d3",
+    "index.html": "18c56b6f3f21fffa0392170eb09176a92964e4ab02eb8c01875cccac62c4494a",
+    "style.css": "60e44febcdbe0a7bafa2cfc4891edcf4449f68788e6b81b682e382a122d6365e"
+  }
+}

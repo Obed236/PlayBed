@@ -1,0 +1,30 @@
+* { box-sizing:border-box }
+:root { color-scheme:dark; font:16px/1.45 system-ui,sans-serif; --accent:#83e6ef; background:#0d1220; color:#f7f8ff }
+body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 30% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 65%) }
+main { width:min(100%,650px); margin:auto; padding:clamp(12px,4vw,25px) }
+small { font-weight:750; text-transform:uppercase; letter-spacing:.14em; color:var(--accent) }
+h1 { margin:.12em 0; font-size:clamp(1.8rem,6vw,2.8rem); line-height:1.15; letter-spacing:-.04em }
+p { color:#cdd6eb; margin:10px 0 16px }
+button,select,summary { font:inherit; font-weight:650; cursor:pointer; min-height:46px; touch-action:manipulation }
+button,select { color:#f2f5ff; background:#212d44; border:1px solid #495675; border-radius:12px; padding:8px 13px }
+button:enabled:hover,select:hover { border-color:var(--accent) }
+button:active:enabled { transform:translateY(1px) }
+:focus-visible { outline:3px solid #fff; outline-offset:3px }
+button:disabled { opacity:.48; cursor:default }
+.primary { background:var(--accent); color:#101625; border:0 }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-block:12px }
+#info { min-height:3em; font-weight:650; color:var(--accent) }
+details { border-top:1px solid #44536c; padding-top:10px }
+ul { padding-left:1.4em; color:#d5ddef }
+li { margin-block:.55em }
+[hidden] { display:none!important }
+#grid { margin:auto; display:grid; grid-template-columns:repeat(5,1fr); gap:5px; max-width:min(420px,50vh); background:#101f36; padding:7px; border-radius:17px }
+#grid>div { aspect-ratio:1; position:relative; border-radius:12%; display:grid; place-items:center }
+.snow { background:linear-gradient(145deg,#283f5b,#192c44) }
+.ice { background:linear-gradient(145deg,#9ac6da 0 30%,#6b98af 31% 55%,#49738d 56%); box-shadow:inset 0 -5px #355575 }
+.t0 { --tone:#80ecfa } .t1 { --tone:#ffbc83 }
+.goal { position:absolute; inset:3%; border:2px dashed var(--tone); color:var(--tone); border-radius:20%; padding-left:3%; font-size:clamp(11px,3vw,16px); line-height:1 }
+#grid strong { width:58%; aspect-ratio:1; background:var(--tone); color:#102138; border-radius:50%; display:grid; place-items:center; box-shadow:0 3px #0e1828; font-size:clamp(15px,4vw,24px) }
+#grid .goal+strong { transform:translate(12%,12%) }
+.pad { max-width:350px; margin:14px auto; display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
+.pad button { font-size:24px; color:var(--accent) }

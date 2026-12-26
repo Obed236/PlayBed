@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Forge des marées | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small>PlayBed Originals</small><h1>Forge des marées</h1><p>Distribue les lingots entre deux forges. Remplis chaque moule à la mesure près, sans gaspiller de métal.</p></header>
+<div class="row"><select id="level" aria-label="Choisir la commande"></select><b id="progress"></b></div>
+<ol id="belt" aria-label="Lingots et bonus de marée"></ol>
+<div class="foundry"><section id="lane0"><h2>Forge A</h2><meter aria-label="Remplissage A" min="0" max="1" value="0"></meter><b></b><p></p><button></button></section><section id="lane1"><h2>Forge B</h2><meter aria-label="Remplissage B" min="0" max="1" value="0"></meter><b></b><p></p><button></button></section></div>
+<div class="row"><button id="undo">Annuler</button><button id="reset">Recommencer</button><button class="primary" id="next" hidden>Suite</button></div>
+<p id="info" role="status" aria-live="polite"></p>
+<details><summary>Règles et commandes</summary><ul><li>Les lingots arrivent dans l’ordre affiché. La bordure claire indique le prochain lingot.</li><li>Le bonus de marée alterne entre A et B. Seule la forge indiquée reçoit une unité en plus.</li><li>Un moule plein est remplacé par le suivant. Un débordement ou un manque de métal fait échouer la commande.</li><li>Utilise A ou B au clavier ou touche la forge choisie. Annuler permet de revenir sur chaque décision.</li></ul></details>
+</main>
+</body>
+</html>

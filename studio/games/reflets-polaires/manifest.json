@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "reflets-polaires",
+  "title": "Reflets polaires",
+  "category": "logique",
+  "design_id": "reflet-horizontal-abris-synchrones",
+  "objective": "Ramène A et B dans leurs abris en les dirigeant ensemble. Un bloc de glace peut immobiliser un seul des deux.",
+  "rules": [
+    "Les abris sont les lettres entourées de pointillés. Les explorateurs portent une lettre pleine.",
+    "A suit la direction choisie. B inverse les déplacements horizontaux et suit les déplacements verticaux.",
+    "Les deux explorateurs ne peuvent ni se croiser en un coup ni occuper la même case.",
+    "Atteins les deux abris au même moment avant de manquer de coups."
+  ],
+  "controls": [
+    "Utilise les flèches du clavier ou les quatre boutons. Annuler rend le dernier coup."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "b827223ca2b6b975bd707844c84b7b65fb7f587f26bdf1f585430514c9b08789",
+    "index.html": "9b832e117a76bf07cd904853209029745186e3357e322550e4b0a7b28ddc7443",
+    "style.css": "c830cc4911bbcf8e8b8146163db73022a51fbc476d7ac442168886c424a0c460"
+  }
+}

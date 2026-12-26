@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 1,
+  "candidate_count": 4,
   "candidates": [
     {
       "bytes": 25003,
@@ -12,6 +12,39 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 8824,
+      "category": "strategie",
+      "design_id": "moules-sequentiels-bonus-alterne",
+      "origin": "original",
+      "package_sha256": "5e38ed488007698a9b0c70c0d6c3e806200304d982bfce753fee71f545ab7939",
+      "publication_allowed": false,
+      "slug": "forge-des-marees",
+      "status": "preflight-only",
+      "title": "Forge des marées"
+    },
+    {
+      "bytes": 8904,
+      "category": "arcade",
+      "design_id": "passage-radial-anneaux-dephases",
+      "origin": "original",
+      "package_sha256": "48979e9c2e1f3ed42672d5447e0c89594ac092c26eef0985ae9eea8b1b8e7ef5",
+      "publication_allowed": false,
+      "slug": "orbite-fugace",
+      "status": "preflight-only",
+      "title": "Orbite fugace"
+    },
+    {
+      "bytes": 8684,
+      "category": "logique",
+      "design_id": "reflet-horizontal-abris-synchrones",
+      "origin": "original",
+      "package_sha256": "65c5e04dca9081fc13ed0270b5186b22a634e713c8171ff2b794b42138e6a804",
+      "publication_allowed": false,
+      "slug": "reflets-polaires",
+      "status": "preflight-only",
+      "title": "Reflets polaires"
     }
   ],
   "new_published": 0
