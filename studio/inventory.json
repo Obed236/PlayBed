@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 15,
+  "candidate_count": 20,
   "candidates": [
     {
       "bytes": 17578,
@@ -14,6 +14,17 @@
       "title": "Balancier d'acier"
     },
     {
+      "bytes": 18364,
+      "category": "arcade",
+      "design_id": "propagation-front-vent-eau-batiments",
+      "origin": "original",
+      "package_sha256": "de6df3bccc1e6f6deda6364b422a259475a5d996a3c12bc9fc715461af7179b7",
+      "publication_allowed": false,
+      "slug": "brigade-des-braises",
+      "status": "preflight-only",
+      "title": "Brigade des braises"
+    },
+    {
       "bytes": 21936,
       "category": "reflexion",
       "design_id": "jauges-dilemmes-dix-nuits",
@@ -23,6 +34,17 @@
       "slug": "brume-et-boussole",
       "status": "preflight-only",
       "title": "Brume et boussole"
+    },
+    {
+      "bytes": 19613,
+      "category": "reflexion",
+      "design_id": "archivistes-un-menteur-solution-unique",
+      "origin": "original",
+      "package_sha256": "90e2cabb09dfcade7de43ac4b6a672b5065c6f21a9ff3398f0acb7e686ea5d2a",
+      "publication_allowed": false,
+      "slug": "coffre-des-archivistes",
+      "status": "preflight-only",
+      "title": "Le coffre des archivistes"
     },
     {
       "bytes": 16297,
@@ -45,6 +67,39 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 23071,
+      "category": "arcade",
+      "design_id": "pendule-impulsion-lacher-vol-ancrages",
+      "origin": "original",
+      "package_sha256": "e2fb92331b9138b792ecc80f5e8c5c018125855d9165ca9d0f1151a325837196",
+      "publication_allowed": false,
+      "slug": "elan-de-corde",
+      "status": "preflight-only",
+      "title": "Élan de corde"
+    },
+    {
+      "bytes": 23769,
+      "category": "logique",
+      "design_id": "engrenages-vitesse-place-stock-exact",
+      "origin": "original",
+      "package_sha256": "4a5d88071ef351afbcef11db2830e10f9091055c498d35dfe82c9b2eef284c30",
+      "publication_allowed": false,
+      "slug": "engrenages-du-moulin",
+      "status": "preflight-only",
+      "title": "Engrenages du moulin"
+    },
+    {
+      "bytes": 20799,
+      "category": "lettres",
+      "design_id": "fabrique-debut-racine-fin-definition",
+      "origin": "original",
+      "package_sha256": "d7064f2ef107742005a2c9db26d92a2a32097c02ebef6f39806818962744ce4c",
+      "publication_allowed": false,
+      "slug": "fabrique-des-mots",
+      "status": "preflight-only",
+      "title": "Fabrique des mots"
     },
     {
       "bytes": 17606,
@@ -80,11 +135,11 @@
       "title": "Jardins en terrasses"
     },
     {
-      "bytes": 7953,
+      "bytes": 15078,
       "category": "strategie",
       "design_id": "extraction-sans-remise-etai-unique",
       "origin": "original",
-      "package_sha256": "5dbd844a380f19f78a270d85038214f7c229b7538305807c068859be3fa94ae0",
+      "package_sha256": "bdf76f615480d70517a4370a5114666538ccb442fa407c05d6d5acb7917ab437",
       "publication_allowed": false,
       "slug": "la-veine-bleue",
       "status": "preflight-only",
@@ -157,11 +212,11 @@
       "title": "Reflets polaires"
     },
     {
-      "bytes": 7463,
-      "category": "simulation",
+      "bytes": 12038,
+      "category": "logique",
       "design_id": "vol-postal-courants-altitude",
       "origin": "original",
-      "package_sha256": "0714aca6a67d97c7773960bc28c148eaf3f9b1a4a4f21d6d73c2fc8027f70427",
+      "package_sha256": "b3d9632548523162e4006221e47f099a1fdf10785afa7233cb129c4d0ed567bf",
       "publication_allowed": false,
       "slug": "vents-de-cuivre",
       "status": "preflight-only",

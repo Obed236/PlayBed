@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "fabrique-des-mots",
+  "title": "Fabrique des mots",
+  "category": "lettres",
+  "design_id": "fabrique-debut-racine-fin-definition",
+  "objective": "Assemble un début, une racine et une fin pour fabriquer le mot correspondant à la définition.",
+  "rules": [
+    "Chaque mot se fabrique en trois pièces : un début, une racine et une fin.",
+    "Choisis une pièce par emplacement parmi quatre propositions ; une seule combinaison répond à la définition.",
+    "Valide le mot complet. Trois mots faux différents terminent la tentative ; l’indice pose une pièce juste."
+  ],
+  "controls": [
+    "Touche une pièce par emplacement puis Valider. Tab et Entrée permettent de jouer au clavier ; Ctrl+Z ou Cmd+Z annule un choix."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "9e7b9c6697762548eeb11803153305f8008a8d68383754b0389d6543805c9f9e",
+    "index.html": "4426d7a7bcc4bcef79d331dd13d3c86ddeac2567a441f5a57e519145f6580841",
+    "rules.js": "3248388da8765f7911156293a9345f8049d66d33e70d7c233991cb7e24c90217",
+    "style.css": "ec8101b1c75911469b931e08511b0e94bcd25af0183301b07e50cce0b13e827a"
+  }
+}

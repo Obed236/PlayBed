@@ -4,11 +4,12 @@
   "title": "La Veine bleue",
   "category": "strategie",
   "design_id": "extraction-sans-remise-etai-unique",
-  "objective": "Rapporte 30 points en trois descentes maximum. Seul le butin remonté compte.",
+  "objective": "Rapporte 30 points virtuels en trois descentes maximum. Seuls les points remontés comptent.",
   "rules": [
-    "Chaque descente commence avec six cristaux azur à 2 points, quatre pépites à 4 points et trois roches. Chaque tirage est uniforme, sans remise.",
+    "Chaque descente commence avec six cristaux azur à 2 points, quatre pépites à 4 points et trois roches. Chaque extraction est uniforme, sans remise.",
     "Une roche fissure la galerie. Une nouvelle roche sur une galerie fissurée fait perdre le butin de cette descente. Un seul étai par partie permet de réparer une fissure.",
-    "Remonte à tout moment après le premier tirage pour sauver ton butin. La remontée est automatique quand tous les minerais ont été extraits."
+    "Remonte à tout moment après le premier tirage pour sauver ton butin. La remontée est automatique quand tous les minerais ont été extraits.",
+    "Les points sont uniquement virtuels. Aucun pari, achat, argent ou récompense réelle."
   ],
   "controls": [
     "Utilise les boutons ou les touches 1, 2 et 3 pour creuser, consolider ou remonter."
@@ -19,9 +20,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "0c99f1af2cd3a8c096c23901aa9415202772a051503513947d337b06bbae5b5a",
-    "index.html": "17aabcda103c7956b070833882478b31f054d00de67d1db35934f4fc9d71b73d",
-    "rules.js": "f31cc2c091001619360645e2a6d65395f8999156679f5ef1ee3d5440539beb56",
-    "style.css": "eb75446987b6314791a283d2392536b1fb32c593e7e0a191391d7016753df575"
+    "game.js": "ef9957207d468b84f3edd61cfd689843e216894447a3658d316f5ef4f1f350f8",
+    "index.html": "6ef34814f96b00660afd1011a31b393f02336353c01e1da2cdf32ad08451b5f1",
+    "rules.js": "ea9d527145d5d818add1d1ac8c819b5aa812ef5f126acfd85fc8d24416d20faf",
+    "style.css": "4be2766f0bead89ba2fde10a6f6bbc2954d500baa6a171aed52a702e6c30019a"
   }
 }
