@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.5.0")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.1")
 
     def test_advertising_default_off_and_only_public_pages(self):
         publisher = b"ca-pub-8115913863262508"
@@ -841,15 +841,92 @@ class PlayBedTest(unittest.TestCase):
         game=Ludo(4)
         game.pieces[1][:2]=[39,39]
         game.die=6
-        self.assertEqual(game.legal(),[])  # rival blockade guards spawn, even on a safe tile
-        game.pieces[1][:2]=[39,-1]
         self.assertEqual(game.legal(),[0,1,2,3])
-        game.move(0)
-        self.assertEqual(game.pieces[1][0],39)
+        self.assertIn(game.bot_choice(),game.legal())
+        event=game.move(0)
+        self.assertEqual(event["captured"],[])
+        self.assertEqual(game.pieces[0][0],0)
+        self.assertEqual(game.pieces[1][:2],[39,39])
+        self.assertEqual(game.turn,0)
+        game.die=1
+        self.assertEqual(game.legal(),[0])
+        game.move(0)  # may leave the shared start
+        # A regular move through a rival blockade on a start remains illegal.
+        game.turn=2;game.die=2
+        game.pieces[2][0]=(game.square(0,0)-game.slot(2)*13-1)%52
+        self.assertNotIn(0,game.legal())
+        legacy=Ludo(4,rules_version=2)
+        legacy.pieces[1][:2]=[39,39]
+        legacy.die=6
+        self.assertEqual(legacy.legal(),[])
         game.pieces[0]=[51,51,-1,-1]
         game.turn=1
         game.pieces[1][0]=37;game.die=2
         self.assertIn(0,game.legal()) # private lane does not block the common track
+
+    def test_ludo_center_grants_extra_roll(self):
+        from ludo_engine import Ludo
+        for seats in (2,3,4):
+            for die in range(1,7):
+                game=Ludo(seats)
+                game.pieces[0][0]=game.finish-die
+                game.die=die
+                self.assertEqual(game.move(0)["target"],game.finish)
+                self.assertEqual(game.turn,0)
+                self.assertEqual(game.die,0)
+                self.assertIsNone(game.winner)
+            game=Ludo(seats)
+            game.pieces[0][0]=game.track_steps-1
+            game.die=1
+            game.move(0)
+            self.assertEqual(game.turn,1)  # entering the lane is not finishing
+        old=Ludo(4,rules_version=2)
+        old.pieces[0][0]=old.finish-1
+        old.die=1
+        old.move(0)
+        self.assertEqual(old.turn,1)
+
+    def test_ludo_new_rules_in_solo_local_and_four_player_room(self):
+        for mode in ("solo","local","online"):
+            host=app.app.test_client()
+            page=self.ludo_form(host,"create",mode=mode,capacity=4,name="ReglesA").location
+            code=page.rsplit("/",1)[-1]
+            path=page+"/state"
+            players=[host]
+            if mode=="online":
+                for i in range(1,4):
+                    client=app.app.test_client()
+                    client.environ_base["REMOTE_ADDR"]=f"192.0.2.{100+i}"
+                    self.assertEqual(self.ludo_form(client,"join",code=code,name=f"Regles{i}").status_code,302)
+                    players.append(client)
+                self.ludo_action(host,path,"start")
+            with db_connection() as conn:
+                row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()
+                room=json.loads(row["state"])
+                self.assertEqual(room["rules_version"],3)
+                room["game"].update(pieces=[[-1]*4,[39,39,-1,-1],[-1]*4,[-1]*4],turn=0,die=6,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            state=self.ludo_action(host,path,"move",piece=0).json
+            self.assertEqual(state["pieces"][0][0],0)
+            self.assertEqual(state["pieces"][1][:2],[39,39])
+            self.assertEqual(state["turn"],0)
+            with db_connection() as conn:
+                room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
+                room["game"].update(pieces=[[55,-1,-1,-1],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            with patch("ludo_engine.randbelow",return_value=0):
+                result=self.ludo_action(host,path,"roll")
+            self.assertEqual(result.status_code,200)
+            state=result.json
+            self.assertEqual(state["pieces"][0][0],56)
+            self.assertEqual(state["turn"],0)
+            self.assertEqual(state["die"],0)
+            self.assertTrue(state["can_play"])
+            for other in players[1:]:
+                view=other.get(path).json
+                self.assertEqual(view["pieces"],state["pieces"])
+                self.assertEqual(view["turn"],0)
+                self.assertFalse(view["can_play"])
 
     def test_ludo_short_room_codes_and_join_throttling(self):
         from ludo_routes import valid_code

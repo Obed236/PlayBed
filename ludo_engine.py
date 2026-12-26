@@ -5,11 +5,12 @@ from secrets import randbelow
 SAFE = {0, 8, 13, 21, 26, 34, 39, 47}
 FINISH = 56
 TRACK_STEPS = 51
+RULES_VERSION = 3
 
 @dataclass
 class Ludo:
     seats: int
-    rules_version: int = 2
+    rules_version: int = RULES_VERSION
     pieces: list = field(init=False)
     turn: int = 0
     die: int = 0
@@ -38,8 +39,8 @@ class Ludo:
         return (self.slot(seat)*13 + progress) % 52 if 0 <= progress < self.track_steps else None
 
     def blocked(self, seat, origin, target):
-        """Opponent stacks of two or more block every shared square traversed."""
-        if self.rules_version == 1:
+        """Opponent stacks block the track, except a pawn entering its own safe start."""
+        if self.rules_version == 1 or (self.rules_version >= 3 and origin == -1 and target == 0):
             return False
         from collections import Counter
         barriers = set()
@@ -116,7 +117,8 @@ class Ludo:
                 # positions reflect the actual order in which the four pawns arrived.
                 self.ranking.extend(i for i in range(self.seats) if i not in self.ranking)
                 self.winner = self.ranking[0]
-        self.advance(self.die == 6 or bool(captured))
+        self.advance(self.die == 6 or bool(captured) or
+                     (self.rules_version >= 3 and target == self.finish))
         return event
 
     def bot_choice(self):

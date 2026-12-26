@@ -443,6 +443,31 @@ def check_ludo_animation(browser, base):
     assert ["0:0","8"] in moves and ["0:0","9"] in moves,moves
     faces=page.evaluate("window.ludoDiceLog")
     assert len(set(faces))>=4 and faces[-1]=="2",faces
+    # A six can release a pawn even onto two rivals on its safe start.
+    with db_connection() as conn:
+        room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()["state"])
+        room["game"].update(pieces=[[-1]*4,[26,26,-1,-1]],turn=0,die=0,winner=None,ranking=[])
+        conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
+    page.reload()
+    with patch("ludo_engine.randbelow", return_value=5):
+        page.locator("#ludo-roll").click()
+        expect(moving).to_be_enabled()
+    moving.click()
+    expect(moving).to_have_attribute("data-progress","0")
+    expect(passed).to_have_attribute("data-progress","26")
+    expect(victim).to_have_attribute("data-progress","26")
+    expect(page.locator("#ludo-roll")).to_be_enabled()
+    # Arriving exactly at the centre grants a new roll, even on a one.
+    with db_connection() as conn:
+        room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()["state"])
+        room["game"].update(pieces=[[55,-1,-1,-1],[-1]*4],turn=0,die=0,winner=None,ranking=[])
+        conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
+    page.reload()
+    with patch("ludo_engine.randbelow", return_value=0):
+        page.locator("#ludo-roll").click()
+        expect(moving).to_have_attribute("data-progress","56")
+    expect(page.locator("#ludo-roll")).to_be_enabled()
+    expect(page.locator("#ludo-turn")).to_have_text(room["players"][0]["name"])
     # Blockade markers and real final ranking are visible on mobile.
     with db_connection() as conn:
         row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
