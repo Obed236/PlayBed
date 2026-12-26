@@ -27,55 +27,17 @@
   };
 
   const gameCards = [...document.querySelectorAll("[data-game-card]")];
-  const search = document.getElementById("gameSearch");
-  const category = document.getElementById("gameCategory");
   const favoritesOnly = document.getElementById("favoritesOnly");
-  const emptyState = document.getElementById("gameFilterEmpty");
-  const modeButtons = [...document.querySelectorAll("[data-mode-filter]")];
-  let selectedMode = modeButtons.find(button => button.getAttribute("aria-pressed") === "true")?.dataset.modeFilter || "all";
-  const fold = value => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const catalogueFavorites = document.getElementById("catalogueFavorites");
 
-  const applyFilters = () => {
-    const query = fold((search?.value || "").trim());
-    const selectedCategory = category?.value || "all";
-    const favorites = new Set(readList(FAVORITES_KEY));
-    let visible = 0;
-    gameCards.forEach((card) => {
-      const haystack = fold(`${card.dataset.gameName || ""} ${card.dataset.gameTag || ""}`);
-      const matchesSearch = !query || haystack.includes(query);
-      const matchesCategory = selectedCategory === "all" || card.dataset.gameTag === selectedCategory;
-      const matchesFavorite = !favoritesOnly?.checked || favorites.has(card.dataset.gameSlug);
-      const matchesMode = selectedMode === "all" || (card.dataset.gameModes || "").split(" ").includes(selectedMode);
-      const show = matchesSearch && matchesCategory && matchesFavorite && matchesMode;
-      card.hidden = !show;
-      if (show) visible += 1;
+  if (favoritesOnly && catalogueFavorites) {
+    favoritesOnly.hidden = false;
+    favoritesOnly.addEventListener("click", () => {
+      catalogueFavorites.hidden = !catalogueFavorites.hidden;
+      favoritesOnly.setAttribute("aria-expanded", String(!catalogueFavorites.hidden));
+      if (!catalogueFavorites.hidden) renderQuickLists();
     });
-    if (emptyState) {
-      emptyState.hidden = visible !== 0;
-      emptyState.textContent = favoritesOnly?.checked && favorites.size === 0
-        ? "Aucun favori pour le moment. Décoche Mes favoris, puis ajoute un jeu avec le bouton +."
-        : "Aucun jeu ne correspond à tes filtres.";
-    }
-  };
-
-  modeButtons.forEach(button => button.addEventListener("click", () => {
-    selectedMode = button.dataset.modeFilter;
-    modeButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-    applyFilters();
-  }));
-
-  search?.addEventListener("input", () => {
-    applyFilters();
-    push("game_search", { query_length: search.value.trim().length });
-  });
-  category?.addEventListener("change", () => {
-    applyFilters();
-    push("game_category_filter", { category: category.value });
-  });
-  favoritesOnly?.addEventListener("change", () => {
-    applyFilters();
-    push("favorites_filter", { enabled: favoritesOnly.checked });
-  });
+  }
 
   const syncFavoriteButtons = () => {
     const favorites = new Set(readList(FAVORITES_KEY));
@@ -109,7 +71,6 @@
       const next = exists ? favorites.filter((item) => item !== slug) : [slug, ...favorites].slice(0, 20);
       writeList(FAVORITES_KEY, next);
       syncFavoriteButtons();
-      applyFilters();
       renderQuickLists();
       push("favorite_toggle", { game: slug, favorite: !exists });
       return;
@@ -166,15 +127,19 @@
     if (!container) return;
     const items = slugs.map((slug) => ({ slug, ...gameMeta.get(slug) })).filter((item) => item.name && item.url);
     const homeSection = container.closest(".library-section");
-    if (homeSection) homeSection.hidden = !items.length;
+    if (homeSection && homeSection !== catalogueFavorites) homeSection.hidden = !items.length;
     if (!items.length) {
       container.innerHTML = `<p class="growth-empty">${emptyText}</p>`;
       return;
     }
-    container.innerHTML = items.map((item) => `
-      <a class="quick-game-link" href="${escapeHtml(item.url)}" data-game-start="${escapeHtml(item.slug)}" data-source="quick-list">
+    container.innerHTML = items.map((item) => {
+      const link = `<a class="quick-game-link" href="${escapeHtml(item.url)}" data-game-start="${escapeHtml(item.slug)}" data-source="quick-list">
         <span>${escapeHtml(item.emoji || "PB")}</span><strong>${escapeHtml(item.name)}</strong><small>Jouer →</small>
-      </a>`).join("");
+      </a>`;
+      return container.id === "favoriteGames"
+        ? `<div class="quick-favorite-row">${link}<button type="button" class="favorite-button quick-favorite-remove" data-favorite-game="${escapeHtml(item.slug)}" aria-label="Retirer ${escapeHtml(item.name)} des favoris" aria-pressed="true" title="Retirer des favoris">-</button></div>`
+        : link;
+    }).join("");
   };
 
   const renderPlayers = () => {
@@ -195,15 +160,48 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
   })[char]);
 
-  const renderQuickLists = () => {
-    renderGameList(document.getElementById("recentGames"), readList(RECENT_KEY), "Tes jeux récents apparaîtront ici.");
-    renderGameList(document.getElementById("favoriteGames"), readList(FAVORITES_KEY), "Ajoute un jeu en favori avec le bouton +.");
-    renderPlayers();
+  let lookupVersion = 0;
+  const renderQuickLists = async () => {
+    const recentContainer = document.getElementById("recentGames");
+    const favoriteContainer = document.getElementById("favoriteGames");
+    const favorites = readList(FAVORITES_KEY).filter(slug => typeof slug === "string").slice(0, 20);
+    const recents = readList(RECENT_KEY).filter(slug => typeof slug === "string").slice(0, 6);
+    const render = () => {
+      renderGameList(recentContainer, recents, "Tes jeux récents apparaîtront ici.");
+      renderGameList(favoriteContainer, favorites, "Ajoute un jeu en favori avec le bouton +.");
+      renderPlayers();
+    };
+    const version = ++lookupVersion;
+    render();
+    if (!recentContainer && !favoriteContainer) return;
+    if (catalogueFavorites?.hidden) return;
+    const requested = [...new Set([...(recentContainer ? recents : []), ...(favoriteContainer ? favorites : [])])]
+      .filter(slug => /^[a-z0-9][a-z0-9-]{0,95}$/.test(slug) && !gameMeta.has(slug));
+    if (!requested.length) return;
+    try {
+      // Only public game identifiers are resolved, never a full catalogue
+      // payload or account identity. Local lists remain in the browser.
+      const response = await fetch("/api/catalogue/jeux", {
+        method: "POST", credentials: "same-origin", cache: "no-store",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({slugs: requested})
+      });
+      if (!response.ok) throw new Error("Catalogue indisponible");
+      const items = await response.json();
+      requested.forEach(slug => { if (items[slug]?.url) gameMeta.set(slug, items[slug]); });
+      if (version === lookupVersion) render();
+    } catch {
+      if (version !== lookupVersion) return;
+      const note = document.getElementById("favoriteStorageNotice");
+      if (note) {
+        note.textContent = "Certains jeux favoris ou récents sont momentanément indisponibles.";
+        note.hidden = false;
+      }
+    }
   };
 
   syncFavoriteButtons();
   syncFollowButtons();
-  applyFilters();
   renderQuickLists();
 
   const points = document.querySelector(".points-earned");

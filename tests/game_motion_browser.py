@@ -53,8 +53,11 @@ def main():
             # Enter as a disposable guest so even legacy games open their
             # actual play screen instead of redirecting to the pseudo form.
             page.request.post(base+"/pseudo", form={"pseudo":"MotionGuestTest"})
-            page.goto(base+"/jeux")
-            entries=page.locator("[data-game-card]").evaluate_all("(els)=>els.map(e=>[e.dataset.gameSlug,e.dataset.gameStartUrl])")
+            entries=[]
+            for number in (1,2,3):
+                page.goto(base+"/jeux?page="+str(number))
+                entries.extend(page.locator("[data-game-card]").evaluate_all("(els)=>els.map(e=>[e.dataset.gameSlug,e.dataset.gameStartUrl])"))
+            assert len({slug for slug,_ in entries})==101
             assert len(entries)==101
             standalone=[(slug,url) for slug,url in entries if not slug.startswith("party-")]
             party=[(slug,url) for slug,url in entries if slug.startswith("party-")]

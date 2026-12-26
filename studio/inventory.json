@@ -3,11 +3,11 @@
   "candidate_count": 1,
   "candidates": [
     {
-      "bytes": 14040,
+      "bytes": 25003,
       "category": "strategie",
       "design_id": "livraison-insulaire-capacite-echeances",
       "origin": "original",
-      "package_sha256": "99d11ec02cc48dbfbb3d33a33f217e1caca0887c4ae5293aaa941337d6d0f804",
+      "package_sha256": "374346ef531690d9be21172de6130295b01910abe02215cb663ef2a3f131ae0f",
       "publication_allowed": false,
       "slug": "courrier-des-iles",
       "status": "preflight-only",

@@ -52,7 +52,7 @@ Les salons expirent au bout de deux heures. La création d’un salon supprime l
 - PWA installable
 - analytics d’interaction et suivi des Core Web Vitals
 - pages éditoriales, guides, FAQ, mentions légales et politique de confidentialité
-- `robots.txt`, `sitemap.xml`, canonical et données structurées
+- `robots.txt`, plan XML généré depuis les fiches publiques (`/sitemap.xml`), canonical et données structurées
 - endpoint de santé `/health`
 
 ## Jeux disponibles

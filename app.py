@@ -144,6 +144,7 @@ DATABASE_OPTIONAL_ENDPOINTS = {
     "static",
     "home",
     "games_catalog",
+    "catalogue_metadata",
 
     "about_page",
     "how_to_play_page",
@@ -198,7 +199,7 @@ versus.register_routes()
 register_engagement(app, GAMES, db_connection, current_pseudo)
 register_growth(app, GAMES, db_connection, current_pseudo)
 register_creator_routes(app, current_pseudo)
-register_sitemap_route(app, GAMES, current_pseudo)
+register_sitemap_route(app, platform_games, current_pseudo)
 register_support_routes(app, db_connection, current_pseudo)
 register_admin_routes(app, GAMES, db_connection, current_pseudo, core_module)
 register_admin_accounts(app, db_connection)

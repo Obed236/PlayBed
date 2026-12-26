@@ -560,16 +560,11 @@ def robots_txt():
     return send_from_directory(BASE_DIR, "robots.txt", mimetype="text/plain")
 
 
-@app.route("/sitemap.xml")
-def sitemap_xml():
-    return send_from_directory(BASE_DIR, "sitemap.xml", mimetype="application/xml")
-
-
 @app.route("/health")
 def health():
     return {
         "status": "ok",
-        "version": "5.5.8",
+        "version": "5.5.9",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 
