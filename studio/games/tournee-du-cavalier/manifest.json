@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "tournee-du-cavalier",
+  "title": "Tournée du cavalier",
+  "category": "reflexion",
+  "design_id": "parcours-sauts-cavalier",
+  "objective": "Fais sauter le cavalier de case en case pour visiter toutes les cases accessibles du plateau sans jamais repasser sur une case.",
+  "rules": [
+    "Le cavalier saute en L : deux cases dans une direction, puis une case perpendiculaire.",
+    "Chaque case accessible doit être visitée exactement une fois, depuis la case de départ.",
+    "Si le cavalier est bloqué avant la fin, annule un saut ou recommence. L'indice propose un saut qui garde une tournée complète possible."
+  ],
+  "controls": [
+    "Touche une case en L pour sauter, Ctrl+Z pour annuler le dernier saut."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "acd94084eebe15fee6ae06b2119cece46866933d38f225d196ea5bdc2f1976a3",
+    "index.html": "652fa7ea2e5d0240811586d85619a03811de21f8f1efd720c8acbf7b72353b04",
+    "rules.js": "8b994ac4f54f958c84165165248077a97921a4e9c1ed980d5b5f5c43898473dd",
+    "style.css": "bf74f24249bed6be8c071cb018258c6ec7e877ac41eb9f2a2dca5c9f288749bd"
+  }
+}

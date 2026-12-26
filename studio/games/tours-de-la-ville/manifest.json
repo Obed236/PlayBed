@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "tours-de-la-ville",
+  "title": "Tours de la ville",
+  "category": "logique",
+  "design_id": "immeubles-silhouettes-bords",
+  "objective": "Place les immeubles de hauteurs différentes sans répétition sur chaque ligne et colonne, en respectant le nombre de silhouettes visibles depuis chaque bord.",
+  "rules": [
+    "Chaque ligne et chaque colonne contient chaque hauteur une seule fois.",
+    "Le nombre au bord indique combien d'immeubles on voit depuis ce côté : un immeuble cache tous les plus petits derrière lui.",
+    "Touche une case pour faire défiler sa hauteur, ou tape un chiffre au clavier. Trois validations ratées font perdre la grille."
+  ],
+  "controls": [
+    "Touche les cases pour changer les hauteurs, chiffres du clavier pour poser directement, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "ba44a10fb6e1ac04109ae6cdd73dd6122e7b42de48a6276fbd3812c4f1942bfb",
+    "index.html": "a04d16dffffe441d44d3a6e2be6422eda91107718c17146be99f3288e2cb229c",
+    "rules.js": "ae37bd920e2791402d0202abdf2fd3c8c5781beb578a83fc928b6629bc962da5",
+    "style.css": "30f731930d86a409d4a978459942aea67323fc740917404c4bebe71b44de2917"
+  }
+}

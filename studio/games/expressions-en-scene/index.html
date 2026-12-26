@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Expressions en scène | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Expressions en scène</h1><p>Une situation, une expression française à compléter : retrouve le mot manquant parmi quatre choix plausibles.</p></header>
+<div class="fieldboard">
+<div class="gamebar"><div><label class="eyebrow" for="level">Manche</label><select id="level"></select></div>
+<div class="budget"><span class="eyebrow">Erreurs restantes</span><strong id="left"></strong></div></div>
+<p class="goal" id="goal"></p>
+<p class="situation" id="situation"></p>
+<p class="phrase" id="phrase"></p>
+<p class="eyebrow bank-label" id="grid-label">Choisis le mot qui complète l'expression</p>
+<div class="grid" id="grid" role="group" aria-labelledby="grid-label"></div>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls"><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Manche suivante</button></div>
+</div>
+</div>
+<details><summary>Règles et commandes</summary><ul><li>Chaque manche présente une situation concrète et une expression française usuelle dont un mot manque.</li><li>Quatre mots sont proposés : un seul complète l'expression qui correspond à la situation. Les autres sont plausibles, mais ne forment pas l'expression usuelle.</li><li>Touche le mot choisi. Au clavier : Tab pour naviguer, Entrée pour choisir, Ctrl+Z pour annuler une erreur.</li><li>Trois erreurs font perdre la manche ; tu peux alors annuler ou recommencer.</li><li>L'indice explique le sens de l'expression cherchée, sans pénalité.</li></ul></details>
+</main>
+</body>
+</html>
