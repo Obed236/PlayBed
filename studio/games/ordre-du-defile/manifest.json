@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "ordre-du-defile",
+  "title": "Ordre du défilé",
+  "category": "logique",
+  "design_id": "cortege-indices-position-voisinage",
+  "objective": "Place chaque participant du cortège dans le seul ordre qui respecte tous les indices.",
+  "rules": [
+    "Chaque participant passe exactement une fois. Les indices parlent de position, d'antériorité, de voisinage ou d'encadrement.",
+    "Touche un nom en attente pour le placer à la suite du cortège, et un participant placé pour le retirer.",
+    "Valide le cortège complet : trois validations fausses perdent le défilé. Chaque défilé n'a qu'un seul ordre valable."
+  ],
+  "controls": [
+    "Touche les noms pour placer ou retirer les participants. Ctrl+Z annule le dernier geste."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "58610c4d573b1f0fb8472f475d800286f3ad04adc2b57994339883d4670d2cbd",
+    "index.html": "f6cfa8ca194732cf76fa8a5bf5e52b9a5114cf2f585ef7cf5aba42d9df7149a8",
+    "rules.js": "3b1d1c9202ac6c1a3ba9e8982b1e07f126c3a1a441428ae1b51ee496aa109a90",
+    "style.css": "3285e3fcc7fb720bfc4842715492b1992123e33a0ed3562632ce87a3507be3bc"
+  }
+}

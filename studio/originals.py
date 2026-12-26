@@ -32,6 +32,9 @@ APPROVED = {
     "fabrique-des-mots": "6014417357f58e7afe5f56d86fbbf1397b3aaf842653c1c69ca7bc08a1dcba22",
     "brigade-des-braises": "08ed662103e7317e318d49bca22344b543fa73c7315c3226c2eada98d06e5043",
     "elan-de-corde": "56009792041f54d672e336a06a2b4572d750827d05645cd31b05d18ce67406ff",
+    "ordre-du-defile": "b012fd50811887d5e15f341ef3a0aa60241b132db3529d256bcb9a404019307c",
+    "perles-des-abysses": "aa754cd26919e462dda8a4881fd7e6d2515fb882eeb4e9f1b3547b025e23b6d7",
+    "motifs-de-mots": "90ad8b85263deeb424b95e4635d190f5f77afb9c209d114ceaaace1ae65876b9",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -56,6 +59,9 @@ EDITORIAL = {
     "fabrique-des-mots": dict(headline="Trois pièces, un mot juste.", scoring="Fabrique les huit mots des définitions. Trois mots faux distincts terminent la tentative. Les résultats restent sur cet écran.", tips=["Cherche d’abord la racine : elle porte le sens principal.", "L’indice pose une pièce juste sans retirer de tentative."], skills="Vocabulaire et morphologie."),
     "brigade-des-braises": dict(headline="Un front de feu, chaque tour compte.", scoring="Sauve tous les bâtiments et éteins le dernier foyer dans le temps imparti. Les résultats restent sur cet écran.", tips=["Observe les deux directions du vent avant d’arroser.", "Une case protégée reste humide pendant deux tours : utilise ta réserve avec soin."], skills="Anticipation, logique spatiale et gestion de ressources."),
     "elan-de-corde": dict(headline="Prends de l’élan et saisis le prochain ancrage.", scoring="Utilise tous les ancrages et atterris sur la plateforme avant de manquer de coups. Les résultats restent sur cet écran.", tips=["Observe le trajet prévu avant de lâcher la corde.", "Accroche-toi seulement lorsque le prochain ancrage est à portée."], skills="Précision, trajectoire et anticipation."),
+    "ordre-du-defile": dict(headline="Six participants, un seul ordre possible.", scoring="Termine le cortège en respectant tous les indices. Les résultats restent sur cet écran.", tips=["Commence par l'indice de position, il ancre le cortège.", "Un participant « entre » deux autres ne peut être ni premier ni dernier."], skills="Logique et déduction."),
+    "perles-des-abysses": dict(headline="Des perles, des courants, une réserve d'air.", scoring="Refais surface avec au moins l'objectif de perles. Les résultats restent sur cet écran.", tips=["Garde toujours de quoi remonter : un palier descendu coûte un oxygène au retour.", "Une case à courant fort peut coûter plus qu'elle ne rapporte."], skills="Réflexion, anticipation et gestion."),
+    "motifs-de-mots": dict(headline="Même chiffre, même lettre.", scoring="Retrouve les huit mots avant trois erreurs par manche. Les résultats restent sur cet écran.", tips=["Élimine d'abord les propositions qui ne suivent pas le motif.", "Méfie-toi des leurres : respecter le motif ne suffit pas, il faut aussi la définition."], skills="Vocabulaire et observation."),
 }
 
 

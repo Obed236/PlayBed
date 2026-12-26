@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 18,
+  "candidate_count": 21,
   "candidates": [
     {
       "bytes": 17578,
@@ -146,6 +146,17 @@
       "title": "Ligne de brume"
     },
     {
+      "bytes": 14097,
+      "category": "lettres",
+      "design_id": "definition-motif-repetitions-lettres",
+      "origin": "original",
+      "package_sha256": "1fe61205d180002e75ef1b7fe875a7d29e34d42a6ef836fec33fe3745b33aaad",
+      "publication_allowed": false,
+      "slug": "motifs-de-mots",
+      "status": "preflight-only",
+      "title": "Motifs de mots"
+    },
+    {
       "bytes": 18837,
       "category": "reflexion",
       "design_id": "fragment-charniere-double-definition",
@@ -168,6 +179,17 @@
       "title": "Orbite fugace"
     },
     {
+      "bytes": 16435,
+      "category": "logique",
+      "design_id": "cortege-indices-position-voisinage",
+      "origin": "original",
+      "package_sha256": "dc67eaba6557e97014d8b2cbaa0ff0cf32e8561b7ec171313feb2d273e69156c",
+      "publication_allowed": false,
+      "slug": "ordre-du-defile",
+      "status": "preflight-only",
+      "title": "Ordre du défilé"
+    },
+    {
       "bytes": 19835,
       "category": "lettres",
       "design_id": "chaine-mots-une-lettre-reserve",
@@ -177,6 +199,17 @@
       "slug": "passerelle-des-lettres",
       "status": "preflight-only",
       "title": "Passerelle des lettres"
+    },
+    {
+      "bytes": 15253,
+      "category": "reflexion",
+      "design_id": "plongee-paliers-oxygene-perles",
+      "origin": "original",
+      "package_sha256": "1c536e5ebd2c9a449749e65bac9684e4c0b3b2e13af3fd54cb3118121612bebb",
+      "publication_allowed": false,
+      "slug": "perles-des-abysses",
+      "status": "preflight-only",
+      "title": "Perles des abysses"
     },
     {
       "bytes": 14438,
