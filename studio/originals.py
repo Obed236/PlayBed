@@ -45,6 +45,7 @@ APPROVED = {
     "motifs-de-mots": "6b1fbd4a7aad0d155667995e446c15c8b9980a69a569074c23265241ec1a9fbc",
     "cuisine-en-cadence": "e5199169b200aa65d8be39f7a45199cda1bd6e30fbc2cbd4e3827a078b2358f7",
     "skate-des-dunes": "f126e98fd91e4b756a5df0e49393d11991e1b8ebb7e41bd49ec927d581211d38",
+    "mosaiques-rivales": "45f60ecf34ae8d8a1c31dc982a095b156716d5ec3798ead17b2f58c08980c290",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -82,6 +83,7 @@ EDITORIAL = {
     "motifs-de-mots": dict(headline="Un motif, une définition, six mots.", scoring="Trouve le mot juste parmi les six propositions. Trois essais distincts par manche. L’indice est gratuit ; annuler ne rend pas les essais dépensés. Les résultats restent sur cet écran.", tips=["Compare d’abord les répétitions de lettres.", "Vérifie que le mot répond aussi à la définition."], skills="Vocabulaire, observation et logique."),
     "cuisine-en-cadence": dict(headline="Trois postes, des commandes à servir à temps.", scoring="Planifie les étapes de chaque commande fictive et respecte les échéances des trois services. Une commande en retard termine le service. Les durées sont des unités abstraites de jeu, pas des recommandations alimentaires. Les résultats restent sur cet écran.", tips=["Fais travailler les postes libres en parallèle.", "Regarde l’échéance et les étapes restantes de chaque commande."], skills="Planification, logique et gestion du temps."),
     "skate-des-dunes": dict(headline="Trois pistes, des sauts à réceptionner.", scoring="Valide toutes les zones d’atterrissage et rejoins l’arrivée au sol avant la limite de coups. Le parcours et les trajectoires sont fictifs. Les résultats restent sur cet écran.", tips=["Observe la prévision du prochain coup.", "Adapte ta vitesse avant une réception sur une hauteur."], skills="Anticipation, trajectoire et précision."),
+    "mosaiques-rivales": dict(headline="Trois carreaux, des motifs à compléter.", scoring="Place des pièces et marque des points virtuels avec les carrés nouvellement complétés. Le meilleur score après dix poses ou quand aucune pièce ne tient gagne. Duel local ou contre le robot ; égalité possible. Les résultats restent sur cet écran.", tips=["Observe les motifs qui rapporteront des points avant de poser.", "Anticipe les espaces disponibles pour les prochaines pièces communes."], skills="Stratégie, logique spatiale et anticipation."),
 }
 
 
