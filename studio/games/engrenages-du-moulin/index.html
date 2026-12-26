@@ -17,9 +17,9 @@
     <div><label class="eyebrow" for="level">Niveau</label><select id="level"></select></div>
     <div class="budget"><span class="eyebrow">Lancements restants</span><strong id="left">3</strong></div>
   </div>
-  <p class="goal" id="goal"></p>
+  <p class="goal" id="goal"></p><p class="progress-label" id="progress-label"></p>
   <div class="chain" id="chain" role="group" aria-label="File de roues du moteur à la meule"></div>
-  <p class="eyebrow bank-label" id="stock-label">Stock de roues — choisis une taille, puis un axe</p>
+  <p class="eyebrow bank-label" id="stock-label">Stock de roues : choisis une taille, puis un axe</p>
   <div id="stock" role="group" aria-labelledby="stock-label"></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -32,8 +32,8 @@
 <li>Le moteur (12 dents) tourne à +24 tours/min. Chaque roue posée inverse le sens : une roue de 8 dents tourne à 36 tours/min, 12 dents à 24, 16 dents à 18 et 24 dents à 12, au signe près.</li>
 <li>Chaque axe affiche sa vitesse maximale et la plus grande roue qu'il peut recevoir. Le stock est exact : toutes ses roues doivent être posées.</li>
 <li>Choisis une taille dans le stock, puis touche un axe libre pour poser la roue. Touche une roue posée pour la retirer.</li>
-<li>Quand la file est complète, lance le moulin : si un axe dépasse sa vitesse ou sa place, tu perds un lancement. Trois échecs et le niveau est perdu.</li>
-<li>Au clavier : Tab pour naviguer, Entrée pour choisir, Ctrl+Z pour annuler la dernière pose.</li>
+<li>Quand la file est complète, lance le moulin : si un axe dépasse sa vitesse ou sa place, tu perds un lancement. Trois échecs et le niveau est perdu ; recommence pour obtenir trois nouveaux essais.</li>
+<li>Au clavier : Tab pour naviguer, Entrée pour choisir, Ctrl+Z (Cmd+Z sur Mac) pour annuler la dernière pose avant le résultat final.</li>
 </ul></details>
 </main>
 </body>

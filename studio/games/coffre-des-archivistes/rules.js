@@ -40,14 +40,14 @@
   function claimText(claim) {
     const A = people[claim.a], B = people[claim.b];
     switch (claim.kind) {
-      case "culprit_is": return "C'est " + A + " qui a pris la clé.";
-      case "culprit_not": return A + " n'a pas pris la clé.";
+      case "culprit_is": return "C’est " + A + " qui a pris la clé.";
+      case "culprit_not": return A + " n’a pas pris la clé.";
       case "liar_is": return A + " ment.";
       case "liar_not": return A + " dit la vérité.";
       case "culprit_in": return "La clé a été prise par " + A + " ou par " + B + ".";
-      case "culprit_not_in": return "Ni " + A + " ni " + B + " n'ont pris la clé.";
+      case "culprit_not_in": return "Ni " + A + " ni " + B + " n’ont pris la clé.";
       case "same": return "La personne qui ment est aussi celle qui a pris la clé.";
-      case "different": return "La personne qui ment n'est pas celle qui a pris la clé.";
+      case "different": return "La personne qui ment n’est pas celle qui a pris la clé.";
       default: throw new RangeError("Déclaration inconnue");
     }
   }
@@ -75,7 +75,7 @@
   }
   function start(index = 0) {
     if (!Number.isInteger(index) || !cases[index]) throw new RangeError("Affaire inconnue");
-    return { index, culprit: null, liar: null, history: [],
+    return { index, culprit: null, liar: null, history: [], rejected: [],
              attempts: ATTEMPTS, status: "playing" };
   }
   function validPerson(person) {
@@ -90,22 +90,27 @@
       reason: "chosen" };
   }
   function undo(state) {
-    if (!state.history.length) return state;
+    if (state.status !== "playing" || !state.history.length) return state;
     const last = state.history[state.history.length - 1];
     return { ...state, [last.field]: last.previous,
-             history: state.history.slice(0, -1), status: "playing" };
+             history: state.history.slice(0, -1) };
+  }
+  function alreadyRejected(state) {
+    return state.rejected.some(pair => pair.culprit === state.culprit && pair.liar === state.liar);
   }
   function accuse(state) {
     if (state.status !== "playing") return { state, reason: "refused" };
     if (state.culprit === null || state.liar === null)
       return { state, reason: "incomplete" };
+    if (alreadyRejected(state)) return { state, reason: "duplicate" };
     const answer = cases[state.index];
     if (state.culprit === answer.culprit && state.liar === answer.liar)
       return { state: { ...state, status: "won" }, reason: "won" };
     const attempts = state.attempts - 1;
     return { state: { ...state, attempts,
+      rejected: [...state.rejected, {culprit: state.culprit, liar: state.liar}],
       status: attempts > 0 ? "playing" : "lost" }, reason: "wrong" };
   }
   return { people, cases, ATTEMPTS, claimText, claimTruth, solutions,
-           start, choose, undo, accuse };
+           start, choose, undo, alreadyRejected, accuse };
 });

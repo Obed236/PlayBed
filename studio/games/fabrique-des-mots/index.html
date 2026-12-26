@@ -11,28 +11,31 @@
 </head>
 <body>
 <main>
-<header><small class="eyebrow">PlayBed Originals</small><h1>Fabrique des mots</h1><p>Assemble un début, une racine et une fin pour fabriquer le mot de la définition.</p></header>
+<header><small class="eyebrow brand-label">PlayBed Originals</small><h1>Fabrique des mots</h1><p>Assemble trois pièces pour fabriquer le bon mot.</p></header>
 <div class="fieldboard">
   <div class="gamebar">
     <div><label class="eyebrow" for="level">Mot</label><select id="level"></select></div>
-    <div class="budget"><span class="eyebrow">Validations restantes</span><strong id="left">3</strong></div>
+    <div class="budget"><span class="eyebrow">Essais restants</span><strong id="left">3</strong><progress id="attempt-progress" max="3" value="3" aria-label="Essais restants"></progress></div>
   </div>
-  <p class="clue" id="clue"></p>
-  <div id="built" aria-label="Mot en construction"></div>
+  <div class="clue-card"><span class="eyebrow">DÉFINITION</span><h2 class="clue" id="clue"></h2></div>
+  <h2 class="section-title">Ton mot</h2>
+  <div id="built" role="group" aria-label="Mot en construction"></div>
+  <p id="word-preview"></p>
   <div id="slots"></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <p id="explanation" hidden></p>
     <div class="controls">
       <button type="button" id="undo">Annuler</button><button type="button" id="hint">Indice</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="validate">Valider</button><button type="button" class="primary" id="next" hidden>Mot suivant</button>
     </div>
   </div>
 </div>
 <details><summary>Règles et commandes</summary><ul>
-<li>Chaque mot se fabrique en trois pièces : un début, une racine et une fin. Choisis une pièce par emplacement.</li>
+<li>Chaque mot se fabrique en trois pièces : un début, une partie centrale appelée racine ici, et une fin. Choisis une pièce par emplacement.</li>
 <li>La définition désigne le mot à construire ; une seule combinaison y répond.</li>
-<li>Valide quand les trois pièces sont posées. Un mot faux fait perdre une validation ; trois échecs et le mot est perdu.</li>
-<li>L'indice pose la première pièce encore fausse, sans perdre de validation.</li>
-<li>Au clavier : Tab pour naviguer, Entrée pour choisir, Ctrl+Z pour annuler le dernier choix.</li>
+<li>Valide quand les trois pièces sont posées. Trois mots faux différents mettent fin à la tentative. Recommence pour réessayer.</li>
+<li>L’indice pose la première pièce encore fausse ou absente, sans perdre d’essai. Annuler retire un choix mais ne rend pas les essais dépensés.</li>
+<li>Au clavier : Tab pour naviguer, Entrée pour choisir, Ctrl+Z (ou Cmd+Z) pour annuler le dernier choix.</li>
 </ul></details>
 </main>
 </body>

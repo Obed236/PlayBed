@@ -9,9 +9,9 @@
   // sens et multiplie la vitesse par le rapport des dents. Chaque axe a une
   // vitesse maximale et une place maximale (dents) à respecter, et le stock
   // de roues est exact : toutes les roues du stock doivent être posées.
-  const MOTOR = { teeth: 12, rpm: 24 };
-  const MILL = { teeth: 16 };
-  const SIZES = [8, 12, 16, 24];
+  const MOTOR = Object.freeze({ teeth: 12, rpm: 24 });
+  const MILL = Object.freeze({ teeth: 16 });
+  const SIZES = Object.freeze([8, 12, 16, 24]);
   const levels = [
     { name: "Premier entraînement", pegs: [{ maxRpm: 26, maxTeeth: 24 }, { maxRpm: 38, maxTeeth: 16 }, { maxRpm: 20, maxTeeth: 24 }],
       stock: { 8: 1, 12: 1, 24: 1 } },
@@ -26,6 +26,8 @@
     { name: "Le grand moulin", pegs: [{ maxRpm: 26, maxTeeth: 12 }, { maxRpm: 20, maxTeeth: 24 }, { maxRpm: 38, maxTeeth: 16 }, { maxRpm: 26, maxTeeth: 16 }, { maxRpm: 20, maxTeeth: 16 }],
       stock: { 8: 1, 12: 1, 16: 2, 24: 1 } }
   ];
+  levels.forEach(level=>{level.pegs.forEach(Object.freeze);Object.freeze(level.pegs);Object.freeze(level.stock);Object.freeze(level);});
+  Object.freeze(levels);
   const ATTEMPTS = 3;
   function start(index = 0) {
     if (!Number.isInteger(index) || !levels[index]) throw new RangeError("Niveau inconnu");
@@ -49,7 +51,7 @@
     return { state: { ...state, placed, history: [...state.history, peg] }, reason: "placed" };
   }
   function remove(state, peg) {
-    if (state.status !== "playing" || state.placed[peg] === null ||
+    if (state.status !== "playing" || !Number.isInteger(peg) || peg < 0 || peg >= state.placed.length || state.placed[peg] === null ||
         state.placed[peg] === undefined) return { state, reason: "refused" };
     const placed = state.placed.slice();
     placed[peg] = null;
@@ -57,7 +59,7 @@
       history: state.history.filter(p => p !== peg) }, reason: "removed" };
   }
   function undo(state) {
-    if (!state.history.length) return state;
+    if (state.status !== "playing" || !state.history.length || state.attempts <= 0) return state;
     const peg = state.history[state.history.length - 1];
     const placed = state.placed.slice();
     placed[peg] = null;

@@ -42,3 +42,59 @@ li{margin-block:.55em}
 .peg.filled{border-color:var(--accent)}
 #stock{display:flex;flex-wrap:wrap;gap:9px}
 .gear-choice.selected{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+/* Workshop console with individually drawn brass wheels. */
+:root{--accent:#f4d36a;--paper:#fbf1db;--muted:#d6c6a6;--line:#66533a}
+body{background:radial-gradient(ellipse at 42% 0%,#4c3b25,#21190f 65%)}
+main{width:min(100%,720px)}
+header{margin-bottom:12px}
+header p{font-size:.92rem;line-height:1.4}
+.fieldboard{padding:clamp(10px,3vw,18px);background:#292016;border-color:#695339}
+.gamebar{gap:7px;margin-bottom:8px}
+.gamebar select{width:100%;max-width:210px}
+.gamebar>div:first-child{min-width:0}
+.budget{flex:0 0 92px}
+.budget .eyebrow{font-size:.62rem}
+.goal{margin:8px 0 2px;font-size:.95rem}
+.progress-label{margin:2px 0 7px;font-size:.78rem;color:#c9b991}
+.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px;background:repeating-linear-gradient(90deg,#4a3e2a 0,#4a3e2a 1px,transparent 1px,transparent 20px),#392d21;border:1px solid #6c5739;border-radius:12px;margin-bottom:10px}
+.fixed,.peg{min-width:0;max-width:none;padding:7px 3px;gap:3px;background:#282116;border:1px solid #7d6948;border-radius:10px}
+.fixed{border-style:dashed;background:#34291a;align-self:stretch;justify-content:center}
+.peg.filled{background:#40331e;border-color:#b89a56}
+.peg.fault{border:2px solid #f6a28c}
+.peg:disabled{opacity:1}
+.fixed strong,.peg strong{font-size:.84rem}
+.peg small,.fixed small{font-size:.68rem;line-height:1.2}
+.step-number{font-size:.66rem;color:#dfc795;text-transform:uppercase;letter-spacing:.04em}
+.rpm{color:#f4d36a!important;font-variant-numeric:tabular-nums}
+.wheel{display:block;width:46px;height:46px;flex-shrink:0;overflow:visible}
+.gear-wheel polygon{fill:#dab36d;stroke:#715734;stroke-width:1.1;stroke-linejoin:round}
+.gear-wheel circle{fill:#252015;stroke:#ffdd91;stroke-width:1.5}
+.empty-wheel circle{fill:none;stroke:#a88755;stroke-width:3;stroke-dasharray:4 4}
+.peg.fault .gear-wheel polygon{fill:#f4a891}
+.fault-label{display:block;color:#ffb39e;font-size:.66rem}
+#stock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.gear-choice{display:grid;justify-items:center;gap:3px;padding:4px 2px 8px;min-width:0;min-height:74px;background:#3e3020}
+.gear-choice strong{font-size:.74rem;white-space:nowrap}
+.gear-choice .wheel{width:31px;height:31px}
+.gear-choice.selected{color:#fff3d4;border:2px solid #f4d36a;background:#574227;box-shadow:none}
+.stock-count{color:#f4d36a;font-size:.76rem;font-variant-numeric:tabular-nums}
+.result{margin-top:9px;padding:10px}
+#info{min-height:2.5em}
+.controls button{padding-inline:7px}
+@keyframes cog-turn{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+ .gear-wheel[data-spin]{animation:cog-turn 3.33s linear infinite;transform-origin:center}
+ .gear-wheel[data-spin="reverse"]{animation-direction:reverse}
+ .gear-wheel[data-rpm="36"]{animation-duration:1.67s}
+ .gear-wheel[data-rpm="24"]{animation-duration:2.5s}
+ .gear-wheel[data-rpm="12"]{animation-duration:5s}
+}
+@media(max-width:500px){
+ .chain{grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;gap:4px}
+ .wheel{width:36px;height:36px}
+ .gamebar select{max-width:169px;font-size:.77rem;padding-inline:5px}
+ .budget{flex-basis:87px}
+ .budget strong{font-size:1.75rem}
+ .gear-choice strong{font-size:.7rem}
+}
+@media(max-width:350px){main{padding:9px}.fieldboard{padding:8px}.chain{padding:4px}.fixed,.peg{padding:6px 2px}.peg small{font-size:.65rem}}

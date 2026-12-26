@@ -23,11 +23,15 @@ APPROVED = {
     "mots-en-cascade": "02345bbd734058fdbdc847ee5aa4eec8e5e1224818df6eec3586dfa9617d58c1",
     "col-azur": "e432b44bf401f14c3e028c58284fa4716295b37368421b7fa8884732738cbb2d",
     "ligne-de-brume": "4972239e7991d087df6ec50c134d06ac4a1aa3c9f7104004325702fba3b85e32",
-    "engrenages-du-moulin": "d460e6ba0222b303c80b14bad957b5e85654767e327fe9f43792710f23a0cd04",
-    "coffre-des-archivistes": "fce24e879a8167dc368d9013b92c9de6288049e234d654851fb914b10e0fc43b",
-    "fabrique-des-mots": "20372f7688c4cc018f0acef18ae749086a75b96ac8a346c71c216cdf8247fef4",
+    "jardins-en-terrasses": "86a814dab0cb65f6df7ed9f6892cb55d00f6828bb058ff74d6670ac17d617ff9",
+    "brume-et-boussole": "02cb8f8c16cedc23143269b09fd8472368f41c8c1a57aee3dbacc0af2ec4eae9",
+    "balancier-acier": "a00918ecd16275f0807595e304a7c647b6c25d11592cc93051739ae1676ac7d3",
+    "passerelle-des-lettres": "b45c13c1c9c9db2f7afd7296fb0138aadaebce7b0fc397792357798ce0305c63",
+    "engrenages-du-moulin": "cf8db30955ab1b5231bf2c75c87980d28ad5bf1579527d3fdf9d0ff269098459",
+    "coffre-des-archivistes": "91d29efba062149fcacf61c7801c3214651d19a9f1b47b1464596769c9c24c3a",
+    "fabrique-des-mots": "6014417357f58e7afe5f56d86fbbf1397b3aaf842653c1c69ca7bc08a1dcba22",
 }
-CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Réflexion", "lettres": "Lettres", "sport": "Arcade"}
+CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
     SLUG: dict(headline="Trois colis, deux places à bord.", extra_rules=["Une livraison le jour limite reste valable."],
                scoring="Termine les trois missions. Les résultats restent sur cet écran.",
@@ -41,9 +45,13 @@ EDITORIAL = {
     "mots-en-cascade": dict(headline="Deux mots, un fragment commun.", scoring="Réponds aux dix duos avant quatre erreurs. Les résultats restent sur cet écran.", tips=["Lis les deux définitions avant de choisir.", "Utilise un indice si tu hésites."], skills="Vocabulaire et association de mots."),
     "col-azur": dict(headline="Douze secteurs, une réserve d’énergie.", scoring="Termine seul en tête face aux deux grimpeurs. Les résultats restent sur cet écran.", tips=["Récupère dans les descentes.", "Attaque quand la pente et ta réserve le permettent."], skills="Gestion de l’effort et anticipation."),
     "ligne-de-brume": dict(headline="Une ligne tendue, trois prises à ramener.", scoring="Ramène trois poissons avant deux prises manquées. Les résultats restent sur cet écran.", tips=["Freine quand la tension approche des limites.", "Le pas à pas facilite le contrôle de chaque action."], skills="Observation, rythme et anticipation."),
-    "engrenages-du-moulin": dict(headline="Six niveaux, un stock exact de roues.", scoring="Termine les six niveaux en lançant le moulin sans faire forcer aucun axe. Les résultats restent sur cet écran.", tips=["Une petite roue tourne vite : réserve-la aux axes qui acceptent 36 tours/min.", "Commence par les axes à place ou vitesse limitée."], skills="Logique, rapports et planification."),
-    "coffre-des-archivistes": dict(headline="Cinq voix, un seul mensonge.", scoring="Résous les six affaires en désignant le coupable et le menteur. Les résultats restent sur cet écran.", tips=["Essaie chaque menteur possible et vérifie quelles déclarations deviennent fausses.", "Le coupable peut aussi être le menteur."], skills="Déduction et logique des propositions."),
-    "fabrique-des-mots": dict(headline="Trois pièces, un mot juste.", scoring="Fabrique les huit mots des définitions. Les résultats restent sur cet écran.", tips=["Cherche d'abord la racine : elle porte le sens principal.", "Les débuts comme in-, dé- ou re- changent le sens du mot."], skills="Vocabulaire et morphologie."),
+    "jardins-en-terrasses": dict(headline="Chaque bord doit trouver son écho.", scoring="Complète la terrasse. Dix points par parcelle, quinze par bord assorti avec un voisin ou la bordure. Les résultats restent sur cet écran.", tips=["Commence par les coins : la bordure y impose deux symboles.", "Un point indique une pose immédiate, des tirets une pose possible après rotation."], skills="Logique spatiale et planification."),
+    "brume-et-boussole": dict(headline="Dix nuits, trois jauges, un cap.", scoring="Arrive au port après dix nuits sans laisser une jauge sortir de ses limites. Les résultats restent sur cet écran.", tips=["Regarde la jauge la plus fragile avant chaque décision.", "Un choix excellent ce soir peut coûter la traversée demain."], skills="Réflexion et gestion d’équilibres."),
+    "balancier-acier": dict(headline="Une poutre, des charges, un équilibre.", scoring="Franchis tous les contrôles sans basculer ni dépasser la limite de secousses. Les résultats restent sur cet écran.", tips=["Compare inclinaison et rotation prévues avant de choisir.", "Anticipe la prochaine charge et la position du contrepoids."], skills="Précision, anticipation et équilibre."),
+    "passerelle-des-lettres": dict(headline="Un mot, une lettre, un pas.", scoring="Relie les deux mots dans la limite de pas. Les résultats restent sur cet écran.", tips=["Cherche les mots qui partagent déjà presque toutes leurs lettres.", "L’indice propose un mot qui garde un chemin vers l’arrivée dans le budget restant."], skills="Vocabulaire et déduction."),
+    "engrenages-du-moulin": dict(headline="Six niveaux, un stock exact de roues.", scoring="Place les roues sans dépasser les limites des axes. Après trois lancements ratés, recommence le niveau. Les résultats restent sur cet écran.", tips=["Une petite roue tourne vite : réserve-la aux axes qui acceptent 36 tours/min.", "Commence par les axes à place ou vitesse limitée."], skills="Logique, rapports et planification."),
+    "coffre-des-archivistes": dict(headline="Cinq voix, un seul mensonge.", scoring="Résous les six affaires en désignant le coupable et le menteur. Trois accusations incorrectes distinctes terminent une affaire. Les résultats restent sur cet écran.", tips=["Essaie chaque menteur possible et vérifie quelles déclarations deviennent fausses.", "Le coupable peut aussi être le menteur."], skills="Déduction et logique des propositions."),
+    "fabrique-des-mots": dict(headline="Trois pièces, un mot juste.", scoring="Fabrique les huit mots des définitions. Trois mots faux distincts terminent la tentative. Les résultats restent sur cet écran.", tips=["Cherche d’abord la racine : elle porte le sens principal.", "L’indice pose une pièce juste sans retirer de tentative."], skills="Vocabulaire et morphologie."),
 }
 
 

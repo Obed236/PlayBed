@@ -11,7 +11,7 @@
     "Le stock est exact : pose toutes ses roues, puis lance le moulin. Trois lancements ratés perdent le niveau."
   ],
   "controls": [
-    "Choisis une taille dans le stock, puis touche un axe libre. Touche une roue posée pour la retirer ; Ctrl+Z annule."
+    "Choisis une taille dans le stock, puis touche un axe libre. Touche une roue posée pour la retirer ; Ctrl+Z annule avant le résultat final. Après trois échecs, recommence."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "180271474e3369c624b25a563db35afcdc467d15e69fea0f9061e487cc1906a0",
-    "index.html": "6e332152ae776acf05f81552220b395131eb231fc3362423545740b00e46001e",
-    "rules.js": "fbecd2390e6928e310536af8d32896e30cdd59a58a269666ea5f57c136353d3f",
-    "style.css": "585cde0e3cf81acd464df02222c6c7007228bb050041b2e31df54f80c61e4a3b"
+    "game.js": "e9497305ac76df94d869fe4c87f4aad559eed108f8759e195cbb161b05cf3d4f",
+    "index.html": "aeae14d2c4c9f7d6e963da7a1f9cfa255a14da16f5e6f82bb2e8038d793ea4f0",
+    "rules.js": "4b6eed58a0745dbbe4984947cfe69e088c857a3cbcf442fac27b6df829da1b64",
+    "style.css": "420a4fae68bae5cb00ca2eb568c53baa69d249c1c4a40806bb171fe2b4711e97"
   }
 }

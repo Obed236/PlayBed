@@ -32,6 +32,18 @@ jobs:
           node tests/mots_en_cascade_logic.cjs
           node tests/col_azur_logic.cjs
           node tests/ligne_de_brume_logic.cjs
+          node tests/jardins_en_terrasses_logic.cjs
+          node tests/brume_et_boussole_logic.cjs
+          node tests/passerelle_des_lettres_logic.cjs
+          node tests/balancier_acier_logic.cjs
+          node tests/balancier_acier_independent.cjs
+          node tests/engrenages_du_moulin_logic.cjs
+          node tests/coffre_des_archivistes_logic.cjs
+          node tests/fabrique_des_mots_logic.cjs
+      - name: Test SDK rules and quarantine scaffolder
+        run: |
+          node tests/sdk_engine_logic.cjs
+          python -m unittest discover -s tests -p test_sdk_scaffold.py -v
       - name: Prepare local Chromium
         run: |
           pip install playwright
@@ -47,3 +59,13 @@ jobs:
           python tests/mots_en_cascade_browser.py
           python tests/col_azur_browser.py
           python tests/ligne_de_brume_browser.py
+          python tests/jardins_en_terrasses_browser.py
+          python tests/brume_et_boussole_browser.py
+          python tests/passerelle_des_lettres_browser.py
+          python tests/balancier_acier_browser.py
+          python tests/balancier_acier_independent_browser.py
+          python tests/engrenages_du_moulin_browser.py
+          python tests/coffre_des_archivistes_browser.py
+          python tests/fabrique_des_mots_browser.py
+      - name: Test generated SDK scaffold in local Chromium
+        run: PYTHONPATH=. python tests/sdk_browser.py

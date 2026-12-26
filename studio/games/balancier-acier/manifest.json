@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "balancier-acier",
+  "title": "Balancier d'acier",
+  "category": "arcade",
+  "design_id": "poutre-fret-oscillation-controle",
+  "objective": "Guide une poutre de fret jusqu'à l'arrivée en déplaçant son contrepoids. Maîtrise l'oscillation et franchis les contrôles.",
+  "rules": [
+    "À chaque étape, déplacer ou maintenir le contrepoids applique la nouvelle charge. L'inclinaison tient compte de l'oscillation précédente.",
+    "Une inclinaison supérieure à 11 degrés en valeur absolue ou trop de secousses met fin à la mission. Les contrôles exigent une inclinaison et une vitesse de rotation comprises entre -3 et +3.",
+    "Trois missions proposent des charges, des contrôles et des limites distincts. Termine toutes les étapes pour gagner."
+  ],
+  "controls": [
+    "Boutons ou flèches gauche et droite. Entrée maintient le contrepoids hors bouton actif. Échap met en pause."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "4557eedfcbb75dc75a94c322cfdeae0b3745087905a469913e77d806b93ffe6d",
+    "index.html": "e699a945123e8b89671401bf35e53fc8d851978650ba26465b1410bf0895ef3f",
+    "rules.js": "a55de25f2728aa747f1b97d3bbfa4d88e745fcfe9dec75be510b6c8bd0e93ed6",
+    "style.css": "3da907dc6398352221ffa17c5aa70e31ae90cf2e8323000347ace4f5fe6cc808"
+  }
+}

@@ -8,7 +8,7 @@ from flask import jsonify, redirect, render_template, request, url_for
 # The six short drills stay accessible via a secondary library without losing records.
 ARCHIVED_DRILLS = frozenset({'melange','vof','pom','calcul','suite','pair'})
 CATALOG_ORDER = (
-    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','col-azur','ligne-de-brume','engrenages-du-moulin','coffre-des-archivistes','fabrique-des-mots','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
+    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','col-azur','ligne-de-brume','jardins-en-terrasses','brume-et-boussole','passerelle-des-lettres','balancier-acier','engrenages-du-moulin','coffre-des-archivistes','fabrique-des-mots','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
     'pong','air-hockey','basket','mini-golf','snake','blocs','casse-briques','runner','match3','bowling','flechettes','penalty','billard','course-auto','slalom','tir-arc','anneaux',
     'solitaire','freecell','spider','pyramide','rami','president','coeurs','whist','belote','yams','sudoku','2048','mahjong','demineur','sokoban','nonogramme','code-secret','taquin','mots-mystere','mots-meles','hanoi','labyrinthe','tangram','tuyaux','puzzle','futoshiki','kakuro','ponts','mots-croises','grille-mots','anagrammes','memoire-sequentielle',
     'imposteur','memory','quiz','pendu','chrono','action-verite','melange','vof','pom','calcul','suite','pair',
@@ -23,6 +23,10 @@ CATALOG_META = {
     'mots-en-cascade': ('solo', 'Solo', 'Relie deux mots grâce à un fragment de lettres.'),
     'col-azur': ('solo', 'Solo', 'Gravis trois parcours cyclistes en dosant tes efforts.'),
     'ligne-de-brume': ('solo', 'Solo', 'Ramène trois poissons en maîtrisant la tension du fil.'),
+    'jardins-en-terrasses': ('solo', 'Solo', 'Assortis les bords des parcelles et respecte la bordure.'),
+    'brume-et-boussole': ('solo', 'Solo', 'Tiens voiles, vivres et moral en équilibre dix nuits.'),
+    'balancier-acier': ('solo', 'Solo', 'Déplace le contrepoids et garde la poutre stable malgré les charges.'),
+    'passerelle-des-lettres': ('solo', 'Solo', 'Change une lettre à la fois pour relier deux mots.'),
     'engrenages-du-moulin': ('solo', 'Solo', 'Pose les roues du stock sans dépasser la vitesse des axes.'),
     'coffre-des-archivistes': ('solo', 'Solo', 'Cinq déclarations, un menteur : retrouve la clé du coffre.'),
     'fabrique-des-mots': ('solo', 'Solo', 'Assemble début, racine et fin pour fabriquer le mot.'),

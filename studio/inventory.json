@@ -1,13 +1,35 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 12,
+  "candidate_count": 16,
   "candidates": [
     {
-      "bytes": 14745,
+      "bytes": 17578,
+      "category": "arcade",
+      "design_id": "poutre-fret-oscillation-controle",
+      "origin": "original",
+      "package_sha256": "2eef59053396a01152285cc0c69468de001a17eb536720549b84434a0bfd21e4",
+      "publication_allowed": false,
+      "slug": "balancier-acier",
+      "status": "preflight-only",
+      "title": "Balancier d'acier"
+    },
+    {
+      "bytes": 21936,
+      "category": "reflexion",
+      "design_id": "jauges-dilemmes-dix-nuits",
+      "origin": "original",
+      "package_sha256": "67993ca96db42a888957ac39b363591d289e3884c3a61becae1cb3a25fe96903",
+      "publication_allowed": false,
+      "slug": "brume-et-boussole",
+      "status": "preflight-only",
+      "title": "Brume et boussole"
+    },
+    {
+      "bytes": 19613,
       "category": "reflexion",
       "design_id": "archivistes-un-menteur-solution-unique",
       "origin": "original",
-      "package_sha256": "ae1c01185af18348251cda91e7e94eed9a1c89e40ddc064d3431e3e362b1eb16",
+      "package_sha256": "90e2cabb09dfcade7de43ac4b6a672b5065c6f21a9ff3398f0acb7e686ea5d2a",
       "publication_allowed": false,
       "slug": "coffre-des-archivistes",
       "status": "preflight-only",
@@ -36,22 +58,22 @@
       "title": "Courrier des îles"
     },
     {
-      "bytes": 18132,
+      "bytes": 23769,
       "category": "logique",
       "design_id": "engrenages-vitesse-place-stock-exact",
       "origin": "original",
-      "package_sha256": "52b7cc57c8246d538378267e9805cd74f252328fa6680fb0f81bd6d62535ed50",
+      "package_sha256": "4a5d88071ef351afbcef11db2830e10f9091055c498d35dfe82c9b2eef284c30",
       "publication_allowed": false,
       "slug": "engrenages-du-moulin",
       "status": "preflight-only",
       "title": "Engrenages du moulin"
     },
     {
-      "bytes": 14877,
+      "bytes": 20799,
       "category": "lettres",
       "design_id": "fabrique-debut-racine-fin-definition",
       "origin": "original",
-      "package_sha256": "db3ccfd5c4f768a77f9315a50cde32de126be1ec43166176f1ea3fc5a4071a84",
+      "package_sha256": "d7064f2ef107742005a2c9db26d92a2a32097c02ebef6f39806818962744ce4c",
       "publication_allowed": false,
       "slug": "fabrique-des-mots",
       "status": "preflight-only",
@@ -78,6 +100,17 @@
       "slug": "garde-des-caps",
       "status": "preflight-only",
       "title": "Garde des caps"
+    },
+    {
+      "bytes": 24281,
+      "category": "logique",
+      "design_id": "tuiles-bords-assortis-file-imposee",
+      "origin": "original",
+      "package_sha256": "a03f58346f13e629008bdc78a3d474ff7f4f91ca4751e879e461e6b1978c4957",
+      "publication_allowed": false,
+      "slug": "jardins-en-terrasses",
+      "status": "preflight-only",
+      "title": "Jardins en terrasses"
     },
     {
       "bytes": 16143,
@@ -111,6 +144,17 @@
       "slug": "orbite-fugace",
       "status": "preflight-only",
       "title": "Orbite fugace"
+    },
+    {
+      "bytes": 19835,
+      "category": "lettres",
+      "design_id": "chaine-mots-une-lettre-reserve",
+      "origin": "original",
+      "package_sha256": "a24d11e8138edaf7ffdb8981e22687a763b266fc86edaa89078b844271f7098f",
+      "publication_allowed": false,
+      "slug": "passerelle-des-lettres",
+      "status": "preflight-only",
+      "title": "Passerelle des lettres"
     },
     {
       "bytes": 14438,
