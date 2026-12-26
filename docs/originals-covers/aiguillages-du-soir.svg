@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Aiguillages du soir">
+  <rect width="320" height="180" fill="#151c24"/>
+  <rect x="18" y="20" width="284" height="140" rx="16" fill="#202a35" stroke="#536170" stroke-width="2"/>
+  <g fill="none" stroke="#7f8e9d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M52 90H116L190 48H268"/>
+    <path d="M116 90H190L268 132"/>
+  </g>
+  <g fill="none" stroke="#d7c18e" stroke-width="2" stroke-dasharray="5 4">
+    <path d="M52 90H116L190 48H268"/>
+    <path d="M116 90H190L268 132"/>
+  </g>
+  <g fill="#151c24" stroke="#f1c27d" stroke-width="3">
+    <circle cx="52" cy="90" r="9"/>
+    <circle cx="116" cy="90" r="11"/>
+    <circle cx="190" cy="48" r="11"/>
+  </g>
+  <g fill="#8ed8c4" stroke="#d5f7ea" stroke-width="2">
+    <circle cx="268" cy="48" r="7"/>
+  </g>
+  <g fill="#f1c27d" stroke="#fff0c8" stroke-width="2">
+    <circle cx="268" cy="132" r="7"/>
+  </g>
+  <path d="M145 67l10-7 8 11" fill="none" stroke="#f1c27d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "aiguillages-du-soir",
+  "title": "Aiguillages du soir",
+  "category": "strategie",
+  "design_id": "aiguillages-creneaux-convois-destinataires",
+  "objective": "Dirige tous les convois vers leurs destinations dans trois plans ferroviaires déterministes.",
+  "rules": [
+    "Chaque convoi avance d’une gare à chaque créneau selon les aiguillages actifs.",
+    "Une impasse ou une collision entre deux convois met fin à la partie.",
+    "Les trois scénarios constituent les trois niveaux d’une seule création."
+  ],
+  "controls": [
+    "Bascule un aiguillage avec son bouton ou, au clavier, les touches G et D.",
+    "Avance d’un créneau avec Entrée. Échap met en pause."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "1ac3de3ce5f9ae07e3fbce6e71668b0e20f9923b794d40cde344e63f8ab58153",
+    "index.html": "f06aa347f65133f9d2232694aac685f3bb64e601a15f5dce6cb888831221c41e",
+    "rules.js": "b43f3789bdadadaa47fc3c67ccbde124cd24f5a12a35bbb92087c4b5e989e1ec",
+    "style.css": "27867d80f4a62e801b17ff0cfaea0293c02c1663035c492d2c1527ac9b7b14be"
+  }
+}
