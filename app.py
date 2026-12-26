@@ -32,6 +32,7 @@ from catalog_routes import register_catalog_routes
 from server_session import register_server_side_sessions
 from party import party
 from social import social
+from mobile_pairing import mobile
 from ludo_routes import ludo
 from strategy_games import STRATEGY_GAMES, STRATEGY_CONTENT, register_strategy_games
 from puzzle_games import PUZZLE_GAMES, PUZZLE_CONTENT, register_puzzle_games
@@ -62,6 +63,7 @@ apply_score_transfer(db_connection, app.logger)
 register_server_side_sessions(app, db_connection)
 app.register_blueprint(party)
 app.register_blueprint(social)
+app.register_blueprint(mobile)
 app.register_blueprint(ludo)
 
 GAMES["ludo"] = dict(name="Ludo", emoji="13", tag="Groupe", description="Quatre pions, un dé et une course stratégique. Affronte des robots ou tes amis en ligne.")

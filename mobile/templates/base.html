@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#101013">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<script src="../offline-gate.js"></script>
+<title>{% block title %}PlayBed{% endblock %}</title>
+<link rel="icon" href="../static/icons/playbed-192.png">
+{% for css in ['style','platform','engagement','growth','arcade','game-motion'] %}<link rel="stylesheet" href="../static/css/{{css}}.css">{% endfor %}
+<link rel="stylesheet" href="../app.css"><script defer src="../static/js/game-motion.js"></script>
+{% block head_extra %}{% endblock %}
+<script defer src="../native.js"></script>
+</head><body class="pb-offline-game" data-offline-game="{{game}}"><div id="main-content">{% block content %}{% endblock %}</div></body></html>

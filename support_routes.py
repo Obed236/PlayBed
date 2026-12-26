@@ -186,7 +186,7 @@ def register_support_routes(app, db_connection, current_pseudo):
             conditions.append("r.target_type='player'")
         elif kind in categories:
             label = categories[kind]
-            conditions.append("(r.target_value=? OR r.target_value LIKE ?) AND r.target_type IN ('game','content')")
+            conditions.append("(r.target_value=? OR r.target_value LIKE ?) AND r.target_type IN ('game','content','account-deletion')")
             params.extend((label, label + " - %"))
         if search:
             escaped = search.replace("!", "!!").replace("%", "!%").replace("_", "!_")

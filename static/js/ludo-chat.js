@@ -67,7 +67,32 @@
     chat("badge").textContent = String(Math.min(unread, 40));
   }
 
+  let moderationKey="";
+  async function moderate(action,target,message_id=null) {
+    if(action==="report"&&!window.confirm("Envoyer ce signalement à l’administrateur ?"))return;
+    if(action==="block"&&!window.confirm("Bloquer les messages et le vocal de ce joueur ?"))return;
+    try {
+      const activeId=voiceId;
+      const result=await request({action,target,message_id,voice:activeId});
+      if(action==="block") {removePeer(target);toastQueue.length=0;chat("toast").replaceChildren();}
+      await applyView(result,activeId);
+      status(chat("status"),action==="report"?"Signalement envoyé.":action==="block"?"Joueur bloqué.":"Joueur débloqué.");
+    } catch {status(chat("status"),"Action impossible. Réessaie.");}
+  }
+  function moderation(data) {
+    const rows=data.moderation||[];
+    const key=JSON.stringify(rows);if(key===moderationKey)return;moderationKey=key;
+    chat("moderation").hidden=!rows.length;
+    chat("moderation-list").replaceChildren(...rows.map(p=>{
+      const line=document.createElement("div"),name=document.createElement("span"),block=document.createElement("button"),report=document.createElement("button");
+      name.textContent=p.name;block.type=report.type="button";
+      block.textContent=p.blocked?"Débloquer":"Bloquer";report.textContent="Signaler";
+      block.addEventListener("click",()=>moderate(p.blocked?"unblock":"block",p.seat));report.addEventListener("click",()=>moderate("report",p.seat));
+      line.append(name,block,report);return line;
+    }));
+  }
   function renderMessages(data, sent = false) {
+    moderation(data);
     you = data.you;
     const rows = data.messages;
     const fresh = rows.filter(message=>{
@@ -103,6 +128,10 @@
         row.className = "ludo-chat-line" + (msg.sender === you ? " is-mine" : "");
         name.textContent = msg.sender === you ? "Toi" : msg.name;
         row.append(name, document.createTextNode(msg.text));
+        if(msg.sender!==you&&(data.moderation||[]).some(p=>p.seat===msg.sender)) {
+          const report=document.createElement("button");report.type="button";report.className="ludo-report-message";report.textContent="Signaler";
+          report.addEventListener("click",()=>moderate("report",msg.sender,msg.id));row.append(report);
+        }
         return row;
       }));
     }

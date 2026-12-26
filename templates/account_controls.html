@@ -40,4 +40,7 @@
             <button>Annuler l’ancien code et en créer un nouveau</button>
         </form>
     </details>
+    <details class="party-box"><summary>Joueurs bloqués dans le chat Ludo</summary>
+    {% for item in blocked %}<form method="post" action="{{ url_for('social.unblock') }}">{{ token() }}<input type="hidden" name="handle" value="{{ item.blocked }}"><span>{{ item.blocked }}</span> <button>Débloquer</button></form>{% else %}<p>Aucun joueur bloqué.</p>{% endfor %}</details>
+    <p><a href="{{ url_for('social.request_deletion') }}">Supprimer mon compte</a></p>
     <form method="post" action="{{ url_for('social.logout') }}">{{ token() }}<button>Se déconnecter</button></form>

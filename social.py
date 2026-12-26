@@ -3,6 +3,7 @@ import re
 import hashlib
 import secrets
 import time
+from datetime import datetime, timezone
 
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -40,7 +41,7 @@ def private_profile(response):
 
 def account_context():
     me = session.get("handle")
-    friends, invites = [], []
+    friends, invites, blocked = [], [], []
     code = request.args.get("salon", "")
     if me:
         with db_connection() as conn:
@@ -69,7 +70,7 @@ def account_context():
     suggested = candidate if not me and re.fullmatch(r"[a-z0-9_]{3,18}", candidate) else ""
     selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
     requested_return = request.form.get("next") if request.method == "POST" else request.args.get("next")
-    return dict(me=me, friends=friends, invites=invites, avatars=AVATARS,
+    return dict(me=me, friends=friends, invites=invites, blocked=blocked, avatars=AVATARS,
                 code=code, suggested_handle=suggested, selected_game=selected if selected in GAMES else "",
                 next_url=safe_return(requested_return), legacy_name=guest or "")
 
@@ -216,6 +217,47 @@ def access():
     if target:
         return redirect(target)
     return redirect(url_for("start_game", game=selected)) if selected in GAMES else back()
+
+
+@social.route("/supprimer", methods=["GET", "POST"])
+def request_deletion():
+    """Authenticated initiation, not automatic deletion of shared game data."""
+    handle = session.get("handle")
+    if not handle:
+        abort(403)
+    account_context()  # issue the normal per-session CSRF token
+    owner = "account:" + handle
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        if request.form.get("confirm_delete") != "yes" or not 8 <= len(password) <= 128:
+            return render_template("account_delete.html", error="Confirme la demande et saisis ton mot de passe.", pending=False), 400
+        with db_connection() as conn:
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT password_hash,auth_version FROM player_accounts WHERE handle=?" + (" FOR UPDATE" if conn.postgres else ""), (handle,)).fetchone()
+            if not row or row["auth_version"] != session.get("auth_version") or not check_password_hash(row["password_hash"], password):
+                return render_template("account_delete.html", error="Mot de passe incorrect.", pending=False), 400
+            existing = conn.execute("SELECT 1 FROM admin_reports WHERE owner_key=? AND target_type='account-deletion' AND status='open'", (owner,)).fetchone()
+            if not existing:
+                now = datetime.now(timezone.utc).isoformat()
+                conn.execute("""INSERT INTO admin_reports(id,reporter_pseudo,target_type,target_value,reason,status,created_at,owner_key)
+                    VALUES (?,?,'account-deletion','Données personnelles - suppression de compte',?,'open',?,?)""",
+                    (secrets.token_hex(16),handle,"Demande de suppression du compte et des données associées, confirmée par mot de passe. Traiter l’identité, les sessions, l’historique, les relations, les parties, les défis, les chats et le support ; ne conserver que les données strictement nécessaires et justifier toute exception.",now,owner))
+        return redirect(url_for("social.request_deletion"),code=303)
+    with db_connection() as conn:
+        pending = bool(conn.execute("SELECT 1 FROM admin_reports WHERE owner_key=? AND target_type='account-deletion' AND status='open'", (owner,)).fetchone())
+    return render_template("account_delete.html", error="", pending=pending)
+
+
+@social.post("/debloquer")
+def unblock():
+    handle = session.get("handle")
+    other = request.form.get("handle", "")
+    if not handle or not re.fullmatch(r"@[a-z0-9_]{3,18}",other):
+        abort(400)
+    with db_connection() as conn:
+        conn.execute("DELETE FROM player_blocks WHERE blocker=? AND blocked=?",(handle,other))
+    return back()
 
 
 @social.post("/sortir")

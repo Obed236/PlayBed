@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Lier mon application PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/party.css') }}">{% endblock %}
+{% block content %}
+<main class="party social"><section class="party-box">
+<h1>Lier mon application</h1>
+{% if confirmed %}<p>Compte associé. Ferme cette page pour revenir dans PlayBed Mobile.</p>{% else %}
+<p>Vérifie que ce code correspond à celui affiché dans ton application : <strong>{{ code }}</strong>.</p>
+<p>Tu associes les jeux locaux à <strong>{{ handle }}</strong> pendant sept jours. Les scores hors ligne restent sur l’appareil et ne sont pas ajoutés au classement public. N’accepte que si tu as démarré cette opération dans ton application.</p>
+<form method="post"><input type="hidden" name="challenge" value="{{ challenge }}"><input type="hidden" name="token" value="{{ session.mobile_pair_csrf }}"><button type="submit">Associer mon compte</button></form>
+{% endif %}
+</section></main>
+{% endblock %}

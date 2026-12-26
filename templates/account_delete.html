@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% from 'password_field.html' import password_field %}
+{% block title %}Supprimer mon compte | PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/party.css') }}">{% endblock %}
+{% block content %}
+<main class="party social"><section class="party-box">
+<h1>Supprimer mon compte</h1>
+{% if pending %}<p role="status">Ta demande a été transmise à l’administrateur. Ton compte n’est pas encore supprimé. Tu peux suivre la réponse dans le centre d’aide.</p><a href="{{ url_for('platform_contact') }}">Suivre ma demande</a>{% else %}
+<p>Tu peux demander la suppression de ton compte et des données qui lui sont associées, avec les éventuelles exceptions légalement justifiées. L’administrateur traitera la demande après vérification : ce formulaire ne supprime pas immédiatement les données.</p>
+<p>La suppression définitive pourra faire perdre ton profil, tes scores et tes relations. Les records enregistrés uniquement dans l’application s’effacent dans ses réglages.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form method="post"><input type="hidden" name="token" value="{{ session.social_token }}">{{ password_field('delete-password','password','Mot de passe actuel') }}<label><input type="checkbox" name="confirm_delete" value="yes" required> Je demande la suppression définitive de mon compte.</label><button>Envoyer ma demande de suppression</button></form>{% endif %}
+<p><a href="{{ url_for('platform_profile') }}">Revenir à mon profil</a></p>
+</section></main>
+{% endblock %}

@@ -15,6 +15,7 @@ PUBLIC_ENDPOINTS = frozenset({
     "platform_legal", "creator_page", "site_map_page", "pwa_manifest", "pwa_service_worker",
     "leaderboard", "platform_period_leaderboard", "growth_public_profile",
     "social.account", "social.access", "social.recover", "set_pseudo", "clear_pseudo",
+    "mobile.start", "mobile.redeem",
 })
 
 # Polling/API endpoints cannot replay a game mutation via a login redirect.
