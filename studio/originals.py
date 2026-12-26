@@ -57,6 +57,8 @@ APPROVED = {
     "expressions-en-scene": "5198af916e919864faa560d2553fadff15116b831872afd2b93dc55df4a90fdb",
     "solitaire-de-billes": "e6e466ab442e72d22b616433e46d3e78536b0f3012ba1e5a9e4506820b895ef9",
     "duel-des-passages": "d18af2d4bea5047f0d0e96824ef3d946c1d30ae4bab3d7b2e26dfef2ad2e2c44",
+    "atelier-des-plis": "8e29fb5045e0cc9ad2b1627729afb60085494ddf9127e986536da0eb80301b93",
+    "toits-du-soleil": "f7042234c7b00b5217ddf2a0e84bb09c29517a66dafbda4706d66ab2f9299e91",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -105,6 +107,8 @@ EDITORIAL = {
     "expressions-en-scene": dict(headline="Une situation, le mot juste.", scoring="Retrouve le mot manquant dans huit expressions usuelles. Trois erreurs terminent une manche ; indice et annulation possibles. Les résultats restent sur cet écran.", tips=["Lis toute la situation avant de choisir.", "Utilise l’indice sur le sens de l’expression si tu hésites."], skills="Vocabulaire, observation et compréhension."),
     "solitaire-de-billes": dict(headline="Une seule bille au centre.", scoring="Saute par-dessus une bille pour la retirer. Termine avec une seule bille au centre ; tout blocage sans atteindre le but est une défaite. Deux plateaux courts et un classique de 33 trous ; annulation possible. Les résultats restent sur cet écran.", tips=["Réserve un chemin jusqu’au centre.", "Essaie les plateaux courts avant la croix classique."], skills="Logique spatiale et anticipation."),
     "duel-des-passages": dict(headline="Deux coureurs, une course de passages.", scoring="Atteins la ligne opposée ou ferme un passage sans supprimer le dernier trajet de ton rival. Les deux joueurs ont le même nombre de tours ; égalité si les deux arrivent, ou après 50 tours chacun sans arrivée. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Compare ton trajet à celui de ton rival.", "Garde tes barrières pour les passages les plus utiles."], skills="Stratégie, recherche de chemins et anticipation."),
+    "atelier-des-plis": dict(headline="Une feuille, plusieurs couches, un motif.", scoring="Reproduis exactement le motif en huit modèles. Chaque perforation traverse toutes les couches de la case ; un trou en trop ou un budget épuisé termine la tentative. Annulation possible. Les résultats restent sur cet écran.", tips=["Observe le rabat hachuré avant chaque pli.", "Compare les épaisseurs au nombre de trous du modèle."], skills="Logique spatiale et anticipation."),
+    "toits-du-soleil": dict(headline="Le soleil change, les ombres aussi.", scoring="Accumule le plus de lumière après huit manches. Chaque capteur bas éclairé rapporte un point, chaque haut éclairé deux, les capteurs derrière lui zéro. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Observe les prochaines directions du soleil.", "Anticipe l’ombre de tes propres capteurs hauts."], skills="Stratégie, placement et anticipation."),
 }
 
 

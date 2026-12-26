@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 42,
+  "candidate_count": 44,
   "candidates": [
     {
       "bytes": 28345,
@@ -12,6 +12,17 @@
       "slug": "aiguillages-du-soir",
       "status": "preflight-only",
       "title": "Aiguillages du soir"
+    },
+    {
+      "bytes": 23641,
+      "category": "logique",
+      "design_id": "papier-rabats-orthogonaux-perforations-superposees",
+      "origin": "original",
+      "package_sha256": "a359c63581879c195a66c98f8040edaa7ecea05a636aa174f467dbe809b39800",
+      "publication_allowed": false,
+      "slug": "atelier-des-plis",
+      "status": "preflight-only",
+      "title": "Atelier des plis"
     },
     {
       "bytes": 17578,
@@ -430,6 +441,17 @@
       "slug": "tempo-du-fleuret",
       "status": "preflight-only",
       "title": "Tempo du fleuret"
+    },
+    {
+      "bytes": 23134,
+      "category": "strategie",
+      "design_id": "capteurs-bas-hauts-recoltes-ombres-directionnelles",
+      "origin": "original",
+      "package_sha256": "74700c708cd9562fd9dd2868856c5b96d517bd7630fc9be22a19c0833362a7de",
+      "publication_allowed": false,
+      "slug": "toits-du-soleil",
+      "status": "preflight-only",
+      "title": "Les Toits du soleil"
     },
     {
       "bytes": 16857,

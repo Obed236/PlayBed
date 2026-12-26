@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Les Toits du soleil | PlayBed Originals</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head><body><main>
+<header><p class="eyebrow">PLAYBED ORIGINALS / STRATÉGIE</p><h1>Les Toits du soleil</h1><p>Installe tes capteurs, profite du soleil et détourne la lumière de ton rival.</p></header>
+<section class="arena" aria-label="Terrain de jeu">
+<div class="setup"><label for="mode">Mode</label><select id="mode"><option value="solo">Contre le robot</option><option value="local">Duel local</option></select></div>
+<div class="scoreboard"><div class="score a" id="card0"><span id="name0">Toi (A)</span><strong id="score0">0</strong><small id="stock0"></small></div><div class="round"><small>MANCHE</small><strong id="round">1 / 8</strong><small id="starter"></small></div><div class="score b" id="card1"><span id="name1">Robot (B)</span><strong id="score1">0</strong><small id="stock1"></small></div></div>
+<p id="turn" class="turn" role="status" aria-live="polite"></p>
+<div class="light-bar"><span id="sun"></span><span id="next-sun"></span></div>
+<div class="board-wrap"><div id="board" class="board" role="group" aria-label="Plateau de quatre lignes et quatre colonnes"></div></div>
+<div class="legend"><span>Bas (1)</span><span>Haut (2), coupe le rayon</span><span class="shadow-key">Ombre (0)</span></div>
+<div class="preview"><p id="preview"></p><p id="harvest" role="status" aria-live="polite" aria-atomic="true"></p></div>
+</section>
+<section class="panel" aria-label="Choisir une action"><div class="actions"><button id="low" type="button" aria-pressed="true">Poser bas (1)</button><button id="high" type="button" aria-pressed="false">Poser haut (2)</button><button id="move" type="button" aria-pressed="false">Déplacer</button></div><p id="guidance"></p></section>
+<section id="result" class="panel result" data-state="playing"><div><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><small id="record"></small></div><button id="reset" type="button">Rejouer</button></section>
+<details><summary>Règles et commandes</summary><ul>
+<li>Chaque joueur dispose de deux capteurs bas et deux capteurs hauts. Choisis une action : poser un capteur de réserve sur un toit libre, ou déplacer l'un de tes capteurs déjà posés vers un toit libre. Tu ne peux ni changer son type, ni déplacer celui du rival.</li>
+<li>Une manche comporte un tour de chaque joueur. Le soleil vient de la direction indiquée. Après les deux actions, il parcourt chaque ligne ou colonne depuis ce bord.</li>
+<li>Chaque capteur bas éclairé rapporte 1 point et laisse passer la lumière. Le premier capteur haut rapporte 2 points et coupe le rayon : tous les capteurs derrière lui, même les tiens, rapportent 0 sur ce rayon.</li>
+<li>Les gains affichés avant le deuxième tour sont des prévisions. Après la récolte, les points sont ajoutés aux scores. Le soleil change de côté à chaque manche.</li>
+<li>Le plus grand total après huit manches gagne. Des scores égaux donnent une partie nulle. L'ordre des joueurs alterne à chaque manche et le premier joueur change à chaque revanche.</li>
+<li>Clavier : Tab vers les commandes, flèches sur les toits, Entrée ou Espace pour choisir. Pour déplacer, sélectionne ton capteur puis un toit libre. Échap annule la sélection.</li>
+</ul><p>Jeu fictif. Il ne simule pas la production réelle d'énergie solaire.</p></details>
+</main></body></html>

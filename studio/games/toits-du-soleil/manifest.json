@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "toits-du-soleil",
+  "title": "Les Toits du soleil",
+  "category": "strategie",
+  "design_id": "capteurs-bas-hauts-recoltes-ombres-directionnelles",
+  "objective": "Installe ou déplace tes quatre capteurs et accumule le plus de lumière en huit manches.",
+  "rules": [
+    "Chaque joueur dispose de deux capteurs bas et deux hauts. À son tour, il pose un capteur de réserve ou déplace un capteur de sa couleur vers un toit libre.",
+    "Après une action de chaque joueur, quatre rayons traversent les lignes ou les colonnes depuis le bord annoncé.",
+    "Un capteur bas éclairé rapporte 1 point et laisse passer la lumière. Le premier capteur haut rapporte 2 points et coupe le rayon. Les capteurs derrière lui rapportent 0.",
+    "Le soleil tourne après chaque récolte. L'ordre des joueurs alterne à chaque manche. Le plus grand score après huit manches gagne ; des scores égaux donnent une partie nulle."
+  ],
+  "controls": [
+    "Choisis le type de capteur puis un toit libre. Pour déplacer, choisis ton capteur puis un toit libre.",
+    "Clavier : Tab, flèches sur le plateau, Entrée ou Espace pour jouer, Échap pour annuler une sélection."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Jeu fictif, programmation, textes et graphismes originaux créés pour PlayBed sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "612c98eeead35582e5900680b16cc8924437d832c0091d6107cae01cb70671eb",
+    "index.html": "6a493922aab3fa1b1d16b2b45e6d6c4d935206a2ada686213f483ea2d1003a89",
+    "rules.js": "95703100d2d43b5940d2944c6cedb7d1e96a2f06627509cd15d02a8518a5a80f",
+    "style.css": "349938d5d7bb2dfbd619127a5d8a806aca6927701ba33a016268536d1351a588"
+  }
+}
