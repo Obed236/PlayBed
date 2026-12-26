@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 48,
+  "candidate_count": 50,
   "candidates": [
     {
       "bytes": 28345,
@@ -245,6 +245,17 @@
       "title": "Grand Plongeon"
     },
     {
+      "bytes": 18488,
+      "category": "lettres",
+      "design_id": "rotatives-colonnes-couplees-mots-definitions",
+      "origin": "original",
+      "package_sha256": "84568106652780778d3ccc56cf1a770dd7f35a09764183ef8bd3e5d2a181ff15",
+      "publication_allowed": false,
+      "slug": "imprimerie-des-mots",
+      "status": "preflight-only",
+      "title": "L’Imprimerie des mots"
+    },
+    {
       "bytes": 24281,
       "category": "logique",
       "design_id": "tuiles-bords-assortis-file-imposee",
@@ -408,6 +419,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 22107,
+      "category": "arcade",
+      "design_id": "palet-rebonds-discrets-balises-epuisees-impulsions",
+      "origin": "original",
+      "package_sha256": "fd6b2f8bc19be9eb8b372789edd785ea0a52ea3d2a7a7ed3d2ee44b3c2f1b66c",
+      "publication_allowed": false,
+      "slug": "ricochets-du-quai",
+      "status": "preflight-only",
+      "title": "Les Ricochets du quai"
     },
     {
       "bytes": 20648,

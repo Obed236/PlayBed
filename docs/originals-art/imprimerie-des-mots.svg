@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="game-cover-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="impr-background" x2="1" y2="1"><stop stop-color="#655467"/><stop offset="1" stop-color="#202b3a"/></linearGradient>
+    <linearGradient id="impr-type" x2="0" y2="1"><stop stop-color="#fff0cb"/><stop offset="1" stop-color="#d9b477"/></linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#impr-background)"/>
+  <path d="M22 18h276M22 162h276" opacity=".3" stroke="#f4d0a6" stroke-width="1"/>
+  <g transform="translate(36 21) rotate(-4 100 70)">
+    <rect x="4" y="6" width="210" height="138" rx="9" fill="#121c28" opacity=".65"/>
+    <rect width="210" height="138" rx="9" fill="#263849" stroke="#9cabb2" stroke-width="2"/>
+    <path d="M12 12h186M12 126h186" stroke="#b8996a" stroke-width="1.5" opacity=".8"/>
+    <g fill="url(#impr-type)" stroke="#b69a70" stroke-width="1.5">
+      <rect x="14" y="21" width="39" height="29" rx="4"/><rect x="61" y="21" width="39" height="29" rx="4"/><rect x="108" y="21" width="39" height="29" rx="4"/><rect x="155" y="21" width="39" height="29" rx="4"/>
+      <rect x="14" y="56" width="39" height="29" rx="4"/><rect x="61" y="56" width="39" height="29" rx="4"/><rect x="108" y="56" width="39" height="29" rx="4"/><rect x="155" y="56" width="39" height="29" rx="4"/>
+      <rect x="14" y="91" width="39" height="29" rx="4"/><rect x="61" y="91" width="39" height="29" rx="4"/><rect x="108" y="91" width="39" height="29" rx="4"/><rect x="155" y="91" width="39" height="29" rx="4"/>
+    </g>
+    <g fill="#314253" font-family="ui-monospace,monospace" text-anchor="middle" font-weight="850" font-size="21">
+      <text x="33.5" y="42">A</text><text x="80.5" y="42">U</text><text x="127.5" y="42">R</text><text x="174.5" y="42">E</text>
+      <text x="33.5" y="77">C</text><text x="80.5" y="77">A</text><text x="127.5" y="77">D</text><text x="174.5" y="77">T</text>
+      <text x="33.5" y="112">L</text><text x="80.5" y="112">O</text><text x="127.5" y="112">N</text><text x="174.5" y="112">I</text>
+    </g>
+    <path d="M60 18v103M101 18v103" stroke="#fff1bc" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+  </g>
+  <g transform="translate(261 30)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-7" y="6" width="51" height="114" rx="9" fill="#162737" stroke="#82929b" stroke-width="1.4"/>
+    <path d="M8 18v86m-8-12 8 12 8-12M28 103V18m-8 12 8-12 8 12" stroke="#ffc878" stroke-width="4" fill="none"/>
+    <circle cx="18" cy="61" r="13" fill="#dab375" stroke="#fff0c7" stroke-width="2"/>
+    <path d="M18 53v16" stroke="#334152" stroke-width="4"/>
+  </g>
+</svg>
