@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Duel des dérives | PlayBed Originals</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head><body><main>
+<header><p class="eyebrow">PLAYBED ORIGINALS / STRATÉGIE</p><h1>Duel des dérives</h1><p>Un seul vent déplace les deux flottilles. Fais sortir tes barques sans aider ton rival.</p></header>
+<section class="arena" aria-label="Bassin des deux flottilles"><div class="setup"><label for="mode">Mode</label><select id="mode"><option value="solo">Contre le robot</option><option value="local">Duel local</option></select></div>
+<div class="scoreboard"><div class="score a" id="card0"><span id="name0">Toi (A)</span><strong id="score0">0 / 4</strong><small>Sortie nord</small></div><div class="round"><small>MANCHE</small><strong id="round">1 / 8</strong><small id="starter"></small></div><div class="score b" id="card1"><span id="name1">Robot (B)</span><strong id="score1">0 / 4</strong><small>Sortie sud</small></div></div>
+<p id="turn" class="turn" role="status" aria-live="polite"></p>
+<div class="exit exit-a">↑ Sortie A (nord)</div><div id="board" class="board" role="group" aria-label="Bassin de cinq lignes et cinq colonnes"></div><div class="exit exit-b">↓ Sortie B (sud)</div>
+<div class="legend"><span>Barque A</span><span>Barque B</span><span class="reef-key">R = récif</span></div>
+<div class="reserve" aria-label="Réserves de vent"><div><strong>Réserve A</strong><span id="reserve0"></span></div><div><strong>Réserve B</strong><span id="reserve1"></span></div></div>
+</section>
+<section class="panel" aria-label="Choisir le vent"><p class="eyebrow controls-title">COMMANDER LE VENT</p><div id="winds" class="winds" role="group" aria-label="Quatre directions possibles">
+<button id="wind-N" type="button"><strong>↑ Nord</strong><small></small></button><button id="wind-E" type="button"><strong>→ Est</strong><small></small></button><button id="wind-S" type="button"><strong>↓ Sud</strong><small></small></button><button id="wind-O" type="button"><strong>← Ouest</strong><small></small></button></div><p id="guidance"></p></section>
+<section id="result" class="panel result" data-state="playing"><div><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><small id="record"></small></div><button id="reset" type="button">Rejouer</button></section>
+<details><summary>Règles et commandes</summary><ul>
+<li>Le bassin démarre avec quatre barques A et quatre barques B réparties dans le bassin. Les récifs sont fixes. A doit faire sortir ses barques par le nord, B par le sud.</li>
+<li>Chaque joueur dispose de trois vents par direction. À son tour, il choisit un vent restant : toutes les barques, y compris celles du rival, dérivent ensemble d'une seule case dans ce sens. Le vent exactement opposé au précédent est interdit (nord/sud, est/ouest).</li>
+<li>Une barque ne traverse jamais un récif ni une barque bloquée. Une file peut suivre une case qui se libère pendant ce même vent. Il n'y a pas de capture, d'empilement ni de deuxième déplacement.</li>
+<li>Une barque qui franchit son propre bord de sortie quitte définitivement le bassin et rapporte un point à son camp. Les autres bords restent fermés. Un vent peut ne déplacer aucune barque, mais il consomme quand même une réserve.</li>
+<li>Chaque manche donne exactement une action par joueur. Le plus grand score après huit manches maximum gagne. Si les huit barques sont sorties, la partie s'arrête à la fin de la manche avec une égalité 4 à 4. Une seule flottille sortie ne termine pas la partie.</li>
+<li>Le premier joueur alterne à chaque manche et à chaque revanche. Le gain affiché sur un bouton correspond seulement au prochain vent, pas au score final.</li>
+<li>Clavier : Tab puis Entrée ou Espace sur les boutons, ou flèches directionnelles pour jouer le vent correspondant.</li>
+</ul><p>Jeu fictif. Il ne simule pas la navigation réelle.</p></details></main></body></html>

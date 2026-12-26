@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 46,
+  "candidate_count": 48,
   "candidates": [
     {
       "bytes": 28345,
@@ -56,6 +56,17 @@
       "slug": "brume-et-boussole",
       "status": "preflight-only",
       "title": "Brume et boussole"
+    },
+    {
+      "bytes": 19051,
+      "category": "logique",
+      "design_id": "reservoirs-conservatifs-vannes-reversibles-debit-limite",
+      "origin": "original",
+      "package_sha256": "c2c6fc452434058373bbdfa33cbfdb387371c03bb160ea2c33fc1a2488107424",
+      "publication_allowed": false,
+      "slug": "circuit-des-citernes",
+      "status": "preflight-only",
+      "title": "Circuit des citernes"
     },
     {
       "bytes": 19613,
@@ -122,6 +133,17 @@
       "slug": "depeches-codees",
       "status": "preflight-only",
       "title": "Les Dépêches codées"
+    },
+    {
+      "bytes": 21601,
+      "category": "strategie",
+      "design_id": "flottilles-vent-commun-reserves-directions-sorties",
+      "origin": "original",
+      "package_sha256": "0d46892b231b94c0e65b3c2e2e9d407251c371af04910c91d2d2e621f640b20b",
+      "publication_allowed": false,
+      "slug": "duel-des-derives",
+      "status": "preflight-only",
+      "title": "Duel des dérives"
     },
     {
       "bytes": 18113,

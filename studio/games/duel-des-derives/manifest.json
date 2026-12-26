@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "duel-des-derives",
+  "title": "Duel des dérives",
+  "category": "strategie",
+  "design_id": "flottilles-vent-commun-reserves-directions-sorties",
+  "objective": "Fais sortir le plus de barques de ton camp en choisissant les vents qui déplacent les deux flottilles.",
+  "rules": [
+    "Chaque camp a quatre barques et trois vents par direction. Un vent déplace toutes les barques d’une case dans ce sens. Le vent opposé au dernier vent commun est interdit.",
+    "Les récifs et les bords fermés bloquent les barques. Une file peut suivre une case libérée par le même vent, sans empilement ni deuxième déplacement.",
+    "A sort uniquement par le nord, B par le sud. Une barque sortie rapporte un point à son camp et quitte le bassin. Un vent consomme toujours une réserve.",
+    "Après huit manches, le meilleur score gagne. Si toutes les barques sortent, la partie se termine à la fin de la manche avec une égalité. L’ordre alterne, y compris le départ en revanche."
+  ],
+  "controls": [
+    "Touche l'un des quatre vents disponibles. Le bouton indique les réserves restantes et les sorties qui seraient provoquées par ce vent.",
+    "Clavier : Tab, Entrée ou Espace sur les boutons, ou les quatre flèches directionnelles pour jouer."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Jeu fictif, mécanisme, programmation, textes et graphismes originaux créés pour PlayBed sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "a943edf8e8c169cf6f383cf0b7e54b28a841c143eb3880757d16a3cb38dd2a35",
+    "index.html": "8d2864dbb5d44120a6c35803dead418691effd09106cec9cc21d5852e3240038",
+    "rules.js": "d4e7d1cd108ae69b96154dce040cffe296535700287870b08104040c2659fcce",
+    "style.css": "5e385e1bcb219ff3f1a18cb1551316b6a5abaf819ba09be70035f603305610ae"
+  }
+}

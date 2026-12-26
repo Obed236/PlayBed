@@ -918,6 +918,29 @@
  <path d="m47 75 15 15-15 15-15-15Z" fill="#c3d6fd" opacity=".8"/>
  <circle cx="274" cy="90" r="11" fill="#c7e9d8"/><path d="m248 83-8 7 8 7" fill="none" stroke="#fff0c1" stroke-width="3" stroke-linejoin="round"/>
  <path d="M87 36a84 84 0 0 1 36-25m-3 10 5-11-12 1M233 144a84 84 0 0 1-36 25m3-10-5 11 12-1" fill="none" stroke="#ffdc8d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+{% elif slug == 'circuit-des-citernes' %}
+<defs><linearGradient id="cit-bg" x2="1" y2="1"><stop stop-color="#375e60"/><stop offset="1" stop-color="#14282e"/></linearGradient><linearGradient id="cit-water" x2="0" y2="1"><stop stop-color="#99e0e0"/><stop offset="1" stop-color="#529dab"/></linearGradient><linearGradient id="cit-metal" x2="1" y2="1"><stop stop-color="#c1d6cb"/><stop offset="1" stop-color="#607f80"/></linearGradient></defs>
+<rect width="320" height="180" rx="18" fill="url(#cit-bg)"/>
+<path d="M25 29h270M25 151h270" stroke="#71908f" opacity=".3" stroke-width="1"/>
+<g fill="none" stroke="#93b9b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M105 42h110"/><path d="M66 70v38"/><path d="M254 70v38"/><path d="M105 137h110"/></g>
+<g fill="#e1b876" stroke="#293e43" stroke-width="2"><circle cx="160" cy="42" r="13"/><circle cx="66" cy="89" r="11"/><circle cx="254" cy="89" r="11"/><circle cx="160" cy="137" r="13"/></g>
+<g fill="none" stroke="#293e43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M153 42h14m-5-5 5 5-5 5"/><path d="M66 95V83m-4 4 4-4 4 4"/><path d="M254 83v12m-4-4 4 4 4-4"/><path d="M167 137h-14m5-5-5 5 5 5"/></g>
+<g stroke="url(#cit-metal)" stroke-width="2.5" fill="#192d34">
+<rect x="28" y="12" width="76" height="60" rx="9"/><rect x="216" y="12" width="76" height="60" rx="9"/>
+<rect x="28" y="107" width="76" height="60" rx="9"/><rect x="216" y="107" width="76" height="60" rx="9"/>
+</g>
+<g fill="url(#cit-water)"><rect x="34" y="39" width="64" height="27" rx="3"/><rect x="222" y="27" width="64" height="39" rx="3"/><rect x="34" y="148" width="64" height="13" rx="3"/><rect x="222" y="122" width="64" height="39" rx="3"/></g>
+<g stroke="#ffdc91" stroke-width="1.8" stroke-dasharray="4 3"><path d="M34 30h64M222 42h64M34 134h64M222 146h64"/></g>
+<g fill="#eff3dc" font-family="system-ui,sans-serif" font-weight="850" font-size="12"><text x="39" y="31">A</text><text x="227" y="25">B</text><text x="39" y="126">C</text><text x="227" y="120">D</text></g>
+{% elif slug == 'duel-des-derives' %}
+<defs><linearGradient id="derives-water" x2="0" y2="1"><stop stop-color="#548e9b"/><stop offset="1" stop-color="#1c465a"/></linearGradient><linearGradient id="derives-reef" x2="1" y2="1"><stop stop-color="#a8b3a0"/><stop offset="1" stop-color="#526b61"/></linearGradient></defs>
+ <rect width="320" height="180" rx="13" fill="#182f3c"/>
+ <rect x="46" y="16" width="228" height="148" rx="10" fill="url(#derives-water)" stroke="#9dbbb5" stroke-width="2"/>
+ <g fill="none" stroke="#a7d7d1" stroke-width="1" opacity=".4"><path d="M91 17v146M137 17v146M183 17v146M229 17v146M47 46h226M47 75h226M47 105h226M47 134h226"/></g>
+ <path d="M98 54l15-7 13 9-5 16-20 1-7-10Z" fill="url(#derives-reef)" stroke="#dce4cb" stroke-width="1.5"/><path d="M150 80l19-5 12 10-6 17-28 1-7-13Z" fill="url(#derives-reef)" stroke="#dce4cb" stroke-width="1.5"/><path d="M190 109l22-7 12 15-7 14-24-2-9-11Z" fill="url(#derives-reef)" stroke="#dce4cb" stroke-width="1.5"/>
+ <g stroke="#ecdcb1" stroke-width="2" stroke-linejoin="round"><path d="M104 27q11-8 22 0l-4 12h-14Z" fill="#257f6b"/><path d="M192 56q11-8 22 0l-4 12h-14Z" fill="#257f6b"/><path d="M59 116q11-8 22 0l-4 12H63Z" fill="#257f6b"/><path d="M59 145q11-8 22 0l-4 12H63Z" fill="#257f6b"/><path d="M236 22q11-8 22 0l-4 12h-14Z" fill="#af6931"/><path d="M236 51q11-8 22 0l-4 12h-14Z" fill="#af6931"/><path d="M104 111q11-8 22 0l-4 12h-14Z" fill="#af6931"/><path d="M192 140q11-8 22 0l-4 12h-14Z" fill="#af6931"/></g>
+ <path d="M22 120v-49m-9 12 9-12 9 12M298 60v49m-9-12 9 12 9-12" fill="none" stroke="#ffe2a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <g stroke="#e8d498" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="5 5"><path d="M72 91h62m-8-7 8 7-8 7M181 61h49m-8-7 8 7-8 7"/></g>
 {% elif slug == 'balancier-acier' %}
   <rect width="320" height="180" fill="#192b3e"/>
   <defs><pattern id="balancier-cover-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#719eab" stroke-opacity=".16"/></pattern><linearGradient id="balancier-cover-steel" x2="0" y2="1"><stop stop-color="#6e99a3"/><stop offset="1" stop-color="#27424f"/></linearGradient></defs>

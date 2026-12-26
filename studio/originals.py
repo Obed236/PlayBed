@@ -61,6 +61,8 @@ APPROVED = {
     "toits-du-soleil": "f7042234c7b00b5217ddf2a0e84bb09c29517a66dafbda4706d66ab2f9299e91",
     "depeches-codees": "39246eb373457cb5a1d37e6929a2534b5c3b07699849fee9e035151594fc8a42",
     "rosace-des-eclats": "ee31e3d8dc7140a54f7914182a39e0903ad1b6c9e16237f9c2b6429cbe39a8e1",
+    "circuit-des-citernes": "56e03aa0eaa38147dd5c9661e574a3d2fc04827ab85ad3fc3587319141226543",
+    "duel-des-derives": "3d1aeea272b20d9eb9fcf77c58ecefc418aca561163f8f8c59a203c3a1d9f81b",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -113,6 +115,8 @@ EDITORIAL = {
     "toits-du-soleil": dict(headline="Le soleil change, les ombres aussi.", scoring="Accumule le plus de lumière après huit manches. Chaque capteur bas éclairé rapporte un point, chaque haut éclairé deux, les capteurs derrière lui zéro. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Observe les prochaines directions du soleil.", "Anticipe l’ombre de tes propres capteurs hauts."], skills="Stratégie, placement et anticipation."),
     "depeches-codees": dict(headline="Plusieurs messages, un alphabet secret.", scoring="Déchiffre chaque lot grâce à la banque de mots. Trois compositions complètes différentes mais incorrectes terminent le lot. Un indice révèle un signe vide ; annuler ne rend pas les essais ni l’indice. Huit lots. Les résultats restent sur cet écran.", tips=["Compare les signes répétés dans les différents messages.", "Écarte les mots incompatibles avec les correspondances déjà trouvées."], skills="Déduction, vocabulaire et logique."),
     "rosace-des-eclats": dict(headline="Quatre formes, des éclats à anticiper.", scoring="Tourne la rosace au plus d’un quart de tour par vague. Une vague simple vaut un point, une double trois. Trois erreurs terminent le parcours. Trois parcours et un mode Pas à pas sans chronomètre ni record comparé. Les résultats restent sur cet écran.", tips=["Observe la forme et la direction des deux prochaines vagues.", "Prépare ta rotation avant l’impact."], skills="Observation, anticipation et coordination."),
+    "circuit-des-citernes": dict(headline="L’eau circule, les vannes s’inversent.", scoring="Atteins exactement les volumes cibles dans le budget de coups. Chaque transfert utilise le débit maximal possible et inverse uniquement sa vanne. Les vannes bloquées ne coûtent aucun coup ; annule ou recommence si nécessaire. Huit circuits. Les résultats restent sur cet écran.", tips=["Observe la capacité restante avant chaque transfert.", "Anticipe le sens de la vanne après son utilisation."], skills="Logique, planification et conservation des volumes."),
+    "duel-des-derives": dict(headline="Deux flottilles, un vent commun.", scoring="Fais sortir le plus de barques de ton camp après huit manches. Chaque vent déplace les deux flottilles d’une case ; réserves limitées, vent opposé au dernier interdit. Si toutes les barques sortent, égalité à la fin de la manche. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Vérifie les sorties prévues avant de choisir un vent.", "Garde des réserves pour les dernières manches."], skills="Stratégie, anticipation et gestion des réserves."),
 }
 
 
