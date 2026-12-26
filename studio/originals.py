@@ -38,6 +38,8 @@ APPROVED = {
     "marche-aux-epices": "df099f3a94ef802bce1c508a4e968a601d9983c7677d9da8ac85b1651cffdffc",
     "quatre-familles": "875c7daefefd0ad51670e2f9e23fe6b0a29cc1b98cee41360158133a9bb3fd68",
     "aiguillages-du-soir": "eac18e5d9fd369c641c262de5319a999d6c3b0cb3ce73afcfdfa2835358bddae",
+    "curling-des-glaces": "5a3aaa433c1e818f6dea41a808e65e8887b96f9d74bbc41bbfb2ac2d321a4f05",
+    "tempo-du-fleuret": "95aeb2bcdafcfd1e1bfa454056ec24b65a24a84a98c4bb121098cce702a17d6a",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -68,6 +70,8 @@ EDITORIAL = {
     "marche-aux-epices": dict(headline="Six jours pour gérer ton étal.", scoring="Atteins l’objectif de bourse virtuelle à la fermeture de chaque marché. Aucun achat ou profit réel. Les résultats restent sur cet écran.", tips=["Compare le prix du jour avec la prévision du lendemain.", "Envisage de vendre avant de réinvestir dans une autre épice."], skills="Planification, calcul et gestion de ressources."),
     "quatre-familles": dict(headline="Seize mots, quatre thèmes cachés.", scoring="Trouve les quatre familles de quatre mots. Quatre combinaisons fausses différentes terminent la grille. Les résultats restent sur cet écran.", tips=["Cherche des mots liés par un thème précis.", "Si le jeu indique « à un mot près », reviens sur une seule sélection."], skills="Vocabulaire, observation et associations d’idées."),
     "aiguillages-du-soir": dict(headline="Plusieurs trains, une seule horloge.", scoring="Conduis tous les convois vers leurs gares dans les trois scénarios. Une collision, une mauvaise gare ou l’épuisement des créneaux termine le scénario. Les résultats restent sur cet écran.", tips=["Observe les destinations avant de choisir une voie.", "Un détour prend un créneau de plus : anticipe les convergences."], skills="Planification, logique spatiale et anticipation."),
+    "curling-des-glaces": dict(headline="Trois manches sur la glace.", scoring="Place tes pierres au plus près du centre. Le meilleur total après trois manches gagne ; une égalité donne un match nul. Contre le robot ou à deux sur le même appareil. Variante courte sans garde protégée. Les résultats restent sur cet écran.", tips=["Le balayage prolonge la glisse et réduit la courbe.", "Observe la trajectoire prévue et les pierres adverses."], skills="Précision, planification et anticipation."),
+    "tempo-du-fleuret": dict(headline="Cinq touches, cinq choix, un adversaire.", scoring="Marque cinq touches avant le robot, ou mène au score après 24 échanges. Duel abstrait et simplifié, sans règlement sportif officiel. Les résultats restent sur cet écran.", tips=["Observe la distance et l’initiative avant chaque choix.", "Une fente manquée nécessite un échange de récupération."], skills="Anticipation, stratégie et rythme."),
 }
 
 

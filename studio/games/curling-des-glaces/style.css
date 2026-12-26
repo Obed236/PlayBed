@@ -1,0 +1,26 @@
+:root{color-scheme:dark;font:16px/1.4 system-ui,sans-serif;background:#0e1e2b;color:#eff8ff;--panel:#1a3043;--accent:#a9dcec}*{box-sizing:border-box}body{margin:0}main{max-width:880px;margin:auto;padding:16px}header,.setup{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h1{font-size:clamp(24px,5vw,36px);line-height:1.13;margin:2px 0 9px}.brand{margin:0;font-size:12px;letter-spacing:.13em;font-weight:800;color:#afd6e4}.top{display:flex;gap:6px;flex-wrap:wrap}.setup{justify-content:flex-start;margin:8px 0}.setup label{color:#b9d1de}button,select{min-height:44px;background:#28485d;border:1px solid #769aac;color:#fff;border-radius:8px;font:inherit;font-weight:650;padding:7px 10px;cursor:pointer}button:disabled,select:disabled,input:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){background:#3d6478}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f4da84;outline-offset:3px}
+.scoreboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;text-align:center}.scoreboard div{background:var(--panel);padding:8px 4px;border-radius:9px;font-size:13px;border:1px solid #36566b}.scoreboard .red{border-top:3px solid #fc8285}.scoreboard .yellow{border-top:3px solid #f9d46a}.scoreboard strong,.scoreboard small{display:block}.scoreboard strong{font-size:23px;font-variant-numeric:tabular-nums}.scoreboard small{color:#bed4df;font-size:11px}
+.arena{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:start}figure{margin:0;border:1px solid #5b7f91;background:#172e42;border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:auto}figcaption{padding:7px 9px;font-size:12px;color:#c7e1eb}
+.panel{padding:12px;background:var(--panel);border-radius:11px;border:1px solid #36566b;min-width:0}.panel label{display:block;margin:10px 0 4px;color:#cbe6ed;font-size:14px}.panel output{float:right;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}.panel input[type=range]{width:100%;min-height:44px;margin:0;accent-color:#9cdaeb;cursor:pointer}.panel select{width:100%}.panel .turn{font-weight:750;color:#fff;margin:0}.panel #projection{font-size:13px;color:#d0e7ed;margin:10px 0}.panel #shoot{width:100%;min-height:48px;background:#9bd5e7;color:#102637;border-color:#bcf2fa}.panel #shoot:disabled{opacity:.55}.panel #stones{font-size:12px;color:#bad7e5;margin:10px 0 0}
+#status{font-size:14px;color:#e3f2f7;min-height:22px;margin:10px 0}.result{padding:12px;border:1px solid #9bd5e7;border-radius:10px;background:#213e50}.result h2{color:#b3eaf3;margin:0 0 7px}.result button{margin:4px}details{font-size:14px;color:#c2d8e1;margin-top:12px}summary{cursor:pointer;min-height:44px;padding-top:10px}
+@media(max-width:620px){main{padding:10px}.arena{grid-template-columns:1fr}figure{max-width:430px;width:100%;margin:auto}.panel{display:grid;grid-template-columns:1fr 1fr;gap:6px 9px;padding:10px;align-items:center}.panel .turn,.panel #projection,.panel #shoot,.panel #stones{grid-column:1/-1}.panel label{margin:0}.panel input[type=range],.panel select{grid-column:2}.panel #projection{margin:5px 0}.top button{font-size:13px;padding:6px 9px}.scoreboard strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* PlayBed shell and a compact scoreboard around the original ice sheet. */
+:root{--accent:#ffcf39}
+body{background:radial-gradient(ellipse at 42% 0%,#233847,transparent 58%),#101013}
+header p.brand{color:#ffcf39;text-transform:uppercase;letter-spacing:.13em}
+header a.brand{display:inline-flex;min-height:44px;align-items:center;color:#ffcf39;text-decoration:none}
+h1{letter-spacing:-.04em;font-size:clamp(1.7rem,5vw,2.4rem)}
+.panel #shoot{background:#ffcf39;color:#201b11;border-color:#ffcf39;font-weight:800}
+.panel input[type=range]{accent-color:#ffcf39}
+.panel .stone-details{margin:8px 0 0;padding-top:5px;border-top:1px solid #536a7a}
+.panel .stone-details summary{padding:9px 0 0;min-height:44px;color:#cbe6ed;font-size:.84rem;font-weight:700}
+.panel #stones{padding-left:17px;font-size:.78rem;margin:0;color:#d4e5ee}
+.panel #stones li{overflow-wrap:anywhere;margin:5px 0}
+.result[data-state=finished]{border-color:#ffcf39}
+@media(max-width:620px){
+ header{gap:4px}h1{margin-bottom:5px}.setup{margin:6px 0}.scoreboard{margin:7px 0}.scoreboard div{padding:6px 3px}
+ figure canvas{max-height:min(42vh,330px);object-fit:contain;background:#cfeaf1}
+ .panel .stone-details{grid-column:1/-1}
+}
