@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "cuisine-en-cadence",
+  "title": "Cuisine en cadence",
+  "category": "logique",
+  "design_id": "commandes-chaines-postes-pulsations-echeances",
+  "objective": "Organise les commandes fictives sur trois postes simultanés et sers-les toutes avant leur échéance de jeu.",
+  "rules": [
+    "Chaque commande suit une suite d'étapes. Planifie une étape disponible par poste, puis avance d'une pulsation. Les postes travaillent simultanément, les étapes peuvent durer plusieurs pulsations.",
+    "Modifie ou annule un plan avant de le lancer. Un poste déjà occupé reste indisponible jusqu'à la fin de son étape.",
+    "Les commandes arrivent aux pulsations indiquées. Termine-les toutes au plus tard à leur échéance pour gagner. Une commande en retard fait perdre le service.",
+    "Trois services distincts. Les durées sont des unités abstraites de jeu, pas des indications alimentaires réelles."
+  ],
+  "controls": [
+    "Touche les commandes ou utilise les touches 1 à 6 pour planifier ou retirer une étape. Avance avec le bouton. Échap met en pause."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "696dd5a0199d82f6a117b96859dea5d6da2179b899052d2cbaaace84c16e9d68",
+    "index.html": "3538a461c38e9ff9ab4c9a253afafe818b3b5bb4d2dd33947a45f51b57d2bc2f",
+    "rules.js": "fdce4150fe19862bbc77c448c87b4789ef0f38ffdf8b83ac07835dfdf667f7fc",
+    "style.css": "32191f627ca47eee8c12f89786101c1be93b4670d84891048f157651e57862d1"
+  }
+}

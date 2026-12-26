@@ -1,10 +1,10 @@
 """Actual standalone candidate page, served locally with no external requests."""
 import functools
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import os
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 GAME=Path(__file__).resolve().parents[1]/"studio/games/col-azur"
 
 class Handler(SimpleHTTPRequestHandler):
@@ -15,7 +15,7 @@ def main():
     t=Thread(target=server.serve_forever,daemon=True);t.start();base=f"http://127.0.0.1:{server.server_port}/"
     try:
         with sync_playwright() as p:
-            b=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox"])
+            b=launch(p)
             errors=[]
             for width,height in ((320,568),(390,844),(430,932),(1280,900)):
                 page=b.new_page(viewport={"width":width,"height":height},has_touch=width<500,reduced_motion="reduce")

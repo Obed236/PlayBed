@@ -38,3 +38,24 @@ li{margin-block:.55em}
 .result[data-state="won"]{animation:rise .45s ease-out}
 @keyframes rise{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lamp{min-height:56px;font-size:1.5rem;border-radius:12px;background:#2a2110;color:#8a7a4a}.lamp.on{background:#6b5518;color:#ffe9a8;border-color:#ffd166}
+
+/* Nuit sur le quai : lumière au centre, repère fixe autour de chaque bouton. */
+:root{--accent:#f4cd69;--paper:#f0f8f6;--muted:#bad2d0;--line:#455e61;background:#101b22}
+body{background:radial-gradient(ellipse at 50% 0,#223943,#101b22 70%)}
+.fieldboard{background:#162c34;border-color:#416068}
+.gamebar{flex-wrap:wrap}
+#level{max-width:100%;background:#10232b}
+button,select{background:#203b43;border-color:#537379;min-width:44px}
+.primary{background:var(--accent)}
+.result{background:#10232b}
+.result[data-state="won"]{background:#263e31;border-color:#b8c982;animation:signal-rise .32s ease-out}
+.result[data-state="lost"]{background:#39282f;border-color:#b47e8c}
+.grid{gap:9px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lamp{display:grid;place-items:center;min-height:56px;padding:8px;background:#10232b;color:#b1c2be;border:1px solid #536b6e}
+.lamp.on{background:#413a20;color:var(--accent);border-color:#cfb064}
+.lamp .bulb{display:block;width:clamp(20px,7vw,34px);aspect-ratio:1;border:3px solid currentColor;border-radius:50%;background:#263e46;transition:background .16s ease,box-shadow .16s ease}
+.lamp.on .bulb{background:#ffdf88;box-shadow:0 0 15px #f4cd6977,inset 0 0 0 4px #f7bd4c}
+.lamp:disabled{opacity:1;cursor:default}
+@keyframes signal-rise{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:350px){.grid{gap:6px}.gamebar{gap:7px}.lamp{min-height:54px}.fieldboard{padding:10px}.budget{text-align:left}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

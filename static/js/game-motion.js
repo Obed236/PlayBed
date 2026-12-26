@@ -8,7 +8,7 @@
   let resetEpoch=0;
   const EASE = 'cubic-bezier(.18,.78,.28,1)';
   const running = new WeakMap(), canvasState = new WeakMap(), lastScore = new WeakMap();
-  const flights=new Set(), byTarget=new WeakMap();
+  const flights=new Set(), byTarget=new WeakMap(), activeEffects=new Set();
   let flightLayer=null;
   function release(f, cancel=true){
     if(!flights.delete(f))return;
@@ -21,14 +21,15 @@
   }
   function stop(el){
     for(const f of [...flights])if(f.target===el)release(f);
-    running.get(el)?.cancel();running.delete(el);
+    const animation=running.get(el);if(animation){activeEffects.delete(animation);animation.cancel();}running.delete(el);
   }
   function clearFlights(){for(const f of [...flights])release(f);}
+  function clearEffects(){for(const animation of [...activeEffects])animation.cancel();activeEffects.clear();}
   window.addEventListener('resize',clearFlights,{passive:true});
   window.addEventListener('scroll',clearFlights,{passive:true,capture:true});
   document.addEventListener('visibilitychange',clearFlights);
   document.addEventListener('fullscreenchange',clearFlights);
-  if(reduced.addEventListener)reduced.addEventListener('change',clearFlights);
+  if(reduced.addEventListener)reduced.addEventListener('change',()=>{clearFlights();if(reduced.matches)clearEffects();});
   document.addEventListener('pagehide',clearFlights);
   function transfer(f,el){
     if(f.target===el)return;
@@ -36,13 +37,53 @@
     const other=byTarget.get(el);if(other&&other!==f)release(other);
     f.target=el;byTarget.set(el,f);el.setAttribute('data-motion-in-transit','');
   }
+  // Only decorative nodes may change geometry. Include disabled controls and
+  // roving-tabindex targets: a roll or turn can re-enable them before the
+  // animation finishes. A wrapper containing any of these controls is also a
+  // hit area, so shrinking the wrapper is just as unsafe as shrinking a button.
+  const roles=['button','link','checkbox','radio','switch','tab','option','menuitem','menuitemcheckbox','menuitemradio',
+    'slider','spinbutton','textbox','searchbox','combobox','treeitem','gridcell'];
+  const interactiveSelector='button,input,select,textarea,a[href],area[href],summary,label,[tabindex],[contenteditable]:not([contenteditable="false"]),audio[controls],video[controls],'+
+    roles.map(role=>'[role~="'+role+'"]').join(',');
+  // A denylist misses CSS shorthands, logical dimensions, motion paths,
+  // custom properties and kebab-case keys. Only retain properties that
+  // cannot move or resize these targets, or change their pointer behavior.
+  const visualKeys=new Set(['opacity','filter','color','background-color','border-color','outline-color','box-shadow','text-shadow']);
+  const timingKeys=new Set(['offset','easing','composite']);
+  const cssKey=key=>key.replace(/[A-Z]/g,ch=>'-'+ch.toLowerCase());
+  function safeFrames(el,frames){
+    if(!frames)return frames;
+    const containsControl=Boolean(el.querySelector(interactiveSelector));
+    if(!el.matches(interactiveSelector)&&!containsControl)return frames;
+    // A filter on an ancestor creates a containing block for fixed-position
+    // descendants. Use opacity/colour instead on any wrapper with targets.
+    const visual=key=>visualKeys.has(cssKey(key))&&(!containsControl||cssKey(key)!=='filter');
+    const keep=key=>timingKeys.has(key)||visual(key);
+    const strip=frame=>Object.fromEntries(Object.entries(frame).filter(([key])=>keep(key)));
+    const hasUnsafe=frame=>Object.keys(frame).some(key=>!keep(key));
+    if(Array.isArray(frames)){
+      if(!frames.some(hasUnsafe))return frames;
+      const cleaned=frames.map(strip);
+      if(!cleaned.some(frame=>Object.keys(frame).some(visual))) {
+        if(cleaned.length===1)return [{opacity:.82},{...cleaned[0],opacity:1}];
+        cleaned.forEach((frame,i)=>{frame.opacity=i===0?.82:1;});
+      }
+      return cleaned;
+    }
+    if(!hasUnsafe(frames))return frames;
+    const cleaned=strip(frames);
+    if(!Object.keys(cleaned).some(visual))
+      cleaned.opacity=Array.from({length:Math.max(2,...Object.values(frames).map(value=>Array.isArray(value)?value.length:1))},(_,i)=>i===0?.82:1);
+    return cleaned;
+  }
   function effect(el, frames, options={}) {
     if (!enabled() || !el?.isConnected) return;
     stop(el);
     try {
-      const a=el.animate(frames,{duration:180,easing:EASE,...options});
-      running.set(el,a);
-      a.onfinish=()=>{if(running.get(el)===a)running.delete(el);};
+      const a=el.animate(safeFrames(el,frames),{duration:180,easing:EASE,...options});
+      running.set(el,a);activeEffects.add(a);
+      const finish=()=>{activeEffects.delete(a);if(running.get(el)===a)running.delete(el);};
+      a.onfinish=finish;a.oncancel=finish;
       return a;
     } catch (_) { /* Older browsers keep the exact final state. */ }
   }

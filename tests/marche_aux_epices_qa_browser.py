@@ -1,11 +1,11 @@
 """Actual game route, isolated HTTP fixture and no external network."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import os
 from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 GAME=Path(__file__).resolve().parents[1]/"studio/games/marche-aux-epices"
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*_): pass
@@ -80,8 +80,7 @@ if __name__=="__main__":
     Thread(target=server.serve_forever,daemon=True).start()
     try:
         with sync_playwright() as p:
-            executable=os.getenv("PLAYBED_CHROMIUM") or os.getenv("CHROMIUM_PATH")
-            b=p.chromium.launch(**({"executable_path":executable} if executable else {}),args=["--no-sandbox"])
+            b=launch(p)
             for width,height in [(320,680),(390,844),(430,932),(1280,900)]:test(b,f"http://127.0.0.1:{server.server_port}/",width,height)
             b.close()
     finally:server.shutdown()

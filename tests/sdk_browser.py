@@ -1,12 +1,12 @@
 """Exercise the generated SDK demo only from a throwaway loopback directory."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
+from sandboxed_chromium import launch
 from sdk.scaffold import create_scaffold
 
 
@@ -26,7 +26,7 @@ def main():
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=folder))
         Thread(target=server.serve_forever,daemon=True).start()
         origin=f'http://127.0.0.1:{server.server_port}'
-        browser=pw.chromium.launch(executable_path=os.getenv('PLAYBED_CHROMIUM') or os.getenv('CHROMIUM_PATH'))
+        browser=launch(pw)
         try:
             for width,height,reduced in ((320,680,False),(390,844,False),(430,932,True),(1280,900,False)):
                 page=browser.new_page(viewport={'width':width,'height':height},is_mobile=width<700,has_touch=width<700,

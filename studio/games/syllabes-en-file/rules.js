@@ -7,22 +7,22 @@
   // Remettre les syllabes dans l'ordre pour former le mot de la
   // définition. Des syllabes leurres traînent dans la file.
   const rounds = [
-    { clue: "Fruit jaune et courbé, en grappe sur son régime.",
-      syllables: ["ba", "na", "ne"], decoys: ["po", "ri"] },
-    { clue: "Insecte coloré qui butine de fleur en fleur.",
-      syllables: ["pa", "pi", "llon"], decoys: ["mo", "tu"] },
+    { clue: "Dessert glacé surtout composé de fruits, d'eau et de sucre, sans lait.",
+      syllables: ["sor", "bet"], decoys: ["sa", "bon", "dé"] },
+    { clue: "Instrument rond à peau tendue que l'on frappe avec des mains ou des baguettes.",
+      syllables: ["tam", "bour"], decoys: ["ton", "ban", "dou"] },
+    { clue: "Fruit orange à peau veloutée, qui contient un noyau.",
+      syllables: ["a", "bri", "cot"], decoys: ["mi", "po", "ra"] },
+    { clue: "Petit oiseau qui peut voler sur place pour boire le nectar des fleurs.",
+      syllables: ["co", "li", "bri"], decoys: ["ca", "ri", "pin"] },
     { clue: "Grand mammifère gris à trompe et défenses.",
-      syllables: ["é", "lé", "phant"], decoys: ["gi", "ra"] },
-    { clue: "Instrument à cordes que l'on pince ou gratte.",
-      syllables: ["gui", "ta", "re"], decoys: ["vio", "lon"] },
-    { clue: "Légume orange que les lapins adorent croquer.",
-      syllables: ["ca", "ro", "tte"], decoys: ["po", "me"] },
-    { clue: "Bateau qui navigue sous la surface de la mer.",
-      syllables: ["sous-", "ma", "rin"], decoys: ["vo", "lier"] },
-    { clue: "Petit animal qui tisse sa toile dans les coins.",
-      syllables: ["a", "rai", "gnée"], decoys: ["mou", "che"] },
-    { clue: "Dessert glacé servi en boule ou en bâtonnet.",
-      syllables: ["sor", "bet"], decoys: ["gla", "çon", "crè"] }
+      syllables: ["é", "lé", "phant"], decoys: ["gi", "ra", "che"] },
+    { clue: "Plante tropicale qui porte un régime de fruits jaunes et courbés.",
+      syllables: ["ba", "na", "nier"], decoys: ["ne", "pa", "lier"] },
+    { clue: "Navire conçu pour naviguer entièrement sous la surface de la mer.",
+      syllables: ["sous-", "ma", "rin"], decoys: ["sur", "vo", "ton"] },
+    { clue: "Reptile à longue langue, qui peut changer de couleur et bouger les yeux séparément.",
+      syllables: ["ca", "mé", "lé", "on"], decoys: ["ma", "ra", "li"] }
   ];
   const MAX_ERRORS = 3;
   function tilesOf(round) {
@@ -34,9 +34,10 @@
               .sort((a, b) => a.key - b.key || a.text.localeCompare(b.text))
               .map(({ text, order }) => ({ text, order }));
   }
-  function start(index = 0) {
+  function start(index = 0, mode = "entrainement") {
     if (!Number.isInteger(index) || !rounds[index]) throw new RangeError("Manche inconnue");
-    return { index, placed: [], errors: 0, history: [], status: "playing" };
+    if(!["entrainement","defi"].includes(mode)) throw new RangeError("Mode inconnu");
+    return { index, mode, placed: [], errors: 0, hints: 0, history: [], status: "playing" };
   }
   function pick(state, tileIndex) {
     const round = rounds[state.index];
@@ -49,7 +50,7 @@
       const errors = state.errors + 1;
       return { state: { ...state, errors,
         history: [...state.history,
-          { placed: state.placed, errors: state.errors }],
+          { placed: state.placed, errors: state.errors, kind:"wrong" }],
         status: errors >= MAX_ERRORS ? "lost" : "playing" },
         reason: errors >= MAX_ERRORS ? "lost" : "wrong" };
     }
@@ -57,21 +58,29 @@
     const won = placed.length === round.syllables.length;
     return { state: { ...state, placed,
       history: [...state.history,
-        { placed: state.placed, errors: state.errors }],
+        { placed: state.placed, errors: state.errors, kind:"placed" }],
       status: won ? "won" : "playing" },
       reason: won ? "won" : "placed" };
   }
   function hint(state) {
     const round = rounds[state.index];
-    if (state.status !== "playing") return null;
+    if (state.status !== "playing" || state.mode==="defi"&&state.hints>=1) return null;
     return round.syllables[state.placed.length] || null;
+  }
+  function reveal(state){
+    const text=hint(state);
+    return text?{state:state.mode==="defi"?{...state,hints:state.hints+1}:state,text}:{state,text:null};
+  }
+  function canUndo(state){
+    if(!state.history.length)return false;
+    return state.mode==="entrainement"||(state.status==="playing"&&state.history.at(-1).kind==="placed");
   }
   function wordOf(round) { return round.syllables.join(""); }
   function undo(state) {
-    if (!state.history.length) return state;
+    if (!canUndo(state)) return state;
     const last = state.history[state.history.length - 1];
-    return { ...state, ...last, history: state.history.slice(0, -1),
+    return { ...state, placed:last.placed, errors:last.errors, history: state.history.slice(0, -1),
              status: "playing" };
   }
-  return { rounds, MAX_ERRORS, tilesOf, start, pick, hint, wordOf, undo };
+  return { rounds, MAX_ERRORS, tilesOf, start, pick, hint, reveal, canUndo, wordOf, undo };
 });

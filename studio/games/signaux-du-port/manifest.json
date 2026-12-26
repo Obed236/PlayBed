@@ -8,10 +8,11 @@
   "rules": [
     "Toucher une lampe inverse toutes les lampes de sa ligne et de sa colonne, elle comprise.",
     "Le quai est gagné quand les seize lampes sont allumées dans le budget de touches.",
-    "Toucher deux fois la même lampe annule son effet mais dépense deux touches."
+    "Toucher deux fois la même lampe annule son effet mais dépense deux touches.",
+    "Annule une touche pour retrouver son état précédent et récupérer une touche du budget, même après une défaite."
   ],
   "controls": [
-    "Touche les lampes pour inverser lignes et colonnes. Ctrl+Z annule la dernière touche."
+    "Touche les lampes pour inverser lignes et colonnes. Au clavier : Tab ou flèches, Entrée ou Espace pour valider ; Ctrl+Z pour annuler."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +20,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "77a381cd0eb9551fbcf0b423975bc71d91a81eda4300f3c6c2acdfbbc90464db",
-    "index.html": "a3a67b6f7979d46e5e25cfd2bdc296154a9c79c9c4a069f78e31c10a886c6ddb",
+    "game.js": "210e4661a6479e7b459ab42820f7338f4debec118184a833fc4788a2e07f3526",
+    "index.html": "adba9a015cb424c19ca0dcd94f34ed294d1f5a76c7556799a58cc984b9e5d323",
     "rules.js": "1e2e7843e2c92bd2c87202b9d4d2c2a514d92a2bc24ffcc516bab79472119fbd",
-    "style.css": "44571941a900b372232b395360f4123dbac045e55a8b59eacdb6fd1922b8b57c"
+    "style.css": "965fe01bb472717bf2cb0bd8d6da270ef3e851173ec94e0e30c5c0322c0942f5"
   }
 }

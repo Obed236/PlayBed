@@ -28,3 +28,7 @@ manche). Suite Flask, tests navigateur et revue visuelle pour Dot/CI.
 Base `main` seul, sans les jeux de la PR #83 : si Dot l'intègre
 avant ce lot, réappliquer les fichiers partagés et régénérer l'inventaire.
 Catalogue après ce lot seul : 134 titres.
+
+## Intégration cumulative
+
+La base effective d'intégration est la version 5.5.25, 134 jeux, incluant la correction de Safari des cimes et la révision des animations. Seuls les trois paquets candidats, leurs couvertures et tests ont été repris ; les registres et l'inventaire ont été complétés depuis cette base, sans régression de la branche historique. La version 5.5.26 compte 137 jeux distincts, dont 111 autonomes et 26 activités Party. Les résultats des Originals restent locaux, sans classement global. Les règles définitives figurent dans les manifestes scellés et les interfaces.

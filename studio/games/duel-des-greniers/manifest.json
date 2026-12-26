@@ -8,10 +8,10 @@
   "rules": [
     "À tour de rôle, chaque joueur prend un lot parmi les douze du marché.",
     "Le score additionne les valeurs, plus 3 points par paire complète d'une même famille.",
-    "En solo, le robot répond immédiatement ; en duel local, deux joueurs se passent l'appareil."
+    "En solo, le robot répond immédiatement en maximisant son gain. En duel local, chaque joueur prend un lot à tour de rôle. Le meilleur score gagne, ou égalité."
   ],
   "controls": [
-    "Touche un lot pour le prendre. Ctrl+Z annule le dernier tour."
+    "Touche un lot ou sélectionne-le avec Tab et Entrée. Ctrl+Z annule un tour complet en solo, ou le dernier choix en duel, même après la fin."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "099cc43e20d217f83553362250e56a3c2fb2a8e08b8db31ee0fe1d49e19a7223",
-    "index.html": "dc7dd87b828e335a755acb7485d7429d9d2ba7695e0d4bc6e10eb1462cf9f7ef",
-    "rules.js": "b609ae97fe06db895414447dd268653d5952cd5f9594acf460c77c8ec88dca94",
-    "style.css": "ac6250b49d83ea4898a4a789d7f746ea92aca6aff427f482e79af2b52993c695"
+    "game.js": "f299f5076cb0cdcc9c767004246f660c8d07e5b0e575c4bdaaf44c3d4049b07e",
+    "index.html": "870e4eac41bfc5825ed38b9f747d6c3dcd19dbb758ae525af7e8191345b8da9c",
+    "rules.js": "7a982e8faae8b66196595dcb6789026f55666cac9bd012c4badedf56aa58eb86",
+    "style.css": "8dd90caa09f7803435a94a9754a3dfba98fd9c2350950d6a59540d79c1b065ad"
   }
 }

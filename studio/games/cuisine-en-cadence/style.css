@@ -1,0 +1,31 @@
+:root{color-scheme:dark;font:16px/1.4 system-ui,sans-serif;background:#191c1e;color:#f8f2e7;--panel:#282e2e;--accent:#f2c583;--muted:#c9c4b8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#343f3b,#191c1e 70%)}main{max-width:820px;margin:auto;padding:16px}header,.setup{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:clamp(23px,5vw,36px);line-height:1.13;margin:2px 0 9px}.brand{margin:0;font-size:12px;letter-spacing:.13em;font-weight:800;color:#b5c5b8}.top{display:flex;gap:6px;flex-wrap:wrap}.setup{margin:8px 0;justify-content:flex-start}.setup label{color:var(--muted)}.setup p{flex-basis:100%;margin:0;color:var(--muted);font-size:14px}button,select{min-height:44px;background:#3d4845;border:1px solid #87978b;border-radius:8px;color:#fffbf2;font:inherit;font-weight:650;padding:7px 10px;cursor:pointer}button:disabled,select:disabled{opacity:.52;cursor:default}button:hover:not(:disabled){background:#52635a}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f2c583;outline-offset:3px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}.stats div{padding:8px;background:var(--panel);border-radius:8px;border:1px solid #4d5b54;color:var(--muted);font-size:12px}.stats strong{display:block;color:#fff;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kitchen{background:#242d2b;padding:10px;border:1px solid #58665c;border-radius:12px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:0 0 8px}.section-title h2{font-size:18px;margin:0}.section-title span{font-size:12px;color:#c5c6b6}#stations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.station{padding:7px;background:#38443f;border:1px solid #637469;border-radius:9px;min-width:0;min-height:108px;text-align:center}.station[data-state=planned]{border:2px solid #f2c583}.station[data-state=running]{background:#415745;border:1px solid #9ac5a5}.station svg{width:37px;height:37px;display:block;margin:auto}.station h3{font-size:13px;margin:4px 0 2px}.station p{font-size:12px;min-height:33px;margin:0;color:#e3e5d6}.station button{font-size:11px;padding:4px;min-width:44px;min-height:44px;width:100%;margin-top:5px}.station progress{display:block;width:100%;height:8px;accent-color:#e7c17e;margin-top:3px}
+.advance{width:100%;min-height:46px;background:#f2c583;color:#232019;border-color:#ffe0a6;margin:10px 0 0}.advance:hover:not(:disabled){background:#ffe0a6}
+.orders{margin-top:14px}.orders #orders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ticket{background:#f3e7d2;color:#30281e;border:1px solid #e3c9a9;border-radius:10px;padding:10px;min-width:0;position:relative;overflow:hidden}.ticket[data-state=waiting]{background:#2c3532;color:#e8e3d5;border-color:#5d6b60}.ticket[data-state=served]{background:#c9e2c6;border-color:#96bd8f}.ticket[data-state=late]{background:#f3c4b1;border-color:#f6a78b}.ticket[data-state=urgent]{border:2px solid #da765a}.ticket-head{display:flex;gap:7px;align-items:center}.ticket-icon{flex:0 0 34px;width:34px;height:34px}.ticket h3{font-size:15px;margin:0;line-height:1.2}.ticket small{font-size:12px}.ticket p{font-size:12px;margin:6px 0}.tasks{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0}.task{font-size:11px;border:1px solid #beab8d;border-radius:5px;padding:4px 5px;background:#e6d4b8}.ticket[data-state=waiting] .task{background:#3d4c43;border-color:#748778}.task.done{background:#c1dfb8;border-color:#739a6c;color:#243b23}.task.current{outline:2px solid #957e4d;outline-offset:1px}.task.running{background:#efd198;color:#342617}.ticket button{font-size:13px;min-height:44px;width:100%;background:#3e5548;color:#fff;border:1px solid #314b3f}.ticket button[aria-pressed=true]{background:#a25e31;border-color:#774722}.ticket button:disabled{background:#a9aa99;color:#292b23;opacity:.8}.ticket[data-state=waiting] button:disabled{background:#3e4841;color:#e8e2d5}.ticket.just-served{animation:served .22s ease-out}@keyframes served{from{transform:scale(.985);opacity:.84}to{transform:none;opacity:1}}
+#status{font-size:14px;color:#f2e8d7;min-height:22px;margin:10px 0}.result{border:1px solid #f2c583;border-radius:10px;padding:12px;background:#37443b}.result h2{margin:0;color:#f2c583}.result button{margin:5px 5px 0 0}details{font-size:14px;color:var(--muted);margin:10px 0}summary{cursor:pointer;min-height:44px;padding-top:10px}
+@media(max-width:500px){main{padding:10px}.top button{font-size:13px;padding:6px 9px}.stats strong{font-size:17px}.stats div{padding:7px}.kitchen{padding:7px}.station{padding:5px 3px}.station h3{font-size:12px}.station p{font-size:11px}.orders #orders{grid-template-columns:1fr}.ticket{padding:9px}.section-title h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Original workshop presentation and compact ticket cards: animation only
+   plays when a command is newly served, never on a later redraw. */
+:root{--accent:#ffcf39}
+body{background:radial-gradient(ellipse at 42% 0%,#34433a,transparent 58%),#101013}
+header p.brand{color:#ffcf39;text-transform:uppercase;letter-spacing:.13em}
+header a.brand{display:inline-flex;min-height:44px;align-items:center;color:#ffcf39;text-decoration:none}
+h1{letter-spacing:-.04em;font-size:clamp(1.7rem,5vw,2.4rem)}
+.advance{background:#ffcf39;color:#211b0f;border-color:#ffcf39;font-weight:800}
+.advance:hover:not(:disabled){background:#ffdf77}
+.result[data-state=lost]{border-color:#ff9e91;background:#352120}
+.result[data-state=lost] h2{color:#ffc2b9}
+.ticket p,.ticket h3,.task,.station p,.station h3{overflow-wrap:anywhere}
+@media(min-width:390px) and (max-width:500px){
+ .orders #orders{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .ticket{padding:7px}
+ .ticket-head{gap:5px}
+ .ticket-icon{flex-basis:26px;width:26px;height:26px}
+ .ticket h3{font-size:.87rem}
+ .ticket button{font-size:.76rem;padding:5px 3px}
+ .task{padding:3px 4px;font-size:.68rem}
+}
+@media(max-width:500px){header{gap:4px}h1{margin-bottom:5px}.setup{margin:6px 0}.stats strong{font-size:17px}}

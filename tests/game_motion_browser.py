@@ -6,6 +6,8 @@ from threading import Thread
 from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
+from game_motion_targets_browser import check_targets
 
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "motion.db"), SECRET_KEY="motion-test", SESSION_COOKIE_SECURE="0", DATABASE_URL="")
@@ -43,7 +45,7 @@ def main():
     base=f"http://127.0.0.1:{server.server_port}"
     try:
         with sync_playwright() as p:
-            browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox"])
+            browser=launch(p)
             def phone(reduced="no-preference",width=390):
                 ctx=browser.new_context(viewport={"width":width,"height":844},is_mobile=True,has_touch=True,reduced_motion=reduced)
                 page=ctx.new_page()
@@ -263,7 +265,7 @@ def main():
             assert page.evaluate("motionEvents.length")==0
             assert page.evaluate("!PlayBedMotion.enabled()")
             assert page.locator("#brain-board").bounding_box()["width"]<=320
-            page.context.close();browser.close()
+            page.context.close();check_targets(browser,base);browser.close()
     finally:
         server.shutdown();thread.join()
     print(f"{74+len(ORIGINALS)} game entrypoints, real board motion, no selection replay, and reduced motion verified")

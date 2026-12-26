@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 34,
+  "candidate_count": 37,
   "candidates": [
     {
       "bytes": 28345,
@@ -102,11 +102,11 @@
       "title": "Curling des glaces"
     },
     {
-      "bytes": 12984,
+      "bytes": 18113,
       "category": "reflexion",
       "design_id": "draft-recoltes-paires-familles",
       "origin": "original",
-      "package_sha256": "0e0b8b2828fb5eab601316a9d2f93377da19c9422cfc03cfc4333499c7746e7a",
+      "package_sha256": "0e9e9f92f3e84235354fbf1176616c6f274bb5aed8729abd993ff4560f81614c",
       "publication_allowed": false,
       "slug": "duel-des-greniers",
       "status": "preflight-only",
@@ -168,6 +168,17 @@
       "title": "Garde des caps"
     },
     {
+      "bytes": 11171,
+      "category": "sport",
+      "design_id": "concours-rotation-immersion-postures",
+      "origin": "original",
+      "package_sha256": "70abf852a31126f3518e8f408b9f9080dabab2e9e83ab2ec79b4ef272307a082",
+      "publication_allowed": false,
+      "slug": "grand-plongeon",
+      "status": "preflight-only",
+      "title": "Grand Plongeon"
+    },
+    {
       "bytes": 24281,
       "category": "logique",
       "design_id": "tuiles-bords-assortis-file-imposee",
@@ -210,6 +221,17 @@
       "slug": "marche-aux-epices",
       "status": "preflight-only",
       "title": "Le marché aux épices"
+    },
+    {
+      "bytes": 22016,
+      "category": "strategie",
+      "design_id": "mosaique-tri-carreaux-motifs-diagonaux",
+      "origin": "original",
+      "package_sha256": "ce92244dab95a5f2b6ab762e320983e8505ee302979e6a051d093a4779872ec4",
+      "publication_allowed": false,
+      "slug": "mosaiques-rivales",
+      "status": "preflight-only",
+      "title": "Mosaïques rivales"
     },
     {
       "bytes": 20859,
@@ -322,11 +344,22 @@
       "title": "Reflets polaires"
     },
     {
-      "bytes": 10333,
+      "bytes": 15849,
+      "category": "arcade",
+      "design_id": "ornithologie-cadrage-isole-vol",
+      "origin": "original",
+      "package_sha256": "c56cde2d014d135441882a8a503612367e683bf7ffeaf6c8a3508fda1b3ad5b2",
+      "publication_allowed": false,
+      "slug": "safari-des-cimes",
+      "status": "preflight-only",
+      "title": "Safari des cimes"
+    },
+    {
+      "bytes": 13159,
       "category": "logique",
       "design_id": "lampes-ligne-colonne-inversion",
       "origin": "original",
-      "package_sha256": "05687be71f078b807450e33021de1fff25b2cf749eb6f6432b865b549653fa24",
+      "package_sha256": "67b4101f41cc8fe528a520214f81176bc3fd4584f6956efd4bfa410088977bcb",
       "publication_allowed": false,
       "slug": "signaux-du-port",
       "status": "preflight-only",
@@ -344,11 +377,11 @@
       "title": "Skate des dunes"
     },
     {
-      "bytes": 12176,
+      "bytes": 17245,
       "category": "lettres",
       "design_id": "definition-syllabes-ordre-leurres",
       "origin": "original",
-      "package_sha256": "c46c437ab129a37efd9c6fc27ec7a56e394c5f5a6a864157273a8dd448072b8b",
+      "package_sha256": "f56df43590bbf28beafe6ff43b0835de45b9645be1bc76bfd3adfc7fff23310e",
       "publication_allowed": false,
       "slug": "syllabes-en-file",
       "status": "preflight-only",

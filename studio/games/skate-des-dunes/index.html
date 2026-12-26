@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Skate des dunes | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small>PLAYBED ORIGINALS / ARCADE</small><h1>Skate des dunes</h1><p>Traverse les dunes, ajuste ta vitesse et atterris sur les zones dorées. Des trajectoires fictives, à ton rythme.</p></header>
+<section class="arena">
+<div class="topbar"><label for="level">Parcours<select id="level"></select></label><button id="pause">Pause</button></div>
+<div class="stats"><div><span>Vitesse</span><strong id="speed">1 / 3</strong></div><div><span>Zones</span><strong id="pads">0 / 2</strong></div><div><span>Coups</span><strong id="turn">0 / 24</strong></div></div>
+<svg id="track" viewBox="0 0 320 230" aria-hidden="true"><defs><linearGradient id="sand" x2="0" y2="1"><stop stop-color="#f6bc68"/><stop offset="1" stop-color="#865432"/></linearGradient><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#27354f"/><stop offset="1" stop-color="#bd7758"/></linearGradient><clipPath id="track-window"><rect width="320" height="230"/></clipPath></defs><rect width="320" height="230" rx="10" fill="url(#sky)"/>
+<circle cx="251" cy="33" r="20" fill="#ffd08b" opacity=".8"/><path d="M0 105q40-28 100 0t120 1 100-4v128H0z" fill="#c98155" opacity=".45"/>
+<g clip-path="url(#track-window)"><g id="world"><g id="terrain"></g><polyline id="trail" points="" stroke="#fff1c0" stroke-width="2" stroke-dasharray="3 4" fill="none"/><g id="rider"></g></g></g></svg>
+<div class="position" id="position"></div>
+<progress class="route" id="route" aria-label="Progression du parcours" max="24" value="0"></progress>
+<div id="pad-list" class="pad-list" aria-label="Zones d’atterrissage"></div>
+<p class="look" id="look"></p>
+</section>
+<section class="commands" aria-label="Commandes de trajectoire">
+<button id="freiner"><b>Freiner</b><small>1 · Vitesse -1</small></button>
+<button id="rouler"><b>Rouler</b><small>2 · Même vitesse</small></button>
+<button id="accelerer"><b>Accélérer</b><small>3 · Vitesse +1</small></button>
+<button id="saut"><b>Saut court</b><small>4 · Impulsion 3</small></button>
+<button id="grand-saut"><b>Saut haut</b><small>5 · Impulsion 4</small></button>
+</section>
+<section class="result" id="result" data-state="playing"><p id="feedback"></p><p id="info" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p><div class="foot"><button id="reset">Recommencer</button><button id="next" hidden>Parcours suivant</button></div></section>
+<details id="preview"><summary>Prévision du prochain coup (facultatif)</summary><ul id="preview-list"></ul></details>
+<details><summary>Règles et commandes</summary><ul>
+<li>Une commande avance d'un coup. La vitesse va de 1 à 3 colonnes par coup. Freiner et accélérer fonctionnent aussi en l’air.</li>
+<li>Le saut court donne une impulsion de 3, le saut haut de 4. La vitesse verticale perd 2 à chaque coup. Tu ne peux pas sauter une seconde fois en l'air.</li>
+<li>Survole les rochers et les creux. La piste suit les petites bosses, mais une collision en l’air ou un atterrissage à vitesse 3 sur une hauteur échoue.</li>
+<li>Les zones dorées comptent seulement si tu y atterris depuis les airs. Rouler dessus ou toucher une hauteur en montant ne suffit pas. Seule une réception en descendant compte. Rejoins l’arrivée au sol après les avoir toutes validées.</li>
+<li>Touches 1 à 5 ou boutons, Tab et Entrée. P met en pause ou reprend. Tout se joue par commandes, sans chronomètre ni gestes de skate réels.</li>
+</ul></details>
+</main></body></html>

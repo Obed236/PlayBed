@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "mosaiques-rivales",
+  "title": "Mosaïques rivales",
+  "category": "strategie",
+  "design_id": "mosaique-tri-carreaux-motifs-diagonaux",
+  "objective": "Place des pièces de trois carreaux sur une grille commune et marque plus de points que ton adversaire en complétant des motifs.",
+  "rules": [
+    "Choisis une pièce commune, tourne-la et pose-la sur trois cases vides.",
+    "Un carré de 2 × 2 complet avec trois symboles et une répétition diagonale vaut 3 points. Un damier de deux symboles vaut 2 points.",
+    "Chaque carré ne marque qu'à sa première complétion. Plusieurs motifs lors d'une pose s'additionnent.",
+    "Après dix poses ou quand aucune pièce ne tient, le meilleur score gagne. Égalité possible."
+  ],
+  "controls": [
+    "Choisis pièce et ancrage, tourne puis confirme. Touches 1 à 3, R, flèches et Entrée, P pour poser."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes originaux créés pour PlayBed sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "1a1d0284652bae2b25df91e2c873db51d25d48a0369c7913fada51fcb75e3398",
+    "index.html": "6f520aafaefd863f7d2b5e777c6289c737f02a14a1a625f26e154c088793712d",
+    "rules.js": "d6b11808699bfe59c725800d672c0371d0091cd53a24e3b9851ce1852eeee741",
+    "style.css": "7717eeeb5cc8a64ab0b5c681528527ce767a9443b45a09550408eb0d5fd2426a"
+  }
+}

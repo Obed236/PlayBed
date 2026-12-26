@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Mosaïques rivales | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small>PLAYBED ORIGINALS / STRATÉGIE</small><h1>Mosaïques rivales</h1><p>Pose trois carreaux, compose des motifs et prends l’avantage sur une grille commune.</p></header>
+<section class="arena">
+<div class="setup"><label>Table<select id="scenario"></select></label><label>Mode<select id="mode"><option value="solo">Contre le robot</option><option value="local">Duel local</option></select></label></div>
+<div class="scoreboard"><div id="p0"><span id="name0">Toi</span><strong id="score0">0</strong></div><div><span>TOUR</span><strong id="turn">1 / 10</strong></div><div id="p1"><span id="name1">Robot</span><strong id="score1">0</strong></div></div>
+<div class="turnline" id="active"></div>
+<div id="board" class="board" role="group" aria-label="Grille commune, six lignes et six colonnes"></div>
+<div class="legend"><span><i class="tile ink0"></i>Rond</span><span><i class="tile ink1"></i>Triangle</span><span><i class="tile ink2"></i>Carré</span></div>
+</section>
+<section class="tray" aria-label="Pièces communes">
+<div class="pieces" id="pieces"></div>
+<div class="placement"><button id="rotate">Tourner</button><button id="place">Poser</button></div>
+<div class="forecast-wrap" role="status" aria-live="polite" aria-atomic="true"><p id="preview" class="preview"></p><p id="forecast"></p></div>
+</section>
+<section class="result" id="result" data-state="playing"><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><button id="reset">Rejouer</button></section>
+<details><summary>Règles et commandes</summary><ul>
+<li>Une pièce de trois carreaux, en angle ou en ligne, est posée à chaque tour. Les trois pièces disponibles sont communes. Choisis une pièce, tourne-la et choisis sa case d'ancrage en haut à gauche de sa forme.</li>
+<li>Un carré de 2 × 2 nouvellement complété rapporte 3 points si les trois symboles sont présents et qu'un symbole est répété en diagonale. Un damier de deux symboles rapporte 2 points. Les autres carrés ne marquent pas.</li>
+<li>Les contours dorés indiquent les motifs qui rapporteront des points avant de poser la pièce. Les coordonnées désignent le coin supérieur gauche de chaque motif.</li>
+<li>Un motif peut inclure les carreaux déjà posés par l'autre joueur. Chaque carré ne peut être complété qu'une seule fois. Plusieurs motifs lors d'une pose s'additionnent.</li>
+<li>Après dix poses, ou lorsqu'aucune pièce ne peut entrer, le meilleur score gagne. Égalité possible. Les points sont fictifs.</li>
+<li>Clavier : 1 à 3 pour choisir la pièce, R pour la tourner, flèches sur la grille et Entrée pour choisir une case. P ou bouton Poser confirme. En duel local, les deux joueurs alternent sur le même écran.</li>
+</ul></details>
+</main></body></html>

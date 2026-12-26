@@ -9,9 +9,11 @@ Local QA retains the installed Playwright Chromium or its explicit QA path.
 import os
 
 
-def launch(pw):
+def launch(pw, *, inspect_command_line=False):
+    options = {"args": ["--enable-automation"]} if inspect_command_line else {}
     if os.environ.get("GITHUB_ACTIONS") == "true":
-        return pw.chromium.launch(channel="chrome", chromium_sandbox=True)
+        return pw.chromium.launch(channel="chrome", chromium_sandbox=True, **options)
     executable = os.getenv("PLAYBED_CHROMIUM") or os.getenv("CHROMIUM_PATH")
-    options = {"executable_path": executable} if executable else {}
+    if executable:
+        options["executable_path"] = executable
     return pw.chromium.launch(**options, chromium_sandbox=True)

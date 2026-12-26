@@ -1,10 +1,10 @@
 """Browser tests for the standalone candidate, no external traffic."""
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import os
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
+from sandboxed_chromium import launch
 GAME = Path(__file__).resolve().parents[1] / "studio/games/balancier-acier"
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *_): pass
@@ -16,7 +16,7 @@ def main():
     errors, blocked = [], []
     try:
         with sync_playwright() as p:
-            b = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
+            b = launch(p)
             def prepare(page):
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 def route(r):
