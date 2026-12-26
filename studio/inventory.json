@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 16,
+  "candidate_count": 18,
   "candidates": [
     {
       "bytes": 17578,
@@ -12,6 +12,17 @@
       "slug": "balancier-acier",
       "status": "preflight-only",
       "title": "Balancier d'acier"
+    },
+    {
+      "bytes": 18364,
+      "category": "arcade",
+      "design_id": "propagation-front-vent-eau-batiments",
+      "origin": "original",
+      "package_sha256": "de6df3bccc1e6f6deda6364b422a259475a5d996a3c12bc9fc715461af7179b7",
+      "publication_allowed": false,
+      "slug": "brigade-des-braises",
+      "status": "preflight-only",
+      "title": "Brigade des braises"
     },
     {
       "bytes": 21936,
@@ -56,6 +67,17 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 23071,
+      "category": "arcade",
+      "design_id": "pendule-impulsion-lacher-vol-ancrages",
+      "origin": "original",
+      "package_sha256": "e2fb92331b9138b792ecc80f5e8c5c018125855d9165ca9d0f1151a325837196",
+      "publication_allowed": false,
+      "slug": "elan-de-corde",
+      "status": "preflight-only",
+      "title": "Élan de corde"
     },
     {
       "bytes": 23769,

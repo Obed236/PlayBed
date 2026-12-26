@@ -30,6 +30,8 @@ APPROVED = {
     "engrenages-du-moulin": "cf8db30955ab1b5231bf2c75c87980d28ad5bf1579527d3fdf9d0ff269098459",
     "coffre-des-archivistes": "91d29efba062149fcacf61c7801c3214651d19a9f1b47b1464596769c9c24c3a",
     "fabrique-des-mots": "6014417357f58e7afe5f56d86fbbf1397b3aaf842653c1c69ca7bc08a1dcba22",
+    "brigade-des-braises": "08ed662103e7317e318d49bca22344b543fa73c7315c3226c2eada98d06e5043",
+    "elan-de-corde": "56009792041f54d672e336a06a2b4572d750827d05645cd31b05d18ce67406ff",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -52,6 +54,8 @@ EDITORIAL = {
     "engrenages-du-moulin": dict(headline="Six niveaux, un stock exact de roues.", scoring="Place les roues sans dépasser les limites des axes. Après trois lancements ratés, recommence le niveau. Les résultats restent sur cet écran.", tips=["Une petite roue tourne vite : réserve-la aux axes qui acceptent 36 tours/min.", "Commence par les axes à place ou vitesse limitée."], skills="Logique, rapports et planification."),
     "coffre-des-archivistes": dict(headline="Cinq voix, un seul mensonge.", scoring="Résous les six affaires en désignant le coupable et le menteur. Trois accusations incorrectes distinctes terminent une affaire. Les résultats restent sur cet écran.", tips=["Essaie chaque menteur possible et vérifie quelles déclarations deviennent fausses.", "Le coupable peut aussi être le menteur."], skills="Déduction et logique des propositions."),
     "fabrique-des-mots": dict(headline="Trois pièces, un mot juste.", scoring="Fabrique les huit mots des définitions. Trois mots faux distincts terminent la tentative. Les résultats restent sur cet écran.", tips=["Cherche d’abord la racine : elle porte le sens principal.", "L’indice pose une pièce juste sans retirer de tentative."], skills="Vocabulaire et morphologie."),
+    "brigade-des-braises": dict(headline="Un front de feu, chaque tour compte.", scoring="Sauve tous les bâtiments et éteins le dernier foyer dans le temps imparti. Les résultats restent sur cet écran.", tips=["Observe les deux directions du vent avant d’arroser.", "Une case protégée reste humide pendant deux tours : utilise ta réserve avec soin."], skills="Anticipation, logique spatiale et gestion de ressources."),
+    "elan-de-corde": dict(headline="Prends de l’élan et saisis le prochain ancrage.", scoring="Utilise tous les ancrages et atterris sur la plateforme avant de manquer de coups. Les résultats restent sur cet écran.", tips=["Observe le trajet prévu avant de lâcher la corde.", "Accroche-toi seulement lorsque le prochain ancrage est à portée."], skills="Précision, trajectoire et anticipation."),
 }
 
 

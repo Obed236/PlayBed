@@ -1,0 +1,26 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#24394d"/>
+  <path d="M0 94 42 46 83 92 126 36 173 87 221 30 272 84 320 43v137H0Z" fill="#365465"/>
+  <path d="M0 132 51 98 99 139 145 82 198 139 247 93 320 137v43H0Z" fill="#1e3343"/>
+  <g fill="none" stroke="#adced2" stroke-width="1.6" stroke-dasharray="3 5" opacity=".8">
+    <path d="M9 34A56 56 0 0 0 121 34M122 47A56 56 0 0 0 234 47"/>
+    <path d="M104 71Q152 36 195 99Q231 131 265 121" stroke="#dcf1e7" stroke-width="2.1"/>
+  </g>
+  <g stroke-width="3">
+    <circle cx="65" cy="34" r="7" fill="#648d98" stroke="#d7f0ed"/>
+    <circle cx="178" cy="47" r="7" fill="#5b4925" stroke="#ffcf39"/>
+    <circle cx="65" cy="34" r="2" fill="#f3f8f2"/><circle cx="178" cy="47" r="2" fill="#ffefb5"/>
+  </g>
+  <path d="M65 34L104 71" stroke="#ffdf95" stroke-width="3.5" stroke-linecap="round"/>
+  <g transform="translate(104 71)">
+    <circle r="11" fill="#1b3042" stroke="#f1faf3" stroke-width="2.3"/>
+    <circle cy="-3" r="4" fill="#ffcf39"/>
+    <path d="M-5 5Q0 0 5 5" fill="none" stroke="#ffcf39" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(250 123)">
+    <rect width="64" height="8" rx="3" fill="#ffcf39" stroke="#ffe8aa" stroke-width="1.6"/>
+    <path d="M8 8v40M56 8v40" stroke="#a8c6c7" stroke-width="4" stroke-linecap="round"/>
+    <path d="M14-10h36" stroke="#ffcf39" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g fill="#eac36a"><circle cx="25" cy="26" r="2"/><circle cx="291" cy="30" r="2"/><circle cx="225" cy="146" r="2.5"/></g>
+</svg>

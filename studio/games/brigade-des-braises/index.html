@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"><title>Brigade des braises | PlayBed Originals</title><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><div><p class="brand">PlayBed Originals</p><h1>Brigade des braises</h1></div><div class="top"><button type="button" id="pause">Pause</button><button type="button" id="reset">Recommencer</button></div></header>
+<section class="setup"><label for="mission">Mission</label><select id="mission"><option value="0">Les vergers</option><option value="1">Le hameau</option><option value="2">Les serres</option></select><p id="description"></p></section>
+<section class="stats" aria-label="État de la mission"><div>Tour<strong id="turn"></strong></div><div>Eau<strong id="water"></strong></div><div>Bâtiments<strong id="houses"></strong></div></section>
+<section class="weather"><span>Vent actuel <strong id="wind"></strong></span><span>Vent suivant <strong id="nextWind"></strong></span></section>
+<section class="field" aria-label="Carte et propagation du feu"><div id="board" role="group" aria-label="Carte, utilise les flèches pour naviguer" aria-describedby="cue"></div></section>
+<div class="legend"><span><i class="flameKey"></i>Feu</span><span><i class="dangerKey"></i>Menacé</span><span><i class="wetKey"></i>Mouillé</span><span><i class="ashKey"></i>Brûlé</span></div>
+<p id="cue"></p>
+<nav role="group" aria-label="Actions de la brigade"><button type="button" id="refill">Recharger <small id="refills"></small></button><button type="button" id="wait">Attendre <small>Un tour sans eau</small></button></nav>
+<section id="result" class="result" hidden><h2 id="resultTitle"></h2><p id="resultText"></p><button type="button" id="retry">Rejouer</button><button type="button" id="next">Mission suivante</button></section>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+<details><summary>Règles et commandes</summary><p>Chaque action fait avancer le vent d'un tour. Arrose une case en feu ou menacée pour l'éteindre ou la protéger pendant deux tours. Les cases en feu propagent simultanément des braises vers les deux directions du vent indiquées. Une flamme dure deux tours avant de laisser des cendres. La pierre et la citerne bloquent la propagation. Les maisons ne doivent jamais prendre feu. Recharge une seule fois à la citerne lorsque la réserve est entamée, si elle existe. Cette action consomme aussi un tour. Attends si le vent pousse les flammes loin des bâtiments. Éteins toutes les flammes dans le nombre de tours autorisé. Les flèches naviguent sur la carte, Entrée ou Espace arrose, Échap met en pause.</p></details>
+</main><script src="rules.js"></script><script src="game.js"></script></body></html>

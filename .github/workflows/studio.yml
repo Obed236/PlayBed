@@ -40,6 +40,8 @@ jobs:
           node tests/engrenages_du_moulin_logic.cjs
           node tests/coffre_des_archivistes_logic.cjs
           node tests/fabrique_des_mots_logic.cjs
+          node tests/brigade_des_braises_logic.cjs
+          node tests/elan_de_corde_logic.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -67,5 +69,7 @@ jobs:
           python tests/engrenages_du_moulin_browser.py
           python tests/coffre_des_archivistes_browser.py
           python tests/fabrique_des_mots_browser.py
+          python tests/brigade_des_braises_browser.py
+          python tests/elan_de_corde_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py
