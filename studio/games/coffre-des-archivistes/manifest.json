@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "coffre-des-archivistes",
+  "title": "Le coffre des archivistes",
+  "category": "reflexion",
+  "design_id": "archivistes-un-menteur-solution-unique",
+  "objective": "Cinq archivistes parlent et une seule personne ment : déduis qui a pris la clé du coffre et qui ment.",
+  "rules": [
+    "Exactement une des cinq personnes ment : sa déclaration est fausse, les quatre autres sont vraies.",
+    "La personne qui ment peut aussi être celle qui a pris la clé.",
+    "Désigne un coupable et un menteur, puis accuse. Trois accusations fausses perdent l'affaire."
+  ],
+  "controls": [
+    "Touche un nom dans chaque rangée, puis Accuser. Ctrl+Z annule le dernier choix."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "db5d1d6974c7cf4f5e2bc9199262af1be7da69521317958ff2fe27a1d51bd574",
+    "index.html": "d4078ae88192e213f9c4e0e97c694b60723f10e7d3f3a85f98bdfb030ed738e3",
+    "rules.js": "d1d1cd7ece5c479df46f2a719026fda2be5d5b4dc0eba8ba87a26e692c9a8f84",
+    "style.css": "f363a37e3f8a85d05a2425f36bf1fdd159ea8f6aa384777f4b9de2aabec447c2"
+  }
+}

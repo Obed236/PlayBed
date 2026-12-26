@@ -23,8 +23,11 @@ APPROVED = {
     "mots-en-cascade": "02345bbd734058fdbdc847ee5aa4eec8e5e1224818df6eec3586dfa9617d58c1",
     "col-azur": "e432b44bf401f14c3e028c58284fa4716295b37368421b7fa8884732738cbb2d",
     "ligne-de-brume": "4972239e7991d087df6ec50c134d06ac4a1aa3c9f7104004325702fba3b85e32",
+    "engrenages-du-moulin": "d460e6ba0222b303c80b14bad957b5e85654767e327fe9f43792710f23a0cd04",
+    "coffre-des-archivistes": "fce24e879a8167dc368d9013b92c9de6288049e234d654851fb914b10e0fc43b",
+    "fabrique-des-mots": "20372f7688c4cc018f0acef18ae749086a75b96ac8a346c71c216cdf8247fef4",
 }
-CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade"}
+CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Réflexion", "lettres": "Lettres", "sport": "Arcade"}
 EDITORIAL = {
     SLUG: dict(headline="Trois colis, deux places à bord.", extra_rules=["Une livraison le jour limite reste valable."],
                scoring="Termine les trois missions. Les résultats restent sur cet écran.",
@@ -38,6 +41,9 @@ EDITORIAL = {
     "mots-en-cascade": dict(headline="Deux mots, un fragment commun.", scoring="Réponds aux dix duos avant quatre erreurs. Les résultats restent sur cet écran.", tips=["Lis les deux définitions avant de choisir.", "Utilise un indice si tu hésites."], skills="Vocabulaire et association de mots."),
     "col-azur": dict(headline="Douze secteurs, une réserve d’énergie.", scoring="Termine seul en tête face aux deux grimpeurs. Les résultats restent sur cet écran.", tips=["Récupère dans les descentes.", "Attaque quand la pente et ta réserve le permettent."], skills="Gestion de l’effort et anticipation."),
     "ligne-de-brume": dict(headline="Une ligne tendue, trois prises à ramener.", scoring="Ramène trois poissons avant deux prises manquées. Les résultats restent sur cet écran.", tips=["Freine quand la tension approche des limites.", "Le pas à pas facilite le contrôle de chaque action."], skills="Observation, rythme et anticipation."),
+    "engrenages-du-moulin": dict(headline="Six niveaux, un stock exact de roues.", scoring="Termine les six niveaux en lançant le moulin sans faire forcer aucun axe. Les résultats restent sur cet écran.", tips=["Une petite roue tourne vite : réserve-la aux axes qui acceptent 36 tours/min.", "Commence par les axes à place ou vitesse limitée."], skills="Logique, rapports et planification."),
+    "coffre-des-archivistes": dict(headline="Cinq voix, un seul mensonge.", scoring="Résous les six affaires en désignant le coupable et le menteur. Les résultats restent sur cet écran.", tips=["Essaie chaque menteur possible et vérifie quelles déclarations deviennent fausses.", "Le coupable peut aussi être le menteur."], skills="Déduction et logique des propositions."),
+    "fabrique-des-mots": dict(headline="Trois pièces, un mot juste.", scoring="Fabrique les huit mots des définitions. Les résultats restent sur cet écran.", tips=["Cherche d'abord la racine : elle porte le sens principal.", "Les débuts comme in-, dé- ou re- changent le sens du mot."], skills="Vocabulaire et morphologie."),
 }
 
 

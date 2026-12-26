@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "engrenages-du-moulin",
+  "title": "Engrenages du moulin",
+  "category": "logique",
+  "design_id": "engrenages-vitesse-place-stock-exact",
+  "objective": "Pose les roues du stock entre le moteur et la meule sans dépasser la vitesse ni la place de chaque axe.",
+  "rules": [
+    "Le moteur de 12 dents tourne à +24 tours/min ; chaque roue inverse le sens et change la vitesse selon ses dents.",
+    "Chaque axe affiche sa vitesse maximale et la plus grande roue qu'il peut recevoir.",
+    "Le stock est exact : pose toutes ses roues, puis lance le moulin. Trois lancements ratés perdent le niveau."
+  ],
+  "controls": [
+    "Choisis une taille dans le stock, puis touche un axe libre. Touche une roue posée pour la retirer ; Ctrl+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "180271474e3369c624b25a563db35afcdc467d15e69fea0f9061e487cc1906a0",
+    "index.html": "6e332152ae776acf05f81552220b395131eb231fc3362423545740b00e46001e",
+    "rules.js": "fbecd2390e6928e310536af8d32896e30cdd59a58a269666ea5f57c136353d3f",
+    "style.css": "585cde0e3cf81acd464df02222c6c7007228bb050041b2e31df54f80c61e4a3b"
+  }
+}

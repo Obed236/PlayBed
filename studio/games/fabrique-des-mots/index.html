@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Fabrique des mots | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Fabrique des mots</h1><p>Assemble un début, une racine et une fin pour fabriquer le mot de la définition.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Mot</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Validations restantes</span><strong id="left">3</strong></div>
+  </div>
+  <p class="clue" id="clue"></p>
+  <div id="built" aria-label="Mot en construction"></div>
+  <div id="slots"></div>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="hint">Indice</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="validate">Valider</button><button type="button" class="primary" id="next" hidden>Mot suivant</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Chaque mot se fabrique en trois pièces : un début, une racine et une fin. Choisis une pièce par emplacement.</li>
+<li>La définition désigne le mot à construire ; une seule combinaison y répond.</li>
+<li>Valide quand les trois pièces sont posées. Un mot faux fait perdre une validation ; trois échecs et le mot est perdu.</li>
+<li>L'indice pose la première pièce encore fausse, sans perdre de validation.</li>
+<li>Au clavier : Tab pour naviguer, Entrée pour choisir, Ctrl+Z pour annuler le dernier choix.</li>
+</ul></details>
+</main>
+</body>
+</html>

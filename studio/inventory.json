@@ -1,7 +1,18 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 9,
+  "candidate_count": 12,
   "candidates": [
+    {
+      "bytes": 14745,
+      "category": "reflexion",
+      "design_id": "archivistes-un-menteur-solution-unique",
+      "origin": "original",
+      "package_sha256": "ae1c01185af18348251cda91e7e94eed9a1c89e40ddc064d3431e3e362b1eb16",
+      "publication_allowed": false,
+      "slug": "coffre-des-archivistes",
+      "status": "preflight-only",
+      "title": "Le coffre des archivistes"
+    },
     {
       "bytes": 16297,
       "category": "sport",
@@ -23,6 +34,28 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 18132,
+      "category": "logique",
+      "design_id": "engrenages-vitesse-place-stock-exact",
+      "origin": "original",
+      "package_sha256": "52b7cc57c8246d538378267e9805cd74f252328fa6680fb0f81bd6d62535ed50",
+      "publication_allowed": false,
+      "slug": "engrenages-du-moulin",
+      "status": "preflight-only",
+      "title": "Engrenages du moulin"
+    },
+    {
+      "bytes": 14877,
+      "category": "lettres",
+      "design_id": "fabrique-debut-racine-fin-definition",
+      "origin": "original",
+      "package_sha256": "db3ccfd5c4f768a77f9315a50cde32de126be1ec43166176f1ea3fc5a4071a84",
+      "publication_allowed": false,
+      "slug": "fabrique-des-mots",
+      "status": "preflight-only",
+      "title": "Fabrique des mots"
     },
     {
       "bytes": 17606,

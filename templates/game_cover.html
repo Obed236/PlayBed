@@ -114,6 +114,42 @@
   <g transform="translate(83 151)">
     <rect width="112" height="8" rx="4" fill="#eb7976"/><rect x="12" width="88" height="8" rx="4" fill="#80d6ad"/><rect x="70" y="-4" width="5" height="16" rx="2" fill="#fff3cd"/>
   </g>
+{% elif slug == 'engrenages-du-moulin' %}
+  <rect width="320" height="180" fill="#2a1f10"/>
+  <path d="M0 150Q80 132 160 146T320 140V180H0Z" fill="#453219"/>
+  <g stroke="#1d1408" stroke-width="3">
+    <g transform="translate(62 92)"><g fill="#e8b45a">{% for a in range(0,360,30) %}<rect x="-7" y="-46" width="14" height="18" rx="3" transform="rotate({{a}})"/>{% endfor %}</g><circle r="36" fill="#f2c879"/><circle r="13" fill="#2a1f10"/></g>
+    <g transform="translate(152 66)"><g fill="#c97e4a">{% for a in range(0,360,45) %}<rect x="-6" y="-34" width="12" height="15" rx="3" transform="rotate({{a}})"/>{% endfor %}</g><circle r="26" fill="#e09a5f"/><circle r="10" fill="#2a1f10"/></g>
+    <g transform="translate(232 104)"><g fill="#9fb86a">{% for a in range(0,360,36) %}<rect x="-6" y="-40" width="12" height="16" rx="3" transform="rotate({{a}})"/>{% endfor %}</g><circle r="31" fill="#b7cc85"/><circle r="12" fill="#2a1f10"/></g>
+  </g>
+  <path d="M38 34Q110 16 178 30T292 26" stroke="#f2c879" stroke-width="3" stroke-dasharray="7 8" fill="none" stroke-linecap="round"/>
+  <g fill="#fdf3df" font-family="system-ui,sans-serif" font-weight="850" font-size="15" text-anchor="middle"><text x="62" y="160">12</text><text x="152" y="160">8</text><text x="232" y="160">16</text></g>
+{% elif slug == 'coffre-des-archivistes' %}
+  <rect width="320" height="180" fill="#13211d"/>
+  <path d="M0 0h320v180H0z" fill="#18302a"/>
+  <g stroke="#0b1713" stroke-width="3" stroke-linejoin="round">
+    <path d="M70 78Q70 38 160 38Q250 38 250 78Z" fill="#2f5a4e"/>
+    <rect x="70" y="78" width="180" height="66" rx="8" fill="#24473d"/>
+    <path d="M70 96h180M104 44v100M216 44v100" stroke="#9fd8c9" stroke-width="5"/>
+    <rect x="146" y="82" width="28" height="38" rx="6" fill="#e8c96a"/>
+    <circle cx="160" cy="97" r="6" fill="#13211d" stroke="none"/><path d="M160 101v10" stroke="#13211d" stroke-width="5"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-weight="850" font-size="17" text-anchor="middle">
+    <circle cx="52" cy="42" r="17" fill="#eefaf5"/><text x="52" y="48" fill="#18302a">A</text>
+    <circle cx="104" cy="28" r="17" fill="#9fd8c9"/><text x="104" y="34" fill="#18302a">B</text>
+    <circle cx="216" cy="28" r="17" fill="#eefaf5"/><text x="216" y="34" fill="#18302a">C</text>
+    <circle cx="268" cy="42" r="17" fill="#e8c96a"/><text x="268" y="48" fill="#18302a">?</text>
+  </g>
+{% elif slug == 'fabrique-des-mots' %}
+  <rect width="320" height="180" fill="#16233a"/>
+  <path d="M0 142Q90 126 180 140T320 134V180H0Z" fill="#22344e"/>
+  <g font-family="system-ui,sans-serif" font-weight="850" text-anchor="middle" stroke="#0d1420" stroke-width="3">
+    <g transform="rotate(-5 70 88)"><rect x="28" y="58" width="84" height="58" rx="10" fill="#a8c8f2"/><text x="70" y="96" font-size="26" fill="#16233a" stroke="none">in</text></g>
+    <g transform="rotate(3 168 82)"><rect x="104" y="52" width="128" height="58" rx="10" fill="#f2e3b8"/><text x="168" y="90" font-size="24" fill="#3a2f16" stroke="none">visible</text></g>
+    <g transform="rotate(-4 268 90)"><rect x="230" y="60" width="78" height="58" rx="10" fill="#b7e3c8"/><text x="269" y="98" font-size="24" fill="#173626" stroke="none">ment</text></g>
+  </g>
+  <path d="M112 126h34m-17-8v16M232 124h28m-14-8v16" stroke="#eef4fd" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#a8c8f2"><circle cx="44" cy="34" r="3"/><circle cx="282" cy="30" r="2.5"/><circle cx="160" cy="26" r="2"/></g>
 {% elif slug == 'courrier-des-iles' %}
 <rect width="320" height="180" fill="#115369"/>
 <circle cx="238" cy="55" r="36" fill="#ffcc76"/>
