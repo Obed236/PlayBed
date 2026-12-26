@@ -48,6 +48,9 @@ APPROVED = {
     "mosaiques-rivales": "45f60ecf34ae8d8a1c31dc982a095b156716d5ec3798ead17b2f58c08980c290",
     "grand-plongeon": "e50a2ddca2cde83ab5c57c7ce5c133f03584aadd37584e0e1b6d04cf29a1aec9",
     "safari-des-cimes": "87337567ae63f3f37c6b19ec4dc59a1538dcb7b63880dae839881c90ea6228b9",
+    "signaux-du-port": "d10173b490ac455918d518ef3b8025d64922d92a0e085c47d77bb92b6ae98054",
+    "duel-des-greniers": "0b4d946c81dbfc74bb60c8e14037cd751ed80a891efec0231ac8f7ec74e40c73",
+    "syllabes-en-file": "4679fe13cbc44fda128440fc5b425829986fccf150dec1e30c3053e8fea7e981",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -88,6 +91,9 @@ EDITORIAL = {
     "mosaiques-rivales": dict(headline="Trois carreaux, des motifs à compléter.", scoring="Place des pièces et marque des points virtuels avec les carrés nouvellement complétés. Le meilleur score après dix poses ou quand aucune pièce ne tient gagne. Duel local ou contre le robot ; égalité possible. Les résultats restent sur cet écran.", tips=["Observe les motifs qui rapporteront des points avant de poser.", "Anticipe les espaces disponibles pour les prochaines pièces communes."], skills="Stratégie, logique spatiale et anticipation."),
     "grand-plongeon": dict(headline="Trois sauts, trois rotations virtuelles.", scoring="Atteins 240 points virtuels en solo ou dépasse ton adversaire en duel local. Le deuxième objectif admet plus de séquences parfaites que les deux autres. Jeu sportif fictif, ni modèle physique ni conseil de pratique réelle. Les résultats restent sur cet écran.", tips=["Observe l’écart affiché et les pulsations restantes.", "Le mode pas à pas permet de choisir à ton rythme, dans le jeu."], skills="Calcul, anticipation et rythme."),
     "safari-des-cimes": dict(headline="Des oiseaux dessinés, neuf clichés virtuels.", scoring="Compose un album de six portraits virtuels. Quatre réussites suffisent pour gagner en neuf clichés. Aucun accès à la caméra, aucun enregistrement réel. Les résultats restent sur cet écran.", tips=["Vérifie le numéro du sujet et la présence d’autres oiseaux dans le cadre.", "En mouvement, un cadrage juste stabilise brièvement la scène avant le cliché."], skills="Observation, précision et anticipation."),
+    "signaux-du-port": dict(headline="Seize lampes, six quais.", scoring="Allume toutes les lampes dans le budget de touches. Une annulation restaure le budget, même après une défaite. Les résultats restent sur cet écran.", tips=["Observe les lignes et colonnes qui contiennent le plus de lampes éteintes.", "Deux touches sur une même case annulent leur effet."], skills="Logique spatiale et déduction."),
+    "duel-des-greniers": dict(headline="Douze lots, des paires à constituer.", scoring="Additionne les valeurs des lots et trois points virtuels par paire complète. Le meilleur total gagne contre le robot ou en duel local. Annuler restaure un tour en solo, un choix en duel, même après la fin. Les résultats restent sur cet écran.", tips=["Compare la valeur du lot et son éventuel bonus de paire.", "Observe les familles déjà prises par ton adversaire."], skills="Stratégie, calcul et anticipation."),
+    "syllabes-en-file": dict(headline="Des syllabes en désordre, huit mots.", scoring="Assemble le mot correspondant à la définition. Trois erreurs terminent la manche. En Défi, un indice et annulation des choix corrects seulement ; en entraînement, indices et annulations libres. Les résultats restent sur cet écran.", tips=["Lis la définition avant de sélectionner la première syllabe.", "Repère les leurres qui ne font pas partie du mot."], skills="Vocabulaire, observation et logique."),
 }
 
 
