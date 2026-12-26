@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 from werkzeug.serving import make_server
 
 from aiguillages_du_soir_browser import prepare, path, DIRECT, TICKS, LIMITS, COLLISION, IMPASSE
@@ -25,7 +26,7 @@ def main():
         base=f"http://127.0.0.1:{server.server_port}"
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch(executable_path=os.getenv("PLAYBED_CHROMIUM") or os.getenv("CHROMIUM_PATH") or None,chromium_sandbox=True)
+                browser=launch(p)
                 page=browser.new_page(viewport={"width":320,"height":844},has_touch=True,reduced_motion="reduce")
                 errors=[]
                 page.on("pageerror",lambda e:errors.append(str(e)))
