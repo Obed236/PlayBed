@@ -72,7 +72,8 @@ class IdentityTests(unittest.TestCase):
         self.assertIn("@identityguest", owner.get("/joueur/@identityguest").text)
         self.assertEqual(other.get("/profil").status_code, 302)
         self.assertEqual(other.get("/joueur/" + name).status_code, 404)
-        self.assertNotIn(">IdentityGuest<", other.get("/classement").text)
+        self.assertIn(">IdentityGuest<", other.get("/classement").text)
+        self.assertNotIn("/joueur/IdentityGuest", other.get("/classement").text)
 
     def test_account_wallet_and_pseudo_survive_multiple_devices(self):
         first, second = app.app.test_client(), app.app.test_client()

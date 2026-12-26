@@ -149,7 +149,7 @@ class AccountPolicyTests(unittest.TestCase):
         valid="/start/pom"
         self.assertEqual(self.auth(client,"strictreturn","login",next=valid).location,valid)
 
-    def test_legacy_scores_stay_private_and_unassigned(self):
+    def test_legacy_scores_ranked_but_unassigned(self):
         client=self.player()
         self.assertEqual(self.auth(client,"publicaccountonly").status_code,200)
         now=datetime.now(timezone.utc).isoformat()
@@ -158,7 +158,9 @@ class AccountPolicyTests(unittest.TestCase):
             conn.execute("INSERT INTO scores(pseudo,game,points,created_at) VALUES (?,?,?,?)",("@publicaccountonly","pom",9998,now))
         board=client.get("/classement").text
         self.assertIn("@publicaccountonly",board)
-        self.assertNotIn("LegacyHidden123",board)
+        self.assertIn("LegacyHidden123",board)
+        self.assertIn("Historique",board)
+        self.assertNotIn("/joueur/LegacyHidden123",board)
         self.assertEqual(client.get("/joueur/LegacyHidden123").status_code,404)
         self.assertEqual(client.get("/joueur/@publicaccountonly").status_code,200)
         with db_connection() as conn:

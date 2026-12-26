@@ -105,13 +105,15 @@ def _ranking(conn, period, limit, pseudo=None):
     return conn.execute("""
         WITH totals AS (
             SELECT pseudo, SUM(points) AS total_points, COUNT(*) AS games_played
-            FROM scores WHERE created_at >= ? AND EXISTS (SELECT 1 FROM player_accounts a WHERE a.handle=scores.pseudo) GROUP BY pseudo
+            FROM scores WHERE created_at >= ? GROUP BY pseudo
         ), ranked AS (
             SELECT *, ROW_NUMBER() OVER (
                 ORDER BY total_points DESC, games_played ASC, pseudo ASC
             ) AS position FROM totals
         )
-        SELECT * FROM ranked
+        SELECT ranked.*, CASE WHEN EXISTS (
+            SELECT 1 FROM player_accounts a WHERE a.handle = ranked.pseudo
+        ) THEN 1 ELSE 0 END AS account_linked FROM ranked
         WHERE pseudo = COALESCE(?, pseudo)
         ORDER BY position LIMIT ?
     """, (_period_start(period) or "", pseudo, limit))
@@ -123,13 +125,16 @@ def leaderboard_for(db_connection, games, period="general", limit=50):
         records = conn.execute("""
             WITH records AS (
                 SELECT game, pseudo, MAX(points) AS points
-                FROM scores WHERE created_at >= ? AND EXISTS (SELECT 1 FROM player_accounts a WHERE a.handle=scores.pseudo) GROUP BY game, pseudo
+                FROM scores WHERE created_at >= ? GROUP BY game, pseudo
             ), ranked AS (
                 SELECT *, ROW_NUMBER() OVER (
                     PARTITION BY game ORDER BY points DESC, pseudo ASC
                 ) AS position FROM records
             )
-            SELECT * FROM ranked WHERE position <= 5 ORDER BY game, position
+            SELECT ranked.*, CASE WHEN EXISTS (
+                SELECT 1 FROM player_accounts a WHERE a.handle = ranked.pseudo
+            ) THEN 1 ELSE 0 END AS account_linked
+            FROM ranked WHERE position <= 5 ORDER BY game, position
         """, (_period_start(period) or "",)).fetchall()
     best_by_game = {slug: [] for slug in games}
     for record in records:
