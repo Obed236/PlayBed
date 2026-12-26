@@ -1,15 +1,43 @@
 {% extends 'admin/base.html' %}
 {% block title %}Jeux{% endblock %}
 {% block content %}
-<div class="topbar"><div><h1>Jeux</h1><div class="muted">Active, désactive et modifie la présentation des jeux existants.</div></div></div>
-<div class="notice">La création d’un nouveau jeu jouable nécessite toujours du code pour sa logique. Ici, tu peux administrer tous les jeux déjà développés sans modifier GitHub.</div>
-<section class="panel">
-{% for slug, meta in games.items() %}{% set row = stats.get(slug) %}
-<div class="game-card">
-  <div class="topbar" style="margin-bottom:12px"><div><h3>{{ meta.get('emoji','PB') }} {{ meta.get('name', slug) }}</h3><div class="muted">{{ slug }} · {{ row.plays if row else 0 }} partie(s) · meilleur {{ row.best_score if row and row.best_score is not none else '-' }} · {{ row.total_points if row and row.total_points is not none else 0 }} points</div></div><div class="actions"><span class="badge {{ 'good' if statuses[slug] else 'bad' }}">{{ 'Actif' if statuses[slug] else 'Désactivé' }}</span><form method="post" action="{{ url_for('admin_game_status') }}"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}"><input type="hidden" name="enabled" value="{{ '0' if statuses[slug] else '1' }}"><button class="btn small {{ 'danger' if statuses[slug] else 'good' }}" type="submit">{{ 'Désactiver' if statuses[slug] else 'Activer' }}</button></form></div></div>
-  <form method="post" action="{{ url_for('admin_game_edit') }}"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}"><div class="grid-3"><div class="field"><label>Nom</label><input name="name" value="{{ meta.get('name',slug) }}" required></div><div class="field"><label>Catégorie</label><input name="tag" value="{{ meta.get('tag','Jeu') }}" required></div></div><div class="field"><label>Description</label><textarea name="description" required>{{ meta.get('description','') }}</textarea></div><button class="btn primary" type="submit">Enregistrer la fiche</button></form>
-  <form method="post" action="{{ url_for('admin_game_reset') }}" onsubmit="return confirm('Réinitialiser le nom, la description et la catégorie ?')" style="margin-top:8px"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}"><button class="btn" type="submit">Réinitialiser la fiche</button></form>
+<div class="topbar"><div><p class="eyebrow">Catalogue</p><h1>Jeux</h1><p class="muted">Gère la disponibilité et la présentation des jeux sur PlayBed.</p></div><a class="btn" href="{{ url_for('games_catalog') }}" target="_blank" rel="noopener">Voir le catalogue ↗</a></div>
+<div class="cards">
+  <div class="card"><span class="muted">Jeux intégrés</span><strong>{{ catalog_total }}</strong></div>
+  <div class="card"><span class="muted">Disponibles</span><strong>{{ enabled_count }}</strong></div>
+  <div class="card"><span class="muted">Désactivés</span><strong>{{ catalog_total-enabled_count }}</strong></div>
 </div>
-{% endfor %}
+<section class="panel">
+  <form class="inline-form" method="get">
+    <div class="field"><label for="game-search">Rechercher un jeu</label><input id="game-search" name="q" value="{{ search }}" maxlength="60" placeholder="Nom du jeu"></div>
+    <div class="field"><label for="game-status">Disponibilité</label><select id="game-status" name="status">
+      {% for value,label in [('all','Tous'),('enabled','Disponibles'),('disabled','Désactivés')] %}<option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="field"><label for="game-category">Catégorie</label><select id="game-category" name="category"><option value="">Toutes</option>
+    {% for label in categories %}<option value="{{ label }}"{% if category == label %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <button class="btn primary" type="submit">Filtrer</button>{% if search or category or status_filter != 'all' %}<a class="btn" href="{{ url_for('admin_games') }}">Effacer</a>{% endif %}
+  </form>
 </section>
+<section class="panel">
+<div class="section-heading"><h2>{{ total }} jeu{{ 'x' if total != 1 else '' }}</h2></div>
+<div class="admin-game-list">
+{% for slug, meta in games.items() %}{% set row = stats.get(slug) %}
+<article class="game-card">
+  <div class="section-heading"><div><h3>{{ meta.get('name', slug) }}</h3><div class="muted">{{ meta.get('tag','Jeu') }} · {{ row.plays if row else 0 }} partie(s) avec score · {{ row.total_points if row and row.total_points is not none else 0 }} points</div></div><span class="badge {{ 'good' if statuses[slug] else 'bad' }}">{{ 'Disponible' if statuses[slug] else 'Désactivé' }}</span></div>
+  <details><summary>Modifier la fiche du jeu</summary>
+    <form method="post" action="{{ url_for('admin_game_edit') }}">
+      <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}">
+      <div class="grid-2"><div class="field"><label for="name-{{ slug }}">Nom</label><input id="name-{{ slug }}" name="name" value="{{ meta.get('name',slug) }}" maxlength="80" required></div><div class="field"><label for="tag-{{ slug }}">Catégorie</label><input id="tag-{{ slug }}" name="tag" value="{{ meta.get('tag','Jeu') }}" maxlength="40" required></div></div>
+      <div class="field"><label for="desc-{{ slug }}">Description</label><textarea id="desc-{{ slug }}" name="description" maxlength="600" required>{{ meta.get('description','') }}</textarea></div>
+      <button class="btn primary" type="submit">Enregistrer la fiche</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_game_reset') }}" data-csp-confirm="Réinitialiser la fiche originale de ce jeu ?" style="margin-top:8px"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}"><button class="btn" type="submit">Réinitialiser la fiche</button></form>
+  </details>
+  <form method="post" action="{{ url_for('admin_game_status') }}"{% if statuses[slug] %} data-csp-confirm="Désactiver ce jeu pour les joueurs ?"{% endif %} style="margin-top:10px">
+    <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}"><input type="hidden" name="enabled" value="{{ '0' if statuses[slug] else '1' }}"><button class="btn small {{ 'danger' if statuses[slug] else 'good' }}" type="submit">{{ 'Désactiver' if statuses[slug] else 'Activer' }}</button>
+  </form>
+</article>
+{% else %}<div class="empty">Aucun jeu correspondant à tes filtres.</div>{% endfor %}
+</div></section>
 {% endblock %}

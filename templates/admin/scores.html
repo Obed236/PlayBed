@@ -1,7 +1,7 @@
 {% extends 'admin/base.html' %}
 {% block title %}Scores{% endblock %}
 {% block content %}
-<div class="topbar"><div><h1>Scores</h1><div class="muted">Consulte et supprime les scores suspects ou erronés.</div></div></div>
+<div class="topbar"><div><p class="eyebrow">Résultats</p><h1>Scores</h1><div class="muted">Consulte et supprime les scores suspects ou erronés.</div></div></div>
 <section class="panel">
   <form class="inline-form" method="get">
     <div class="field"><label for="pseudo">Pseudo</label><input id="pseudo" name="pseudo" value="{{ pseudo_filter }}" placeholder="Tous"></div>
@@ -9,7 +9,13 @@
     <button class="btn primary" type="submit">Filtrer</button><a class="btn" href="{{ url_for('admin_scores') }}">Réinitialiser</a>
   </form>
 </section>
-<section class="panel"><div class="table-wrap"><table><thead><tr><th>Pseudo</th><th>Jeu</th><th>Points</th><th>Date</th><th></th></tr></thead><tbody>
-{% for score in scores %}<tr><td>{{ score['pseudo'] }}</td><td>{{ games.get(score['game'],{}).get('name',score['game']) }}</td><td><strong>{{ score['points'] }}</strong></td><td>{{ score['created_at'][:19].replace('T',' ') }}</td><td><form method="post" action="{{ url_for('admin_score_delete') }}" onsubmit="return confirm('Supprimer ce score ?')"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="pseudo" value="{{ score['pseudo'] }}"><input type="hidden" name="game" value="{{ score['game'] }}"><input type="hidden" name="points" value="{{ score['points'] }}"><input type="hidden" name="created_at" value="{{ score['created_at'] }}"><button class="btn small danger" type="submit">Supprimer</button></form></td></tr>{% else %}<tr><td colspan="5" class="empty">Aucun score trouvé.</td></tr>{% endfor %}
-</tbody></table></div></section>
+<section class="panel"><div class="section-heading"><h2>{{ total }} score{{ 's' if total != 1 else '' }}</h2><span class="muted">Page {{ page }} sur {{ pages }}</span></div><div class="table-wrap"><table><thead><tr><th>Pseudo</th><th>Jeu</th><th>Points</th><th>Date</th><th></th></tr></thead><tbody>
+{% for score in scores %}<tr><td>{{ score['pseudo'] }}</td><td>{{ games.get(score['game'],{}).get('name',score['game']) }}</td><td><strong>{{ score['points'] }}</strong></td><td>{{ score['created_at'][:19].replace('T',' ') }}</td><td><form method="post" action="{{ url_for('admin_score_delete') }}" data-csp-confirm="Supprimer ce score ? Cette opération ne peut pas être annulée."><input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="pseudo" value="{{ score['pseudo'] }}"><input type="hidden" name="game" value="{{ score['game'] }}"><input type="hidden" name="points" value="{{ score['points'] }}"><input type="hidden" name="created_at" value="{{ score['created_at'] }}"><button class="btn small danger" type="submit">Supprimer</button></form></td></tr>{% else %}<tr><td colspan="5" class="empty">Aucun score trouvé.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if pages > 1 %}<nav class="pagination" aria-label="Pagination">
+{% if page > 1 %}<a class="btn" href="{{ url_for('admin_scores', pseudo=pseudo_filter, game=selected_game, page=page-1) }}">Précédent</a>{% endif %}
+<span>Page {{ page }} sur {{ pages }}</span>
+{% if page < pages %}<a class="btn" href="{{ url_for('admin_scores', pseudo=pseudo_filter, game=selected_game, page=page+1) }}">Suivant</a>{% endif %}
+</nav>{% endif %}
+</section>
 {% endblock %}

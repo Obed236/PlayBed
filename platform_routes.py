@@ -263,7 +263,7 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
     def platform_profile():
         pseudo = current_pseudo()
         if not pseudo:
-            return redirect(url_for("home", need_pseudo=1) + "#player")
+            return redirect(url_for("social.account"))
         with db_connection() as conn:
             stats_row = conn.execute("""
                 SELECT COUNT(*) AS games_played, COALESCE(SUM(points), 0) AS total_points,

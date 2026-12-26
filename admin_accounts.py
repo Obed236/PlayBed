@@ -246,7 +246,7 @@ def register_admin_accounts(app, db_connection):
     @app.before_request
     def enforce_admin_permissions():
         path = request.path or ""
-        if not path.startswith("/admin") or path == "/admin/login":
+        if (not path.startswith("/admin") and path != "/mon-compte-admin/pseudo") or path == "/admin/login":
             return None
 
         if not session.get("playbed_admin"):
@@ -260,7 +260,7 @@ def register_admin_accounts(app, db_connection):
             clear_admin_session()
             return redirect(url_for("admin_login"))
 
-        if path in {"/admin", "/admin/", "/admin/logout"}:
+        if path in {"/admin", "/admin/", "/admin/logout", "/mon-compte-admin/pseudo"}:
             return None
 
         for prefix, permission in PATH_PERMISSIONS:
@@ -276,6 +276,13 @@ def register_admin_accounts(app, db_connection):
             abort(403)
         return None
 
+    def rotate_admin_session_id():
+        old_sid = getattr(session, "sid", None)
+        if old_sid:
+            with db_connection() as conn:
+                conn.execute("DELETE FROM web_sessions WHERE sid = ?", (old_sid,))
+            session.sid = secrets.token_urlsafe(32)
+
     def multi_admin_login():
         if session.get("playbed_admin"):
             if admin_session_is_fresh():
@@ -284,12 +291,18 @@ def register_admin_accounts(app, db_connection):
 
         error = None
         if request.method == "POST":
+            supplied = request.form.get("login_token", "")
+            expected = session.get("admin_login_token", "")
+            if not supplied or not expected or not hmac.compare_digest(supplied, expected):
+                abort(400)
             identifier = (request.form.get("username") or "").strip()
             password = request.form.get("password") or ""
 
             if len(identifier) > 64 or len(password) > 128:
                 error = "Nom d’utilisateur ou mot de passe incorrect."
             elif legacy_credentials_valid(identifier, password):
+                rotate_admin_session_id()
+                session.pop("admin_login_token", None)
                 set_super_admin_session(identifier, fresh=True)
                 log_action("login", "Connexion super-admin")
                 next_url = request.args.get("next", "")
@@ -309,6 +322,8 @@ def register_admin_accounts(app, db_connection):
                     except (ValueError, TypeError):
                         password_ok = False
                     if password_ok:
+                        rotate_admin_session_id()
+                        session.pop("admin_login_token", None)
                         set_database_admin_session(row, fresh=True)
                         log_action("login", "Connexion administrateur délégué")
                         next_url = request.args.get("next", "")
@@ -318,7 +333,10 @@ def register_admin_accounts(app, db_connection):
 
                 error = "Nom d’utilisateur ou mot de passe incorrect."
 
-        return render_template("admin/login.html", configured=admin_configured(), error=error)
+        if not session.get("admin_login_token"):
+            session["admin_login_token"] = secrets.token_urlsafe(32)
+        return render_template("admin/login.html", configured=admin_configured(), error=error,
+                               login_token=session["admin_login_token"])
 
     app.view_functions["admin_login"] = multi_admin_login
 

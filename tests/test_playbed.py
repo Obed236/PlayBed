@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.5.3")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.4")
 
     def test_advertising_default_off_and_only_public_pages(self):
         publisher = b"ca-pub-8115913863262508"
@@ -124,7 +124,7 @@ class PlayBedTest(unittest.TestCase):
         self.assertNotIn("Demande anonyme privée",outsider.get("/contact").text)
         # An authenticated account can access its own reports from another browser.
         def access(client,mode):
-            client.get("/compte")
+            client.get("/compte", follow_redirects=True)
             with client.session_transaction() as state:token=state["social_token"]
             return client.post("/compte/acces",data=dict(token=token,mode=mode,handle="droits_priv_test",password="Test123456"),
                                environ_overrides={"REMOTE_ADDR":"192.0.2.210"})
@@ -422,7 +422,7 @@ class PlayBedTest(unittest.TestCase):
 
     def test_accounts_and_friends(self):
         def form(client, endpoint, **fields):
-            client.get("/compte")
+            client.get("/compte", follow_redirects=True)
             with client.session_transaction() as state:
                 fields["token"] = state["social_token"]
             return client.post("/compte/" + endpoint, data=fields)
@@ -432,27 +432,27 @@ class PlayBedTest(unittest.TestCase):
         for client, handle in ((a, "Maya"), (b, "Ivan")):
             response = form(client, "acces", mode="register", handle=handle, password=password)
             self.assertEqual(response.status_code, 200)
-            self.assertIn("@" + handle.lower(), client.get("/compte").text)
+            self.assertIn("@" + handle.lower(), client.get("/compte", follow_redirects=True).text)
         self.assertEqual(a.post("/compte/avatar", data={"avatar": "5"}).status_code, 403)
         self.assertEqual(form(a, "avatar", avatar=5).status_code, 302)
         self.assertIn("#ff9bce", b.get("/joueur/@maya").text)
-        self.assertNotIn("googletagmanager.com", a.get("/compte").text)
+        self.assertNotIn("googletagmanager.com", a.get("/compte", follow_redirects=True).text)
         self.assertEqual(form(a, "amis", action="add", handle="MAYA").status_code, 400)
         self.assertEqual(form(a, "amis", action="add", handle="@ivan").status_code, 302)
         self.assertEqual(form(a, "amis", action="accept", handle="ivan").status_code, 403)
-        self.assertIn("Accepter", b.get("/compte").text)
+        self.assertIn("Accepter", b.get("/compte", follow_redirects=True).text)
         self.assertEqual(form(b, "amis", action="accept", handle="maya").status_code, 302)
-        self.assertIn("Retirer", a.get("/compte").text)
+        self.assertIn("Retirer", a.get("/compte", follow_redirects=True).text)
         path = a.post("/party/create").location
         code = path.split("/")[-1]
         self.assertEqual(form(b, "amis", action="invite", handle="maya", code=code).status_code, 403)
         self.assertEqual(form(a, "amis", action="invite", handle="ivan", code=code).location, path)
-        self.assertIn(path, b.get("/compte").text)
+        self.assertIn(path, b.get("/compte", follow_redirects=True).text)
         b.post("/party/join", data=dict(code=code, name="Maya"))
         self.assertEqual(a.get(path + "/state").json["players"][0]["name"], "@ivan")
         form(b, "amis", action="remove", handle="maya")
-        self.assertNotIn(path, b.get("/compte").text)
-        self.assertNotIn("@ivan", a.get("/compte").text)
+        self.assertNotIn(path, b.get("/compte", follow_redirects=True).text)
+        self.assertNotIn("@ivan", a.get("/compte", follow_redirects=True).text)
         a.post("/pseudo", data=dict(pseudo="Maya"))
         self.assertIn("@maya", a.get("/profil").text)
         form(a, "sortir")
@@ -503,7 +503,7 @@ class PlayBedTest(unittest.TestCase):
 
     def test_password_recovery(self):
         def form(client, endpoint, **fields):
-            client.get("/compte")
+            client.get("/compte", follow_redirects=True)
             with client.session_transaction() as state:
                 fields["token"] = state["social_token"]
             return client.post("/compte/" + endpoint, data=fields)
@@ -513,12 +513,12 @@ class PlayBedTest(unittest.TestCase):
         password = "Mot-de-passe-remplace"
         response = form(owner, "acces", mode="register", handle="aicha", password=original)
         code = response.text.split('id="recovery-code">')[1].split("<")[0]
-        self.assertNotIn(code, owner.get("/compte").text)
+        self.assertNotIn(code, owner.get("/compte", follow_redirects=True).text)
         fields = dict(handle="@aicha", password=password, confirm=password)
         self.assertEqual(form(reset, "recuperer", code="incorrect", **fields).status_code, 400)
         self.assertEqual(form(reset, "recuperer", code=code, **fields).status_code, 200)
         self.assertEqual(form(reset, "recuperer", code=code, **fields).status_code, 400)
-        self.assertNotIn("@aicha", owner.get("/compte").text)
+        self.assertNotIn("@aicha", owner.get("/compte", follow_redirects=True).text)
         self.assertEqual(form(reset, "acces", handle="aicha", password=original).status_code, 400)
         self.assertEqual(form(reset, "acces", handle="aicha", password=password).status_code, 302)
         self.assertIn('id="recovery-code"', form(reset, "nouveau-code", password=password).text)
@@ -718,7 +718,7 @@ class PlayBedTest(unittest.TestCase):
 
     def test_password_eight_character_minimum(self):
         def form(client, endpoint, **fields):
-            response = client.get("/compte")
+            response = client.get("/compte", follow_redirects=True)
             if endpoint == "acces":
                 self.assertIn('minlength="8"', response.text)
             with client.session_transaction() as state:
@@ -740,8 +740,8 @@ class PlayBedTest(unittest.TestCase):
         self.assertNotEqual(result.text.split('id="recovery-code">')[1].split("<")[0], code)
         self.assertEqual(form(recovery, "recuperer", handle="huitcar", code=code,
                               password="Ijkl9012", confirm="Ijkl9012").status_code, 400)
-        self.assertNotIn("@huitcar", login.get("/compte").text)
-        self.assertNotIn("@huitcar", owner.get("/compte").text)
+        self.assertNotIn("@huitcar", login.get("/compte", follow_redirects=True).text)
+        self.assertNotIn("@huitcar", owner.get("/compte", follow_redirects=True).text)
         self.assertEqual(form(recovery, "acces", handle="huitcar", password="Abcd1234").status_code, 400)
         self.assertEqual(form(recovery, "acces", handle="huitcar", password="Efgh5678").status_code, 302)
 

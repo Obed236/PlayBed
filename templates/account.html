@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "avatar.html" import face %}
-{% block title %}Mon compte | PlayBed{% endblock %}
+{% block title %}Mon profil | PlayBed{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/party.css') }}">{% endblock %}
 {% macro token() %}<input type="hidden" name="token" value="{{ session.social_token }}">{% endmacro %}
@@ -16,13 +16,13 @@
     </section>
     {% endif %}
     {% if not me %}
-    <section class="party-intro"><div><h1>Ton pseudo, ton profil</h1><p>Utilise un seul pseudo PlayBed pour retrouver tes scores, ton classement, ton avatar et tes amis sur tous tes appareils.</p>{% if pseudo %}<p>Tu joues actuellement en invité sous <strong>{{ pseudo }}</strong>. Les scores récents de cette session sous le même pseudo seront associés après connexion ou création de compte.</p><a href="{{ url_for('clear_pseudo') }}">Quitter le mode invité</a>{% endif %}</div>{{ face(2,104) }}</section>
+    <section class="party-intro"><div><h1>Ton profil PlayBed</h1><p>Ton pseudo est ton identifiant. Retrouve tes scores, ton classement, ton avatar et tes amis sur tous tes appareils.</p>{% if pseudo %}<p>Tu joues actuellement en invité sous <strong>{{ pseudo }}</strong>. Les scores de cette session sous le même pseudo pourront te suivre une fois connecté.</p><a href="{{ url_for('clear_pseudo') }}">Quitter le mode invité</a>{% else %}{% if suggested_handle %}<p>Pour utiliser <strong>@{{ suggested_handle }}</strong>, connecte-toi avec ton mot de passe ou crée ton compte.</p>{% endif %}<a href="{{ url_for('home', need_pseudo=1, jeu=selected_game or None, _anchor='player') }}">Jouer sans compte avec un pseudo invité</a>{% endif %}</div>{{ face(2,104) }}</section>
     <div class="party-grid">
     {% for mode, title in [('login','Se connecter'),('register','Créer un compte')] %}
         <form class="party-box" method="post" action="{{ url_for('social.access') }}">
-            {{ token() }}<input type="hidden" name="mode" value="{{ mode }}">
+            {{ token() }}<input type="hidden" name="mode" value="{{ mode }}">{% if selected_game %}<input type="hidden" name="jeu" value="{{ selected_game }}">{% endif %}
             <h2>{{ title }}</h2>
-            <label>Pseudo PlayBed<input name="handle" value="{{ suggested_handle }}" maxlength="19" autocomplete="username" pattern="@?[a-zA-Z0-9_]{3,18}" placeholder="@pseudo" required></label>
+            <label>Pseudo PlayBed<input name="handle" value="{{ suggested_handle }}" maxlength="19" autocomplete="username" pattern="@?[a-zA-Z0-9_]{3,18}" placeholder="Ton pseudo" required></label>
             <label>Mot de passe<input name="password" type="password" minlength="8" maxlength="128" autocomplete="{{ 'new' if mode=='register' else 'current' }}-password" required></label>
             {% if mode=='register' %}<p>3 à 18 lettres sans accent, chiffres ou _. Choisis un mot de passe de 8 caractères minimum. Un mot de passe plus long et unique est recommandé. Un code de secours sera affiché une seule fois.</p><p>Les scores récents associés à cette session invitée et au même pseudo peuvent être rattachés au compte. Les anciens scores sans preuve de session ne sont pas repris.</p><p>Les points de défi invités restent séparés du solde du compte.</p>{% endif %}
             {% if mode=='register' %}<p>En créant ton compte, tu acceptes les <a class="text-link" href="{{ url_for('terms_page') }}">conditions d’utilisation</a>. Consulte aussi la <a class="text-link" href="{{ url_for('privacy_page') }}">politique de confidentialité</a>. Tu peux jouer en invité sans créer de compte.</p>{% endif %}
@@ -43,7 +43,7 @@
         </form>
     </details>
     {% else %}
-    <section class="party-intro"><div><h1>{{ me }}</h1><a href="{{ url_for('platform_profile') }}">Mon profil et mon classement</a> · <a href="{{ url_for('party.home') }}">PlayBed Party</a></div>{{ face(session.avatar,96) }}</section>
+    <section class="party-intro"><div><h1>{{ me }}</h1><p>Ton compte utilise ce pseudo dans tous les jeux.</p><a href="{{ url_for('platform_profile', _anchor='compte') }}">Ouvrir mon profil</a>{% if selected_game %} · <a href="{{ url_for('start_game', game=selected_game) }}">Continuer vers le jeu</a>{% endif %}</div>{{ face(session.avatar,96) }}</section>
     {% include "account_controls.html" %}
     {% endif %}
 </main>

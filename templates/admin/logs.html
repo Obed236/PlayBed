@@ -1,7 +1,21 @@
 {% extends 'admin/base.html' %}
 {% block title %}Journal administrateur{% endblock %}
 {% block content %}
-<div class="topbar"><div><h1>Journal administrateur</h1><div class="muted">Historique des actions sensibles effectuées dans le back-office.</div></div></div>
-<section class="panel"><form class="inline-form" method="get"><div class="field"><label for="action">Filtrer par action</label><select id="action" name="action"><option value="">Toutes</option>{% for row in actions %}<option value="{{ row.action }}" {% if action_filter == row.action %}selected{% endif %}>{{ row.action }}</option>{% endfor %}</select></div><button class="btn primary" type="submit">Filtrer</button><a class="btn" href="{{ url_for('admin_logs_page') }}">Réinitialiser</a></form></section>
-<section class="panel"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Admin</th><th>Action</th><th>Détails</th></tr></thead><tbody>{% for row in logs %}<tr><td>{{ row.created_at[:19].replace('T',' ') }}</td><td>{{ row.actor }}</td><td><span class="badge">{{ row.action }}</span></td><td>{{ row.details or '-' }}</td></tr>{% else %}<tr><td colspan="4" class="empty">Aucune action enregistrée.</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="topbar"><div><p class="eyebrow">Sécurité</p><h1>Journal administrateur</h1><p class="muted">Historique des actions sensibles effectuées dans le back-office.</p></div></div>
+<section class="panel"><form class="inline-form" method="get">
+  <div class="field"><label for="action">Action</label><select id="action" name="action"><option value="">Toutes</option>{% for row in actions %}<option value="{{ row.action }}" {% if action_filter == row.action %}selected{% endif %}>{{ row.action }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="actor">Administrateur</label><select id="actor" name="actor"><option value="">Tous</option>{% for row in actors %}<option value="{{ row.actor }}" {% if actor_filter == row.actor %}selected{% endif %}>{{ row.actor }}</option>{% endfor %}</select></div>
+  <button class="btn primary" type="submit">Filtrer</button>{% if action_filter or actor_filter %}<a class="btn" href="{{ url_for('admin_logs_page') }}">Effacer</a>{% endif %}
+</form></section>
+<section class="panel">
+  <div class="section-heading"><h2>{{ total }} action{{ 's' if total != 1 else '' }}</h2><span class="muted">Page {{ page }} sur {{ pages }}</span></div>
+  <div class="table-wrap"><table><thead><tr><th>Date (UTC)</th><th>Admin</th><th>Action</th><th>Détails</th></tr></thead><tbody>
+  {% for row in logs %}<tr><td>{{ row.created_at[:19].replace('T',' ') }}</td><td>{{ row.actor }}</td><td><span class="badge">{{ row.action }}</span></td><td>{{ row.details or '-' }}</td></tr>{% else %}<tr><td colspan="4" class="empty">Aucune action enregistrée.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if pages>1 %}<nav class="pagination" aria-label="Pagination">
+    {% if page>1 %}<a class="btn" href="{{ url_for('admin_logs_page', action=action_filter, actor=actor_filter, page=page-1) }}">Précédent</a>{% endif %}
+    <span>Page {{ page }} sur {{ pages }}</span>
+    {% if page<pages %}<a class="btn" href="{{ url_for('admin_logs_page', action=action_filter, actor=actor_filter, page=page+1) }}">Suivant</a>{% endif %}
+  </nav>{% endif %}
+</section>
 {% endblock %}

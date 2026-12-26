@@ -161,17 +161,58 @@ def register_support_routes(app, db_connection, current_pseudo):
         app.view_functions["platform_contact"] = support_center_view
 
     def enhanced_admin_reports():
+        status_filter = request.args.get("status", "all")
+        kind = request.args.get("type", "all")
+        search = (request.args.get("q") or "").strip()[:60]
+        if status_filter not in {"all", "open", "resolved", "dismissed"}:
+            status_filter = "all"
+        categories = {
+            "privacy": "Données personnelles",
+            "report": "Sécurité ou contenu illicite",
+            "bug": "Bug",
+            "suggestion": "Suggestion",
+            "question": "Question",
+            "other": "Autre demande",
+        }
+        if kind not in {*categories, "all", "player"}:
+            kind = "all"
+        page = max(1, min(100000, request.args.get("page", 1, type=int)))
+        page_size = 30
+        conditions, params = [], []
+        if status_filter != "all":
+            conditions.append("r.status = ?")
+            params.append(status_filter)
+        if kind == "player":
+            conditions.append("r.target_type='player'")
+        elif kind in categories:
+            label = categories[kind]
+            conditions.append("(r.target_value=? OR r.target_value LIKE ?) AND r.target_type IN ('game','content')")
+            params.extend((label, label + " - %"))
+        if search:
+            escaped = search.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            conditions.append("(LOWER(COALESCE(r.reporter_pseudo,'')) LIKE LOWER(?) ESCAPE '!' OR LOWER(COALESCE(r.target_value,'')) LIKE LOWER(?) ESCAPE '!')")
+            params.extend((f"%{escaped}%", f"%{escaped}%"))
+        where = " WHERE " + " AND ".join(conditions) if conditions else ""
         with db_connection() as conn:
+            total = conn.execute("SELECT COUNT(*) AS n FROM admin_reports r" + where, params).fetchone()["n"]
+            pages = max(1, (total + page_size - 1) // page_size)
+            page = min(page, pages)
+            pending = conn.execute("SELECT COUNT(*) AS n FROM admin_reports WHERE status = 'open'").fetchone()["n"]
             reports = conn.execute(
-                """
-                SELECT r.id, r.reporter_pseudo, r.target_type, r.target_value, r.reason,
-                       r.status, r.created_at, r.resolved_at, d.admin_message
-                FROM admin_reports r
-                LEFT JOIN admin_report_decisions d ON d.report_id = r.id
-                ORDER BY r.created_at DESC LIMIT 200
-                """
+                """SELECT r.id, r.reporter_pseudo, r.target_type, r.target_value, r.reason,
+                       r.status, r.created_at, r.resolved_at, d.admin_message,
+                       CASE WHEN SUBSTR(r.owner_key,1,8) = 'account:' THEN 'account'
+                            WHEN SUBSTR(r.owner_key,1,6) = 'guest:' THEN 'guest'
+                            ELSE 'legacy' END AS owner_type
+                   FROM admin_reports r
+                   LEFT JOIN admin_report_decisions d ON d.report_id = r.id"""
+                + where + """ ORDER BY CASE WHEN r.status='open' THEN 0 ELSE 1 END,
+                   r.created_at DESC, r.id LIMIT ? OFFSET ?""",
+                (*params, page_size, (page - 1) * page_size),
             ).fetchall()
-        return render_template("admin/reports.html", reports=reports)
+        return render_template("admin/reports.html", reports=reports, categories=categories,
+                               status_filter=status_filter, kind=kind, search=search, total=total,
+                               page=page, pages=pages, pending=pending)
 
     def enhanced_admin_report_status():
         verify_admin_csrf()
@@ -188,8 +229,10 @@ def register_support_routes(app, db_connection, current_pseudo):
 
         resolved_at = now_iso() if status != "open" else None
         with db_connection() as conn:
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
             report = conn.execute(
-                "SELECT id FROM admin_reports WHERE id = ?",
+                "SELECT id FROM admin_reports WHERE id = ?" + (" FOR UPDATE" if conn.postgres else ""),
                 (report_id,),
             ).fetchone()
             if not report:
@@ -229,9 +272,11 @@ def register_support_routes(app, db_connection, current_pseudo):
         }[status]
         write_admin_log(
             "report_status",
-            f"Signalement {report_id} {action_label}" + (f" - {admin_message[:300]}" if admin_message else ""),
+            f"Signalement {report_id} {action_label}",
         )
-        return redirect(url_for("admin_reports"))
+        return redirect(url_for("admin_reports", status=request.form.get("return_status", "all"),
+                                type=request.form.get("return_type", "all"),
+                                q=(request.form.get("return_q") or "")[:60]))
 
     # Les routes admin sont enregistrées après ce module. On remplace leurs vues
     # une seule fois au premier appel HTTP, quand toute l'application est prête.

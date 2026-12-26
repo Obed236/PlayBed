@@ -209,61 +209,111 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @app.route("/admin")
     @admin_required
     def admin_dashboard():
+        # Dashboard is available to every administrator, but individual sections
+        # must follow the same permissions as their dedicated routes.
+        permissions = set(session.get("admin_permissions") or ())
+        is_super = session.get("admin_role") == "super_admin"
+        can = lambda permission: is_super or permission in permissions
         since_24h = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+        metrics = {}
+        recent_scores, game_stats, recent_logs = [], [], []
         with db_connection() as conn:
-            total_scores = conn.execute("SELECT COUNT(*) AS n FROM scores").fetchone()["n"]
-            players = conn.execute("SELECT COUNT(DISTINCT pseudo) AS n FROM scores").fetchone()["n"]
-            scores_24h = conn.execute(
-                "SELECT COUNT(*) AS n FROM scores WHERE created_at >= ?", (since_24h,)
-            ).fetchone()["n"]
-            blocked = conn.execute("SELECT COUNT(*) AS n FROM admin_blocked_pseudos").fetchone()["n"]
-            recent_scores = conn.execute(
-                "SELECT pseudo, game, points, created_at FROM scores ORDER BY created_at DESC LIMIT 10"
-            ).fetchall()
-            game_stats = conn.execute(
-                "SELECT game, COUNT(*) AS plays, SUM(points) AS points FROM scores GROUP BY game ORDER BY plays DESC"
-            ).fetchall()
-            recent_logs = conn.execute(
-                "SELECT actor, action, details, created_at FROM admin_logs ORDER BY created_at DESC LIMIT 8"
-            ).fetchall()
+            if can("users"):
+                metrics["Comptes joueurs"] = conn.execute(
+                    "SELECT COUNT(*) AS n FROM player_accounts"
+                ).fetchone()["n"]
+                metrics["Pseudos invités avec scores"] = conn.execute(
+                    """SELECT COUNT(DISTINCT s.pseudo) AS n FROM scores s
+                    WHERE NOT EXISTS(SELECT 1 FROM player_accounts a WHERE a.handle = s.pseudo)"""
+                ).fetchone()["n"]
+                metrics["Pseudos bloqués"] = conn.execute(
+                    "SELECT COUNT(*) AS n FROM admin_blocked_pseudos"
+                ).fetchone()["n"]
+            if can("scores"):
+                metrics["Scores enregistrés"] = conn.execute(
+                    "SELECT COUNT(*) AS n FROM scores"
+                ).fetchone()["n"]
+                metrics["Parties avec score sur 24 h"] = conn.execute(
+                    "SELECT COUNT(*) AS n FROM scores WHERE created_at >= ?", (since_24h,)
+                ).fetchone()["n"]
+                recent_scores = conn.execute(
+                    "SELECT pseudo, game, points, created_at FROM scores ORDER BY created_at DESC LIMIT 10"
+                ).fetchall()
+            if can("games") or can("scores"):
+                game_stats = conn.execute(
+                    "SELECT game, COUNT(*) AS plays, SUM(points) AS points FROM scores GROUP BY game ORDER BY plays DESC"
+                ).fetchall()
+            if can("reports"):
+                metrics["Demandes en attente"] = conn.execute(
+                    "SELECT COUNT(*) AS n FROM admin_reports WHERE status = 'open'"
+                ).fetchone()["n"]
+            if can("logs"):
+                recent_logs = conn.execute(
+                    "SELECT actor, action, details, created_at FROM admin_logs ORDER BY created_at DESC LIMIT 8"
+                ).fetchall()
 
         return render_template(
-            "admin/dashboard.html", total_scores=total_scores, players=players,
-            scores_24h=scores_24h, blocked=blocked, games=games,
+            "admin/dashboard.html", metrics=metrics, games=games,
             game_stats=game_stats, recent_scores=recent_scores, recent_logs=recent_logs,
         )
 
     @app.route("/admin/utilisateurs")
     @admin_required
     def admin_users():
-        search = (request.args.get("q") or "").strip()
+        search = (request.args.get("q") or "").strip()[:60]
+        kind = request.args.get("type", "all")
+        if kind not in {"all", "account", "guest", "blocked"}:
+            kind = "all"
+        page = max(1, min(100000, request.args.get("page", 1, type=int)))
+        page_size = 40
+        # An account exists before its first score. A blocked pseudo must also
+        # remain manageable after its scores have been deleted.
+        relation = """
+            WITH identities AS (
+                SELECT handle AS pseudo FROM player_accounts
+                UNION SELECT pseudo FROM scores
+                UNION SELECT pseudo FROM admin_blocked_pseudos
+                WHERE NOT EXISTS (SELECT 1 FROM scores s WHERE LOWER(s.pseudo)=LOWER(admin_blocked_pseudos.pseudo))
+                  AND NOT EXISTS (SELECT 1 FROM player_accounts a WHERE LOWER(a.handle)=LOWER(admin_blocked_pseudos.pseudo))
+            ), stats AS (
+                SELECT pseudo, COUNT(*) AS games_played, SUM(points) AS total_points,
+                    MAX(created_at) AS last_seen FROM scores GROUP BY pseudo
+            ), players AS (
+                SELECT i.pseudo, a.handle AS account_handle, a.avatar,
+                    COALESCE(s.games_played,0) AS games_played,
+                    COALESCE(s.total_points,0) AS total_points, s.last_seen,
+                    CASE WHEN EXISTS (SELECT 1 FROM admin_blocked_pseudos b
+                        WHERE LOWER(b.pseudo)=LOWER(i.pseudo))
+                    THEN 1 ELSE 0 END AS blocked
+                FROM identities i
+                LEFT JOIN stats s ON s.pseudo = i.pseudo
+                LEFT JOIN player_accounts a ON a.handle = i.pseudo
+            )
+        """
+        conditions, params = [], []
+        if search:
+            # Treat user-entered wildcards literally.
+            escaped = search.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            conditions.append("LOWER(pseudo) LIKE LOWER(?) ESCAPE '!'")
+            params.append(f"%{escaped}%")
+        if kind == "account":
+            conditions.append("account_handle IS NOT NULL")
+        elif kind == "guest":
+            conditions.append("account_handle IS NULL")
+        elif kind == "blocked":
+            conditions.append("blocked = 1")
+        where = " WHERE " + " AND ".join(conditions) if conditions else ""
         with db_connection() as conn:
-            if search:
-                users = conn.execute(
-                    """
-                    SELECT s.pseudo, COUNT(*) AS games_played, SUM(s.points) AS total_points,
-                           MAX(s.created_at) AS last_seen,
-                           CASE WHEN b.pseudo IS NULL THEN 0 ELSE 1 END AS blocked
-                    FROM scores s
-                    LEFT JOIN admin_blocked_pseudos b ON LOWER(b.pseudo) = LOWER(s.pseudo)
-                    WHERE LOWER(s.pseudo) LIKE LOWER(?)
-                    GROUP BY s.pseudo, b.pseudo
-                    ORDER BY total_points DESC LIMIT 200
-                    """, (f"%{search}%",)
-                ).fetchall()
-            else:
-                users = conn.execute(
-                    """
-                    SELECT s.pseudo, COUNT(*) AS games_played, SUM(s.points) AS total_points,
-                           MAX(s.created_at) AS last_seen,
-                           CASE WHEN b.pseudo IS NULL THEN 0 ELSE 1 END AS blocked
-                    FROM scores s
-                    LEFT JOIN admin_blocked_pseudos b ON LOWER(b.pseudo) = LOWER(s.pseudo)
-                    GROUP BY s.pseudo, b.pseudo
-                    ORDER BY total_points DESC LIMIT 200
-                    """
-                ).fetchall()
-        return render_template("admin/users.html", users=users, search=search)
+            total = conn.execute(relation + "SELECT COUNT(*) AS n FROM players" + where, params).fetchone()["n"]
+            pages = max(1, (total + page_size - 1) // page_size)
+            page = min(page, pages)
+            users = conn.execute(
+                relation + "SELECT * FROM players" + where +
+                " ORDER BY blocked DESC, total_points DESC, pseudo ASC LIMIT ? OFFSET ?",
+                (*params, page_size, (page - 1) * page_size),
+            ).fetchall()
+        return render_template("admin/users.html", users=users, search=search, kind=kind,
+                               total=total, page=page, pages=pages)
 
     @app.route("/admin/utilisateurs/blocage", methods=["POST"])
     @admin_required
@@ -293,6 +343,7 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
                 log_text = f"Pseudo bloqué : {pseudo}"
             elif action == "unblock":
                 conn.execute("DELETE FROM admin_blocked_pseudos WHERE LOWER(pseudo) = LOWER(?)", (pseudo,))
+
                 log_text = f"Pseudo débloqué : {pseudo}"
             else:
                 abort(400)
@@ -304,11 +355,13 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @admin_required
     def admin_user_delete_scores():
         verify_csrf()
+        if session.get("admin_role") != "super_admin" and "scores" not in set(session.get("admin_permissions") or []):
+            abort(403)
         pseudo = (request.form.get("pseudo") or "").strip()
         if not pseudo:
             abort(400)
         with db_connection() as conn:
-            conn.execute("DELETE FROM scores WHERE LOWER(pseudo) = LOWER(?)", (pseudo,))
+            conn.execute("DELETE FROM scores WHERE pseudo = ?", (pseudo,))
             conn.commit()
         log_action("delete_user_scores", f"Scores supprimés pour {pseudo}")
         return redirect(url_for("admin_users", q=pseudo))
@@ -316,26 +369,31 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @app.route("/admin/scores")
     @admin_required
     def admin_scores():
-        game = (request.args.get("game") or "").strip()
-        pseudo = (request.args.get("pseudo") or "").strip()
-        query = "SELECT pseudo, game, points, created_at FROM scores"
-        clauses = []
-        params = []
+        game = (request.args.get("game") or "").strip()[:60]
+        pseudo = (request.args.get("pseudo") or "").strip()[:60]
+        page = max(1, min(100000, request.args.get("page", 1, type=int)))
+        page_size = 50
+        clauses, params = [], []
         if game:
             clauses.append("game = ?")
             params.append(game)
         if pseudo:
-            clauses.append("LOWER(pseudo) LIKE LOWER(?)")
-            params.append(f"%{pseudo}%")
-        if clauses:
-            query += " WHERE " + " AND ".join(clauses)
-        query += " ORDER BY created_at DESC LIMIT ?"
-        params.append(200)
+            escaped = pseudo.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+            clauses.append("LOWER(pseudo) LIKE LOWER(?) ESCAPE '!'")
+            params.append(f"%{escaped}%")
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
         with db_connection() as conn:
-            scores = conn.execute(query, tuple(params)).fetchall()
+            total = conn.execute("SELECT COUNT(*) AS n FROM scores" + where, params).fetchone()["n"]
+            pages = max(1, (total + page_size - 1) // page_size)
+            page = min(page, pages)
+            scores = conn.execute(
+                "SELECT pseudo, game, points, created_at FROM scores" + where
+                + " ORDER BY created_at DESC,pseudo,game,points LIMIT ? OFFSET ?",
+                (*params, page_size, (page - 1) * page_size),
+            ).fetchall()
         return render_template(
             "admin/scores.html", scores=scores, games=games,
-            selected_game=game, pseudo_filter=pseudo,
+            selected_game=game, pseudo_filter=pseudo, total=total, page=page, pages=pages,
         )
 
     @app.route("/admin/scores/supprimer", methods=["POST"])
@@ -356,22 +414,37 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
             )
             conn.commit()
         log_action("delete_score", f"Score supprimé : {pseudo} / {game} / {points}")
-        return redirect(url_for("admin_scores"))
+        return redirect(url_for("admin_scores", pseudo=pseudo, game=game))
 
     @app.route("/admin/jeux")
     @admin_required
     def admin_games():
+        search = (request.args.get("q") or "").strip()[:60]
+        status = request.args.get("status", "all")
+        category = (request.args.get("category") or "").strip()[:60]
+        if status not in {"all", "enabled", "disabled"}:
+            status = "all"
         with db_connection() as conn:
             rows = conn.execute(
-                """
-                SELECT game, COUNT(*) AS plays, SUM(points) AS total_points,
-                       MAX(points) AS best_score, MAX(created_at) AS last_played
-                FROM scores GROUP BY game
-                """
+                """SELECT game, COUNT(*) AS plays, SUM(points) AS total_points,
+                    MAX(points) AS best_score, MAX(created_at) AS last_played
+                    FROM scores GROUP BY game"""
             ).fetchall()
+            settings = conn.execute("SELECT key,value FROM admin_settings WHERE key LIKE ?", ("game_enabled:%",)).fetchall()
         stats = {row["game"]: row for row in rows}
-        statuses = {slug: game_enabled(slug) for slug in games}
-        return render_template("admin/games.html", games=games, stats=stats, statuses=statuses)
+        overrides = {row["key"].removeprefix("game_enabled:"): row["value"] for row in settings}
+        statuses = {slug: overrides.get(slug, "1") != "0" for slug in games}
+        categories = sorted({meta.get("tag", "Jeu") for meta in games.values()})
+        filtered = {
+            slug: meta for slug, meta in sorted(games.items(), key=lambda item: item[1].get("name", item[0]).casefold())
+            if (not search or search.casefold() in f"{slug} {meta.get('name', '')}".casefold())
+            and (not category or meta.get("tag", "Jeu") == category)
+            and (status == "all" or statuses[slug] == (status == "enabled"))
+        }
+        total = len(filtered)
+        return render_template("admin/games.html", games=filtered, stats=stats, statuses=statuses,
+                               search=search, status_filter=status, category=category, categories=categories,
+                               total=total, catalog_total=len(games), enabled_count=sum(statuses.values()))
 
     @app.route("/admin/jeux/statut", methods=["POST"])
     @admin_required
@@ -383,7 +456,7 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
         enabled = request.form.get("enabled") == "1"
         set_setting(f"game_enabled:{slug}", "1" if enabled else "0")
         log_action("game_status", f"{games[slug]['name']} {'activé' if enabled else 'désactivé'}")
-        return redirect(url_for("admin_games"))
+        return redirect(url_for("admin_games", q=slug))
 
     @app.route("/admin/questions")
     @admin_required
@@ -513,4 +586,5 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
             ),
             configured=admin_configured(),
             password_hash_configured=bool(os.environ.get("PLAYBED_ADMIN_PASSWORD_HASH", "").strip()),
+            legacy_password_configured=bool(os.environ.get("PLAYBED_ADMIN_PASSWORD", "")),
         )

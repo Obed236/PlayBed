@@ -238,11 +238,20 @@ def terms_page():
 @app.route("/pseudo", methods=["POST"])
 def set_pseudo():
     if session.get("handle"):
-        return redirect(url_for("social.account"))
-    pseudo = clean_pseudo(request.form.get("pseudo"))
+        return redirect(url_for("platform_profile", _anchor="compte"))
+    raw = request.form.get("pseudo", "").strip()
+    selected = request.form.get("jeu")
+    name = raw.lower().removeprefix("@")
+    # Account names are reserved for the account holder. Typing an account's
+    # name never grants access; the player must sign in with their password.
+    if re.fullmatch(r"[a-z0-9_]{3,18}", name):
+        with db_connection() as conn:
+            registered = conn.execute("SELECT 1 FROM player_accounts WHERE handle=?", ("@" + name,)).fetchone()
+        if registered or raw.startswith("@"):
+            return redirect(url_for("social.account", pseudo=name, jeu=selected if selected in GAMES else None))
+    pseudo = clean_pseudo(raw)
     if pseudo:
         session["pseudo"] = pseudo
-        selected = request.form.get("jeu")
         if selected in GAMES:
             return redirect(url_for("start_game", game=selected))
         return redirect(request.referrer or url_for("home"))
@@ -252,7 +261,7 @@ def set_pseudo():
 @app.route("/logout")
 def clear_pseudo():
     if session.get("handle"):
-        return redirect(url_for("social.account"))
+        return redirect(url_for("platform_profile", _anchor="compte"))
     session.clear()
     return redirect(url_for("home"))
 
@@ -569,7 +578,7 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "5.5.3",
+        "version": "5.5.4",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

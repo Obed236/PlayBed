@@ -134,3 +134,9 @@
 .party #party-extra-results section{border:2px solid #18171b;border-radius:12px;padding:10px;display:grid;gap:7px;background:white}
 .party #party-extra-results section h3{margin:0;font-size:1rem}
 .party #party-extra-results section svg{width:min(100%,180px);aspect-ratio:1;border:1px solid #18171b;border-radius:8px;background:white}
+
+/* Long account names must stay within a narrow profile and anchor links
+   must not disappear behind the sticky navigation. */
+.profile-hero > div:first-child{min-width:0}
+.profile-hero h1{overflow-wrap:anywhere}
+#compte{scroll-margin-top:90px}

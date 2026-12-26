@@ -1,76 +1,66 @@
 {% extends 'admin/base.html' %}
-{% block title %}Signalements{% endblock %}
+{% block title %}Signalements et support{% endblock %}
 {% block content %}
-<div class="topbar">
-  <div>
-    <h1>Signalements & messages</h1>
-    <div class="muted">Les bugs, suggestions et questions envoyés depuis PlayBed arrivent directement ici.</div>
-  </div>
-</div>
+<div class="topbar"><div><p class="eyebrow">Support et modération</p><h1>Signalements et messages</h1><p class="muted">Traite les bugs, les suggestions, les signalements et les demandes de confidentialité. Seuls les comptes joueurs authentifiés ou les sessions invitées d’origine peuvent consulter leurs réponses.</p></div><span class="badge warn">{{ pending }} en attente</span></div>
 
 {% if request.args.get('error') == 'rejection_reason_required' %}
-<section class="panel">
-  <div class="empty">Pour rejeter une demande, indique obligatoirement la cause du rejet.</div>
-</section>
+<div class="notice warn" role="alert">Pour rejeter une demande, indique obligatoirement la cause du rejet.</div>
 {% endif %}
 
 <section class="panel">
-{% if not reports %}
-  <div class="empty">Aucun signalement ou message pour le moment.</div>
-{% else %}
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Auteur</th>
-          <th>Cible</th>
-          <th>Message</th>
-          <th>État</th>
-          <th>Décision administrateur</th>
-        </tr>
-      </thead>
-      <tbody>
-      {% for r in reports %}
-        <tr>
-          <td>{{ r['created_at'][:19].replace('T',' ') }}</td>
-          <td>{{ r['reporter_pseudo'] or 'Anonyme' }}</td>
-          <td>
-            {{ r['target_type'] or '-' }}
-            {% if r['target_value'] %}<div class="muted">{{ r['target_value'] }}</div>{% endif %}
-          </td>
-          <td>{{ r['reason'] }}</td>
-          <td>
-            {% if r['status'] == 'open' %}
-              <span class="badge warn">En cours</span>
-            {% elif r['status'] == 'resolved' %}
-              <span class="badge good">Résolu</span>
-            {% else %}
-              <span class="badge">Rejeté</span>
-            {% endif %}
-          </td>
-          <td>
-            {% if r['admin_message'] %}
-              <div class="muted" style="margin-bottom:8px;"><strong>Message actuel :</strong> {{ r['admin_message'] }}</div>
-            {% endif %}
-            <form method="post" action="{{ url_for('admin_report_status') }}">
-              <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
-              <input type="hidden" name="id" value="{{ r['id'] }}">
-              <textarea name="admin_message" rows="3" maxlength="1000" placeholder="Réponse ou motif du rejet…">{{ r['admin_message'] or '' }}</textarea>
-              <div class="actions" style="margin-top:8px;">
-                <button class="btn small good" name="status" value="resolved" type="submit">Résoudre</button>
-                <button class="btn small" name="status" value="dismissed" type="submit">Rejeter</button>
-                {% if r['status'] != 'open' %}
-                  <button class="btn small" name="status" value="open" type="submit">Rouvrir</button>
-                {% endif %}
-              </div>
-            </form>
-          </td>
-        </tr>
-      {% endfor %}
-      </tbody>
-    </table>
+  <form class="inline-form" method="get">
+    <div class="field"><label for="report-status">État</label><select name="status" id="report-status">
+    {% for value,label in [('all','Tous'),('open','En attente'),('resolved','Résolus'),('dismissed','Rejetés')] %}<option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="field"><label for="report-type">Catégorie</label><select name="type" id="report-type">
+      <option value="all"{% if kind == 'all' %} selected{% endif %}>Toutes</option>
+      <option value="player"{% if kind == 'player' %} selected{% endif %}>Signalement joueur</option>
+      {% for value,label in categories.items() %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="field"><label for="report-q">Pseudo ou cible</label><input id="report-q" name="q" value="{{ search }}" maxlength="60" placeholder="Rechercher"></div>
+    <button class="btn primary" type="submit">Filtrer</button>
+    {% if status_filter != 'all' or kind != 'all' or search %}<a class="btn" href="{{ url_for('admin_reports') }}">Effacer</a>{% endif %}
+  </form>
+</section>
+<section class="panel">
+  <div class="section-heading"><h2>{{ total }} demande{{ 's' if total != 1 else '' }}</h2><span class="muted">Page {{ page }} sur {{ pages }}</span></div>
+  <div class="report-list">
+  {% for r in reports %}
+    <article class="report-item">
+      <header><div>
+        <div class="report-meta">{{ r.created_at[:19].replace('T',' ') }} UTC · {{ r.reporter_pseudo or 'Anonyme' }} · {{ 'Compte' if r.owner_type=='account' else 'Session invitée' if r.owner_type=='guest' else 'Ancienne demande non rattachée' }}</div>
+        <h3>{{ r.target_value or 'Signalement' }}</h3>
+      </div>
+      {% if r.status == 'open' %}<span class="badge warn">En attente</span>{% elif r.status == 'resolved' %}<span class="badge good">Résolu</span>{% else %}<span class="badge">Rejeté</span>{% endif %}
+      </header>
+      {% if r.target_type == 'player' and admin_can('users') %}<a class="btn small" href="{{ url_for('admin_user_detail', pseudo=r.target_value) }}">Fiche du joueur signalé</a>{% endif %}
+      <p>{{ r.reason }}</p>
+      {% if r.admin_message %}<div class="notice"><strong>Réponse actuelle :</strong> {{ r.admin_message }}</div>{% endif %}
+      {% if r.resolved_at %}<span class="report-meta">Décision du {{ r.resolved_at[:19].replace('T',' ') }} UTC</span>{% endif %}
+      <details{% if r.status == 'open' %} open{% endif %}>
+        <summary>Traiter cette demande</summary>
+        <form class="report-form" method="post" action="{{ url_for('admin_report_status') }}">
+          <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
+          <input type="hidden" name="id" value="{{ r.id }}">
+          <input type="hidden" name="return_status" value="{{ status_filter }}">
+          <input type="hidden" name="return_type" value="{{ kind }}">
+          <input type="hidden" name="return_q" value="{{ search }}">
+          <label for="reply-{{ r.id }}">Réponse ou motif du rejet</label>
+          <textarea id="reply-{{ r.id }}" name="admin_message" rows="3" maxlength="1000" placeholder="Écris une réponse à la demande. Elle pourra être consultée par son auteur.">{{ r.admin_message or '' }}</textarea>
+          <div class="actions">
+            <button class="btn good" name="status" value="resolved" type="submit">Résoudre</button>
+            <button class="btn" name="status" value="dismissed" type="submit">Rejeter</button>
+            {% if r.status != 'open' %}<button class="btn" name="status" value="open" type="submit">Rouvrir</button>{% endif %}
+          </div>
+        </form>
+      </details>
+    </article>
+  {% else %}<div class="empty">Aucune demande correspondant à tes filtres.</div>{% endfor %}
   </div>
-{% endif %}
+  {% if pages > 1 %}<nav class="pagination" aria-label="Pagination">
+    {% if page > 1 %}<a class="btn" href="{{ url_for('admin_reports', status=status_filter, type=kind, q=search, page=page-1) }}">Précédent</a>{% endif %}
+    <span>Page {{ page }} sur {{ pages }}</span>
+    {% if page < pages %}<a class="btn" href="{{ url_for('admin_reports', status=status_filter, type=kind, q=search, page=page+1) }}">Suivant</a>{% endif %}
+  </nav>{% endif %}
 </section>
 {% endblock %}

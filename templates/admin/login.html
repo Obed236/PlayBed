@@ -3,12 +3,13 @@
 {% block guest_content %}
 <div class="login-wrap">
   <section class="login-card">
-    <div style="font-size:32px">PB</div>
+    <div class="brand-mark" aria-hidden="true">P</div>
     <h1>PlayBed Admin</h1>
     <p class="muted">Accès réservé à l’administration de la plateforme.</p>
     {% if error %}<div class="error">{{ error }}</div>{% endif %}
-    {% if not configured %}<div class="notice warn">L’accès doit d’abord être configuré dans les variables d’environnement Render.</div>{% endif %}
+    {% if not configured %}<div class="notice warn">L’accès à l’administration n’est pas encore disponible.</div>{% endif %}
     <form method="post" autocomplete="on">
+      <input type="hidden" name="login_token" value="{{ login_token }}">
       <div class="field">
         <label for="username">Nom d’utilisateur</label>
         <input id="username" name="username" autocomplete="username" required>
