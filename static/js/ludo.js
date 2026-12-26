@@ -52,7 +52,7 @@
   drawBoard();
   for(let i=0;i<9;i++)by("dice").append(document.createElement("span"));
   const faces=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
-  let state=null, busy=false, loading=false, botTimer=null, dead=false, countdownTimer=null;
+  let state=null, busy=false, loading=false, botTimer=null, dead=false, countdownTimer=null, pollTimer=null, authRequired=false;
   const nodes=new Map();
   const slotOf = (seat,n) => state?.slots?.length===n ? state.slots[seat] : ((n===2 && seat===1 ? 2 : seat)+3)%4;
   const colorOf = (seat,n) => palette[slotOf(seat,n)];
@@ -80,6 +80,7 @@
     for(let i=0;i<7;i++){
       showFace((value+i*5+2)%6+1,false);
       await delay(85);
+      if(authRequired)return;
     }
     showFace(value);dice.classList.remove("rolling");
   }
@@ -99,6 +100,7 @@
     countdownTimer=setInterval(tick,100);tick();
   }
   function render(next){
+    if(authRequired)return;
     state=next;
     const proposed=next.palette||[0,1,2,3];
     if(proposed.join(",")!==palette.join(",")){palette=proposed;drawBoard();}
@@ -223,9 +225,11 @@
     }
   }
   async function animateEvent(event, working, next){
+    if(authRequired)return;
     if(event.kind==="roll"){
       tickText(by("instruction"),"Le dé roule");
       await rollAnimation(event.value);
+      if(authRequired)return;
       tickText(by("message"),next.players[event.seat].name+" obtient "+event.value+".");
       return;
     }
@@ -239,6 +243,7 @@
       position(node,pointFor(step,event.piece,slot,next.track_steps));
       node.dataset.progress=step;
       await delay(180);
+      if(authRequired)return;
     }
     working[event.seat][event.piece]=event.target;
     node.classList.remove("travelling");
@@ -252,6 +257,7 @@
         piece.classList.add("captured");
       }
       await delay(220);
+      if(authRequired)return;
       await Promise.all(captured.map(async victim=>{
         const piece=nodes.get(victim.seat+":"+victim.piece);
         if(!piece)return;
@@ -263,18 +269,21 @@
           position(piece,pointFor(step,victim.piece,slot,next.track_steps));
           piece.dataset.progress=step;
           await delay(speed);
+          if(authRequired)return;
         }
         piece.style.setProperty("--capture-speed","230ms");
         position(piece,pointFor(-1,victim.piece,slot,next.track_steps));
         piece.dataset.progress=-1;
         working[victim.seat][victim.piece]=-1;
         await delay(250);
+        if(authRequired)return;
         piece.classList.remove("captured");
         piece.style.removeProperty("--capture-speed");
       }));
     }
   }
   async function applyState(next){
+    if(authRequired)return;
     const previous=state;
     if(!previous||next.revision<=previous.revision||!previous.started||!next.started||reduced()){
       busy=false;render(next);return;
@@ -300,15 +309,36 @@
       return {response,data};
     }finally{clearTimeout(timeout);}
   }
+  function requireAuthentication(){
+    if(authRequired)return;
+    authRequired=true;dead=true;busy=false;
+    if(pollTimer!==null){clearInterval(pollTimer);pollTimer=null;}
+    if(countdownTimer!==null){clearInterval(countdownTimer);countdownTimer=null;}
+    if(botTimer!==null){clearTimeout(botTimer);botTimer=null;}
+    by("countdown").hidden=true;
+    by("dice").classList.remove("rolling");
+    for(const id of ["roll","start","rematch","copy"]){const control=by(id);if(control)control.disabled=true;}
+    for(const node of nodes.values()){
+      node.disabled=true;
+      node.classList.remove("travelling","captured");
+      node.style.removeProperty("--capture-speed");
+    }
+    tickText(by("status"),"Ta session a expiré. Reconnecte-toi pour retrouver ta place.");
+    // The server-rendered link targets the account page and this room only.
+    // Never follow a URL returned by a failed mutation or replay the action.
+    by("reauth").hidden=false;
+  }
   async function fetchState(){
     if(busy||loading||dead)return;
     loading=true;
     try{
       const {response,data}=await requestState();
+      if(authRequired)return;
+      if(response.status===401){requireAuthentication();return;}
       if(!response.ok){if([403,404].includes(response.status))dead=true;throw Error();}
       if(!busy && (!state || data.revision>state.revision || (data.revision===state.revision && data.starting!==state.starting)))await applyState(data);
-      if(!busy)tickText(by("status"),"");
-    }catch{tickText(by("status"),dead?"Le salon n’est plus disponible.":"Connexion interrompue. Nouvelle tentative…");}
+      if(!busy&&!authRequired)tickText(by("status"),"");
+    }catch{if(!authRequired)tickText(by("status"),dead?"Le salon n’est plus disponible.":"Connexion interrompue. Nouvelle tentative…");}
     finally{loading=false;}
   }
   async function act(action,piece){
@@ -316,16 +346,19 @@
     try{
       const {response,data}=await requestState({method:"POST",headers:{"Content-Type":"application/json","X-Ludo-Token":root.dataset.token},
       body:JSON.stringify({action,piece,revision:state.revision})});
+      if(authRequired)return;
+      if(response.status===401){requireAuthentication();return;}
       if(![200,409].includes(response.status))throw Error();
-      await applyState(data);tickText(by("status"),response.status===409?"La table a été actualisée.":"");
-    }catch{busy=false;render(state);tickText(by("status"),"Action non confirmée. Synchronisation de la table.");fetchState();}
+      await applyState(data);if(!authRequired)tickText(by("status"),response.status===409?"La table a été actualisée.":"");
+    }catch{if(!authRequired){busy=false;render(state);tickText(by("status"),"Action non confirmée. Synchronisation de la table.");fetchState();}}
   }
   by("roll").addEventListener("click",()=>act("roll"));
   by("start").addEventListener("click",()=>act("start"));
   by("rematch").addEventListener("click",()=>act("rematch"));
   by("copy")?.addEventListener("click",async()=>{
-    try{await navigator.clipboard.writeText(location.href);tickText(by("status"),"Lien copié.");}
-    catch{tickText(by("status"),"Partage le code ou l’adresse de cette page.");}
+    if(authRequired)return;
+    try{await navigator.clipboard.writeText(location.href);if(!authRequired)tickText(by("status"),"Lien copié.");}
+    catch{if(!authRequired)tickText(by("status"),"Partage le code ou l’adresse de cette page.");}
   });
   // Accidental taps on the fixed navigation must not silently abandon a
   // live online game. Explicit confirmation preserves all normal links and
@@ -335,7 +368,7 @@
        event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey ||
        event.shiftKey || event.altKey)return;
     const link=event.target.closest?.("a[href]");
-    if(!link || link.hasAttribute("download") || (link.target && link.target!=="_self"))return;
+    if(!link || link===by("reauth") || link.hasAttribute("download") || (link.target && link.target!=="_self"))return;
     const target=new URL(link.href,location.href);
     if(target.origin!==location.origin || (target.pathname===location.pathname && target.search===location.search))return;
     if(!window.confirm("Quitter cette partie en cours ? Tu pourras revenir avec le même lien."))event.preventDefault();
@@ -354,5 +387,5 @@
   });
   window.addEventListener("online",fetchState);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchState();});
-  fetchState();setInterval(fetchState,1800);
+  pollTimer=setInterval(fetchState,1800);fetchState();
 })();

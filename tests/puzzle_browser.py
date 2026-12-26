@@ -7,6 +7,7 @@ TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "puzzle.db"), SECRET_KEY="puzzle-test-only", SESSION_COOKIE_SECURE="0", DATABASE_URL="")
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
@@ -20,10 +21,7 @@ def main():
     base = f"http://127.0.0.1:{server.server_port}"
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(
-                executable_path=os.environ.get("CHROMIUM_PATH"),
-                args=["--no-sandbox"],
-            )
+            browser = launch(p)
             for width in (320, 390, 800):
                 page = browser.new_page(viewport={"width": width, "height": 844})
                 errors = []
@@ -33,12 +31,25 @@ def main():
                 page.wait_for_selector(".puzzle-tile")
                 assert page.locator(".puzzle-tile").count() == 16
                 assert page.locator('.puzzle-tile:not([data-value="0"])').count() == 2
+                tiles=page.locator('.puzzle-tile')
+                before=tiles.evaluate_all("els=>els.map(e=>e.dataset.value)")
+                page.locator('.pb-brand').focus()
+                page.evaluate("document.addEventListener('keydown',e=>window.puzzleArrowPrevented=e.defaultPrevented,{once:true})")
+                page.keyboard.press('ArrowDown')
+                assert page.evaluate('window.puzzleArrowPrevented') is False
+                assert tiles.evaluate_all("els=>els.map(e=>e.dataset.value)")==before
+                page.locator('#puzzle-grid').focus()
+                page.evaluate("document.addEventListener('keydown',e=>window.puzzleArrowPrevented=e.defaultPrevented,{once:true})")
+                page.keyboard.press('ArrowDown')
+                assert page.evaluate('window.puzzleArrowPrevented') is True
                 for direction in ("ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"):
                     page.keyboard.press(direction)
                 assert page.locator('.puzzle-tile:not([data-value="0"])').count() >= 2
                 assert page.locator("#puzzle-grid").bounding_box()["width"] <= width
+                assert tiles.evaluate_all("els=>els.map(e=>e.dataset.value)")!=before
                 page.locator("#puzzle-new").click()
                 assert page.locator("#puzzle-score").inner_text() == "0"
+                assert page.evaluate("document.activeElement.id")=='puzzle-grid'
                 page.goto(base + "/arcade/demineur")
                 assert page.locator(".puzzle-mine").count() == 64
                 page.locator(".puzzle-mine").nth(0).click()

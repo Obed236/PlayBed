@@ -16,7 +16,7 @@ NAVAL_CARDS_GAMES = {
 }
 NAVAL_CARDS_CONTENT = {
     "bataille-navale": dict(headline="À la recherche de la flotte ennemie.", objective="Coule les cinq navires adverses avant de perdre les tiens.", rules=["Dispose ta flotte au hasard ou déplace les navires avant de valider.", "Choisis une case ennemie à chaque tour. Touché, coulé ou à l'eau.", "Tous les navires coulés : la manche est gagnée."], scoring="Une victoire par manche. Aucun classement global.", tips=["Répartis les tirs pour couvrir le terrain.", "Après un impact, explore les cases voisines."], skills="Déduction et tactique."),
-    "huit-americain": dict(headline="Une seule carte suffit pour changer la manche.", objective="Sois le premier à vider ta main.", rules=["Pose une carte de même couleur ou de même valeur que la carte visible.", "Un 8 peut être posé à tout moment. Choisis ensuite la couleur.", "Tu peux piocher une carte ; la pioche met fin à ton tour.", "Le premier sans carte gagne."], scoring="Une victoire par manche, sans classement global.", tips=["Garde un 8 pour changer une couleur difficile.", "Observe le nombre de cartes des adversaires."], skills="Anticipation et gestion de main."),
+    "huit-americain": dict(headline="Une seule carte suffit pour changer la manche.", objective="Sois le premier à vider ta main.", rules=["Pose une carte de même couleur ou de même valeur que la carte visible.", "Un 8 peut être posé à tout moment. Choisis ensuite la couleur.", "Tu peux piocher une carte ; la pioche met fin à ton tour.", "Le premier sans carte gagne.", "Si la pioche et les cartes à recycler sont épuisées et que tous passent, la main la plus courte gagne. En cas d’égalité pour la main la plus courte, la manche est nulle."], scoring="Une victoire par manche, sans classement global.", tips=["Garde un 8 pour changer une couleur difficile.", "Observe le nombre de cartes des adversaires."], skills="Anticipation et gestion de main."),
 }
 SIZE=10
 LENGTHS=(5,4,3,3,2)
@@ -129,7 +129,8 @@ def state_for(room,key,code):
     if room["game"]=="bataille-navale":
         view.update(fleet=room["fleets"][seat], ready=room["placed"], incoming=room["shots"][1-seat], shots=room["shots"][seat])
         enemy=room["fleets"][1-seat]; shots=set(room["shots"][seat])
-        view["hits"]=[x for s in enemy for x in s if x in shots]
+        # Canonical public ordering must not expose the secret ship list.
+        view["hits"]=sorted(x for s in enemy for x in s if x in shots)
         view["sunk"]=[s for s in enemy if set(s)<=shots]
         if room["phase"]=="end": view["enemy_fleet"]=enemy
     else:

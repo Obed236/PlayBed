@@ -19,7 +19,7 @@
     <div><span>Record local</span><strong id="puzzle-best">0</strong></div>
   </section>
   <div class="puzzle-field">
-    <div id="puzzle-grid" class="puzzle-2048" role="grid" aria-label="Grille de 2048"></div>
+    <div id="puzzle-grid" class="puzzle-2048" role="grid" tabindex="0" aria-label="Grille de 2048" aria-describedby="puzzle-2048-help"></div>
     <div class="puzzle-overlay" id="puzzle-overlay" hidden>
       <strong id="puzzle-result"></strong><p id="puzzle-result-detail"></p>
       <button class="puzzle-primary" id="puzzle-continue" type="button">Continuer</button>
@@ -32,7 +32,7 @@
     <button type="button" data-direction="down" aria-label="En bas">↓</button>
     <button type="button" data-direction="right" aria-label="À droite">→</button>
   </div>
-  <p class="puzzle-hint">Glisse les tuiles ou utilise les flèches. Deux tuiles identiques fusionnent.</p>
+  <p class="puzzle-hint" id="puzzle-2048-help">Glisse les tuiles ou sélectionne la grille avec Tab, puis utilise les flèches du clavier. Deux tuiles identiques fusionnent.</p>
   {% else %}
   <section class="puzzle-difficulty">
     <label class="sr-only" for="puzzle-level">Difficulté</label>

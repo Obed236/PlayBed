@@ -28,6 +28,7 @@
 
     let first = null;
     let locked = false;
+    let gameUnavailable = false;
     let started = false;
     let seconds = 0;
     let timer = null;
@@ -77,7 +78,11 @@
             const data = await response.json();
 
             if (!response.ok || !data.ok) {
-                if (response.status === 429) {
+                if (response.status === 503 && data.error === "game_disabled") {
+                    gameUnavailable = true;
+                    resultEl.hidden = false;
+                    resultEl.textContent = data.message;
+                } else if (response.status === 429) {
                     resultEl.hidden = false;
                     resultEl.textContent = "Trop de requêtes. Réessaie dans quelques instants.";
                 }
@@ -85,6 +90,11 @@
                 return;
             }
 
+            if (gameUnavailable) {
+                gameUnavailable = false;
+                resultEl.hidden = true;
+                resultEl.textContent = "";
+            }
             const face = card.querySelector(".face");
             face.textContent = data.icon || "";
             card.classList.add("revealed");

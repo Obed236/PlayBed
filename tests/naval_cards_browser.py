@@ -1,12 +1,14 @@
 """Actual mobile play with separate private sessions; temporary SQLite database."""
-import os,tempfile
+import json,os,tempfile
 from pathlib import Path
 from threading import Thread
 from werkzeug.serving import make_server
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'naval.db'),SECRET_KEY='test-naval',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from database import db_connection
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
 _legacy_fixture.__enter__()
@@ -17,7 +19,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 try:
  with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox'])
+    browser=launch(p)
     a,b=[browser.new_context(viewport={'width':w,'height':844},is_mobile=True,has_touch=True).new_page() for w in (320,390)]
     errors=[]
     for page in [a,b]:
@@ -58,6 +60,38 @@ try:
     a.locator('[data-mode=local]').click();a.locator('#nc-reveal').wait_for();a.locator('#nc-reveal').click()
     assert a.locator('#nc-hand button').count()==7
     a.locator('#nc-draw').click();a.locator('#nc-reveal').wait_for();assert a.locator('#nc-hand button').count()==0
+    # Deterministic local handoff with an eight and a final legal card.
+    # This fixture makes the stale-choice regression independent of shuffle.
+    a.locator('#nc-game [data-back]').click()
+    with a.expect_response(lambda r:r.url.endswith('/api/naval-cards/huit-americain') and r.request.method=='POST') as created:
+        a.locator('[data-mode=local]').click()
+    local_code=created.value.json()['code']
+    with db_connection() as conn:
+        room=json.loads(conn.execute("SELECT state FROM strategy_rooms WHERE code=?",(local_code,)).fetchone()["state"])
+        top=0;hands=[[7,1],[13],[2]]
+        used={top,*sum(hands,[])}
+        room.update(hands=hands,deck=[i for i in range(52) if i not in used],discard=[top],
+                    suit=0,turn=0,phase='play',winner=None,passes=0,last=None)
+        room['revision']+=1
+        conn.execute("UPDATE strategy_rooms SET state=? WHERE code=?",(json.dumps(room),local_code))
+    a.reload();expect(a.locator('#nc-resume')).to_be_visible();a.locator('#nc-resume').click()
+    expect(a.locator('#nc-reveal')).to_be_visible();a.locator('#nc-reveal').click()
+    a.locator('#nc-hand button[data-motion-key="7"]').click()
+    expect(a.locator('#nc-choose')).to_be_visible()
+    a.locator('#nc-draw').click()
+    expect(a.locator('#nc-handoff')).to_be_visible()
+    expect(a.locator('#nc-choose')).to_be_hidden()
+    assert a.locator('#nc-hand button').count()==0
+    a.locator('#nc-reveal').click()
+    a.locator('#nc-hand button[data-motion-key="13"]').click()
+    expect(a.locator('#nc-turn')).to_contain_text('gagne !')
+    expect(a.locator('#nc-rematch')).to_be_visible()
+    a.locator('#nc-game [data-back]').click()
+    expect(a.locator('#nc-resume')).to_be_hidden()
+    a.goto(base+'/arcade/naval-cards/huit-americain?resume=1')
+    expect(a.locator('#nc-error')).to_contain_text('Cette partie est terminée')
+    expect(a.locator('#nc-game')).to_be_hidden()
+    expect(a.locator('#nc-resume')).to_be_hidden()
     assert not errors,errors
     browser.close()
 finally:server.shutdown()

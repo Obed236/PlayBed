@@ -89,7 +89,7 @@
     focus.focus();
   };
   if(shell.dataset.puzzle==='2048'){
-    let board,score,won,finished,best=get('2048',0);
+    let board,score,won,finished,best=get('2048',0),pointer=null;
     const tiles=[];
     for(let r=0;r<4;r++){
       const row=document.createElement('div');row.className='puzzle-row';row.setAttribute('role','row');
@@ -121,11 +121,12 @@
       $('puzzle-score').textContent=score;
       $('puzzle-best').textContent=best;
     }
-    function reset(){
+    function reset(restoreFocus=false){
+      pointer=null;
       for(const tile of tiles)window.PlayBedMotion?.stop(tile);
       board=Array(16).fill(0);addTile(board);addTile(board);
       score=0;won=false;finished=false;overlay.hidden=true;
-      draw();status.textContent='Nouvelle partie.';
+      draw();status.textContent='Nouvelle partie.';if(restoreFocus)grid.focus({preventScroll:true});
     }
     function go(direction){
       if(finished||!overlay.hidden) return;
@@ -135,28 +136,34 @@
       if(score>best){best=score;save('2048',best);}
       draw(addTile(board),result.paths);status.textContent='Score '+score;
       if(!won&&board.includes(2048)){
-        won=true;$('puzzle-continue').hidden=false;
+        pointer=null;won=true;$('puzzle-continue').hidden=false;
         show('2048 atteint !','Score : '+score+'. Jusqu’où peux-tu aller ?',$('puzzle-continue'),'win');
       }else if(!canMove(board)){
-        finished=true;$('puzzle-continue').hidden=true;
+        pointer=null;finished=true;$('puzzle-continue').hidden=true;
         show('Grille pleine','Score final : '+score,$('puzzle-restart'),won?'win':'loss');
       }
     }
     $('puzzle-continue').addEventListener('click',()=>{
-      overlay.hidden=true;
+      pointer=null;overlay.hidden=true;
       if(!canMove(board)){finished=true;$('puzzle-continue').hidden=true;show('Grille pleine','Score final : '+score,$('puzzle-restart'),won?'win':'loss');}
+      else grid.focus({preventScroll:true});
     });
-    $('puzzle-new').addEventListener('click',reset);
-    $('puzzle-restart').addEventListener('click',reset);
+    $('puzzle-new').addEventListener('click',()=>reset(true));
+    $('puzzle-restart').addEventListener('click',()=>reset(true));
     shell.querySelectorAll('[data-direction]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.direction)));
     document.addEventListener('keydown',e=>{
-      if(!e.key.startsWith('Arrow') || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input,select,textarea')) return;
+      if(!e.key.startsWith('Arrow') || e.altKey || e.ctrlKey || e.metaKey || !shell.contains(document.activeElement) || e.target.closest('input,select,textarea')) return;
       const d=e.key.slice(5).toLowerCase();if(!['left','right','up','down'].includes(d))return;
       e.preventDefault();go(d);
     });
-    let pointer=null;
-    grid.addEventListener('pointerdown',e=>{if(pointer)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY};grid.setPointerCapture(e.pointerId);});
-    grid.addEventListener('pointercancel',e=>{if(pointer?.id===e.pointerId)pointer=null;});
+    grid.addEventListener('pointerdown',e=>{
+      if(pointer||finished||!overlay.hidden)return;
+      pointer={id:e.pointerId,x:e.clientX,y:e.clientY};
+      try{grid.setPointerCapture(e.pointerId);}catch{pointer=null;}
+    });
+    const clearPointer=e=>{if(pointer?.id===e.pointerId)pointer=null;};
+    grid.addEventListener('pointercancel',clearPointer);
+    grid.addEventListener('lostpointercapture',clearPointer);
     grid.addEventListener('pointerup',e=>{
       if(!pointer||e.pointerId!==pointer.id)return;
       const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer=null;

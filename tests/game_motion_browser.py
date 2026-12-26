@@ -171,6 +171,7 @@ def main():
             # 2048 moves from real origin coordinates.
             page.goto(base+"/arcade/2048")
             page.wait_for_timeout(100)
+            page.locator("#puzzle-grid").focus()
             page.evaluate("motionEvents=[]")
             for direction in ("ArrowLeft","ArrowUp","ArrowRight","ArrowDown"):
                 page.keyboard.press(direction)

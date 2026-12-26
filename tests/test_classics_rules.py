@@ -1,4 +1,5 @@
 import os
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -150,6 +151,69 @@ class ClassicsAPI(unittest.TestCase):
             resumed=self.a.get('/api/classics/'+game+'?code='+solo['code']).json
             self.assertNotIn('motion_frames',resumed)
             self.assertEqual(resumed['board'],moved.json['board'])
+
+    def test_resignation_against_bare_chess_king_is_draw(self):
+        from database import db_connection
+        def fixture(mode, fen, resigning=1):
+            created=self.post(self.a,'echecs',action='create',mode=mode).json
+            code=created['code']
+            if mode=='online':
+                self.assertEqual(self.post(self.b,'echecs',action='join',code=code).status_code,200)
+            with db_connection() as conn:
+                row=conn.execute('SELECT state FROM classics_rooms WHERE code=?',(code,)).fetchone()
+                room=json.loads(row['state']);room['state']=position(fen);room['wins']=[2,3]
+                self.assertIsNone(c.result(room['state'])[0])
+                conn.execute('UPDATE classics_rooms SET state=? WHERE code=?',(json.dumps(room),code))
+            client=self.b if mode=='online' and resigning==2 else self.a
+            state=client.get('/api/classics/echecs?code='+code).json
+            result=self.post(client,'echecs',action='resign',code=code,revision=state['revision'])
+            self.assertEqual(result.status_code,200)
+            return code,state,result.json
+
+        white='4k3/8/8/8/8/8/8/R3K3 w - - 0 1'
+        black='r3k3/8/8/8/8/8/8/4K3 b - - 0 1'
+        for mode,fen,seat in (
+            ('local',white,1),('local',black,2),('online',white,1),
+            ('online',black.replace(' b ',' w '),2),('solo',white,1),
+        ):
+            with self.subTest(mode=mode,seat=seat):
+                code,before,after=fixture(mode,fen,seat)
+                self.assertEqual(after['winner'],0)
+                self.assertEqual(after['reason'],'Le roi seul ne peut pas mater')
+                self.assertEqual(after['wins'],[2,3])
+                self.assertEqual(after['revision'],before['revision']+1)
+                self.assertEqual(after['board'],before['board'])
+                self.assertEqual(after['legal'],[])
+                # A terminal match cannot be resigned twice, even if the
+                # caller has the current revision.
+                self.assertEqual(self.post(self.a,'echecs',action='resign',code=code,revision=after['revision']).status_code,409)
+                if mode=='online':
+                    opponent=self.b.get('/api/classics/echecs?code='+code).json
+                    self.assertEqual((opponent['winner'],opponent['wins'],opponent['reason']),(0,[2,3],after['reason']))
+                replay=self.post(self.a,'echecs',action='rematch',code=code,revision=after['revision']).json
+                self.assertIsNone(replay['winner']);self.assertIsNone(replay['reason'])
+                self.assertEqual(replay['board'],c.new()['board'])
+                self.assertEqual(replay['wins'],[2,3])
+                self.assertEqual(replay['revision'],after['revision']+1)
+
+        # Other material can permit a mating position with cooperation.
+        # Keep the original resignation rule; do not generalize the draw.
+        for fen in ('r3k3/8/8/8/8/8/8/R3K3 w - - 0 1',
+                    '2b1k3/8/8/8/8/8/8/R3K3 w - - 0 1',
+                    '1n2k3/8/8/8/8/8/8/R3K3 w - - 0 1',
+                    '4k3/p7/8/8/8/8/8/R3K3 w - - 0 1'):
+            with self.subTest(fen=fen):
+                _,before,after=fixture('local',fen)
+                self.assertEqual(after['winner'],2)
+                self.assertEqual(after['reason'],'Abandon')
+                self.assertEqual(after['wins'],[2,4])
+                self.assertEqual(after['revision'],before['revision']+1)
+
+        # Draughts has no chess mating-material exception.
+        room=self.post(self.a,'dames',action='create',mode='local').json
+        result=self.post(self.a,'dames',action='resign',code=room['code'],revision=room['revision'])
+        self.assertEqual(result.status_code,200)
+        self.assertEqual((result.json['winner'],result.json['wins'],result.json['reason']),(2,[0,1],'Abandon'))
 
     def test_bad_values_and_rate_limit(self):
         for code in (None,[],{},5,'x'):

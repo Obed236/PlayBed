@@ -49,6 +49,7 @@
             {% if room.mode == 'online' %}<div id="ludo-chat-lobby">{% include "ludo_chat.html" %}</div>{% endif %}
             <h2 class="ludo-player-title">Joueurs</h2><ol id="ludo-players" class="ludo-players"></ol>
             <p id="ludo-status" role="status" class="ludo-status"></p>
+            <a id="ludo-reauth" class="ludo-primary" href="{{ url_for('social.account', next=url_for('ludo.room', code=code)) }}" hidden>Se reconnecter</a>
         </aside>
     </div>
     {% elif code %}

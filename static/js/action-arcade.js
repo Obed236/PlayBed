@@ -112,7 +112,7 @@
     const overlay=find('aaOverlay'),start=find('aaStart'),pause=find('aaPause'),reset=find('aaReset');
     const title=find('aaTitle'), message=find('aaMessage'),turn=find('aaTurn');
     const score=find('aaScore'),record=find('aaRecord'),level=find('aaLevel'),lives=find('aaLives'),launch=find('aaLaunch');
-    let game,mode='solo',phase='ready',round=0,results=[],seed=Date.now(),last=0,acc=0;
+    let game,mode='solo',phase='ready',round=0,results=[],seed=Date.now(),last=0,acc=0,touch=null;
     const pressed=new Set();
     function loadBest(){
         try { const n=Number(localStorage.getItem('playbed-action-best:'+kind)); return Number.isSafeInteger(n)&&n>=0?n:0;}catch{return 0;}
@@ -121,7 +121,7 @@
     function announce(text){find('aaStatus').textContent=text;}
     function currentName(){return round===0 ? (main.dataset.player || 'Joueur 1') : 'Joueur 2';}
     let priorBody=null,impactPoint=null;
-    function newGame(){priorBody=null;impactPoint=null;game=isSnake?new Snake(seed):new Bricks();acc=0;last=0;pressed.clear();}
+    function newGame(){priorBody=null;impactPoint=null;touch=null;game=isSnake?new Snake(seed):new Bricks();acc=0;last=0;pressed.clear();}
     const setText=(el,v)=>{v=String(v);if(el.textContent!==v)el.textContent=v;};
     function update(){
         setText(score,game.score);setText(level,game.level);
@@ -153,6 +153,7 @@
         update();draw();
     }
     function finish(){
+        pressed.clear();touch=null;
         if(mode==='solo'){
             if(game.score>best){best=game.score;try{localStorage.setItem('playbed-action-best:'+kind,String(best));}catch{}}
             phase='done';banner(game.won?'Terrain complété !':'Partie terminée',game.score+' points. Record : '+best+'.','Rejouer');window.PlayBedMotion?.result(title,game.won?'win':'complete');
@@ -165,10 +166,10 @@
                 banner(win,results[0]+' à '+results[1]+' points.','Revanche');window.PlayBedMotion?.duelResult(title,results[0]===results[1]?-1:results[0]>results[1]?0:1,0,'duel',[main.dataset.player||'Joueur 1','Joueur 2'],-1);
             }
         }
-        update();draw();
+        update();draw();if(main.contains(document.activeElement))start.focus({preventScroll:true});
     }
     function togglePause(){
-        if(phase==='playing'){phase='paused';pressed.clear();banner('En pause','La partie est arrêtée.','Reprendre');}
+        if(phase==='playing'){phase='paused';pressed.clear();touch=null;banner('En pause','La partie est arrêtée.','Reprendre');if(!document.hidden&&main.contains(document.activeElement))start.focus({preventScroll:true});}
         else if(phase==='paused')begin();
         update();
     }
@@ -228,11 +229,11 @@
         if(!isSnake&&e.code==='Space'&&document.activeElement===canvas){e.preventDefault();game.launch();}
     });
     document.addEventListener('keyup',e=>pressed.delete(keydir[e.key]));
-    let touch=null;
     function paddle(e){const rect=canvas.getBoundingClientRect();game.move((e.clientX-rect.left)*400/rect.width);}
     canvas.addEventListener('pointerdown',e=>{
         if(phase!=='playing')return;
-        touch={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
+        touch={id:e.pointerId,x:e.clientX,y:e.clientY};
+        try{canvas.setPointerCapture(e.pointerId);}catch{touch=null;}
         if(!isSnake){paddle(e);if(!game.launched)game.launch();}
     });
     canvas.addEventListener('pointermove',e=>{
@@ -245,7 +246,7 @@
         touch.x=e.clientX;touch.y=e.clientY;
     });
     const clearTouch=e=>{if(touch?.id===e.pointerId)touch=null;};
-    canvas.addEventListener('pointerup',clearTouch);canvas.addEventListener('pointercancel',clearTouch);
+    canvas.addEventListener('pointerup',clearTouch);canvas.addEventListener('pointercancel',clearTouch);canvas.addEventListener('lostpointercapture',clearTouch);
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='playing')togglePause();});
     window.addEventListener('blur',()=>{pressed.clear();if(phase==='playing')togglePause();});
     prepare();requestAnimationFrame(frame);

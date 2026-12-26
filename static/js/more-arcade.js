@@ -174,19 +174,19 @@
         canvas.focus({preventScroll:true});update();draw();
     }
     function togglePause(){
-        if(phase==='playing'){phase='paused';keys.clear();touches.clear();banner('En pause','La partie est arrêtée.','Reprendre');}
+        if(phase==='playing'){phase='paused';keys.clear();touches.clear();banner('En pause','La partie est arrêtée.','Reprendre');if(!document.hidden&&main.contains(document.activeElement))start.focus({preventScroll:true});}
         else if(phase==='paused')begin();
         update();
     }
     function finish(){
-        phase='done';
+        phase='done';keys.clear();touches.clear();
         if(isPong)banner(names()[game.winner]+' gagne !',game.scores[1]+' à '+game.scores[0]+' points.','Revanche');
         else{
             if(game.score>best){best=game.score;try{localStorage.setItem('playbed-blocs-best',String(best));}catch{}}
             banner('Partie terminée',game.score+' points, '+game.lines+' lignes.','Rejouer');
         }
         if(isPong)window.PlayBedMotion?.duelResult(find('maTitle'),game.winner,1,mode,names(),-1);else window.PlayBedMotion?.result(find('maTitle'),'complete');
-        update();draw();
+        update();draw();if(main.contains(document.activeElement))start.focus({preventScroll:true});
     }
     function rect(c,x,y,w,h,r,fill){c.fillStyle=fill;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill();}
     function drawPong(){
@@ -279,7 +279,8 @@
             if([...touches.values()].some(t=>t.side===side))return;
             game.move(side,p.x);touches.set(e.pointerId,{side});
         }else touches.set(e.pointerId,{x:p.x,y:p.y,moved:false});
-        canvas.setPointerCapture(e.pointerId);e.preventDefault();
+        try{canvas.setPointerCapture(e.pointerId);}catch{touches.delete(e.pointerId);}
+        e.preventDefault();
     });
     canvas.addEventListener('pointermove',e=>{
         if(phase!=='playing')return;
@@ -292,7 +293,9 @@
         else if(dy>0){action('down');t.x=p.x;t.y=p.y;t.moved=true;}
     });
     canvas.addEventListener('pointerup',e=>{const t=touches.get(e.pointerId);if(!isPong&&t&&!t.moved)action('rotate');touches.delete(e.pointerId);});
-    canvas.addEventListener('pointercancel',e=>touches.delete(e.pointerId));
+    const clearTouch=e=>touches.delete(e.pointerId);
+    canvas.addEventListener('pointercancel',clearTouch);
+    canvas.addEventListener('lostpointercapture',clearTouch);
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&phase==='playing')togglePause();});
     window.addEventListener('blur',()=>{keys.clear();touches.clear();if(phase==='playing')togglePause();});
     prepare();requestAnimationFrame(frame);

@@ -178,7 +178,18 @@ def register_classics_games(app):
                     if action=='accept_draw': room.update(winner=0,reason='Nulle par accord')
             elif action=='resign':
                 loser=room['state']['turn'] if room['mode']=='local' else seat
-                room.update(winner=3-loser,reason='Abandon',revision=room['revision']+1); room['wins'][2-loser]+=1
+                winner=3-loser
+                # FIDE 5.1.2: resignation is a draw when the opponent
+                # cannot possibly mate. A bare king is a certain case;
+                # do not guess at other, potentially mating positions.
+                bare_king=(game=='echecs' and [
+                    piece for piece in room['state']['board'] if chess.owner(piece)==winner
+                ]==['K' if winner==1 else 'k'])
+                if bare_king:
+                    room.update(winner=0,reason='Le roi seul ne peut pas mater',revision=room['revision']+1)
+                else:
+                    room.update(winner=winner,reason='Abandon',revision=room['revision']+1)
+                    room['wins'][winner-1]+=1
             else:
                 if room['mode']!='local' and seat!=room['state']['turn']: abort(409)
                 if action=='claim':
