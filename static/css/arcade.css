@@ -228,3 +228,6 @@ body :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 .quick-favorite-row{display:flex;align-items:stretch;gap:6px;min-width:0}
 .quick-favorite-row .quick-game-link{flex:1}
 .quick-favorite-row .quick-favorite-remove{min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface-2);font-size:1.2rem}
+
+/* The tiles clip their artwork, so keep the discovery keyboard ring inside it. */
+#discoverSection .tile-cover:focus-visible::before{content:"";position:absolute;inset:3px;border:3px solid #fff;box-shadow:0 0 0 2px #18171b,inset 0 0 0 2px #18171b;border-radius:4px;pointer-events:none;z-index:3}

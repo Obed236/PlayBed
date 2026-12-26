@@ -176,6 +176,32 @@ def check_chat(browser, base, connected_audio=True):
         if connected_audio:
             expect(host.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
             expect(guest.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
+        # A visible pause cue after backgrounding must lead to silent listening,
+        # never a new capture, even if the microphone was previously enabled.
+        host.evaluate("window.simulatePermissionSheet=false")
+        host.locator("#ludo-voice-toggle").click()
+        expect(host.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","true")
+        assert host.evaluate("window.testMicrophones.length===2 && window.testMicrophones[1].getAudioTracks()[0].enabled")
+        host.evaluate("""() => {
+            Object.defineProperty(document,"hidden",{configurable:true,get:()=>true});
+            document.dispatchEvent(new Event("visibilitychange"));
+        }""")
+        assert host.evaluate("window.testMicrophones[1].getAudioTracks()[0].readyState==='ended'")
+        expect(host.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
+        expect(host.locator("#ludo-chat-voice-mini")).to_have_text("Micro coupé")
+        expect(guest.locator("#ludo-voice-count")).to_have_text("1 connecté", timeout=30000)
+        host.evaluate("""() => {delete document.hidden;document.dispatchEvent(new Event("visibilitychange"));}""")
+        expect(host.locator("#ludo-chat-panel")).to_be_hidden()
+        expect(host.locator("#ludo-voice-status")).to_be_visible()
+        expect(host.locator("#ludo-voice-status")).to_have_text("Vocal en pause. Touche le plateau pour écouter.")
+        expect(host.locator("#ludo-voice-toggle")).to_have_count(1)
+        assert host.evaluate("window.testMicrophones.length===2")
+        host.locator("#ludo-grid").click(position={"x":30,"y":30},force=True)
+        expect(host.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
+        expect(host.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
+        assert host.evaluate("window.testMicrophones.length===2 && window.testMicrophones.every(s=>s.getTracks().every(t=>t.readyState==='ended'))")
+        if connected_audio:
+            expect(host.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
         host.goto(base+"/ludo")
         expect(guest.locator("#ludo-voice-count")).to_have_text("1 connecté", timeout=30000)
         assert not errors, errors
@@ -242,7 +268,10 @@ if __name__ == "__main__":
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"), args=[
+            # Keep fake media devices in the test only and retain the sandbox.
+            browser_options = ({"channel": "chrome"} if os.getenv("GITHUB_ACTIONS") == "true"
+                               else {"executable_path": os.getenv("PLAYBED_CHROMIUM") or os.getenv("CHROMIUM_PATH")})
+            browser = pw.chromium.launch(chromium_sandbox=True, **browser_options, args=[
                 "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
                 "--autoplay-policy=no-user-gesture-required", "--disable-features=WebRtcHideLocalIpsWithMdns",
                 "--allow-loopback-in-peer-connection",

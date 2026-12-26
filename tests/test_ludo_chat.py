@@ -2,6 +2,9 @@
 import os
 import hmac
 import base64
+from pathlib import Path
+import shutil
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -147,3 +150,10 @@ class LudoChatTests(unittest.TestCase):
         result=self.post(self.guest,action="poll",voice=self.guest_voice,after=0)
         self.assertTrue(result.json["voice_active"])
         self.assertTrue(result.json["voices"][1]["muted"])
+
+
+class LudoVoiceResumeCueTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node required for DOM model")
+    def test_background_cue_and_muted_resume(self):
+        subprocess.run(["node", str(Path(__file__).with_name("ludo_voice_resume_dom.cjs"))],
+                       check=True, timeout=15)

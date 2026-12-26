@@ -559,7 +559,7 @@
   // explicit click is necessary to return to the vocal.
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && (voiceId || joining) && !(permissionPending && !micOn)) {
-      stopVoice(true, "Vocal quitté lorsque la page est passée en arrière-plan.");
+      stopVoice(true, "Vocal en pause. Touche le plateau pour écouter.");
     }
   });
   updateVoiceUI();
