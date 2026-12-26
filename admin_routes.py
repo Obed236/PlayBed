@@ -146,7 +146,7 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     def protect_admin_responses(response):
         if request.path.startswith("/admin"):
             response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
-            response.headers["Cache-Control"] = "no-store, max-age=0"
+            response.headers["Cache-Control"] = "private, no-store, max-age=0"
         return response
 
     @app.route("/admin/login", methods=["GET", "POST"])
