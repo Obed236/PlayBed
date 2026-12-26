@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre">
+  <title id="titre">Signaux du port : seize lampes et une ligne, une colonne en surbrillance</title>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#132832"/><stop offset="1" stop-color="#325961"/>
+    </linearGradient>
+    <radialGradient id="lit"><stop stop-color="#fff5c3"/><stop offset=".65" stop-color="#ffdc74"/><stop offset="1" stop-color="#bc8d35"/></radialGradient>
+    <g id="off"><rect width="57" height="57" rx="11" fill="#172f38" stroke="#68828a" stroke-width="2"/><circle cx="28.5" cy="28.5" r="13" fill="#385159" stroke="#9caaa8" stroke-width="2"/></g>
+    <g id="on"><rect width="57" height="57" rx="11" fill="#514722" stroke="#efcf72" stroke-width="2"/><circle cx="28.5" cy="28.5" r="19" fill="#efcf72" opacity=".14"/><circle cx="28.5" cy="28.5" r="13" fill="url(#lit)" stroke="#ffedac" stroke-width="2"/></g>
+  </defs>
+  <rect width="640" height="360" rx="25" fill="url(#night)"/>
+  <path d="M0 257h640v103H0z" fill="#102b37"/>
+  <path d="M0 280h168m26 20h82m136 27h228M0 322h122m40 19h144" fill="none" stroke="#629ba0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 251V124h35v127z" fill="#b9c9b9"/>
+  <path d="M52 116h51v15H52zM63 91h28v25H63z" fill="#f3d16b"/>
+  <path d="M90 95 264 50v105L90 112Z" fill="#f5d477" opacity=".15"/>
+  <rect x="320" y="24" width="290" height="290" rx="22" fill="#10232b" stroke="#819fa2" stroke-width="2"/>
+  <g transform="translate(332 36)">
+    <path d="M65 0h62v266H65zM0 130h266v62H0z" fill="#b99b52" opacity=".28"/>
+    <use href="#off" x="0" y="0"/><use href="#on" x="66" y="0"/><use href="#off" x="132" y="0"/><use href="#on" x="198" y="0"/>
+    <use href="#on" x="0" y="66"/><use href="#off" x="66" y="66"/><use href="#on" x="132" y="66"/><use href="#off" x="198" y="66"/>
+    <use href="#off" x="0" y="132"/><use href="#on" x="66" y="132"/><use href="#off" x="132" y="132"/><use href="#on" x="198" y="132"/>
+    <use href="#on" x="0" y="198"/><use href="#off" x="66" y="198"/><use href="#on" x="132" y="198"/><use href="#off" x="198" y="198"/>
+    <rect x="64" y="130" width="61" height="61" rx="13" stroke="#fff4be" stroke-width="3" fill="none"/>
+  </g>
+  <text x="24" y="36" font-family="system-ui,sans-serif" font-size="15" font-weight="800" letter-spacing="2" fill="#f4cd69">PLAYBED ORIGINALS</text>
+  <text x="24" y="188" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#f5f8ee">Signaux</text>
+  <text x="24" y="229" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#f5f8ee">du port</text>
+  <text x="24" y="305" font-family="system-ui,sans-serif" font-size="16" font-weight="600" fill="#b9dad6">Une touche, sept lampes.</text>
+</svg>

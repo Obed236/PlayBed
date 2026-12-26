@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Carreaux de syllabes à assembler dans une file">
+<defs><linearGradient id="syllabes-bg" x2="0" y2="1"><stop stop-color="#694641"/><stop offset="1" stop-color="#211a23"/></linearGradient><linearGradient id="syllabes-tuile" x2="0" y2="1"><stop stop-color="#795044"/><stop offset="1" stop-color="#47333f"/></linearGradient></defs>
+<rect width="320" height="180" rx="18" fill="url(#syllabes-bg)"/>
+<rect x="39" y="21" width="242" height="138" rx="14" fill="#30262f" stroke="#a57b59"/>
+<g fill="#211b24" stroke="#a88a72" stroke-dasharray="4 3"><rect x="56" y="37" width="46" height="40" rx="7"/><rect x="109" y="37" width="46" height="40" rx="7"/><rect x="162" y="37" width="46" height="40" rx="7"/><rect x="215" y="37" width="46" height="40" rx="7"/></g>
+<g fill="#61483d" stroke="#f1ca77" stroke-width="1.5"><rect x="56" y="37" width="46" height="40" rx="7"/><rect x="109" y="37" width="46" height="40" rx="7"/></g>
+<g font-family="system-ui,sans-serif" font-size="16" font-weight="750" text-anchor="middle" fill="#f3d9a1"><text x="79" y="62">ca</text><text x="132" y="62">mé</text></g>
+<g fill="url(#syllabes-tuile)" stroke="#bc9469"><rect x="57" y="105" width="44" height="39" rx="6"/><rect x="110" y="105" width="44" height="39" rx="6"/><rect x="163" y="105" width="44" height="39" rx="6"/><rect x="216" y="105" width="44" height="39" rx="6"/></g>
+<g font-family="system-ui,sans-serif" font-size="15" font-weight="750" text-anchor="middle" fill="#fff1e0"><text x="79" y="129">li</text><text x="132" y="129">on</text><text x="185" y="129">ra</text><text x="238" y="129">ma</text></g>
+<path d="M183 103V80" stroke="#f3c779" stroke-width="2.5" stroke-dasharray="3 3"/>
+<g transform="translate(163 79) rotate(-8 23 19)"><rect width="46" height="39" rx="6" fill="#785843" stroke="#f7cf82" stroke-width="2"/><text x="23" y="25" fill="#fff2d6" font-family="system-ui,sans-serif" font-size="17" font-weight="750" text-anchor="middle">lé</text></g>
+<path d="m271 32 3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#f4d18c"/>
+</svg>

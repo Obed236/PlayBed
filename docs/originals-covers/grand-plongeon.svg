@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre">
+  <title id="titre">Grand Plongeon : rotations virtuelles au-dessus d'un bassin stylisé</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#11313f"/><stop offset="1" stop-color="#397a83"/>
+    </linearGradient>
+    <linearGradient id="pool" x2="0" y2="1">
+      <stop stop-color="#39a4ac"/><stop offset="1" stop-color="#07516b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="26" fill="url(#sky)"/>
+  <circle cx="528" cy="79" r="44" fill="#f3d16b"/>
+  <path d="M0 228 134 184 256 216 390 176 640 231V310H0Z" fill="#29616e"/>
+  <path d="M0 267H640V360H0Z" fill="url(#pool)"/>
+  <g stroke="#86d5d4" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8">
+    <path d="M18 281h109m36 17h92m95-18h72m40 14h156M36 327h77m93-9h136m67 16h138"/>
+  </g>
+  <path d="M0 159h144v12H0zM34 171h17v99H34z" fill="#eef2dc"/>
+  <path d="M137 153Q255 16 450 236" fill="none" stroke="#f3d16b" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 12"/>
+  <g transform="translate(324 119) rotate(137)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 -14 18 2 6 22" fill="none" stroke="#eab99b" stroke-width="12"/>
+    <path d="M-5 5 19 11 35 -1" fill="none" stroke="#eab99b" stroke-width="11"/>
+    <path d="M-13 -2 1 11 11 2" fill="none" stroke="#273d58" stroke-width="22"/>
+    <circle cx="-13" cy="-24" r="11" fill="#eab99b"/>
+    <path d="M-23 -29a11 11 0 0 1 19 0" fill="#283a55"/>
+  </g>
+  <g stroke="#f3d16b" stroke-width="4" fill="none" stroke-linecap="round">
+    <path d="M266 75a65 65 0 1 1-13 80"/>
+    <path d="m244 169 10-14 16 5"/>
+  </g>
+  <g fill="#e3faf4"><circle cx="459" cy="254" r="5"/><circle cx="478" cy="244" r="4"/><circle cx="493" cy="261" r="6"/></g>
+  <rect x="16" y="13" width="174" height="32" rx="9" fill="#163642"/>
+  <text x="30" y="35" font-family="system-ui,sans-serif" font-weight="800" font-size="16" letter-spacing="2" fill="#f3d16b">PLAYBED ORIGINALS</text>
+  <text x="29" y="319" font-family="Georgia,serif" font-size="37" font-weight="700" fill="#fff9df">Grand Plongeon</text>
+  <text x="30" y="343" font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#d9f9ee">Trois rotations · Un concours virtuel</text>
+</svg>

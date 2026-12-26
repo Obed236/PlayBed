@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Duel des greniers | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body><main>
+<header><small class="eyebrow">PLAYBED / ORIGINALS</small><h1>Duel des greniers</h1><p>Choisis les meilleurs lots, compose des paires et prive ton adversaire des récoltes qu'il convoite.</p></header>
+<div class="fieldboard">
+<div class="gamebar"><div><label class="eyebrow" for="level">Marché</label><select id="level"></select></div>
+<div><label class="eyebrow" for="mode">Mode</label><select id="mode"><option value="solo">Solo contre le robot</option><option value="duo">Duel local à deux</option></select></div></div>
+<div class="scoreline"><span>Score</span><strong id="left">0 : 0</strong><span id="goal"></span></div>
+<div id="scorecards" aria-label="Scores et familles"></div>
+<p class="eyebrow bank-label" id="grid-label">Lots du marché</p>
+<div class="grid" id="grid" role="group" aria-labelledby="grid-label"></div>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls"><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Marché suivant</button></div>
+</div></div>
+<details><summary>Règles et commandes</summary><ul><li>À tour de rôle, chaque joueur prend un lot de récolte parmi les douze du marché.</li><li>Le score additionne les valeurs des lots, plus 3 points par paire complète d'une même famille (blé, pommes, miel, noix). Les indications +3 signalent la paire que le prochain lot peut compléter.</li><li>En solo, le robot répond immédiatement en prenant le lot qui lui rapporte le plus, bonus compris. En duel local, deux joueurs se passent l'appareil.</li><li>Quand les douze lots sont pris, le meilleur total gagne ; égalité possible. Ctrl+Z annule le dernier tour complet en solo, ou le dernier choix en duel, même à la fin. Tab et Entrée ou Espace sélectionnent les lots.</li></ul></details>
+</main></body></html>

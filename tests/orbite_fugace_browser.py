@@ -1,11 +1,11 @@
 """Review standalone first-party candidate; no production requests or accounts."""
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import os
 from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
+from sandboxed_chromium import launch
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "studio/games/orbite-fugace"
@@ -22,7 +22,7 @@ def main():
     base = f"http://127.0.0.1:{server.server_port}/"
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
+            browser = launch(p)
             errors = []
             for width, height in ((320, 568), (390, 844), (430, 932), (1280, 900)):
                 page = browser.new_page(viewport={"width":width,"height":height}, has_touch=width<500, reduced_motion="reduce")

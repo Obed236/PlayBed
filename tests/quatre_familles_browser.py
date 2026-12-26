@@ -6,6 +6,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 
 GAME=Path(__file__).resolve().parents[1]/"studio/games/quatre-familles"
 
@@ -146,7 +147,7 @@ def main():
     origin=f"http://127.0.0.1:{server.server_port}/"
     try:
         with sync_playwright() as pw:
-            browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),args=["--no-sandbox"])
+            browser=launch(pw)
             for width,height,reduced in ((320,620,True),(390,844,False),(430,932,False),(1280,900,False)):
                 check_page(browser,origin,width,height,reduced)
             browser.close()

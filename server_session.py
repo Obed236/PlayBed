@@ -3,6 +3,7 @@ import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from flask import request
 from flask.json.tag import TaggedJSONSerializer
 from flask.sessions import SessionInterface, SessionMixin
 from itsdangerous import BadSignature, Signer
@@ -10,6 +11,23 @@ from werkzeug.datastructures import CallbackDict
 
 
 SID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
+# Session opening precedes Flask route matching, so keep these exact paths
+# aligned with security.SESSION_INDEPENDENT_ENDPOINTS. They never personalize
+# content, and refreshing a permanent admin cookie would defeat their cache.
+SESSION_INDEPENDENT_PATHS = frozenset({
+    "/health", "/ready", "/favicon.ico", "/ads.txt", "/robots.txt",
+    "/sitemap.xml", "/manifest.webmanifest", "/service-worker.js",
+})
+
+
+def protect_session_cookie_response(response):
+    """Cookie emission happens after after_request; enforce privacy here too."""
+    response.vary.add("Cookie")
+    policy = response.cache_control
+    policy.public = None
+    policy.s_maxage = None
+    policy.private = True
+    policy.no_store = True
 
 
 class ServerSideSession(CallbackDict, SessionMixin):
@@ -62,7 +80,7 @@ class DatabaseSessionInterface(SessionInterface):
         return signer.sign(sid.encode("utf-8")).decode("utf-8")
 
     def open_session(self, app, request):
-        if request.path.startswith("/static/") or request.path in {"/health", "/ready", "/favicon.ico"}:
+        if request.path.startswith("/static/") or request.path in SESSION_INDEPENDENT_PATHS:
             return None
         cookie_name = self.get_cookie_name(app)
         sid = self._decode_sid(app, request.cookies.get(cookie_name))
@@ -114,6 +132,10 @@ class DatabaseSessionInterface(SessionInterface):
                         conn.commit()
                 except Exception:
                     app.logger.exception("Impossible de supprimer la session serveur")
+            # A fresh anonymous browser has nothing to delete. An invalid,
+            # expired or logged-out incoming cookie must still be removed.
+            if session.new and cookie_name not in request.cookies:
+                return
             response.delete_cookie(
                 cookie_name,
                 domain=domain,
@@ -122,7 +144,7 @@ class DatabaseSessionInterface(SessionInterface):
                 httponly=httponly,
                 samesite=samesite,
             )
-            response.vary.add("Cookie")
+            protect_session_cookie_response(response)
             return
 
         if not session.modified and not session.permanent and not session.new:
@@ -178,7 +200,7 @@ class DatabaseSessionInterface(SessionInterface):
             path=path,
             domain=domain,
         )
-        response.vary.add("Cookie")
+        protect_session_cookie_response(response)
 
 
 def register_server_side_sessions(app, db_connection):

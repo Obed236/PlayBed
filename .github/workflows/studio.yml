@@ -11,7 +11,7 @@ permissions:
 jobs:
   studio-preflight:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -61,6 +61,15 @@ jobs:
           node tests/cuisine_en_cadence_logic.cjs
           node tests/skate_des_dunes_logic.cjs
           node tests/mosaiques_rivales_logic.cjs
+          node tests/plongeon_safari.cjs
+          node tests/grand_plongeon_logic.cjs
+          node tests/safari_des_cimes_qa.cjs
+          node tests/signaux_du_port_logic.cjs
+          node tests/signaux_du_port_oracle.cjs
+          node tests/duel_des_greniers_logic.cjs
+          node tests/duel_des_greniers_independent.cjs
+          node tests/syllabes_en_file_logic.cjs
+          node tests/syllabes_en_file_qa.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -104,5 +113,11 @@ jobs:
           python tests/cuisine_en_cadence_browser.py
           python tests/skate_des_dunes_browser.py
           python tests/mosaiques_rivales_browser.py
+          python tests/grand_plongeon_browser.py
+          python tests/safari_des_cimes_qa_browser.py
+          python tests/safari_des_cimes_moving_browser.py
+          python tests/signaux_du_port_browser.py
+          python tests/duel_des_greniers_browser.py
+          python tests/syllabes_en_file_qa_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py
