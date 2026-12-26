@@ -63,6 +63,8 @@ APPROVED = {
     "rosace-des-eclats": "ee31e3d8dc7140a54f7914182a39e0903ad1b6c9e16237f9c2b6429cbe39a8e1",
     "circuit-des-citernes": "56e03aa0eaa38147dd5c9661e574a3d2fc04827ab85ad3fc3587319141226543",
     "duel-des-derives": "9df30b5668417d0767e91f8c57b5f88a63cff6e7b8a3b9e3e2e145d9b898e39d",
+    "imprimerie-des-mots": "b20a9389666d855916f73a82b8a45a7c895ba2dd07d914030fe22b263605126d",
+    "ricochets-du-quai": "b3d87c1407d6f69dc894e36534d8d1e10e07efe79ffe7b9d8247f7b2970af95a",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -117,6 +119,8 @@ EDITORIAL = {
     "rosace-des-eclats": dict(headline="Quatre formes, des éclats à anticiper.", scoring="Tourne la rosace au plus d’un quart de tour par vague. Une vague simple vaut un point, une double trois. Trois erreurs terminent le parcours. Trois parcours et un mode Pas à pas sans chronomètre ni record comparé. Les résultats restent sur cet écran.", tips=["Observe la forme et la direction des deux prochaines vagues.", "Prépare ta rotation avant l’impact."], skills="Observation, anticipation et coordination."),
     "circuit-des-citernes": dict(headline="L’eau circule, les vannes s’inversent.", scoring="Atteins exactement les volumes cibles dans le budget de coups. Chaque transfert utilise le débit maximal possible et inverse uniquement sa vanne. Les vannes bloquées ne coûtent aucun coup ; annule ou recommence si nécessaire. Huit circuits. Les résultats restent sur cet écran.", tips=["Observe la capacité restante avant chaque transfert.", "Anticipe le sens de la vanne après son utilisation."], skills="Logique, planification et conservation des volumes."),
     "duel-des-derives": dict(headline="Deux flottilles, un vent commun.", scoring="Fais sortir le plus de barques de ton camp après huit manches. Chaque vent déplace les deux flottilles d’une case ; réserves limitées, vent opposé au dernier interdit. Si toutes les barques sortent, égalité à la fin de la manche. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Vérifie les sorties prévues avant de choisir un vent.", "Garde des réserves pour les dernières manches."], skills="Stratégie, anticipation et gestion des réserves."),
+    "imprimerie-des-mots": dict(headline="Deux rotatives, les mots à remettre en place.", scoring="Recompose tous les mots selon les indices et la banque, accents compris, dans le budget de coups. Chaque levier tourne deux colonnes adjacentes en sens opposés ; annuler rend un coup. Huit éditions. Les résultats restent sur cet écran.", tips=["Compare chaque ligne à son indice.", "Anticipe les deux colonnes déplacées par un levier."], skills="Logique, vocabulaire et planification."),
+    "ricochets-du-quai": dict(headline="Trois impulsions, des balises à collecter.", scoring="Choisis une direction et une puissance de 3, 5 ou 7 cases. Chaque balise traversée rapporte sa valeur, plus un point après le premier rebond. Trois impulsions par joueur ; objectif solo ou meilleur score en duel local, égalité possible. Trois parcours. Les résultats restent sur cet écran.", tips=["Observe la trajectoire prévue et sa case d’arrivée.", "Prépare le rebond qui facilitera ton prochain lancer."], skills="Anticipation, précision et logique spatiale."),
 }
 
 

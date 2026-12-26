@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>L’Imprimerie des mots | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header>
+  <small>PLAYBED ORIGINALS / LETTRES</small>
+  <h1>L’Imprimerie des mots</h1>
+  <p>Les caractères sont mélangés. Fais tourner les rotatives pour imprimer les bons mots.</p>
+</header>
+<section class="panel setup" aria-label="Tableau et progression">
+  <label for="level">Édition <select id="level"></select></label>
+  <div class="meters"><div><span>Coups restants</span><strong id="remaining">0</strong></div><div><span>Mots exacts</span><strong id="matched">0</strong></div></div>
+</section>
+<section class="panel clues" aria-labelledby="clues-title">
+  <div class="section-head"><h2 id="clues-title">Les mots à imprimer</h2><span>Un mot par ligne</span></div>
+  <ol id="clues"></ol>
+  <p id="bank-label">Banque fermée : chaque mot correspond à un seul indice.</p>
+  <ul id="bank" aria-labelledby="bank-label"></ul>
+</section>
+<section class="panel press" aria-labelledby="press-title">
+  <div class="section-head"><h2 id="press-title">Rotatives</h2><span>Colonnes couplées</span></div>
+  <table id="board" aria-label="Caractères à imprimer"><caption class="sr-only">Les lignes correspondent aux indices. Les colonnes tournent verticalement.</caption><thead id="board-head"></thead><tbody id="board-body"></tbody></table>
+  <p class="instruction" id="lever-help">Choisis un levier : une colonne descend pendant que sa voisine monte. Les lettres reviennent par l’autre extrémité.</p>
+  <div id="levers" role="group" aria-label="Leviers des colonnes" aria-describedby="lever-help"></div>
+  <p class="legend"><span>Mot exact (numéro souligné)</span> <span>Mot à composer</span></p>
+</section>
+<section id="result" class="panel result" data-state="playing" aria-labelledby="heading">
+  <h2 id="heading">Le tirage est en préparation</h2>
+  <p id="notice" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="actions">
+    <button id="undo" type="button" aria-disabled="true">Annuler</button>
+    <button id="reset" type="button">Recommencer</button>
+    <button id="next" type="button" aria-disabled="true">Édition suivante</button>
+  </div>
+</section>
+<details><summary>Règles et commandes</summary><ul>
+  <li>Les mots de la banque correspondent aux définitions numérotées. Chaque ligne doit afficher le mot de son indice, accents compris.</li>
+  <li>Un levier agit sur deux colonnes voisines. Les lettres circulent d’une case dans des sens opposés, avec retour par l’autre extrémité. Un levier coûte un coup.</li>
+  <li>Tu gagnes dès que tous les mots sont exacts, même au dernier coup. Si le budget est épuisé, la tentative se termine.</li>
+  <li>Annuler rend le coup et restaure les lettres, même après une victoire ou une défaite. Tu peux recommencer et choisir librement chacune des huit éditions.</li>
+  <li>Clavier : Tab, Entrée ou Espace sur les leviers. Ctrl+Z ou Cmd+Z pour annuler.</li>
+</ul></details>
+</main></body></html>

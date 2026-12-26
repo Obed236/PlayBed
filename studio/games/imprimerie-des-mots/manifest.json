@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "imprimerie-des-mots",
+  "title": "L’Imprimerie des mots",
+  "category": "lettres",
+  "design_id": "rotatives-colonnes-couplees-mots-definitions",
+  "objective": "Recompose les mots correspondant aux indices en faisant tourner les colonnes couplées dans le budget de coups.",
+  "rules": [
+    "Chaque ligne doit afficher le mot de son indice, accents compris. La banque fermée associe un seul mot à chaque indice.",
+    "Un levier tourne deux colonnes adjacentes d'une case dans des sens opposés. Les lettres reviennent par l’autre extrémité de la colonne.",
+    "Un levier coûte un coup. Tous les mots exacts donnent la victoire, même au dernier coup. Le budget épuisé sans solution termine la tentative.",
+    "Annuler restaure les lettres et rend le dernier coup, même après une victoire ou une défaite. Huit éditions progressives sont accessibles."
+  ],
+  "controls": [
+    "Touche les leviers indiquant les colonnes et le sens des rotations.",
+    "Clavier : Tab, Entrée ou Espace sur les boutons, Ctrl+Z ou Cmd+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception du mécanisme de rotatives couplées, huit banques et indices rédigés pour PlayBed, programmation et graphismes originaux, sans corpus, API, ressource ou bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "813317e9b178e6b0ea4fb4e816f2653bedc8dc30928497dae262ec8913242d29",
+    "index.html": "80f29b1536b5f2fca46bfc7b64eb8d81ee168a208dbdfc78cb5c1eb06c3f18ca",
+    "rules.js": "c10ba108e0f9799fcdeaa54f502bee059b9e8baf4ac8ee8a3f51b78c1cc40057",
+    "style.css": "6d937732bbc18a06f4cd4e81f15b8e7a7794d9044205cbac5ba5bf02f7e05734"
+  }
+}

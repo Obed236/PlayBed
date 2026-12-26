@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "ricochets-du-quai",
+  "title": "Les Ricochets du quai",
+  "category": "arcade",
+  "design_id": "palet-rebonds-discrets-balises-epuisees-impulsions",
+  "objective": "Collecte les balises avec trois impulsions du palet, en anticipant ses rebonds sur les bords du quai.",
+  "rules": [
+    "Choisis l’une des huit directions et une puissance de 3, 5 ou 7 cases. Le palet rebondit aux bords ; dans un coin les deux directions s’inversent en un seul rebond.",
+    "Une balise traversée rapporte 1 ou 2 points et disparaît. Chaque balise traversée après le premier rebond de l’impulsion vaut un point de bonus en plus de sa valeur.",
+    "Le trajet numéroté et le total prévu sont exacts. Le prochain lancer part de la case d’arrivée. Trois impulsions par joueur, même si toutes les balises ont disparu.",
+    "En solo, atteins l’objectif. En duo local, chacun joue sur un bassin identique mais indépendant. Le meilleur score gagne, égalité possible. Le départ alterne en revanche."
+  ],
+  "controls": [
+    "Touche une direction et une puissance puis lance le palet. La prévisualisation indique les balises, les rebonds et la case d’arrivée.",
+    "Clavier : Tab, Entrée ou Espace. Dans les commandes de direction, flèches pour les directions principales, Début/Page précédente/Fin/Page suivante pour les diagonales."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception du bassin, des trajectoires discrètes, des trois parcours, du code, des textes et de la couverture pour PlayBed sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "f2e44fa90abd44cf06b0d40e64f264ce5d732cf2375e8915d0c330980dfc375c",
+    "index.html": "cb0a241c3db227c5a2c49793510176fa4dad0a482951ca8d470b346871d96738",
+    "rules.js": "a83c2767fbc5e166cf2e73843cd0e658d808884bc3cba880336c52ea82011730",
+    "style.css": "5c5fda32e61087ccc900ea06c8fe75d751d014de0b487f0f4e81916b41a61279"
+  }
+}
