@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 31,
+  "candidate_count": 32,
   "candidates": [
     {
       "bytes": 28345,
@@ -199,6 +199,17 @@
       "slug": "marche-aux-epices",
       "status": "preflight-only",
       "title": "Le marché aux épices"
+    },
+    {
+      "bytes": 22016,
+      "category": "strategie",
+      "design_id": "mosaique-tri-carreaux-motifs-diagonaux",
+      "origin": "original",
+      "package_sha256": "ce92244dab95a5f2b6ab762e320983e8505ee302979e6a051d093a4779872ec4",
+      "publication_allowed": false,
+      "slug": "mosaiques-rivales",
+      "status": "preflight-only",
+      "title": "Mosaïques rivales"
     },
     {
       "bytes": 20859,

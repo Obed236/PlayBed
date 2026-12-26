@@ -156,6 +156,7 @@ jobs:
       - run: PYTHONPATH=. python tests/sport_originals_integration_browser.py
       - run: PYTHONPATH=. python tests/muse_lot04_integration_browser.py
       - run: PYTHONPATH=. python tests/cuisine_skate_integration_browser.py
+      - run: PYTHONPATH=. python tests/mosaiques_integration_browser.py
       - run: PYTHONPATH=. python tests/balancier_acier_integration_browser.py
       - run: PYTHONPATH=. python tests/game_motion_browser.py
       - run: PYTHONPATH=. python tests/game_outcome_browser.py

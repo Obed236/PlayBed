@@ -60,6 +60,7 @@ jobs:
           node tests/motifs_de_mots_logic.cjs
           node tests/cuisine_en_cadence_logic.cjs
           node tests/skate_des_dunes_logic.cjs
+          node tests/mosaiques_rivales_logic.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -102,5 +103,6 @@ jobs:
           python tests/motifs_de_mots_browser.py
           python tests/cuisine_en_cadence_browser.py
           python tests/skate_des_dunes_browser.py
+          python tests/mosaiques_rivales_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py
