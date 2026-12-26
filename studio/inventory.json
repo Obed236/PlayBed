@@ -1,7 +1,18 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 23,
+  "candidate_count": 24,
   "candidates": [
+    {
+      "bytes": 28345,
+      "category": "strategie",
+      "design_id": "aiguillages-creneaux-convois-destinataires",
+      "origin": "original",
+      "package_sha256": "d43ded029c6cb52b2995663205a895c623772fc3f744c937936ab6b432a6ce9e",
+      "publication_allowed": false,
+      "slug": "aiguillages-du-soir",
+      "status": "preflight-only",
+      "title": "Aiguillages du soir"
+    },
     {
       "bytes": 17578,
       "category": "arcade",

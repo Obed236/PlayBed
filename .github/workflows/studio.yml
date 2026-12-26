@@ -50,6 +50,7 @@ jobs:
           node tests/marche_aux_epices_logic.cjs
           node tests/marche_aux_epices_qa.cjs
           node tests/quatre_familles_logic.cjs
+          node tests/aiguillages_du_soir_logic.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -84,5 +85,6 @@ jobs:
           python tests/provinces_en_couleurs_browser.py
           python tests/marche_aux_epices_qa_browser.py
           python tests/quatre_familles_browser.py
+          python tests/aiguillages_du_soir_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py
