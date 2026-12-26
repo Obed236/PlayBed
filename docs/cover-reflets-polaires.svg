@@ -1,0 +1,32 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#192b3e"/>
+  <path d="M0 66 40 33 73 59 113 20 154 60 207 25 250 62 285 33 320 69V180H0Z" fill="#263e55"/>
+  <path d="M0 102Q55 82 112 102T225 100T320 96V180H0Z" fill="#25364b"/>
+  <g transform="translate(48 14) rotate(-5 112 76)">
+    <rect x="4" y="6" width="224" height="148" rx="14" fill="#101825" opacity=".8"/>
+    <rect width="224" height="148" rx="14" fill="#233953" stroke="#68859e" stroke-width="2"/>
+    <path d="M45 3V145M89 3V145M134 3V145M179 3V145M3 30H220M3 59H220M3 89H220M3 118H220" stroke="#57708a" stroke-width="1.5"/>
+    <g fill="#88b9cc" stroke="#c7e7ec" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M90 5h40v22H91Z M96 8l19 2 11 15-24-2Z"/>
+      <path d="M4 121h37v22H4Z M9 124l16-1 13 14-22-2Z"/>
+      <path d="M181 30h39v26h-39Z M185 35l21-2 10 20-25-3Z"/>
+      <path d="M91 91h40v23H91Z M96 95l17-2 13 17-28-3Z"/>
+    </g>
+    <g fill="none" stroke="#8ae5f3" stroke-width="2.4" stroke-dasharray="4 3">
+      <rect x="50" y="93" width="32" height="22" rx="5"/>
+    </g>
+    <g fill="none" stroke="#ffb985" stroke-width="2.4" stroke-dasharray="4 3">
+      <rect x="141" y="93" width="32" height="22" rx="5"/>
+    </g>
+    <path d="M66 70v15m-5-5 5 5 5-5M156 70v15m-5-5 5 5 5-5" fill="none" stroke="#eff6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g>
+      <ellipse cx="66" cy="48" rx="18" ry="17" fill="#356d84"/>
+      <circle cx="66" cy="43" r="17" fill="#8ae5f3" stroke="#d7f6fc" stroke-width="2"/>
+      <path d="m60 50 6-14 6 14m-10-4h8" stroke="#1b3649" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <ellipse cx="156" cy="48" rx="18" ry="17" fill="#a75c47"/>
+      <circle cx="156" cy="43" r="17" fill="#ffb985" stroke="#ffe0bf" stroke-width="2"/>
+      <path d="M151 36h5q6 0 6 4t-6 4h-5m0-8v14h6q6 0 6-4t-6-4h-6" fill="none" stroke="#473023" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g fill="#ffcf39"><circle cx="26" cy="27" r="2"/><circle cx="290" cy="113" r="2.2"/><circle cx="298" cy="45" r="1.7"/></g>
+</svg>

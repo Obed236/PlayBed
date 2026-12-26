@@ -11,6 +11,9 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp)/'covers.db'),DATABASE_URL='',SECRET_KEY='cover-browser-test',SESSION_COOKIE_SECURE='0')
         from app import app
+        from studio.originals import ORIGINALS
+        from catalog_routes import PAGE_SIZE
+        total=100+len(ORIGINALS)
         server=make_server('127.0.0.1',0,app,threaded=True)
         worker=Thread(target=server.serve_forever,daemon=True);worker.start()
         base=f'http://127.0.0.1:{server.server_port}'
@@ -21,7 +24,8 @@ def main():
                 errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
                 page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
                 values=[]
-                for number,count in ((1,36),(2,36),(3,29)):
+                for number in range(1,(total+PAGE_SIZE-1)//PAGE_SIZE+1):
+                    count=min(PAGE_SIZE,total-(number-1)*PAGE_SIZE)
                     page.goto(base+'/jeux?page='+str(number));expect(page.locator('[data-game-card]')).to_have_count(count)
                     expect(page.locator('.tile-new')).to_have_count(0)
                     values.extend(page.evaluate('''async () => {
@@ -39,7 +43,7 @@ def main():
                     }
                     return records;
                 }'''))
-                assert len(values)==101 and len({v['slug'] for v in values})==101
+                assert len(values)==total and len({v['slug'] for v in values})==total
                 seen={}
                 for v in values:
                     assert v['visible']>700,(v['slug'],v['visible'])
@@ -48,7 +52,7 @@ def main():
                 for width in (320,390,430,1280):
                     page.set_viewport_size({'width':width,'height':844})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
-                    for slug in ('courrier-des-iles','mots-mystere','mots-meles','labyrinthe','tangram','tuyaux','rami','president','coeurs','whist','party-village'):
+                    for slug in (*ORIGINALS,'mots-mystere','mots-meles','labyrinthe','tangram','tuyaux','rami','president','coeurs','whist','party-village'):
                         page.goto(base+'/jeux?q='+slug.removeprefix('party-').replace('-','%20'))
                         card=page.locator(f'[data-game-slug="{slug}"]').first
                         cover=card.locator('.tile-cover'); art=cover.locator('svg.game-cover-art');
@@ -58,6 +62,6 @@ def main():
                 browser.close()
         finally:
             server.shutdown();worker.join(timeout=3)
-    print('101 illustrations SVG rasterisées et différentes ; 320/390/430/1280 px sans débordement.')
+    print(f'{total} illustrations SVG rasterisées et différentes ; 320/390/430/1280 px sans débordement.')
 
 if __name__=='__main__':main()

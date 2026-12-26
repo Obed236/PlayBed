@@ -10,6 +10,9 @@ from werkzeug.serving import make_server
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / 'library.db'), SECRET_KEY='library-test-only', SESSION_COOKIE_SECURE='0', DATABASE_URL='')
 from app import app
+from studio.originals import ORIGINALS
+from catalog_routes import PAGE_SIZE
+TOTAL=100+len(ORIGINALS)
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
 _legacy_fixture.__enter__()
@@ -43,7 +46,7 @@ def main():
                 expect(cards).to_have_count(36)
                 assert 'page=2' in page.url
                 page.get_by_role('link',name='Suivante').click()
-                expect(cards).to_have_count(29)
+                expect(cards).to_have_count(min(PAGE_SIZE,TOTAL-2*PAGE_SIZE))
                 assert 'page=3' in page.url
                 page.goto(base+'/jeux')
                 page.locator('label:has(input[name=mode][value=online])').click()

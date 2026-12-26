@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Reflets polaires | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Reflets polaires</h1><p>Deux explorateurs, un seul mouvement. Ramène A et B dans leurs abris sur la banquise.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Mission</label><select id="level"></select></div>
+    <div class="budget" aria-labelledby="counter-label"><span id="counter-label" class="eyebrow">Coups restants</span><strong id="count"></strong></div>
+  </div>
+  <div class="grid-wrap">
+    <div id="grid" role="group" aria-label="Banquise de cinq lignes et cinq colonnes"></div>
+  </div>
+  <div class="legend" aria-label="Légende">
+    <span><i class="legend-token t0" aria-hidden="true">A</i> Suit la direction</span>
+    <span><i class="legend-token t1" aria-hidden="true">B</i> Inverse gauche et droite</span>
+    <span><i class="legend-ice" aria-hidden="true"></i> Glace</span>
+  </div>
+  <div class="pad" aria-label="Déplacements">
+    <button type="button" data-dir="ArrowLeft" aria-label="Gauche"><span aria-hidden="true">←</span></button>
+    <button type="button" data-dir="ArrowUp" aria-label="Haut"><span aria-hidden="true">↑</span></button>
+    <button type="button" data-dir="ArrowDown" aria-label="Bas"><span aria-hidden="true">↓</span></button>
+    <button type="button" data-dir="ArrowRight" aria-label="Droite"><span aria-hidden="true">→</span></button>
+  </div>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Mission suivante</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul><li>Les abris sont les lettres entourées de pointillés. Les explorateurs portent une lettre pleine.</li><li>A suit la direction choisie. B inverse les déplacements horizontaux et suit les déplacements verticaux.</li><li>La glace bloque chaque explorateur séparément. Ils ne peuvent ni se croiser en un coup ni occuper la même case.</li><li>Atteins les deux abris au même moment avant de manquer de coups.</li><li>Utilise les flèches du clavier ou les quatre boutons. Annuler rend le dernier coup, même après une victoire ou une défaite.</li></ul></details>
+</main>
+</body>
+</html>

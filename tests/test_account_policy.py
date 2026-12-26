@@ -61,6 +61,8 @@ class AccountPolicyTests(unittest.TestCase):
             if "<any(" in path:
                 choices = path.split("<any(", 1)[1].split("):game>", 1)[0]
                 path = path.replace("<any(" + choices + "):game>", choices.split(",")[0].strip(chr(39)+chr(34)))
+            if rule.endpoint.startswith("original_"):
+                path = path.replace("<game>", "courrier-des-iles").replace("<filename>", "game.js")
             for key, value in {"game":"pom", "code":"12345", "match_id":"0"*32, "token":"abc"}.items():
                 path = path.replace("<"+key+">", value)
             self.assertNotIn("<", path, rule)
