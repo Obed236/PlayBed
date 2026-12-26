@@ -8,7 +8,7 @@ from flask import jsonify, redirect, render_template, request, url_for
 # The six short drills stay accessible via a secondary library without losing records.
 ARCHIVED_DRILLS = frozenset({'melange','vof','pom','calcul','suite','pair'})
 CATALOG_ORDER = (
-    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','col-azur','ligne-de-brume','jardins-en-terrasses','brume-et-boussole','passerelle-des-lettres','balancier-acier','engrenages-du-moulin','coffre-des-archivistes','fabrique-des-mots','brigade-des-braises','elan-de-corde','vents-de-cuivre','la-veine-bleue','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
+    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','col-azur','ligne-de-brume','jardins-en-terrasses','brume-et-boussole','passerelle-des-lettres','balancier-acier','engrenages-du-moulin','coffre-des-archivistes','fabrique-des-mots','brigade-des-braises','elan-de-corde','vents-de-cuivre','la-veine-bleue','provinces-en-couleurs','marche-aux-epices','quatre-familles','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
     'pong','air-hockey','basket','mini-golf','snake','blocs','casse-briques','runner','match3','bowling','flechettes','penalty','billard','course-auto','slalom','tir-arc','anneaux',
     'solitaire','freecell','spider','pyramide','rami','president','coeurs','whist','belote','yams','sudoku','2048','mahjong','demineur','sokoban','nonogramme','code-secret','taquin','mots-mystere','mots-meles','hanoi','labyrinthe','tangram','tuyaux','puzzle','futoshiki','kakuro','ponts','mots-croises','grille-mots','anagrammes','memoire-sequentielle',
     'imposteur','memory','quiz','pendu','chrono','action-verite','melange','vof','pom','calcul','suite','pair',
@@ -34,6 +34,9 @@ CATALOG_META = {
     'elan-de-corde': ('solo', 'Solo', 'Prends de l’élan pour saisir les ancrages et atteindre l’arrivée.'),
     'vents-de-cuivre': ('solo', 'Solo', 'Planifie ton vol et livre les deux lettres.'),
     'la-veine-bleue': ('solo', 'Solo', 'Gère tes descentes et rapporte 30 points virtuels, sans pari ni achat.'),
+    'provinces-en-couleurs': ('solo', 'Solo', 'Colorie chaque province en respectant ses voisines et les quotas.'),
+    'marche-aux-epices': ('solo', 'Solo', 'Gère ton étal et une bourse virtuelle pendant six jours.'),
+    'quatre-familles': ('solo', 'Solo', 'Réunis seize mots en quatre familles de quatre.'),
     'echecs': ('solo local online groupe', 'Solo · Duo · En ligne', 'Domine l’échiquier et mets le roi adverse mat.'),
     'dames': ('solo local online groupe', 'Solo · Duo · En ligne', 'Prises en chaîne et dames volantes sur 100 cases.'),
     'bataille-navale': ('solo online groupe', 'Solo · Duel en ligne', 'Cache ta flotte et découvre celle de ton rival.'),

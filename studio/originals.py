@@ -34,6 +34,9 @@ APPROVED = {
     "elan-de-corde": "56009792041f54d672e336a06a2b4572d750827d05645cd31b05d18ce67406ff",
     "vents-de-cuivre": "16791342af9c97ca53956f97815e41fcada757f99ebe824bdafcb6d2c08ba2a0",
     "la-veine-bleue": "377e094687f459a40b806d48d5f04376e3158396d710968ba793e52a3074f593",
+    "provinces-en-couleurs": "ca33e9f1317191291ede4159023bfda3d7e95b7434d242df6154557de841ec1c",
+    "marche-aux-epices": "df099f3a94ef802bce1c508a4e968a601d9983c7677d9da8ac85b1651cffdffc",
+    "quatre-familles": "875c7daefefd0ad51670e2f9e23fe6b0a29cc1b98cee41360158133a9bb3fd68",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -60,6 +63,9 @@ EDITORIAL = {
     "elan-de-corde": dict(headline="Prends de l’élan et saisis le prochain ancrage.", scoring="Utilise tous les ancrages et atterris sur la plateforme avant de manquer de coups. Les résultats restent sur cet écran.", tips=["Observe le trajet prévu avant de lâcher la corde.", "Accroche-toi seulement lorsque le prochain ancrage est à portée."], skills="Précision, trajectoire et anticipation."),
     "vents-de-cuivre": dict(headline="Deux lettres, un ballon, des courants d’air.", scoring="Récupère les deux lettres et atteins exactement la piste en colonne 12, au niveau 1. Les résultats restent sur cet écran.", tips=["Observe le vent du niveau que tu vas atteindre.", "Économise le gaz et utilise l’annulation pour corriger une trajectoire."], skills="Planification, logique spatiale et anticipation."),
     "la-veine-bleue": dict(headline="Trois descentes pour rapporter trente points virtuels.", scoring="Rapporte 30 points virtuels en trois descentes maximum. Aucun pari, achat, argent ou récompense réelle. Les résultats restent sur cet écran.", tips=["Les minerais extraits disparaissent de la réserve ; observe les roches restantes.", "Remonte pour conserver tes points virtuels et utilise l’étai au bon moment."], skills="Probabilités, anticipation et gestion de ressources."),
+    "provinces-en-couleurs": dict(headline="Une carte, quatre couleurs et des quotas exacts.", scoring="Colorie les six cartes sans partager de couleur entre voisines et en respectant les quotas. Trois validations fausses perdent une carte. Les résultats restent sur cet écran.", tips=["Commence par les provinces voisines d’indices verrouillés.", "Compare les quotas restants avant de valider."], skills="Logique spatiale et déduction."),
+    "marche-aux-epices": dict(headline="Six jours pour gérer ton étal.", scoring="Atteins l’objectif de bourse virtuelle à la fermeture de chaque marché. Aucun achat ou profit réel. Les résultats restent sur cet écran.", tips=["Compare le prix du jour avec la prévision du lendemain.", "Envisage de vendre avant de réinvestir dans une autre épice."], skills="Planification, calcul et gestion de ressources."),
+    "quatre-familles": dict(headline="Seize mots, quatre thèmes cachés.", scoring="Trouve les quatre familles de quatre mots. Quatre combinaisons fausses différentes terminent la grille. Les résultats restent sur cet écran.", tips=["Cherche des mots liés par un thème précis.", "Si le jeu indique « à un mot près », reviens sur une seule sélection."], skills="Vocabulaire, observation et associations d’idées."),
 }
 
 

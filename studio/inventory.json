@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 20,
+  "candidate_count": 23,
   "candidates": [
     {
       "bytes": 17578,
@@ -157,6 +157,17 @@
       "title": "Ligne de brume"
     },
     {
+      "bytes": 17936,
+      "category": "reflexion",
+      "design_id": "epices-prix-prevision-bourse-objectif",
+      "origin": "original",
+      "package_sha256": "bd8bab75c78f3a9b7875554fab7be04d64b2984f9d0ada7e25f83008fc535727",
+      "publication_allowed": false,
+      "slug": "marche-aux-epices",
+      "status": "preflight-only",
+      "title": "Le marché aux épices"
+    },
+    {
       "bytes": 18837,
       "category": "reflexion",
       "design_id": "fragment-charniere-double-definition",
@@ -199,6 +210,28 @@
       "slug": "prismes-de-minuit",
       "status": "preflight-only",
       "title": "Prismes de minuit"
+    },
+    {
+      "bytes": 20045,
+      "category": "logique",
+      "design_id": "provinces-voisines-quotas-couleurs",
+      "origin": "original",
+      "package_sha256": "3641524c54a9d1d0e193cf88dd3f74480726d3dd837d74adcf569c60dc0fa2ac",
+      "publication_allowed": false,
+      "slug": "provinces-en-couleurs",
+      "status": "preflight-only",
+      "title": "Provinces en couleurs"
+    },
+    {
+      "bytes": 20685,
+      "category": "lettres",
+      "design_id": "seize-mots-quatre-themes-caches",
+      "origin": "original",
+      "package_sha256": "030601c4c17502ca94539d979fb256b89d254991bcb0d3e6acc76e69e8540854",
+      "publication_allowed": false,
+      "slug": "quatre-familles",
+      "status": "preflight-only",
+      "title": "Quatre familles"
     },
     {
       "bytes": 15293,

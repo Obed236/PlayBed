@@ -1,0 +1,54 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<rect width="320" height="180" fill="#26372e"/>
+<path d="M0 22H320M0 62H320M0 102H320M0 142H320M40 0V180M120 0V180M200 0V180M280 0V180" stroke="#354d3d" stroke-width="1"/>
+<g transform="translate(24 15) rotate(-2 136 75)">
+<rect x="2" y="3" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="0" y="0" width="62" height="32" rx="5" fill="#eeca6c" stroke="#ffdc8d" stroke-width="2"/>
+<text x="31" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#302819">mer</text>
+<rect x="71" y="3" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="69" y="0" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="100" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">train</text>
+<rect x="140" y="3" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="138" y="0" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="169" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">lune</text>
+<rect x="209" y="3" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="207" y="0" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="238" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">pomme</text>
+<rect x="2" y="41" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="0" y="38" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="31" y="59" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">bleu</text>
+<rect x="71" y="41" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="69" y="38" width="62" height="32" rx="5" fill="#eeca6c" stroke="#ffdc8d" stroke-width="2"/>
+<text x="100" y="59" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#302819">sable</text>
+<rect x="140" y="41" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="138" y="38" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="169" y="59" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">rose</text>
+<rect x="209" y="41" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="207" y="38" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="238" y="59" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">chien</text>
+<rect x="2" y="79" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="0" y="76" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="31" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">chat</text>
+<rect x="71" y="79" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="69" y="76" width="62" height="32" rx="5" fill="#eeca6c" stroke="#ffdc8d" stroke-width="2"/>
+<text x="100" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#302819">vague</text>
+<rect x="140" y="79" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="138" y="76" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="169" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">plume</text>
+<rect x="209" y="79" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="207" y="76" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="238" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">ciel</text>
+<rect x="2" y="117" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="0" y="114" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="31" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">piano</text>
+<rect x="71" y="117" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="69" y="114" width="62" height="32" rx="5" fill="#eeca6c" stroke="#ffdc8d" stroke-width="2"/>
+<text x="100" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#302819">sel</text>
+<rect x="140" y="117" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="138" y="114" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="169" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">vent</text>
+<rect x="209" y="117" width="62" height="32" rx="5" fill="#17241c" opacity=".8"/>
+<rect x="207" y="114" width="62" height="32" rx="5" fill="#425c48" stroke="#6c9376" stroke-width="2"/>
+<text x="238" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="830" fill="#eff4e8">livre</text>
+</g>
+</svg>
