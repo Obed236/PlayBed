@@ -1,0 +1,28 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#263e50"/>
+  <circle cx="238" cy="48" r="31" fill="#ffda91"/>
+  <path d="M0 68 42 39 76 60 112 31 152 67 193 42 231 75 277 42 320 69v111H0Z" fill="#547684"/>
+  <path d="M0 84 44 66 86 82 128 55 174 82 224 66 266 86 320 68v112H0Z" fill="#365e70"/>
+  <path d="M0 84H320V180H0Z" fill="#24576c"/>
+  <path d="M0 120Q43 109 88 122T178 124T267 120T320 120V180H0Z" fill="#163a51"/>
+  <g stroke="#98c6ce" stroke-width="2" stroke-linecap="round" opacity=".8">
+    <path d="M141 94h30m28 0h46m-115 18h25m-69 26h34m148 17h24m-91-46h17m-180 47h28"/>
+  </g>
+  <g fill="#eac88c" opacity=".6"><rect x="218" y="88" width="56" height="2" rx="1"/><rect x="227" y="98" width="41" height="2" rx="1"/><rect x="230" y="108" width="32" height="2" rx="1"/></g>
+  <g stroke="#162b35" stroke-width="4" stroke-linejoin="round">
+    <path d="M0 79h80v13H0Z" fill="#916c4e"/><path d="M13 92h9v39h-9zm47 0h9v39h-9z" fill="#634d3e"/>
+  </g>
+  <path d="M65 80Q100 30 157 28" stroke="#ffcf39" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <circle cx="72" cy="72" r="6.5" fill="#c6d6d5" stroke="#263b4b" stroke-width="2"/>
+  <path d="M157 28Q171 103 196 130" stroke="#eff4ee" stroke-width="1.7" fill="none"/>
+  <g transform="translate(222 130) rotate(-8)" fill="#8de3c5" stroke="#163c4d" stroke-width="2">
+    <path d="M21-4 44-24 44 20 21 5Z"/>
+    <ellipse rx="32" ry="17"/>
+    <path d="M1 2 15 18 18-3Z" fill="#caefe0"/>
+    <circle cx="-19" cy="-4" r="3" fill="#153545" stroke="none"/>
+    <path d="M-12-10Q-4 0-12 9" fill="none" stroke="#3b7c82"/>
+  </g>
+  <g transform="translate(83 151)">
+    <rect width="112" height="8" rx="4" fill="#eb7976"/><rect x="12" width="88" height="8" rx="4" fill="#80d6ad"/><rect x="70" y="-4" width="5" height="16" rx="2" fill="#fff3cd"/>
+  </g>
+</svg>

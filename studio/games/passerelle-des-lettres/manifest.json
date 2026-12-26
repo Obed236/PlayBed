@@ -8,10 +8,10 @@
   "rules": [
     "Chaque mot ajouté doit différer du mot actuel par exactement une lettre.",
     "Chaque mot de la réserve ne peut servir qu’une fois, et certains sont des impasses.",
-    "Atteins le mot d’arrivée avant d’épuiser tes pas."
+    "Atteins le mot d’arrivée dans le nombre de pas autorisé. Une impasse termine la tentative, mais Annuler permet de revenir en arrière."
   ],
   "controls": [
-    "Touche un mot de la réserve pour le jouer. Indice surligne un chemin possible, Annuler retire le dernier pas."
+    "Touche un mot, ou utilise les touches 1 à 6 ou Tab et Entrée. Indice surligne un chemin possible. Annuler retire le dernier pas."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "924365d064d51b4bfd8f6e2422752da9bb4e1791b4b85dee2e4a0f0c01e312c7",
-    "index.html": "3bbc4efb03a63d851c49a6f5b80c30920ff04ec7ac224201cb8ec8c33aa62c8b",
-    "rules.js": "774fddd0d205474f59a10890fbf25fdf8313d15d762e2e961c4b2dd0451b0c21",
-    "style.css": "cacbda7484888ba72d1f5fa36c8d3cedbee43c495c658b132a99834be523e20b"
+    "game.js": "2cc60bef02c9a2e0319d6f4809a4c4f2b4a3a3eebf7d52f15bdd24e3eab364b9",
+    "index.html": "60a4818a85c8d54c359e2870a7a5d52bab0f2635a1a4ee46848e15f23c725bf0",
+    "rules.js": "060b82ac29611fe18815d1f3a8f27cd8983cebf6da84ced3e17e53edbd949beb",
+    "style.css": "885fbfab26dd2010d0366053558a7c8f4b7c75866e4951e9e1a7f71f82ae7188"
   }
 }

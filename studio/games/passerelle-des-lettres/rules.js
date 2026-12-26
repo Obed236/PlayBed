@@ -20,8 +20,11 @@
     { start: "TERRE", target: "PORTE", limit: 5,
       bank: ["VERRE", "VERTE", "PERTE", "PORTE", "SERRE", "FORTE"] }
   ];
+  // All choices are exact, uppercase words from this finite French reserve.
+  levels.forEach(level => { Object.freeze(level.bank); Object.freeze(level); });
+  Object.freeze(levels);
   function distance(a, b) {
-    if (a.length !== b.length) return Infinity;
+    if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return Infinity;
     let diff = 0;
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) diff += 1;
     return diff;
@@ -35,7 +38,7 @@
   function canPlay(state, word) {
     const level = levels[state.index];
     return state.status === "playing" && level.bank.includes(word) &&
-      !state.chain.includes(word) && distance(current(state), word) === 1;
+      moves(state) < level.limit && !state.chain.includes(word) && distance(current(state), word) === 1;
   }
   function play(state, word) {
     if (!canPlay(state, word)) return { state, reason: "refused" };
@@ -43,7 +46,8 @@
     const chain = [...state.chain, word];
     let status = "playing";
     if (word === level.target) status = "won";
-    else if (chain.length - 1 >= level.limit) status = "lost";
+    else if (chain.length - 1 >= level.limit ||
+      !level.bank.some(next => !chain.includes(next) && distance(word, next) === 1)) status = "lost";
     return { state: { index: state.index, chain, status }, reason: "played" };
   }
   function undo(state) {
@@ -55,14 +59,20 @@
   function hint(state) {
     const level = levels[state.index];
     if (state.status !== "playing") return null;
-    const seen = new Map([[current(state), null]]);
-    const queue = [current(state)];
-    while (queue.length) {
-      const word = queue.shift();
+    const remaining = level.limit - moves(state);
+    const origin = current(state);
+    const seen = new Map([[origin, null]]);
+    const queue = [{word: origin, steps: 0}];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+      const {word, steps} = queue[cursor];
       if (word === level.target) break;
+      if (steps >= remaining) continue;
       for (const next of level.bank) {
         if (seen.has(next) || state.chain.includes(next)) continue;
-        if (distance(word, next) === 1) { seen.set(next, word); queue.push(next); }
+        if (distance(word, next) === 1) {
+          seen.set(next, word);
+          queue.push({word: next, steps: steps + 1});
+        }
       }
     }
     if (!seen.has(level.target)) return null;
@@ -70,5 +80,5 @@
     while (seen.get(step) !== current(state)) step = seen.get(step);
     return step;
   }
-  return { levels, distance, start, current, moves, canPlay, play, undo, hint };
+  return Object.freeze({ levels, distance, start, current, moves, canPlay, play, undo, hint });
 });

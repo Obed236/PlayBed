@@ -55,3 +55,44 @@ li{margin-block:.55em}
 [hidden]{display:none!important}
 @media(max-width:350px){.fieldboard{padding:10px}#grid{gap:4px}#current{width:64px;height:64px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active:enabled{transform:none}}
+/* The bed and its stone-edged parcel tiles are the visual focus. */
+:root{--accent:#d9e68c}
+main{width:min(100%,640px)}
+header{margin-bottom:12px}
+header p{font-size:.92rem;line-height:1.4}
+.fieldboard{padding:clamp(10px,3vw,18px);background:#19251c;border-color:#53654d}
+.tray{margin-bottom:9px}
+.grid-wrap{--cols:3;--grid-gap:5px;max-width:470px}
+.grid-wrap[data-cols="4"]{--cols:4}
+#grid,.frame-row,.frame-col{gap:var(--grid-gap)}
+.tile{border-color:#102217;background:linear-gradient(145deg,#41633a,#2e482b);box-shadow:inset 0 0 0 1px #72966a66}
+.tile .heart{inset:33%;border-radius:8px 55% 8px 55%;transform:rotate(45deg);background:#dce7b9;opacity:.8}
+.tile .edge,.frame-cell,.swatch{color:#122018}
+#grid .cell{position:relative;background:#202e24;border:1px solid #53644d;min-width:0}
+#grid .cell.legal{background:#263827}
+#grid .cell.needs-turn{border:2px dashed #9ba96b}
+#grid .cell.ready{border:2px solid #d9e68c;background:#314631}
+#grid .cell.ready::after{content:"";position:absolute;inset:42%;border-radius:50%;background:#d9e68c;box-shadow:0 0 0 3px #14281d}
+#grid .cell.filled{border-style:solid;border-color:#14251c;box-shadow:0 2px 3px #07110899}
+#grid .cell:disabled{opacity:1}
+.frame-cell{border-radius:6px;min-height:19px;border:1px solid #182a1e44}
+.placement-guide{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:.73rem;margin:10px 0 4px;color:#dce6cd}
+.placement-guide span{display:inline-flex;align-items:center;gap:5px}
+.guide-ready::before,.guide-turn::before{content:"";width:13px;height:13px;display:inline-block;border:2px solid #d9e68c;border-radius:4px}
+.guide-ready::before{background:radial-gradient(circle,#d9e68c 30%,transparent 35%)}
+.guide-turn::before{border-style:dashed}
+#progress{display:block;width:76px;height:5px;margin-top:6px;accent-color:var(--accent)}
+#rotate{padding:10px 16px}
+#info{min-height:2.6em}
+.legend{margin:8px 0;gap:5px 10px}
+@keyframes settle-parcel{from{transform:translateY(-3px) scale(.93);opacity:.65}to{transform:none;opacity:1}}
+@keyframes turn-parcel{from{transform:rotate(-12deg)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){.newly-placed .tile{animation:settle-parcel .2s ease-out both}.rotating{animation:turn-parcel .16s ease-out both}#grid .cell{transition:background .12s,border-color .12s}}
+@media(max-width:350px){.grid-wrap{--grid-gap:4px}.frame-middle{grid-template-columns:20px minmax(0,1fr) 20px;gap:4px}.frame-row{margin-inline:24px}.tile .edge{font-size:.6rem}.fieldboard{padding:8px}main{padding:9px}.legend{gap:4px 8px}.gamebar{margin-bottom:8px}}
+.tray{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:center;margin-block:7px 10px}
+#current{width:76px;height:76px;margin:0}
+.tray-label .eyebrow{font-size:.64rem;letter-spacing:.07em}
+.tray-label .queue{margin-top:4px;font-size:.78rem}
+#progress{width:100%;max-width:102px}
+#rotate{min-height:48px;padding-inline:12px}
+@media(max-width:350px){.tray{grid-template-columns:64px minmax(0,1fr) auto;gap:7px}#current{width:64px;height:64px}#rotate{padding-inline:7px}}

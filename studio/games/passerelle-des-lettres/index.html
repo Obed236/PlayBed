@@ -11,15 +11,16 @@
 </head>
 <body>
 <main>
-<header><small class="eyebrow">PlayBed Originals</small><h1>Passerelle des lettres</h1><p>Relie le mot de départ au mot d’arrivée en changeant une seule lettre à chaque pas, avec les mots de la réserve.</p></header>
+<header><small class="eyebrow brand-label">PlayBed Originals</small><h1>Passerelle des lettres</h1><p>Change une lettre à chaque pas pour relier deux mots.</p></header>
 <div class="fieldboard">
   <div class="gamebar">
     <div><label class="eyebrow" for="level">Passerelle</label><select id="level"></select></div>
-    <div class="budget"><span class="eyebrow">Pas restants</span><strong id="left">4</strong></div>
+    <div class="budget"><span class="eyebrow">Pas restants</span><strong id="left">4</strong><progress id="budget-bar" aria-label="Pas restants" max="4" value="4"></progress></div>
   </div>
-  <div class="goal"><span id="start-word"></span><span class="arrow" aria-hidden="true">→</span><span id="target-word"></span></div>
+  <div class="goal"><div class="goal-endpoint"><span>Départ</span><span id="start-word" role="group"></span></div><span class="arrow" aria-hidden="true">→</span><div class="goal-endpoint target"><span>Arrivée</span><span id="target-word" role="group"></span></div></div>
+  <h2 class="section-title">Ta passerelle</h2>
   <ol id="chain" aria-label="Chaîne de mots construite"></ol>
-  <p class="eyebrow bank-label" id="bank-label">Réserve de mots</p>
+  <div class="bank-heading"><h2 class="section-title" id="bank-label">Réserve de mots</h2><span aria-hidden="true">Touches 1 à 6</span></div>
   <div id="bank" role="group" aria-labelledby="bank-label"></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -30,10 +31,11 @@
 </div>
 <details><summary>Règles et commandes</summary><ul>
 <li>Touche un mot de la réserve pour l’ajouter à la chaîne. Il doit différer du mot actuel par exactement une lettre.</li>
-<li>Chaque mot de la réserve ne peut servir qu’une fois. Les mots en pointillés sont jouables tout de suite.</li>
-<li>Atteins le mot d’arrivée avant d’épuiser tes pas. Certains mots sont des impasses : annule pour revenir en arrière.</li>
-<li>L’indice surligne un mot qui garde un chemin vers l’arrivée, sans pénalité.</li>
-<li>Au clavier : Tab pour choisir un mot, Entrée pour le jouer, Ctrl+Z pour annuler.</li>
+<li>Chaque mot de la réserve ne peut servir qu’une fois. Les mots marqués Jouable peuvent être sélectionnés.</li>
+<li>Atteins le mot d’arrivée dans le nombre de pas autorisé. Certains mots sont des impasses : annule pour revenir en arrière.</li>
+<li>L’indice surligne un mot qui garde un chemin vers l’arrivée dans les pas restants, sans pénalité.</li>
+<li>La réserve contient aussi des pluriels, adjectifs et verbes conjugués. Pore : ouverture de la peau ; mors : pièce placée dans la bouche du cheval ; leste : agile.</li>
+<li>Au clavier : touches 1 à 6, ou Tab puis Entrée. Ctrl+Z (ou Cmd+Z) annule le dernier pas.</li>
 </ul></details>
 </main>
 </body>

@@ -14,9 +14,13 @@
     { cols: 4, rows: 4, frame: {"north":[4,2,4,0],"south":[0,0,4,0],"west":[4,4,4,0],"east":[4,1,3,2]}, queue: [[3,0,2,4],[3,0,3,2],[4,4,2,2],[0,4,4,3],[4,0,3,2],[2,1,1,0],[0,4,3,0],[4,4,0,3],[0,3,3,0],[4,0,4,3],[4,2,3,0],[3,2,0,2],[2,0,3,4],[3,4,4,4],[4,3,0,0],[0,4,1,4]] },
     { cols: 4, rows: 4, frame: {"north":[2,2,4,3],"south":[4,3,3,1],"west":[4,2,1,3],"east":[0,2,0,1]}, queue: [[3,1,0,1],[1,2,3,1],[1,1,2,1],[1,3,0,1],[0,3,0,1],[3,1,0,4],[2,2,3,1],[3,4,1,2],[1,3,0,4],[1,0,2,1],[3,2,4,2],[3,3,0,1],[4,0,2,1],[2,4,2,1],[4,2,4,1],[3,0,1,4]] }
   ];
+  levels.forEach(level => { level.queue.forEach(Object.freeze); Object.freeze(level.queue);
+    Object.values(level.frame).forEach(Object.freeze); Object.freeze(level.frame); Object.freeze(level); });
+  Object.freeze(levels);
   const DIRS = [[0,-1,0,2],[1,0,1,3],[0,1,2,0],[-1,0,3,1]]; // dx, dy, bord, bord opposé
   function rotated(tile, rotation) {
-    const r = ((rotation % 4) + 4) % 4;
+    if (!Number.isInteger(rotation) || rotation < 0 || rotation > 3) throw new RangeError("Rotation inconnue");
+    const r = rotation;
     return tile.map((_, i) => tile[(i - r + 4) % 4]);
   }
   function start(index = 0) {
@@ -37,7 +41,7 @@
   function placementScore(state, cell, rotation) {
     const level = levels[state.index];
     if (state.status !== "playing" || !Number.isInteger(cell) || cell < 0 || cell >= state.board.length) return -1;
-    if (state.board[cell] || state.next >= level.queue.length) return -1;
+    if (state.board[cell] || state.next >= level.queue.length || !Number.isInteger(rotation) || rotation < 0 || rotation > 3) return -1;
     const tile = rotated(level.queue[state.next], rotation);
     const x = cell % level.cols, y = Math.floor(cell / level.cols);
     let touching = 0, matched = 0;
@@ -72,7 +76,7 @@
     const board = state.board.slice();
     board[cell] = rotated(level.queue[state.next], rotation);
     const next = state.next + 1;
-    const history = [...state.history, { cell, matched }];
+    const history = [...state.history, { cell, matched, rotation }];
     let status = "playing";
     if (next >= level.queue.length) status = board.every(Boolean) ? "won" : "lost";
     const draft = { index: state.index, board, next, history, status };

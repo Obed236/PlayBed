@@ -21,11 +21,13 @@ APPROVED = {
     "garde-des-caps": "a2911628773e0b200cc4a36b4f6fd876283b93b7bc3e4bfa3d730b2f3fe8c7b6",
     "prismes-de-minuit": "3de8a12cf94c58dd2be10610f97223c3a932c5714dcda650c6e5778925c4f413",
     "mots-en-cascade": "02345bbd734058fdbdc847ee5aa4eec8e5e1224818df6eec3586dfa9617d58c1",
-    "jardins-en-terrasses": "fb7620dad334a2baa3897c20c5a5acc0d458bd70ba81bdbb00b60c796c38e6a0",
-    "brume-et-boussole": "b5d3be1f220f49788d58e771974572bef9354c93d7ad8a4c194d94fc4aa49fc6",
-    "passerelle-des-lettres": "bf1d4f9cd76f463857d3141b17fd40ba971690758ea09a6c817502051aab3ff7",
+    "col-azur": "e432b44bf401f14c3e028c58284fa4716295b37368421b7fa8884732738cbb2d",
+    "ligne-de-brume": "4972239e7991d087df6ec50c134d06ac4a1aa3c9f7104004325702fba3b85e32",
+    "jardins-en-terrasses": "86a814dab0cb65f6df7ed9f6892cb55d00f6828bb058ff74d6670ac17d617ff9",
+    "brume-et-boussole": "02cb8f8c16cedc23143269b09fd8472368f41c8c1a57aee3dbacc0af2ec4eae9",
+    "passerelle-des-lettres": "b45c13c1c9c9db2f7afd7296fb0138aadaebce7b0fc397792357798ce0305c63",
 }
-CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Réflexion", "lettres": "Lettres"}
+CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
     SLUG: dict(headline="Trois colis, deux places à bord.", extra_rules=["Une livraison le jour limite reste valable."],
                scoring="Termine les trois missions. Les résultats restent sur cet écran.",
@@ -37,9 +39,11 @@ EDITORIAL = {
     "garde-des-caps": dict(headline="Cinq caps, quatre pièces pour tenir la côte.", scoring="Accumule la valeur des caps que tu contrôles après quatre tours. Les résultats restent sur cet écran.", tips=["Compare les forces envoyées vers les voisins.", "Garde une pièce polyvalente pour le dernier tour."], skills="Stratégie, influence et anticipation."),
     "prismes-de-minuit": dict(headline="Trois cristaux, une trajectoire lumineuse.", scoring="Résous les six chambres en guidant le rayon vers la sortie. Les résultats restent sur cet écran.", tips=["Pars de la sortie et imagine le trajet inverse.", "Vérifie que les trois cristaux restent éclairés."], skills="Logique spatiale et résolution de problèmes."),
     "mots-en-cascade": dict(headline="Deux mots, un fragment commun.", scoring="Réponds aux dix duos avant quatre erreurs. Les résultats restent sur cet écran.", tips=["Lis les deux définitions avant de choisir.", "Utilise un indice si tu hésites."], skills="Vocabulaire et association de mots."),
-    "jardins-en-terrasses": dict(headline="Chaque bord doit trouver son écho.", scoring="Complète la terrasse. Dix points par parcelle, quinze par bord assorti. Les résultats restent sur cet écran.", tips=["Commence par les coins : la bordure y impose deux symboles.", "Une case en pointillés accepte la parcelle dans au moins une orientation."], skills="Logique spatiale et planification."),
+    "col-azur": dict(headline="Douze secteurs, une réserve d’énergie.", scoring="Termine seul en tête face aux deux grimpeurs. Les résultats restent sur cet écran.", tips=["Récupère dans les descentes.", "Attaque quand la pente et ta réserve le permettent."], skills="Gestion de l’effort et anticipation."),
+    "ligne-de-brume": dict(headline="Une ligne tendue, trois prises à ramener.", scoring="Ramène trois poissons avant deux prises manquées. Les résultats restent sur cet écran.", tips=["Freine quand la tension approche des limites.", "Le pas à pas facilite le contrôle de chaque action."], skills="Observation, rythme et anticipation."),
+    "jardins-en-terrasses": dict(headline="Chaque bord doit trouver son écho.", scoring="Complète la terrasse. Dix points par parcelle, quinze par bord assorti avec un voisin ou la bordure. Les résultats restent sur cet écran.", tips=["Commence par les coins : la bordure y impose deux symboles.", "Un point indique une pose immédiate, des tirets une pose possible après rotation."], skills="Logique spatiale et planification."),
     "brume-et-boussole": dict(headline="Dix nuits, trois jauges, un cap.", scoring="Arrive au port après dix nuits sans laisser une jauge sortir de ses limites. Les résultats restent sur cet écran.", tips=["Regarde la jauge la plus fragile avant chaque décision.", "Un choix excellent ce soir peut coûter la traversée demain."], skills="Réflexion et gestion d’équilibres."),
-    "passerelle-des-lettres": dict(headline="Un mot, une lettre, un pas.", scoring="Relie les deux mots dans la limite de pas. Les résultats restent sur cet écran.", tips=["Cherche les mots qui partagent déjà presque toutes leurs lettres.", "L’indice surligne un mot qui garde un chemin vers l’arrivée."], skills="Vocabulaire et déduction."),
+    "passerelle-des-lettres": dict(headline="Un mot, une lettre, un pas.", scoring="Relie les deux mots dans la limite de pas. Les résultats restent sur cet écran.", tips=["Cherche les mots qui partagent déjà presque toutes leurs lettres.", "L’indice propose un mot qui garde un chemin vers l’arrivée dans le budget restant."], skills="Vocabulaire et déduction."),
 }
 
 

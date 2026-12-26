@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "col-azur",
+  "title": "Col Azur",
+  "category": "sport",
+  "design_id": "cyclisme-aspiration-relances-profil",
+  "objective": "Bats les deux grimpeurs en douze secteurs. Dose tes efforts selon la pente et profite de leur aspiration.",
+  "rules": [
+    "Chaque secteur ajoute des mètres. La montée favorise les attaques, la descente permet de récupérer. Les boutons affichent tes gains exacts.",
+    "La roue libre rend 3 points d’énergie, le tempo en coûte 1 et l’attaque 4. La réserve est limitée à 12.",
+    "À 1 ou 2 m derrière un rival, tu gagnes 1 m en roue libre ou au tempo. La victoire exige de finir seul en tête."
+  ],
+  "controls": [
+    "Choisis ton allure avec les boutons ou les touches 1, 2 et 3. Le profil indique les pentes à venir. Échap met en pause ; reprends avec le bouton prévu."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "bd61020e5071d860a2a1ce61f1f5f8dc936ff6f22a1173654031e5e88e09d5af",
+    "index.html": "01051d3c4890e20c9d924465e7232e7eb8a8c2a7dee5b613cf1b6cd4ae3390b4",
+    "rules.js": "5ce70d2a865e35e89d2a0333391c03c264f79248dfdcb857a7d419ecf6068dbc",
+    "style.css": "2a03ef679dd3801199d3959cff8e3ed69f8b42b6f2d24fbfa23735ff84e8da9a"
+  }
+}

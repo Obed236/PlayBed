@@ -1,17 +1,28 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 10,
+  "candidate_count": 12,
   "candidates": [
     {
-      "bytes": 17250,
+      "bytes": 21936,
       "category": "reflexion",
       "design_id": "jauges-dilemmes-dix-nuits",
       "origin": "original",
-      "package_sha256": "d2ac61d430878762969e88fb9a550cfe58d2dacc4f86d4e6e6276c3aeadfebe3",
+      "package_sha256": "67993ca96db42a888957ac39b363591d289e3884c3a61becae1cb3a25fe96903",
       "publication_allowed": false,
       "slug": "brume-et-boussole",
       "status": "preflight-only",
       "title": "Brume et boussole"
+    },
+    {
+      "bytes": 16297,
+      "category": "sport",
+      "design_id": "cyclisme-aspiration-relances-profil",
+      "origin": "original",
+      "package_sha256": "bc62ad26da61346ad2d7f595c17023d8250bc9b681d25620be70755f1fa7a99c",
+      "publication_allowed": false,
+      "slug": "col-azur",
+      "status": "preflight-only",
+      "title": "Col Azur"
     },
     {
       "bytes": 25003,
@@ -47,15 +58,26 @@
       "title": "Garde des caps"
     },
     {
-      "bytes": 19162,
+      "bytes": 24281,
       "category": "logique",
       "design_id": "tuiles-bords-assortis-file-imposee",
       "origin": "original",
-      "package_sha256": "2bf827458c40ac9b7532929edf55acfcf3c728279c757d3ac77c996169476fc2",
+      "package_sha256": "a03f58346f13e629008bdc78a3d474ff7f4f91ca4751e879e461e6b1978c4957",
       "publication_allowed": false,
       "slug": "jardins-en-terrasses",
       "status": "preflight-only",
       "title": "Jardins en terrasses"
+    },
+    {
+      "bytes": 16143,
+      "category": "arcade",
+      "design_id": "peche-moulinet-frein-coups-de-queue",
+      "origin": "original",
+      "package_sha256": "5eeb794fc5f5cab361e9cb2ac57728d64a8b334811792502dddd71bd3846de28",
+      "publication_allowed": false,
+      "slug": "ligne-de-brume",
+      "status": "preflight-only",
+      "title": "Ligne de brume"
     },
     {
       "bytes": 18837,
@@ -80,11 +102,11 @@
       "title": "Orbite fugace"
     },
     {
-      "bytes": 14075,
+      "bytes": 19835,
       "category": "lettres",
       "design_id": "chaine-mots-une-lettre-reserve",
       "origin": "original",
-      "package_sha256": "3c500f59238a7536be9bdc911f9f3c42090f110404d37535b4d80feec5c0ad9a",
+      "package_sha256": "a24d11e8138edaf7ffdb8981e22687a763b266fc86edaa89078b844271f7098f",
       "publication_allowed": false,
       "slug": "passerelle-des-lettres",
       "status": "preflight-only",

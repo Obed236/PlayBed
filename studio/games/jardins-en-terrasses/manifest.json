@@ -8,7 +8,8 @@
   "rules": [
     "Les parcelles arrivent dans l’ordre affiché. Tourne la parcelle, puis pose-la sur une case libre.",
     "Après la première pose, chaque parcelle doit toucher le jardin déjà construit.",
-    "Chaque bord commun doit porter le même symbole des deux côtés, et les bords extérieurs respectent la bordure affichée."
+    "Chaque bord commun doit porter le même symbole des deux côtés, et les bords extérieurs respectent la bordure affichée.",
+    "Tu marques 10 points par parcelle, plus 15 points par bord assorti avec un voisin ou la bordure extérieure. Si aucune pose n’est possible, annule ou recommence."
   ],
   "controls": [
     "Touche une case pour poser, le bouton Tourner ou la touche R pour pivoter. Annuler retire la dernière parcelle."
@@ -19,9 +20,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "bba4c42554334c0c94e916d20d5e3fc4e32ee7ba90b91fb09c71803be6459dba",
-    "index.html": "1636c77655b4a9ea530b4c1dd8a50419a906603aabb859f6d21cb909be52e2a1",
-    "rules.js": "0e337a680b4cd4b129b53a3ab14a7dea9e970521da838fe2920d2eb40c50991e",
-    "style.css": "d052bf672d3e08a87a4c13a008018da5842eecddd6c7cf606f9c0f26ffad8edd"
+    "game.js": "f12ef7dac13d7effff20a9f0665da3aa0ef7a213616012e026033d7891bff62c",
+    "index.html": "731ae703368bcc4d4a404ed8e447a6e57c2780c77019c0b51df13b8a3ba9057d",
+    "rules.js": "5b4949c298b91bff2456466f2d776c2f9263a39381eae5399f2b36ca07945382",
+    "style.css": "6d9fd6a90ee27a339520d7e5a0bbd815a3d4befd51de43af60bac3edac0a2a8a"
   }
 }
