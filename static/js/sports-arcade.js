@@ -206,7 +206,7 @@
     let best=0;try{const n=Number(localStorage.getItem(storageKey));if(Number.isSafeInteger(n)&&n>=0)best=n;}catch{}
     const names=()=>[mode==='solo'?'Ordinateur':'Joueur 2',main.dataset.player||'Joueur 1'];
     function announce(text){$('saStatus').textContent=text;}
-    function banner(title,message,label){$('saTitle').textContent=title;$('saMessage').textContent=message;start.textContent=label;overlay.hidden=false;announce(title+'. '+message);}
+    function banner(title,message,label){window.PlayBedMotion?.result($('saTitle'));$('saTitle').textContent=title;$('saMessage').textContent=message;start.textContent=label;overlay.hidden=false;announce(title+'. '+message);}
     function readyToShoot(){return phase==='playing'&&(kind==='basket'?!game.flying:game.settled&&!game.holed)&&!game.done;}
     function update(){
         let labels,values;
@@ -239,6 +239,7 @@
         else if(hockey)banner(names()[game.winner]+' gagne !',game.scores[1]+' à '+game.scores[0]+' buts.','Revanche');
         else if(runner)banner('Course terminée',game.score+' m, '+game.passed+' obstacles franchis.','Rejouer');
         else{if(!best||game.total<best)saveBest(game.total);banner('Parcours terminé',game.total+' coups sur cinq trous.','Rejouer');}
+        if(hockey)window.PlayBedMotion?.duelResult($('saTitle'),game.winner,1,mode,names(),-1);else window.PlayBedMotion?.result($('saTitle'),'complete');
         update();draw();
     }
     function circle(x,y,r,fill,stroke=null){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}

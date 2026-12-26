@@ -105,30 +105,49 @@ def check_pwa_icons(browser, base):
 
 def check_opening(browser, base):
     """The first entrance is branded, short and cannot obstruct gameplay."""
-    def fresh(width=390, **options):
-        page = browser.new_page(viewport={"width": width, "height": 844}, **options)
+    def fresh(width=390, height=844, **options):
+        page = browser.new_page(viewport={"width": width, "height": height}, **options)
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
                    else route.abort())
         page.add_init_script("""window.entrySeen = false;
+            window.entryStarted = null;
+            window.entryFinished = null;
             new MutationObserver(() => {
-                if (document.documentElement?.classList.contains('pb-entry-open'))
+                if (document.documentElement?.classList.contains('pb-entry-open')) {
                     window.entrySeen = true;
+                    if (window.entryStarted === null) window.entryStarted = performance.now();
+                } else if (window.entryStarted !== null && window.entryFinished === null) {
+                    window.entryFinished = performance.now();
+                }
             }).observe(document, {subtree: true, attributes: true, childList: true});""")
         return page
 
-    for width in (320, 390, 1440):
-        page = fresh(width)
+    for width, height in ((320,620), (390,844), (430,932), (844,390), (1440,900)):
+        page = fresh(width, height)
         path = "/jeux" if width == 320 else "/"
         page.goto(base + path, wait_until="domcontentloaded")
-        assert page.evaluate("window.entrySeen"), width
+        assert page.evaluate("window.entrySeen"), (width, height)
         assert page.locator(".pb-entry").get_attribute("aria-hidden") == "true"
         assert page.evaluate("getComputedStyle(document.querySelector('.pb-entry')).pointerEvents === 'none'")
-        expect(page.locator("html")).not_to_have_class(re.compile(r"\bpb-entry-open\b"), timeout=3000)
+        # Let the emblem and lettering settle, then verify every part fits.
+        page.wait_for_timeout(max(0, 1300 - page.evaluate("performance.now() - window.entryStarted")))
+        assert page.locator(".pb-entry").is_visible()
+        for selector in (".pb-entry-mark", ".pb-entry-wordmark", ".pb-entry-tagline", ".pb-entry-track"):
+            actual = page.locator(selector).bounding_box()
+            assert actual and actual["x"] >= 0 and actual["y"] >= 0, (selector, actual)
+            assert actual["x"] + actual["width"] <= width + 1 and actual["y"] + actual["height"] <= height + 1, (selector, actual)
+        assert page.evaluate("""() => [...document.querySelectorAll('.pb-entry, .pb-entry *')]
+            .every(el => el.getAnimations().every(a => a.effect.getTiming().iterations !== Infinity))""")
+        expect(page.locator("html")).not_to_have_class(re.compile(r"\bpb-entry-open\b"), timeout=3300)
         expect(page.locator(".pb-entry")).to_be_hidden()
+        elapsed = page.evaluate("window.entryFinished - window.entryStarted")
+        assert 2200 <= elapsed <= 3100, (width, height, elapsed)
         page.reload(wait_until="domcontentloaded")
         assert not page.evaluate("window.entrySeen"), "replayed on refresh"
         page.goto(base + ("/jeux" if path == "/" else "/"))
         assert not page.evaluate("window.entrySeen"), "replayed within the tab"
+        page.go_back(wait_until="domcontentloaded")
+        expect(page.locator(".pb-entry")).to_be_hidden()
         page.context.close()
 
     reduced = fresh(reduced_motion="reduce")
@@ -156,11 +175,17 @@ def check_opening(browser, base):
     expect(interrupted.locator(".pb-entry")).to_be_hidden(timeout=500)
     # Force just the visual class to verify the independent CSS fail-safe
     # (as if an error interrupted the initializer after the class was added).
-    interrupted.wait_for_timeout(2500)
+    interrupted.wait_for_timeout(3050)
     interrupted.evaluate("document.documentElement.classList.add('pb-entry-open')")
-    expect(interrupted.locator(".pb-entry")).to_be_hidden(timeout=3000)
+    expect(interrupted.locator(".pb-entry")).to_be_hidden(timeout=3400)
     interrupted.context.close()
-    print("Ouverture: 320/390/1440 px, première visite, retour, clavier, sans JS et mouvement réduit OK")
+
+    touched = fresh(has_touch=True, is_mobile=True)
+    touched.goto(base + "/", wait_until="domcontentloaded")
+    touched.touchscreen.tap(190, 350)
+    expect(touched.locator(".pb-entry")).to_be_hidden(timeout=500)
+    touched.context.close()
+    print("Ouverture: 320/390/430 px, paysage et bureau, 2,2 à 3,1 s, retour, clavier, tactile, sans JS et mouvement réduit OK")
 
 def check_party(browser, base):
     errors = []

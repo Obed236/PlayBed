@@ -40,3 +40,32 @@
 .pb-motion-flight{position:absolute;pointer-events:none;box-sizing:border-box;will-change:transform}
 [data-motion-in-transit]{opacity:0!important}
 @media(prefers-reduced-motion:reduce){.pb-motion-flight-layer{display:none}[data-motion-in-transit]{opacity:1!important}}
+
+/* The result is a short, permanent and readable card, never a blocking
+   overlay. It inherits the current game and theme, and does not change rules. */
+.pb-game-result{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;gap:9px;margin:9px 0;padding:10px 12px;border:1.5px solid #88a6cc;border-radius:12px;background:#1f3046;color:#edf4ff;font-size:clamp(.95rem,3.8vw,1.3rem);font-weight:850;line-height:1.25;text-align:center;overflow-wrap:anywhere;letter-spacing:0;position:relative;}
+.pb-game-result::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.pb-game-result[data-outcome="win"]{background:#201c10;border-color:#ffcb45;color:#ffe18a;box-shadow:0 2px 14px #f4bf3b22}
+.pb-game-result[data-outcome="win"]::before{width:12px;height:7px;border-radius:0;background:transparent;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg) translateY(-2px)}
+.pb-game-result[data-outcome="win"]::after{content:"";position:absolute;pointer-events:none;right:9px;top:8px;width:7px;height:7px;background:currentColor;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.54}
+.pb-game-result[data-outcome="loss"]{background:#49292c;border-color:#bc8589;color:#ffe4e5}
+.pb-game-result[data-outcome="draw"]{background:#443b22;border-color:#d6b766;color:#ffefb5}
+[data-theme="light"] .pb-game-result{background:#e8f0fb;color:#15396b;border-color:#5375ad}
+[data-theme="light"] .pb-game-result[data-outcome="win"]{background:#fff0bf;color:#49380b;border-color:#c49b22}
+[data-theme="light"] .pb-game-result[data-outcome="loss"]{background:#fae8e8;color:#822e35;border-color:#b76870}
+[data-theme="light"] .pb-game-result[data-outcome="draw"]{background:#fff3cd;color:#654e14;border-color:#a78643}
+.ludo-playfield>.pb-game-result{flex:0 0 auto;margin:0;padding:7px 10px;font-size:.95rem}
+@media (prefers-reduced-motion:no-preference){
+ .pb-game-result{animation:pb-feedback .24s ease-out both}
+ .pb-game-result[data-outcome="win"]{animation:pb-victory-card .72s cubic-bezier(.18,.78,.28,1) both}
+ .pb-game-result[data-outcome="win"]::after{animation:pb-victory-spark .72s ease-out both}
+ @keyframes pb-victory-card{0%{opacity:.55;scale:.96;box-shadow:0 0 0 #f4bf3b00}45%{opacity:1;scale:1.025;box-shadow:0 0 19px #f4bf3b62}100%{opacity:1;scale:1;box-shadow:0 2px 14px #f4bf3b22}}
+ @keyframes pb-victory-spark{from{scale:0;rotate:-25deg;opacity:0}55%{scale:1.75;rotate:18deg;opacity:1}to{scale:1;rotate:0deg;opacity:.54}}
+}
+@media (prefers-reduced-motion:reduce){.pb-game-result,.pb-game-result::after{animation:none!important}}
+
+/* Existing end overlays have limited height on small phones. Keep the
+   additional result label compact and allow their content to scroll if needed. */
+:is(.aa-overlay,.ma-overlay,.sa-overlay,.sc-overlay,.puzzle-overlay,.classic-overlay,.brain-overlay,.plus-overlay) .pb-game-result{margin:0;padding:6px 10px;font-size:.95rem;flex:none}
+:is(.puzzle-overlay,.classic-overlay,.brain-overlay,.plus-overlay):has(.pb-game-result){overflow:auto;gap:6px;padding:10px}
+:is(.puzzle-overlay,.classic-overlay,.brain-overlay,.plus-overlay):has(.pb-game-result) strong{font-size:clamp(1.15rem,5vw,1.65rem)}

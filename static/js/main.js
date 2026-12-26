@@ -129,6 +129,7 @@
                 locked = true;
                 resultEl.hidden = false;
                 resultEl.textContent = `Bravo ! ${data.moves} coups, ${data.seconds} s, +${data.points} points`;
+                window.PlayBedMotion?.result(resultEl,"win");
                 board.querySelectorAll(".memory-card").forEach((button) => {
                     button.disabled = true;
                 });

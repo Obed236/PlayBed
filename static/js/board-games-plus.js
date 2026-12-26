@@ -117,6 +117,7 @@ function redraw(){
    if(s.notice)status+=" · "+s.notice;
  }
  $(".bp-message").textContent=status;
+ window.PlayBedMotion?.duelResult($(".bp-message"),s.winner,1,match.mode,[null,...names],0);
 }
 function render(next){
  match=next;saved=next.code;prefix=[];choices=[];const s=next.state;

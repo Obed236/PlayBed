@@ -83,6 +83,7 @@ function render(next){
  else if(s.notice)status+=" · "+s.notice;
  if(game==="go"&&s.passes===1&&s.winner===null)status+=" · Une passe, encore une pour compter";
  $(".ag-status").textContent=status;
+ window.PlayBedMotion?.duelResult($(".ag-status"),s.winner,1,next.mode,[null,...names],0);
  $(".ag-pass").hidden=!(game==="go"&&next.legal.some(m=>m[0]===-1));
  $(".ag-bot").hidden=!(next.mode==="solo"&&s.turn===2&&s.winner===null);
  $(".ag-rematch").hidden=s.winner===null;redraw()
