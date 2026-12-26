@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Tours de la ville | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Tours de la ville</h1><p>Place les immeubles sans répétition par ligne ni colonne : les nombres au bord disent combien de silhouettes on voit depuis chaque côté.</p></header>
+<div class="fieldboard">
+<div class="gamebar"><div><label class="eyebrow" for="level">Grille</label><select id="level"></select></div>
+<div class="budget"><span class="eyebrow">Validations restantes</span><strong id="left"></strong></div></div>
+<p class="goal" id="goal"></p>
+<p class="eyebrow bank-label" id="grid-label">La ville vue du ciel : touche une case pour changer la hauteur de l'immeuble</p>
+<div class="city" id="grid" role="group" aria-labelledby="grid-label"></div>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls"><button type="button" id="check" class="primary">Valider</button><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Grille suivante</button></div>
+</div>
+</div>
+<details><summary>Règles et commandes</summary><ul><li>Chaque ligne et chaque colonne contient chaque hauteur exactement une fois (de 1 à 4, puis de 1 à 5).</li><li>Le nombre au bord d'une ligne ou d'une colonne indique combien d'immeubles sont visibles depuis ce côté : un immeuble cache tous ceux, plus petits, situés derrière lui. L'immeuble le plus haut cache tout le reste.</li><li>Touche une case pour faire défiler sa hauteur (vide, 1, 2, …). Au clavier : Tab ou les flèches pour naviguer, Entrée ou Espace pour changer la hauteur, un chiffre pour poser la hauteur, 0 ou Suppr pour effacer, Ctrl+Z pour annuler.</li><li>La grille est gagnée dès qu'elle est complète et conforme à tous les indices. Tu as trois validations : une validation sur une grille incomplète ou fausse en consomme une, la troisième ratée fait perdre la grille.</li><li>L'indice révèle la bonne hauteur d'une case, sans pénalité. Chaque grille admet une seule solution.</li></ul></details>
+</main>
+</body>
+</html>

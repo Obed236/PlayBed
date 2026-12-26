@@ -70,6 +70,10 @@ jobs:
           node tests/duel_des_greniers_independent.cjs
           node tests/syllabes_en_file_logic.cjs
           node tests/syllabes_en_file_qa.cjs
+          node tests/tours_de_la_ville_logic.cjs
+          node tests/tournee_du_cavalier_logic.cjs
+          node tests/expressions_en_scene_logic.cjs
+          node tests/muse6_a11y_logic.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -119,5 +123,6 @@ jobs:
           python tests/signaux_du_port_browser.py
           python tests/duel_des_greniers_browser.py
           python tests/syllabes_en_file_qa_browser.py
+          python tests/muse6_a11y_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py

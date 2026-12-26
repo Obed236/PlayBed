@@ -1,0 +1,57 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs><linearGradient id="tours-ville-ciel" x2="0" y2="1"><stop stop-color="#173553"/><stop offset="1" stop-color="#0b182c"/></linearGradient><linearGradient id="tours-ville-verre" x2="0" y2="1"><stop stop-color="#9adfff"/><stop offset="1" stop-color="#347ea7"/></linearGradient></defs>
+<rect width="320" height="180" rx="14" fill="url(#tours-ville-ciel)"/>
+<circle cx="49" cy="38" r="26" fill="#c4e6f4" opacity=".8"/><path d="M0 128V84h22V62h23v38h13V74h25V45h26v83Z" fill="#346080" stroke="#7ab5d0" stroke-width="1.5"/>
+<g fill="#c3e9f4" opacity=".65"><rect x="28" y="71" width="8" height="7" rx="1"/><rect x="28" y="83" width="8" height="7" rx="1"/><rect x="65" y="82" width="9" height="8" rx="1"/><rect x="90" y="57" width="10" height="7" rx="1"/><rect x="90" y="71" width="10" height="7" rx="1"/><rect x="90" y="85" width="10" height="7" rx="1"/></g>
+<path d="M0 128H124V180H0Z" fill="#102840"/><path d="M9 153h105" stroke="#8fd0ff" stroke-width="2" stroke-dasharray="7 5"/>
+<rect x="124" y="10" width="184" height="160" rx="14" fill="#0d2943" stroke="#82b6d2" stroke-width="2"/>
+<rect x="154" y="31" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="160" y="40" width="18" height="16" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="179" y="40" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">3</text>
+<rect x="188" y="31" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="194" y="36" width="18" height="20" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="213" y="40" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">4</text>
+<rect x="222" y="31" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="228" y="44" width="18" height="12" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="247" y="40" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">2</text>
+<rect x="256" y="31" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="262" y="48" width="18" height="8" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="281" y="40" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">1</text>
+<rect x="154" y="66" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="160" y="79" width="18" height="12" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="179" y="75" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">2</text>
+<rect x="188" y="66" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="194" y="75" width="18" height="16" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="213" y="75" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">3</text>
+<rect x="222" y="66" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="228" y="83" width="18" height="8" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="247" y="75" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">1</text>
+<rect x="256" y="66" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="262" y="71" width="18" height="20" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="281" y="75" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">4</text>
+<rect x="154" y="101" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="160" y="118" width="18" height="8" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="179" y="110" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">1</text>
+<rect x="188" y="101" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="194" y="114" width="18" height="12" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="213" y="110" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">2</text>
+<rect x="222" y="101" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="228" y="106" width="18" height="20" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="247" y="110" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">4</text>
+<rect x="256" y="101" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="262" y="110" width="18" height="16" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="281" y="110" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">3</text>
+<rect x="154" y="136" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="160" y="141" width="18" height="20" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="179" y="145" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">4</text>
+<rect x="188" y="136" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="194" y="153" width="18" height="8" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="213" y="145" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">1</text>
+<rect x="222" y="136" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="228" y="145" width="18" height="16" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="247" y="145" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">3</text>
+<rect x="256" y="136" width="30" height="30" rx="4" fill="#10273c" stroke="#4b7693"/>
+<rect x="262" y="149" width="18" height="12" rx="2" fill="url(#tours-ville-verre)"/>
+<text x="281" y="145" font-size="8" fill="#ecf8ff" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="800">2</text>
+<g font-family="system-ui,sans-serif" font-size="11" fill="#a5dcf4" font-weight="800" text-anchor="middle"><text x="169" y="26">2</text><text x="203" y="26">1</text><text x="237" y="26">2</text><text x="271" y="26">2</text><text x="140" y="50">2</text><text x="140" y="85">3</text><text x="140" y="120">3</text><text x="140" y="155">1</text><text x="295" y="50">3</text><text x="295" y="85">1</text><text x="295" y="120">2</text><text x="295" y="155">3</text></g>
+</svg>

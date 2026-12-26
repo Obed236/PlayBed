@@ -51,6 +51,9 @@ APPROVED = {
     "signaux-du-port": "d10173b490ac455918d518ef3b8025d64922d92a0e085c47d77bb92b6ae98054",
     "duel-des-greniers": "0b4d946c81dbfc74bb60c8e14037cd751ed80a891efec0231ac8f7ec74e40c73",
     "syllabes-en-file": "4679fe13cbc44fda128440fc5b425829986fccf150dec1e30c3053e8fea7e981",
+    "tours-de-la-ville": "435be5f2f428918f1520ec61ac4621d57e64519f207b09c39b214b959980b938",
+    "tournee-du-cavalier": "12fa82a0b0383796021c382f4e9dd27713e5b5f5d029af5052c75354eb69296f",
+    "expressions-en-scene": "5198af916e919864faa560d2553fadff15116b831872afd2b93dc55df4a90fdb",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -94,6 +97,9 @@ EDITORIAL = {
     "signaux-du-port": dict(headline="Seize lampes, six quais.", scoring="Allume toutes les lampes dans le budget de touches. Une annulation restaure le budget, même après une défaite. Les résultats restent sur cet écran.", tips=["Observe les lignes et colonnes qui contiennent le plus de lampes éteintes.", "Deux touches sur une même case annulent leur effet."], skills="Logique spatiale et déduction."),
     "duel-des-greniers": dict(headline="Douze lots, des paires à constituer.", scoring="Additionne les valeurs des lots et trois points virtuels par paire complète. Le meilleur total gagne contre le robot ou en duel local. Annuler restaure un tour en solo, un choix en duel, même après la fin. Les résultats restent sur cet écran.", tips=["Compare la valeur du lot et son éventuel bonus de paire.", "Observe les familles déjà prises par ton adversaire."], skills="Stratégie, calcul et anticipation."),
     "syllabes-en-file": dict(headline="Des syllabes en désordre, huit mots.", scoring="Assemble le mot correspondant à la définition. Trois erreurs terminent la manche. En Défi, un indice et annulation des choix corrects seulement ; en entraînement, indices et annulations libres. Les résultats restent sur cet écran.", tips=["Lis la définition avant de sélectionner la première syllabe.", "Repère les leurres qui ne font pas partie du mot."], skills="Vocabulaire, observation et logique."),
+    "tours-de-la-ville": dict(headline="Une ville, six grilles et des silhouettes.", scoring="Place chaque hauteur une fois par ligne et colonne et respecte les indices des bords. Trois validations ratées terminent la grille ; indice gratuit et annulation possible. Les résultats restent sur cet écran.", tips=["Un indice de 1 impose l’immeuble le plus haut du côté observé.", "Commence par les lignes ou colonnes dont les contraintes sont les plus fortes."], skills="Déduction, logique spatiale et anticipation."),
+    "tournee-du-cavalier": dict(headline="Un cavalier, toutes les cases.", scoring="Visite chaque case accessible une seule fois par un saut en L. Le blocage met fin à la tentative ; l’annulation permet de reprendre. La recherche d’indice est bornée et peut s’arrêter sans trancher. Les résultats restent sur cet écran.", tips=["Observe le nombre de sorties encore possibles après chaque saut.", "Garde les cases les plus isolées accessibles avant de poursuivre."], skills="Planification, logique spatiale et anticipation."),
+    "expressions-en-scene": dict(headline="Une situation, le mot juste.", scoring="Retrouve le mot manquant dans huit expressions usuelles. Trois erreurs terminent une manche ; indice et annulation possibles. Les résultats restent sur cet écran.", tips=["Lis toute la situation avant de choisir.", "Utilise l’indice sur le sens de l’expression si tu hésites."], skills="Vocabulaire, observation et compréhension."),
 }
 
 

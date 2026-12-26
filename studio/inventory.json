@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 37,
+  "candidate_count": 40,
   "candidates": [
     {
       "bytes": 28345,
@@ -133,6 +133,17 @@
       "slug": "engrenages-du-moulin",
       "status": "preflight-only",
       "title": "Engrenages du moulin"
+    },
+    {
+      "bytes": 15393,
+      "category": "lettres",
+      "design_id": "expressions-francaises-situation",
+      "origin": "original",
+      "package_sha256": "6b05e6a082e76fea3a28b82442448d4e75ab8923fea17b67b8fbb4d00bd56385",
+      "publication_allowed": false,
+      "slug": "expressions-en-scene",
+      "status": "preflight-only",
+      "title": "Expressions en scène"
     },
     {
       "bytes": 20799,
@@ -397,6 +408,28 @@
       "slug": "tempo-du-fleuret",
       "status": "preflight-only",
       "title": "Tempo du fleuret"
+    },
+    {
+      "bytes": 16857,
+      "category": "reflexion",
+      "design_id": "parcours-sauts-cavalier",
+      "origin": "original",
+      "package_sha256": "90045ef5d1c4f71038668b54c7a3c7e79d38e1fbf067e9854113803c803e6982",
+      "publication_allowed": false,
+      "slug": "tournee-du-cavalier",
+      "status": "preflight-only",
+      "title": "Tournée du cavalier"
+    },
+    {
+      "bytes": 17919,
+      "category": "logique",
+      "design_id": "immeubles-silhouettes-bords",
+      "origin": "original",
+      "package_sha256": "1f22c6a95f8b866fc153ae395f61e36ad9a2fde05ea2130d5496d8c2d23fc283",
+      "publication_allowed": false,
+      "slug": "tours-de-la-ville",
+      "status": "preflight-only",
+      "title": "Tours de la ville"
     },
     {
       "bytes": 12038,
