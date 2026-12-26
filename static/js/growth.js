@@ -90,15 +90,6 @@
       return;
     }
 
-    const startLink = event.target.closest("[data-game-start]");
-    if (startLink) {
-      const slug = startLink.dataset.gameStart;
-      const recent = readList(RECENT_KEY).filter((item) => item !== slug);
-      recent.unshift(slug);
-      writeList(RECENT_KEY, recent.slice(0, 6));
-      push("game_start", { game: slug, source: startLink.dataset.source || "unknown" });
-    }
-
     const shareButton = event.target.closest("[data-share-url]");
     if (shareButton) {
       event.preventDefault();

@@ -3,7 +3,8 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
-from flask import Response, abort, url_for
+from flask import Response, abort, session, url_for
+from html import escape
 
 from .pipeline import HASH, MAX_FILE, MAX_MANIFEST, read_limited, strict_object, validate_package
 
@@ -166,7 +167,11 @@ def register_originals(app):
         except (ValueError, OSError, UnicodeError):
             abort(404)
         motion = url_for("static", filename="js/game-motion.js")
-        html = html.replace("</head>", f'<script defer src="{motion}"></script></head>')
+        scripts = f'<script defer src="{motion}"></script>'
+        if session.get("handle"):
+            recents = url_for("static", filename="js/recent-games.js")
+            scripts += f'<script defer src="{recents}" data-recent-game="{escape(game, quote=True)}"></script>'
+        html = html.replace("</head>", scripts + "</head>")
         html = html.replace("<header>", '<header><a href="/jeux" class="brand">Retour aux jeux</a>')
         return Response(html, headers={"Cache-Control": "private, no-store"}, mimetype="text/html")
 

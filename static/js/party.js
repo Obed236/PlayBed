@@ -469,6 +469,7 @@
             const view = await response.json();
             if (active !== request) return;
             render(view);
+            if (response.ok && view.phase !== "lobby" && typeof view.game === "string") window.PlayBedRecents?.recordParty(view.game);
             if (["who_ask","who_guess"].includes(action) && response.ok) {delete whoDraft[action]; document.querySelectorAll("#party-extra-controls input").forEach(i=>i.value="");}
             if (action==="guess" && response.ok) {const input=groupFields.querySelector("input");if(input)input.value="";}
             byId("problem").textContent = response.status===409 && ["guess","bac","bingo"].includes(action)
