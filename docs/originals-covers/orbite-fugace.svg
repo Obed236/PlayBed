@@ -1,0 +1,18 @@
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <rect width="320" height="180" fill="#121c2f"/>
+  <circle cx="160" cy="90" r="79" fill="#1e334c" stroke="#455b74" stroke-width="2"/>
+  <g stroke-width="7" stroke-linecap="round">
+    <path d="M136 19A75 75 0 1 0 192 22" stroke="#adcbff"/>
+    <path d="M101 93A59 59 0 1 0 109 62" stroke="#ff9cba"/>
+    <path d="M188 59A42 42 0 1 0 202 86" stroke="#ffc779"/>
+    <path d="M151 64A26 26 0 1 0 169 64" stroke="#9aeee3"/>
+  </g>
+  <path d="M160 90V8" stroke="#fff1d2" stroke-width="2" stroke-dasharray="3 5"/>
+  <path d="M160 78L176 107L160 102L144 107Z" fill="#f3f5ff" stroke="#526d94" stroke-width="2"/>
+  <path d="M154 108L160 124L166 108Z" fill="#56c9e8"/>
+  <path d="M160 87L164 98H156Z" fill="#6a92b1"/>
+  <g fill="#b5c5df">
+    <circle cx="39" cy="28" r="2"/><circle cx="74" cy="62" r="1.5"/><circle cx="267" cy="30" r="2"/><circle cx="283" cy="128" r="1.5"/><circle cx="37" cy="127" r="1.5"/><circle cx="253" cy="103" r="1.5"/>
+  </g>
+  <path d="M17 16H47M17 16V35M303 16H273M303 16V35M17 164H47M17 164V145M303 164H273M303 164V145" stroke="#66819c" stroke-width="2"/>
+</svg>

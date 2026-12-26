@@ -1,16 +1,23 @@
 """Presentation metadata for the curated game library (not game rules)."""
-from flask import render_template, request, url_for
+import math
+import re
+import unicodedata
+
+from flask import jsonify, redirect, render_template, request, url_for
 
 # The six short drills stay accessible via a secondary library without losing records.
 ARCHIVED_DRILLS = frozenset({'melange','vof','pom','calcul','suite','pair'})
 CATALOG_ORDER = (
-    'ludo','courrier-des-iles','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
+    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
     'pong','air-hockey','basket','mini-golf','snake','blocs','casse-briques','runner','match3','bowling','flechettes','penalty','billard','course-auto','slalom','tir-arc','anneaux',
     'solitaire','freecell','spider','pyramide','rami','president','coeurs','whist','belote','yams','sudoku','2048','mahjong','demineur','sokoban','nonogramme','code-secret','taquin','mots-mystere','mots-meles','hanoi','labyrinthe','tangram','tuyaux','puzzle','futoshiki','kakuro','ponts','mots-croises','grille-mots','anagrammes','memoire-sequentielle',
     'imposteur','memory','quiz','pendu','chrono','action-verite','melange','vof','pom','calcul','suite','pair',
 )
 CATALOG_META = {
     'courrier-des-iles': ('solo', 'Solo', 'Livre trois colis à temps avec deux places à bord.'),
+    'reflets-polaires': ('solo', 'Solo', 'Guide deux explorateurs vers leurs abris en miroir.'),
+    'forge-des-marees': ('solo', 'Solo', 'Répartis les lingots entre deux forges sans débordement.'),
+    'orbite-fugace': ('solo', 'Solo', 'Traverse des anneaux en mouvement pour piloter ta navette.'),
     'echecs': ('solo local online groupe', 'Solo · Duo · En ligne', 'Domine l’échiquier et mets le roi adverse mat.'),
     'dames': ('solo local online groupe', 'Solo · Duo · En ligne', 'Prises en chaîne et dames volantes sur 100 cases.'),
     'bataille-navale': ('solo online groupe', 'Solo · Duel en ligne', 'Cache ta flotte et découvre celle de ton rival.'),
@@ -118,17 +125,109 @@ def party_library():
     return entries
 
 
+PAGE_SIZE = 36
+MODES = ("all", "solo", "local", "online", "groupe")
+ORDERED_SLUGS = frozenset(CATALOG_ORDER)
+MAX_LOOKUP = 26  # 20 browser favorites and six recently played titles.
+
+
+def fold(value):
+    """Accent-insensitive search, including French ligatures."""
+    return "".join(char for char in unicodedata.normalize("NFKD", value.casefold())
+                   if not unicodedata.combining(char)).replace("œ", "oe").replace("æ", "ae")
+
+
+def catalogue_items(games, party_entries, archive):
+    # The historic curated order is independent of the number of additions.
+    # A set prevents quadratic membership checks as the catalogue grows.
+    for slug in CATALOG_ORDER:
+        if slug in games and (slug in ARCHIVED_DRILLS) == archive:
+            yield slug, games[slug]
+    for slug, meta in games.items():
+        if slug not in ORDERED_SLUGS and (slug in ARCHIVED_DRILLS) == archive:
+            yield slug, meta
+    if not archive:
+        yield from party_entries.items()
+
+
+def catalogue_page(games, party_entries, archive, query="", category="all",
+                   mode="all", page=1):
+    """Scan once and retain only the requested page, not all matching records."""
+    query = fold(query)
+    first = (page - 1) * PAGE_SIZE
+    matches, total = 0, 0
+    categories, entries = set(), []
+    for slug, meta in catalogue_items(games, party_entries, archive):
+        total += 1
+        tag = meta["tag"]
+        categories.add(tag)
+        if category != "all" and category != tag:
+            continue
+        if mode != "all" and mode not in meta.get("modes", ()):
+            continue
+        if query and query not in fold(f"{meta['name']} {tag} {slug.replace('-', ' ')}"):
+            continue
+        if first <= matches < first + PAGE_SIZE:
+            entries.append((slug, meta))
+        matches += 1
+    return entries, matches, total, sorted(categories, key=fold)
+
+
 def register_catalog_routes(app, games, current_pseudo):
-    @app.route('/jeux')
+    @app.get('/jeux')
     def games_catalog():
         archive = request.args.get('collection') == 'mini-defis'
-        order = [slug for slug in CATALOG_ORDER if slug in games]
-        order.extend(slug for slug in games if slug not in order)
-        order = [slug for slug in order if (slug in ARCHIVED_DRILLS) == archive]
-        library = dict(games)
-        if not archive:
-            party_entries = party_library()
-            library.update(party_entries)
-            order.extend(party_entries)
-        return render_template('games.html', games=library, catalog_order=order,
-                               archive=archive, pseudo=current_pseudo())
+        query = request.args.get('q', '')[:80].strip()
+        mode = request.args.get('mode', 'all')
+        if mode not in MODES:
+            mode = 'all'
+        category = request.args.get('category', 'all')[:80]
+        raw_page = request.args.get('page', '')
+        # A bounded, positive decimal page number; never parse unbounded digits.
+        page = int(raw_page) if re.fullmatch(r"[1-9][0-9]{0,8}", raw_page) else 1
+        party_entries = {} if archive else party_library()
+        entries, matches, total, categories = catalogue_page(
+            games, party_entries, archive, query, category, mode, page)
+        pages = max(1, math.ceil(matches / PAGE_SIZE))
+        filters = dict(collection='mini-defis' if archive else None,
+                       q=query or None, mode=mode if mode != 'all' else None,
+                       category=category if category != 'all' else None)
+        def page_url(number):
+            return url_for('games_catalog', page=number if number > 1 else None, **filters)
+        if page > pages:
+            return redirect(page_url(pages))
+        filtered = bool(archive or query or mode != "all" or category != "all")
+        canonical = url_for('games_catalog', page=page if page > 1 and not filtered else None)
+        # Pages of unfiltered games are unique, crawlable and link to their
+        # own canonical URL. Search/facet combinations and mini-drills stay
+        # accessible but aren't independently indexed.
+        return render_template('games.html', games=dict(entries),
+                               catalog_order=[slug for slug, _ in entries],
+                               archive=archive, pseudo=current_pseudo(),
+                               categories=categories, total=total, matches=matches,
+                               mode=mode, query=query, category=category, page=page,
+                               pages=pages, page_size=PAGE_SIZE, page_url=page_url,
+                               catalog_canonical=canonical, catalog_noindex=filtered)
+
+    @app.post('/api/catalogue/jeux')
+    def catalogue_metadata():
+        # A bounded lookup of public game metadata; no user data is persisted.
+        # Preferences stay in localStorage, not a server-side account record.
+        if request.content_length is None or request.content_length > 4096:
+            return jsonify(error="Liste trop grande."), 400
+        payload = request.get_json(silent=True)
+        slugs = payload.get('slugs') if isinstance(payload, dict) else None
+        if not isinstance(slugs, list) or len(slugs) > MAX_LOOKUP or any(
+                not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,95}", slug)
+                for slug in slugs):
+            return jsonify(error="Liste invalide."), 400
+        party_entries = party_library()
+        items = {}
+        for slug in dict.fromkeys(slugs):
+            meta = games.get(slug) or party_entries.get(slug)
+            if meta:
+                items[slug] = dict(name=meta['name'], emoji=meta.get('emoji', 'PB'),
+                                   url=meta.get('play_url') or url_for('start_game', game=slug))
+        response = jsonify(items)
+        response.headers['Cache-Control'] = 'private, no-store'
+        return response

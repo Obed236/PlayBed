@@ -6,6 +6,7 @@ import { Network } from '@capacitor/network';
 import { Share } from '@capacitor/share';
 import { readPrivacy, writePrivacy, forgetRecent, PUSH_SERVICE } from './privacy.js';
 import { parseInvitation } from './room-links.js';
+import { catalogueIndex, filterCatalogue, pageCatalogue } from './catalogue.js';
 
 const native=Capacitor.isNativePlatform();
 const get=(id)=>document.getElementById(id);
@@ -70,22 +71,59 @@ if(native){
     if(!checked)App.getLaunchUrl().then(event=>{if(event?.url)offerInvitation(event.url);}).catch(()=>{});
   }
 }
-const cards=[...document.querySelectorAll('.card[data-slug]')];
-const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-let filter='all';
+const cardGrid=get('game-cards');
+let catalogue=null, filter='all', pageNumber=1, matches=[];
+const pageSize=Number(cardGrid?.dataset.pageSize)||24;
+if(cardGrid){
+  try{catalogue=catalogueIndex(globalThis.PlayBedCatalogueChunks||[],Number(cardGrid.dataset.count));}
+  catch{get('catalogue-error').hidden=false;get('results').textContent='Catalogue indisponible';}
+  delete globalThis.PlayBedCatalogueChunks;
+  cardGrid.setAttribute('aria-busy','false');
+}
 function favorites(){const value=read('favorites',[]);return Array.isArray(value)?value:[];}
-function render(){const q=normalize(get('search')?.value||'');let count=0;const fav=favorites();for(const c of cards){const {slug,name,tag,offline,onlineMode}=c.dataset;const match=normalize(name+' '+tag).includes(q);const ok=filter==='all'||filter==='offline'&&offline==='true'||filter==='online'&&onlineMode==='true'||filter==='favorite'&&fav.includes(slug);c.hidden=!(match&&ok);if(!c.hidden)count++;const b=c.querySelector('.favorite');const active=fav.includes(slug);b.setAttribute('aria-pressed',String(active));b.setAttribute('aria-label',(active?'Retirer ':'Ajouter ')+name+(active?' des favoris':' aux favoris'));b.textContent=active?'★':'+';}if(get('results'))get('results').textContent=count+' jeux';if(get('empty'))get('empty').hidden=count!==0;}
-function recent(){if(!readPrivacy(privacyStorage()).rememberRecent)forgetRecent(privacyStorage());const box=get('recent-games');if(!box)return;box.replaceChildren();let items=readPrivacy(privacyStorage()).rememberRecent?read('recent',[]):[];if(!Array.isArray(items))items=[];for(const slug of items){const c=cards.find(x=>x.dataset.slug===slug);if(!c)continue;const a=c.querySelector('h3 a').cloneNode(true);box.append(a);}get('recent').hidden=!box.children.length;}
+function node(tag,text,className){const el=document.createElement(tag);if(text!==null)el.textContent=text;if(className)el.className=className;return el;}
+function gameLink(game, text){const link=node('a',text);link.href=game.href;link.dataset.play=game.slug;if(!game.offline)link.dataset.online='';return link;}
+function card(game, fav){
+  const article=node('article',null,'card');Object.assign(article.dataset,{slug:game.slug,name:game.name,tag:game.tag,offline:String(game.offline),onlineMode:String(game.online_mode)});
+  const cover=gameLink(game,null);cover.className='cover';cover.setAttribute('aria-label','Jouer à '+game.name);
+  const image=node('img',null,'game-cover-art');image.src='covers/'+game.cover;image.alt='';image.loading='lazy';image.decoding='async';image.width=320;image.height=180;cover.append(image);
+  const copy=node('div',null,'card-copy');const title=node('h3',null);title.append(gameLink(game,game.name));
+  const active=fav.has(game.slug), button=node('button',active?'★':'+','favorite');button.type='button';button.dataset.favorite=game.slug;button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',(active?'Retirer ':'Ajouter ')+game.name+(active?' des favoris':' aux favoris'));
+  const badges=node('div',null,'badges');badges.append(node('span',game.offline?'Hors ligne':'Connexion requise'));
+  if(game.online_mode&&game.offline){const web=node('a','En ligne');web.href=game.online_url;web.dataset.online='';badges.append(web);}
+  copy.append(title,button,node('p',game.short),badges);article.append(cover,copy);return article;
+}
+function render(reset=false, reuseMatches=false){
+  if(!catalogue)return;
+  if(reset)pageNumber=1;
+  const fav=favorites();
+  if(!reuseMatches)matches=filterCatalogue(catalogue,get('search').value,filter,fav);
+  const result=pageCatalogue(matches,pageNumber,pageSize);pageNumber=result.page;
+  const focused=document.activeElement?.dataset.favorite;
+  const active=new Set(fav), fragment=document.createDocumentFragment();let restore=null;
+  for(const game of result.items){const el=card(game,active);fragment.append(el);if(game.slug===focused)restore=el.querySelector('.favorite');}
+  cardGrid.replaceChildren(fragment);
+  if(restore)restore.focus({preventScroll:true});else if(focused)get('catalogue-heading').focus({preventScroll:true});
+  get('results').textContent=matches.length+' jeux'+(matches.length>pageSize?' · '+(result.start+1)+' à '+(result.start+result.items.length):'');
+  get('empty').hidden=matches.length!==0;
+  get('catalogue-pages').hidden=result.pages===1;
+  get('page-number').textContent=pageNumber+' / '+result.pages;
+  get('page-prev').disabled=pageNumber===1;get('page-next').disabled=pageNumber===result.pages;
+}
+function changePage(delta){pageNumber+=delta;render(false,true);get('catalogue-heading').focus();}
+get('page-prev')?.addEventListener('click',()=>changePage(-1));
+get('page-next')?.addEventListener('click',()=>changePage(1));
+function recent(){if(!readPrivacy(privacyStorage()).rememberRecent)forgetRecent(privacyStorage());const box=get('recent-games');if(!box)return;box.replaceChildren();let items=readPrivacy(privacyStorage()).rememberRecent?read('recent',[]):[];if(!Array.isArray(items))items=[];for(const slug of items.slice(0,8)){const game=catalogue?.bySlug.get(slug);if(game)box.append(gameLink(game,game.name));}get('recent').hidden=!box.children.length;}
 function played(slug){if(!readPrivacy(privacyStorage()).rememberRecent)return;let items=read('recent',[]);if(!Array.isArray(items))items=[];write('recent',[slug,...items.filter(x=>x!==slug)].slice(0,8));}
 document.addEventListener('click',e=>{
  const button=e.target.closest('button:not(:disabled)');if(button)vibrate();
  const a=e.target.closest('a[data-online]');const filterButton=e.target.closest('[data-filter]');const fav=e.target.closest('[data-favorite]');const game=e.target.closest('[data-play]');
- if(filterButton){filter=filterButton.dataset.filter;document.querySelectorAll('.filters [data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));render();return;}
+ if(filterButton){filter=filterButton.dataset.filter;document.querySelectorAll('.filters [data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));render(true);return;}
  if(fav){const slug=fav.dataset.favorite,arr=favorites();write('favorites',arr.includes(slug)?arr.filter(x=>x!==slug):[...arr,slug]);render();return;}
  if(game){if(!a&&!account()){e.preventDefault();notify('Associe ton compte pour jouer.');get('pair-start')?.focus();return;}played(game.dataset.play);}
  if(a){e.preventDefault();openOnline(a.href);}
 });
-get('search')?.addEventListener('input',render);
+get('search')?.addEventListener('input',()=>render(true));
 get('settings')?.addEventListener('click',()=>{showPrivacy();const status=get('privacy-save-status');if(status)status.textContent='';get('settings-panel').showModal();});
 get('close-settings')?.addEventListener('click',()=>get('settings-panel').close());
 get('close-settings-top')?.addEventListener('click',()=>get('settings-panel').close());

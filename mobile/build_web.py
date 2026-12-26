@@ -7,6 +7,7 @@ import shutil
 import sys
 import tempfile
 from jinja2 import ChoiceLoader, FileSystemLoader
+from catalogue_export import ordered_slugs, online_path, write_cover, write_chunks, PAGE_SIZE
 
 MOBILE = Path(__file__).resolve().parent
 ROOT = MOBILE.parent
@@ -42,6 +43,7 @@ def build():
         app.jinja_env.cache.clear()
         if OUT.exists(): shutil.rmtree(OUT)
         (OUT/"games").mkdir(parents=True)
+        (OUT/"covers").mkdir()
         for folder in ("css","icons"):
             shutil.copytree(ROOT/"static"/folder,OUT/"static"/folder)
         (OUT/"static/js").mkdir(parents=True)
@@ -52,23 +54,23 @@ def build():
         with app.test_request_context("/jeux"):
             party=party_library()
             library={**project.GAMES,**party}
-            order=[s for s in CATALOG_ORDER if s in library and s not in ARCHIVED_DRILLS]
-            order.extend(s for s in library if s not in order and s not in ARCHIVED_DRILLS)
+            order=ordered_slugs(library, CATALOG_ORDER, ARCHIVED_DRILLS)
             assert len(order)==len(set(order)), "Duplicate catalogue identifiers"
             assert order, "Empty mobile catalogue"
             games=[]
+            cover_template=app.jinja_env.get_template("game_cover.html")
             for slug in order:
                 item=library[slug]
-                online_url="https://playbed.fr"+(item.get("play_url") or url_for("start_game",game=slug))
+                path=online_path(item.get("play_url") or url_for("start_game",game=slug), slug)
                 offline=slug in OFFLINE_GAMES and item.get("arcade_endpoint") in FAMILIES
                 games.append(dict(slug=slug,name=item["name"],tag=item["tag"],short=item.get("short",item["description"]),
-                                  href=f"games/{slug}.html" if offline else online_url,online_url=online_url,
-                                  offline=offline,online_mode="online" in item["modes"],
-                                  cover=render_template("game_cover.html",slug=slug)))
+                                  path=path,offline=offline,online_mode="online" in item["modes"],
+                                  cover=write_cover(OUT, cover_template.render(slug=slug))))
             routes={g["slug"]:url_for(library[g["slug"]]["arcade_endpoint"],game=g["slug"]) for g in games if g["offline"]}
             import json
             (OUT/"catalogue.json").write_text(json.dumps({"games": [g["slug"] for g in games], "offline": sorted(routes)}, ensure_ascii=False), encoding="utf-8")
-            (OUT/"index.html").write_text(render_template("index.html",games=games,offline_count=len(routes)),encoding="utf-8")
+            chunks=write_chunks(OUT, games)
+            (OUT/"index.html").write_text(render_template("index.html",game_count=len(games),offline_count=len(routes),chunks=chunks,page_size=PAGE_SIZE),encoding="utf-8")
         def mobile_url(endpoint,**kw):
             if endpoint=="static":
                 return "../static/"+kw["filename"]

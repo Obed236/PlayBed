@@ -194,3 +194,37 @@ body :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 /* The art, not a recycled “Nouveau” label, identifies each game. Cohesive
    muted colors vary within each collection without altering the interface. */
 .cover-rami,.cover-whist{background:#a2b9ae}.cover-president,.cover-belote{background:#c2b991}.cover-coeurs{background:#c9a8a6}.cover-mots-mystere,.cover-grille-mots{background:#b4c6b8}.cover-mots-meles,.cover-mots-croises{background:#d5c6a9}.cover-labyrinthe,.cover-tuyaux{background:#aebdb4}.cover-tangram,.cover-puzzle{background:#c5b7d1}.cover-ponts{background:#a6becb}.cover-anagrammes{background:#d9c19a}.cover-memoire-sequentielle{background:#b2b9cf}.cover-dominos{background:#c6bb98}.cover-mahjong{background:#aebca4}.cover-yams{background:#cfb88f}.cover-party-prix,.cover-party-encheres,.cover-party-petitbac,.cover-party-feu{background:#d3bc8d}.cover-party-dessin,.cover-party-telephone,.cover-party-amis,.cover-party-motcommun{background:#aebfb4}.cover-party-majorite,.cover-party-bingo,.cover-party-flash,.cover-party-duel{background:#b4bcd3}.cover-party-village,.cover-party-saboteur,.cover-party-alibi,.cover-party-coffre{background:#b5a3c2}.cover-party-verites,.cover-party-qui,.cover-party-portrait,.cover-party-double{background:#c8b3c9}
+
+/* Bounded catalogue pages and server-side filters. */
+.catalogue-filter fieldset{margin:0;padding:0;border:0;min-width:0}
+.catalogue-filter legend,.catalogue-search label{font-size:.8rem;color:var(--muted);font-weight:750;margin:0 0 6px}
+.catalogue-filter .mode-filters label{position:relative;cursor:pointer}
+.catalogue-filter .mode-filters input{position:absolute;opacity:0;width:1px;height:1px}
+.catalogue-filter .mode-filters label span{display:flex;align-items:center;min-height:44px;padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:.8rem;color:var(--text);background:var(--bg);font-weight:700}
+.catalogue-filter .mode-filters input:checked+span{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.catalogue-filter .mode-filters input:focus-visible+span{outline:2px solid var(--primary);outline-offset:3px}
+.catalogue-search{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:end}
+.catalogue-search label{display:grid;min-width:0;margin:0;gap:6px}
+.catalogue-search .library-action{background:var(--gold);color:var(--ink);min-height:44px}
+.catalogue-filter-actions{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:.82rem}
+.catalogue-filter-actions>a{text-decoration:underline;text-underline-offset:3px;color:var(--muted)}
+.catalogue-filter-actions button[hidden]{display:none}
+.catalogue-filter-actions button[aria-expanded=true]{border-color:var(--gold);color:var(--gold)}
+.catalogue-result-count{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.catalogue-pages{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:24px auto}
+.catalogue-pages a,.catalogue-pages span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;font-weight:700;font-size:.85rem}
+.catalogue-pages a:hover,.catalogue-pages a:focus-visible{border-color:var(--primary)}
+.catalogue-pages [aria-current=page]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.catalogue-pages [aria-disabled=true]{color:var(--muted);opacity:.65}
+.catalogue-page-numbers{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.catalogue-page-numbers>span:not([aria-current]){border:0;min-width:12px;padding:0}
+@media(max-width:620px){
+ .catalogue-search{grid-template-columns:1fr 1fr}.catalogue-search label:first-child{grid-column:1/-1}
+ .catalogue-filter .mode-filters label span{padding:5px 9px;font-size:.73rem}
+ .catalogue-search select{font-size:16px}
+ .catalogue-filter-actions .library-outline{max-width:none;min-height:44px}
+ .catalogue-pages{gap:5px}.catalogue-page-numbers{order:3;flex:0 0 100%}
+}
+.quick-favorite-row{display:flex;align-items:stretch;gap:6px;min-width:0}
+.quick-favorite-row .quick-game-link{flex:1}
+.quick-favorite-row .quick-favorite-remove{min-width:44px;min-height:44px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--surface-2);font-size:1.2rem}

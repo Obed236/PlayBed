@@ -39,7 +39,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.5.8")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.10")
 
     def test_advertising_default_off_and_only_public_pages(self):
         publisher = b"ca-pub-8115913863262508"
@@ -146,7 +146,7 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(self.client.get("/health").status_code, 200)
 
     def test_games(self):
-        self.assertEqual(len(app.GAMES), 81)
+        self.assertEqual(len(app.GAMES), 80 + len(app.ORIGINALS))
         client = self.player("Camille")
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             for slug in app.GAMES:

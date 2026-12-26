@@ -1,11 +1,11 @@
-# PlayBed Mobile 0.3 (prototype)
+# PlayBed Mobile 0.4 (brouillon, non publié)
 
 Application iOS et Android de PlayBed, sans modification du site en production. Identifiant provisoire : `fr.playbed.app`.
 
 ## État réel
-- Catalogue de 101 jeux issu du dépôt existant (hors mini-défis archivés).
+- Catalogue de 104 jeux issu du dépôt existant (hors mini-défis archivés).
 - 51 jeux client embarqués, utilisables sans réseau après liaison d’un vrai compte, sans publicité ni traçage dans le module local. Mêmes moteurs JavaScript, illustrations et règles que sur le web. Les records sont locaux et ne sont jamais injectés dans les classements serveur.
-- Recherche, filtre hors ligne, favoris, historique facultatif des jeux récents, vibrations en option, partage natif et détection de connexion.
+- Recherche sur toutes les métadonnées embarquées, filtre hors ligne, favoris, historique facultatif des jeux récents, vibrations en option, partage natif et détection de connexion. Catalogue paginé de 24 cartes maximum ; les couvertures SVG originales sont des images locales, chargées à la demande et dédupliquées par empreinte. Les métadonnées sont générées par blocs de 1 000, sans requête réseau distante. Les titres en ligne ouvrent toujours PlayBed dans le navigateur système.
 - Les jeux côté serveur, les salons, le classement et le compte ouvrent actuellement playbed.fr dans un navigateur système intégré (SFSafariViewController/Custom Tabs). Ceci préserve l'authentification web, les CSRF, les sessions et le multijoueur existants. Pas de pont natif exposé à du code distant ni de configuration server.url distante. L'accès en ligne n'est **pas encore une intégration native complète**.
 - Liaison de compte par vérification à usage unique : un défi SHA-256 est créé sur l'appareil, confirmé via la véritable session PlayBed puis échangé contre le pseudo et une autorisation **locale seulement**, valable sept jours. Aucun mot de passe ni jeton de session web n'est communiqué à l'application. Les jeux locaux et leurs records restent hors classement et sans synchronisation ; les données locales sont effacées en cas de changement de compte ou sur demande dans les réglages. La vérification locale n'est pas une frontière de sécurité serveur. Les parties connectées exigent toujours la vraie session web active.
 - Suppression effective du compte depuis l’application ou le profil web, avec mot de passe actuel, CSRF et confirmation irréversible. Voir `docs/account-deletion.md` pour la portée et les limites hors connexion.
@@ -27,7 +27,7 @@ Le dossier www et les projets natifs sont générés à partir des fichiers suiv
 
 Android : SDK 36 et JDK 21, `cd android && ./gradlew assembleDebug`. Pour iOS : macOS, Xcode, `npx cap open ios` ou build simulateur. La signature de distribution requiert les comptes du propriétaire.
 
-Test local : depuis mobile, `python3 -m playwright install chromium`, puis `python3 test_web.py`. Le serveur local n'utilise que les fichiers embarqués et bloque toutes les requêtes externes.
+Test local : depuis mobile, `python3 -m playwright install chromium`, puis `node --test test_catalogue.mjs test_privacy.mjs test_room_links.mjs`, `python3 test_web.py`, `python3 test_room_links_browser.py` et `python3 test_catalogue_scale.py`. Le serveur local n'utilise que les fichiers embarqués et bloque toutes les requêtes externes.
 
 ## Avant la publication
 1. La branche inclut de nouvelles routes serveur non déployées : après validation distincte, publier et vérifier d’abord le serveur. Construire et tester les paquets sur un vrai iPhone et un vrai Android, notamment le retour du navigateur intégré, l'authentification, les invitations et les permissions audio.

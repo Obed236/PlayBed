@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {catalogueIndex, filterCatalogue, pageCatalogue} from './src/catalogue.js';
+const base={slug:'jeu', name:'Échecs', tag:'Stratégie', short:'Réfléchir', path:'/start/jeu', offline:false, online_mode:true, cover:'a'.repeat(24)+'.svg'};
+test('index all chunked metadata, normalize search and retain canonical destinations',()=>{
+  const records=Array.from({length:33600},(_,i)=>({...base,slug:'jeu-'+i,name:'Épreuve '+i,path:'/start/jeu-'+i}));
+  records[33599]={...base,slug:'party-quiz',path:'/salles?jeu=party&party_game=quiz',offline:false};
+  const chunks=[];for(let i=0;i<records.length;i+=1000)chunks.push(records.slice(i,i+1000));
+  const index=catalogueIndex(chunks,33600);
+  assert.equal(index.all.length,33600);
+  assert.equal(index.bySlug.get('party-quiz').href,'https://playbed.fr/salles?jeu=party&party_game=quiz');
+  assert.equal(filterCatalogue(index,'echecs strategie','online',[]).length,1);
+  assert.equal(filterCatalogue(index,'','favorite',['party-quiz'])[0].slug,'party-quiz');
+  const finalPage=pageCatalogue(index.all,99999,24);assert.equal(finalPage.pages,1400);assert.equal(finalPage.items.at(-1).slug,'party-quiz');
+});
+test('reject missing, duplicate records and unsafe routes or cover references',()=>{
+  for(const record of [{...base,path:'//evil.test/'},{...base,path:'/\\evil.test/'},{...base,path:'https://evil.test/'},{...base,path:'/start/jeu#foo'},{...base,path:'/compte/supprimer'},{...base,path:'/start/other'},{...base,cover:'../../evil.svg'},{...base,slug:'../jeu'}])assert.throws(()=>catalogueIndex([[record]],1));
+  assert.throws(()=>catalogueIndex([[base,base]],2));assert.throws(()=>catalogueIndex([[base]],2));
+});
+test('bounded pages and offline references',()=>{
+  const entry={...base,offline:true};const index=catalogueIndex([[entry]],1);
+  assert.equal(filterCatalogue(index,'','offline',[])[0].href,'games/jeu.html');
+  assert.deepEqual(pageCatalogue([],0,24),{page:1,pages:1,start:0,items:[]});
+});

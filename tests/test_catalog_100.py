@@ -1,9 +1,13 @@
-"""The objective is 101 distinct selectable, implemented games, not aliases."""
+"""Keep the historical 100 games plus each reviewed Original distinct and selectable."""
 import unittest
+import re
 import test_playbed
 from legacy_identity_fixture import legacy_game_scenarios
 from catalog_routes import ARCHIVED_DRILLS, party_library
 from party_games import PARTY_GAMES, ALL_GAMES
+from studio.originals import ORIGINALS
+from catalog_routes import PAGE_SIZE
+EXPECTED=100+len(ORIGINALS)
 from flask import url_for
 
 app = test_playbed.app.app
@@ -16,11 +20,11 @@ class Catalogue100Tests(unittest.TestCase):
         self.addCleanup(fixture.__exit__, None, None, None)
     def test_exact_catalog_and_no_placeholder(self):
         active = {slug: meta for slug, meta in GAMES.items() if meta['curated']}
-        self.assertEqual(len(active),75)
+        self.assertEqual(len(active),74+len(ORIGINALS))
         self.assertEqual(len(PARTY_GAMES),26)
-        self.assertEqual(len(active)+len(PARTY_GAMES),101)
+        self.assertEqual(len(active)+len(PARTY_GAMES),EXPECTED)
         names=[m['name'].casefold() for m in active.values()]+[g[0].casefold() for g in PARTY_GAMES.values()]
-        self.assertEqual(len(set(names)),101)
+        self.assertEqual(len(set(names)),EXPECTED)
         self.assertEqual(set(GAMES)-set(active),ARCHIVED_DRILLS)
         self.assertTrue(set(PARTY_GAMES)<=set(ALL_GAMES))
         with app.test_request_context():
@@ -36,7 +40,13 @@ class Catalogue100Tests(unittest.TestCase):
         c=app.test_client()
         full=c.get('/jeux')
         self.assertEqual(full.status_code,200)
-        self.assertEqual(full.text.count('data-game-card'),101)
+        self.assertEqual(full.text.count('data-game-card'),36)
+        pages=[full]+[c.get('/jeux?page='+str(i)) for i in range(2,(EXPECTED+PAGE_SIZE-1)//PAGE_SIZE+1)]
+        cards=[slug for page in pages for slug in re.findall(r'data-game-card data-game-slug="([^"]+)"',page.text)]
+        with app.test_request_context():
+            expected=set(GAMES)-ARCHIVED_DRILLS | set(party_library())
+        self.assertEqual(len(cards),EXPECTED)
+        self.assertEqual(set(cards),expected)
         mini=c.get('/jeux?collection=mini-defis')
         self.assertEqual(mini.status_code,200)
         self.assertEqual(mini.text.count('data-game-card'),6)

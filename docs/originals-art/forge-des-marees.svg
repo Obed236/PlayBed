@@ -1,0 +1,35 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#222833"/>
+  <path d="M0 22H320M0 47H320M0 72H320M0 97H320M0 122H320M0 147H320M25 0V180M65 0V180M105 0V180M145 0V180M185 0V180M225 0V180M265 0V180M305 0V180" stroke="#313b45" stroke-width="1"/>
+  <path d="M0 153Q40 137 80 153T160 153T240 153T320 153V180H0Z" fill="#28505a"/>
+  <path d="M0 158Q40 142 80 158T160 158T240 158T320 158" stroke="#70bfc8" stroke-width="3"/>
+  <g stroke="#11161b" stroke-width="3" stroke-linejoin="round">
+    <path d="M31 40H112L99 72H21Z" fill="#bdc0bd"/>
+    <path d="M31 40L42 28H122L112 40Z" fill="#eef0d7"/>
+    <path d="M112 40L122 28L109 60L99 72Z" fill="#848c8a"/>
+    <path d="M124 40H205L192 72H114Z" fill="#d9b786"/>
+    <path d="M124 40L135 28H215L205 40Z" fill="#ffdfa1"/>
+    <path d="M205 40L215 28L202 60L192 72Z" fill="#af8658"/>
+    <path d="M217 40H298L285 72H207Z" fill="#b9c9cc"/>
+    <path d="M217 40L228 28H308L298 40Z" fill="#dce9e5"/>
+    <path d="M298 40L308 28L295 60L285 72Z" fill="#879ca0"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-weight="900" font-size="24" text-anchor="middle" fill="#27333b">
+    <text x="66" y="61">4</text><text x="159" y="61">7</text><text x="252" y="61">2</text>
+  </g>
+  <path d="M160 75C154 87 111 78 94 99M160 75C166 87 209 78 226 99" stroke="#eac15a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M87 90L94 101L104 92M216 92L226 101L233 90" stroke="#eac15a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#151b21" stroke-width="4" stroke-linejoin="round">
+    <path d="M23 104H137L125 153H35Z" fill="#6a4b3b"/>
+    <path d="M23 104Q80 82 137 104L125 119H35Z" fill="#ec9b61"/>
+    <path d="M40 118H120L112 143H48Z" fill="#ffc16b"/>
+    <path d="M183 104H297L285 153H195Z" fill="#355b65"/>
+    <path d="M183 104Q240 82 297 104L285 119H195Z" fill="#73b9c0"/>
+    <path d="M200 118H280L272 143H208Z" fill="#a5e3dd"/>
+  </g>
+  <path d="M48 124H112M208 124H272" stroke="#f8ead2" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <g font-family="system-ui,sans-serif" font-weight="900" font-size="24" text-anchor="middle" fill="#202830">
+    <text x="80" y="141">A</text><text x="240" y="141">B</text>
+  </g>
+  <path d="M159 95L166 107L159 119L152 107Z" fill="#ffcf39"/>
+</svg>

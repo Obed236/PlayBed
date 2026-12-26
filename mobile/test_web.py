@@ -35,7 +35,50 @@ def main():
                     window.pushPermissionRequests++; return Promise.resolve('denied');
                 };""")
             page.goto(base+"/index.html")
-            expect(page.locator(".card")).to_have_count(len(catalogue["games"]))
+            expect(page.locator(".card")).to_have_count(24)
+            expect(page.locator("#results")).to_have_text(f"{len(catalogue['games'])} jeux · 1 à 24")
+            # Compare the complete bundled metadata with the published inventory,
+            # then sample page boundaries without rendering the entire catalogue.
+            entries=[]
+            for path in sorted((root/'catalogue').glob('chunk-*.js')):
+                entries.extend(json.loads(path.read_text().split('.push(',1)[1][:-3]))
+            assert [g['slug'] for g in entries] == catalogue['games']
+            assert sorted(g['slug'] for g in entries if g['offline']) == catalogue['offline']
+            assert {g['cover'] for g in entries} == {p.name for p in (root/'covers').glob('*.svg')}
+            for path in (root/'covers').glob('*.svg'):
+                assert hashlib.sha256(path.read_bytes()).hexdigest()[:24] == path.stem
+            assert page.locator('.card').evaluate_all('(cards)=>cards.map(card=>card.dataset.slug)') == catalogue['games'][:24]
+            page.locator('#page-next').click()
+            assert page.locator('#catalogue-heading').evaluate('e=>e===document.activeElement')
+            assert page.locator('.card').evaluate_all('(cards)=>cards.map(card=>card.dataset.slug)') == catalogue['games'][24:48]
+            page.locator('#page-prev').click()
+            expect(page.locator('#page-number')).to_contain_text('1 /')
+            # All four released Originals remain online-only. Intercept the
+            # exact canonical destination in the test browser, without traffic
+            # to production or exposing a native bridge to remote game code.
+            originals = [('courrier-des-iles', 'Courrier des îles'), ('reflets-polaires', 'Reflets polaires'),
+                         ('forge-des-marees', 'Forge des marées'), ('orbite-fugace', 'Orbite fugace')]
+            for slug, title in originals:
+                assert slug in catalogue['games'] and slug not in catalogue['offline']
+                page.locator('#search').fill(title)
+                game=page.locator(f'.card[data-slug="{slug}"]')
+                expect(game).to_have_attribute('data-offline','false')
+                expect(game.locator('.badges')).to_contain_text('Connexion requise')
+                target=f'https://playbed.fr/start/{slug}'
+                expect(game.locator('.cover')).to_have_attribute('href',target)
+                handled=[]
+                def mock_online(route):
+                    handled.append(route.request.url)
+                    route.fulfill(status=200,content_type='text/html',body='<p>Web destination test</p>')
+                page.route(target,mock_online)
+                game.locator('.cover').click()
+                page.wait_for_url(target)
+                assert handled==[target]
+                page.unroute(target,mock_online)
+                page.goto(base+'/index.html')
+            page.locator('#search').fill('2048')
+            expect(page.locator('.card')).to_have_count(1)
+            page.locator('#search').fill('')
             # Optional preferences need explicit local choices. Inactive push
             # never asks OS/browser permissions or registers with a provider.
             page.locator('#settings').click()
@@ -56,7 +99,8 @@ def main():
             assert page.evaluate('window.pushPermissionRequests') == 0
             page.locator('#close-settings-top').click()
 
-            expect(page.locator('.card[data-offline="true"]')).to_have_count(len(catalogue["offline"]))
+            page.locator("#search").fill("2048")
+            expect(page.locator('.card[data-offline="true"]')).to_have_count(1)
             page.locator('.card[data-slug="2048"] .cover').click()
             expect(page.locator('#notice')).to_have_text('Associe ton compte pour jouer.')
             page.goto(base+'/games/2048.html')
@@ -90,7 +134,8 @@ def main():
             page.reload()
             expect(page.locator('#account-status')).to_contain_text('@mobiletest')
             page.locator('.filters [data-filter="offline"]').click()
-            expect(page.locator(".card:visible")).to_have_count(len(catalogue["offline"]))
+            expect(page.locator(".card:visible")).to_have_count(24)
+            expect(page.locator("#results")).to_have_text(f"{len(catalogue['offline'])} jeux · 1 à 24")
             page.locator("#search").fill("2048")
             expect(page.locator(".card:visible")).to_have_count(1)
             page.locator('.card[data-slug="2048"] .favorite').click()
@@ -108,6 +153,7 @@ def main():
             page.locator('#settings').click()
             page.locator('#remember-recent').check()
             page.locator('#close-settings').click()
+            page.locator("#search").fill("2048")
             page.locator('.card[data-slug="2048"] .cover').click()
             page.locator(".puzzle-exit").click()
             expect(page.locator("#recent-games a").first).to_have_text("2048")

@@ -24,7 +24,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 
 def check_page(browser, origin, width, height):
-    page = browser.new_page(viewport={"width": width, "height": height}, is_mobile=width < 700, has_touch=width < 700)
+    page = browser.new_page(viewport={"width": width, "height": height}, is_mobile=width < 700, has_touch=width < 700, reduced_motion="reduce" if width == 320 else "no-preference")
     errors = []
     requests = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -36,9 +36,17 @@ def check_page(browser, origin, width, height):
     assert page.locator("#cargo-count").inner_text() == "1/2 colis à bord"
     assert page.locator("#moves button").count() == 2
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("innerWidth") == width
     assert page.locator("#moves button").first.bounding_box()["height"] >= 44
     assert page.locator(".island.current").count() == 1
     assert page.locator(".island.current").evaluate("(e) => getComputedStyle(e).left") != "auto"
+
+    assert page.locator(".route-cost").count() == 8
+    page.get_by_text("Trajets et durées (8)", exact=True).click()
+    assert page.locator("#route-list li").all_text_contents() == page.evaluate("""() => Courrier.edges.map(([a,b,c]) => Courrier.islands.find(i=>i.id===a).name+' et '+Courrier.islands.find(i=>i.id===b).name+c+' jours')""")
+    page.get_by_text("Trajets et durées (8)", exact=True).click()
+    if width == 320:
+        assert page.locator(".island.current").evaluate("e => getComputedStyle(e).animationName") == "none"
 
     # Keyboard can make a move; use the same validated itinerary on each viewport.
     button = page.get_by_role("button", name="Dune · 2 jours", exact=True)
@@ -52,6 +60,8 @@ def check_page(browser, origin, width, height):
     assert page.locator("#deliveries").inner_text() == "3/3"
     assert page.locator("#feedback").get_attribute("data-status") == "won"
     assert page.locator("#day").inner_text() == "14"
+    assert page.locator("#feedback-title").inner_text() == "Mission réussie !"
+    assert page.locator("#feedback").evaluate("e => e === document.activeElement")
     assert page.locator("#moves button:not(:disabled)").count() == 0
     page.get_by_role("button", name="Mission suivante").click()
     assert page.locator("#mission").input_value() == "1"
@@ -60,7 +70,17 @@ def check_page(browser, origin, width, height):
     for label in ["Jade · 3 jours", "Port Azur · 3 jours", "Jade · 3 jours"]:
         page.get_by_role("button", name=label, exact=True).click()
     assert page.locator("#feedback").get_attribute("data-status") == "lost"
-    page.get_by_role("button", name="Recommencer").click()
+    assert page.locator("#feedback").get_attribute("data-loss-reason") == "deadline"
+    assert page.locator("#feedback-title").inner_text() == "Échéance manquée"
+    page.get_by_role("button", name="Rejouer cette mission").click()
+    for label in ["Dune · 2 jours", "Grand Phare · 3 jours", "Corail · 2 jours",
+                  "Brume · 2 jours", "Grand Phare · 3 jours", "Corail · 2 jours"]:
+        page.get_by_role("button", name=label, exact=True).click()
+    assert page.locator("#feedback").get_attribute("data-loss-reason") == "budget"
+    assert page.locator("#feedback-title").inner_text() == "Temps insuffisant"
+    assert page.locator("#remaining").inner_text() == "1"
+    assert page.locator("#moves button:not(:disabled)").count() == 0
+    page.get_by_role("button", name="Rejouer cette mission").click()
     assert page.locator("#day").inner_text() == "0"
     assert page.locator("#deliveries").inner_text() == "0/3"
     assert page.locator("#feedback").get_attribute("data-status") == "playing"
@@ -81,7 +101,7 @@ def main():
             executable = os.getenv("PLAYBED_CHROMIUM")
             browser = playwright.chromium.launch(**({"executable_path": executable} if executable else {}))
             try:
-                for width, height in [(320, 680), (390, 844), (1280, 900)]:
+                for width, height in [(320, 680), (390, 844), (430, 932), (1280, 900)]:
                     check_page(browser, origin, width, height)
             finally:
                 browser.close()

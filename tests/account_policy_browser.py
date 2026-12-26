@@ -59,7 +59,7 @@ def check(browser, base):
         expect(mobile.locator("tbody tr").filter(has_text="ArchiveMobile").locator("a")).to_have_count(0)
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         mobile.goto(base+"/jeux")
-        expect(mobile.locator("[data-game-card]")).to_have_count(101)
+        expect(mobile.locator("[data-game-card]")).to_have_count(36)
         mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
         assert "/compte?next=" in mobile.url
         destination=parse_qs(urlsplit(mobile.url).query)["next"][0]
@@ -76,7 +76,7 @@ def check(browser, base):
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         # A party selection from the public catalog retains game and query.
         visitor=device(390)
-        visitor.goto(base+"/jeux")
+        visitor.goto(base+"/jeux?q=bingo")
         visitor.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
         assert parse_qs(urlsplit(visitor.url).query)["next"][0].endswith("party_game=bingo")
         login(visitor,"mobileplay")

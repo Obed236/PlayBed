@@ -10,6 +10,9 @@ from werkzeug.serving import make_server
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / 'library.db'), SECRET_KEY='library-test-only', SESSION_COOKIE_SECURE='0', DATABASE_URL='')
 from app import app
+from studio.originals import ORIGINALS
+from catalog_routes import PAGE_SIZE
+TOTAL=100+len(ORIGINALS)
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
 _legacy_fixture.__enter__()
@@ -38,18 +41,28 @@ def main():
                     assert not re.search(r'[\U0001f000-\U0001faff\u2600-\u27bf\ufe0f\u2013\u2014]', page.locator('main').inner_text()), path
                 page.goto(base+'/jeux')
                 cards=page.locator('[data-game-card]')
-                expect(cards).to_have_count(101)
-                page.locator('[data-mode-filter="online"]').click()
-                online_count = page.locator('[data-game-card][data-game-modes~="online"]').count()
-                expect(page.locator('[data-game-card]:visible')).to_have_count(online_count)
-                page.locator('[data-mode-filter="all"]').click()
+                expect(cards).to_have_count(36)
+                page.get_by_role('link',name='Suivante').click()
+                expect(cards).to_have_count(36)
+                assert 'page=2' in page.url
+                page.get_by_role('link',name='Suivante').click()
+                expect(cards).to_have_count(min(PAGE_SIZE,TOTAL-2*PAGE_SIZE))
+                assert 'page=3' in page.url
+                page.goto(base+'/jeux')
+                page.locator('label:has(input[name=mode][value=online])').click()
+                page.get_by_role('button',name='Rechercher').click()
+                expect(page.locator('[data-game-card]')).to_have_count(35)
+                assert page.locator('[data-game-card][data-game-modes~="online"]').count()==35
+                page.locator('label:has(input[name=mode][value=all])').click()
                 page.locator('#gameSearch').fill('demineur')
-                expect(page.locator('[data-game-card]:visible')).to_have_count(1)
+                page.get_by_role('button',name='Rechercher').click()
+                expect(page.locator('[data-game-card]')).to_have_count(1)
                 page.locator('[data-favorite-game="demineur"]').click()
-                page.locator('#gameSearch').fill('')
-                page.locator('#favoritesOnly').check()
-                expect(page.locator('[data-game-card]:visible')).to_have_count(1)
-                page.locator('#favoritesOnly').uncheck()
+                page.goto(base+'/jeux')
+                page.locator('#favoritesOnly').click()
+                expect(page.locator('#catalogueFavorites #favoriteGames')).to_contain_text('Démineur')
+                page.locator('#favoritesOnly').click()
+                page.goto(base+'/jeux?q=bingo')
                 page.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
                 assert '/salles' in page.url and 'party_game=bingo' in page.url
                 expect(page.locator('form[data-create=party] select[name=game]')).to_have_value('bingo')
@@ -77,6 +90,14 @@ def main():
                     page.goto(base+'/jeux')
                     page.screenshot(path=f'/tmp/playbed5-catalog-{width}.png', full_page=True)
                 page.close()
+            fallback=browser.new_page(viewport={'width':320,'height':844},java_script_enabled=False)
+            fallback.goto(base+'/jeux')
+            fallback.locator('#gameSearch').fill('echecs')
+            fallback.locator('label:has(input[name=mode][value=online])').click()
+            fallback.get_by_role('button',name='Rechercher').click()
+            expect(fallback.locator('[data-game-card]')).to_have_count(1)
+            assert fallback.locator('[data-game-slug="echecs"]').count()==1
+            fallback.close()
             browser.close()
     finally:
         server.shutdown()

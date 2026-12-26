@@ -19,16 +19,15 @@
                     <li><a href="{{ url_for('creator_page') }}">Créateur</a></li>
                     <li><a href="{{ url_for('how_to_play_page') }}">Comment jouer</a></li>
                     <li><a href="{{ url_for('leaderboard') }}">Classement</a></li>
-                    <li><a href="{{ url_for('versus_home') }}">Affronter un joueur</a></li>
-                    <li><a href="{{ url_for('platform_daily_challenge') }}">Défi du jour</a></li>
+                    <li><a href="{{ url_for('games_catalog') }}">Tous les jeux</a></li>
                 </ul>
             </section>
 
             <section>
                 <h2>Jeux</h2>
                 <ul>
-                    {% for slug, game in games.items() if game.curated|default(true) %}
-                    <li><a href="{{ url_for('platform_game_detail', game=slug) }}">{{ game.emoji }} {{ game.name }}</a></li>
+                    {% for slug, game in games.items() %}
+                    <li><a href="{{ url_for('platform_game_detail', game=slug) }}">{{ game.name }}</a></li>
                     {% endfor %}
                 </ul>
             </section>
