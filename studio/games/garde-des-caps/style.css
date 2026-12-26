@@ -34,3 +34,44 @@ h2{text-align:center;margin:10px 0}
 #hand button[aria-pressed=true]{border-color:var(--accent);background:#194542}
 #hand span{font-size:1.15em;margin-top:3px}
 .caption{margin:8px 0;font-weight:650;color:#bccbe6}
+/* La côte, ses postes et leurs réserves : une table de stratégie maritime. */
+:root{--accent:#f4d36a;--human:#a1ecd4;--robot:#ffb6a1;--panel:#172c35}
+body{background:radial-gradient(ellipse at 40% 0%,#22423f,#0d1620 68%)}
+main{width:min(100%,720px)}
+header p{font-size:.94rem;line-height:1.4;margin:8px 0 14px}
+.scoreboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.score-card{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:12px 10px;border:1px solid #43505c;border-radius:12px;background:#1a2934}
+.score-card span{font-size:.76rem;color:#d0dbe8}
+.score-card strong{font-size:1.7rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.score-card.human strong{color:var(--human)}
+.score-card.rival strong{color:var(--robot)}
+.score-card[data-leading=true]{border-color:#9bb39e}
+.coast-panel{padding:10px 6px;border:1px solid #3b6570;border-radius:16px;background:repeating-linear-gradient(175deg,transparent 0px,transparent 28px,#ffffff05 29px,#ffffff05 30px),linear-gradient(#193846,#112b36 47%,#39443a 48%,#29332c 100%)}
+.coast-panel .caption{display:flex;justify-content:space-between;font-size:.73rem;letter-spacing:.025em;margin:4px 3px 8px;color:#e0e9ec}
+.coast-panel .caption:last-child{margin:8px 3px 3px}
+#coast{gap:4px}
+#coast button{border:1px solid #61787f;border-radius:10px;background:linear-gradient(#1b3847 0%,#172b39 50%,#28382f 100%);min-width:0;padding:9px 2px 8px;line-height:1.2}
+#coast button span{overflow-wrap:anywhere}
+#coast span:nth-child(1){font-size:.97em;letter-spacing:.02em}
+#coast span:nth-child(2){font-variant-numeric:tabular-nums;font-size:1em;margin:6px 0 10px;color:#f5d875}
+#coast span:nth-child(3),#coast span:nth-child(4){color:var(--robot)}
+#coast span:nth-child(6),#coast span:nth-child(7){color:var(--human)}
+#coast span:nth-child(4),#coast span:nth-child(6){font-variant-numeric:tabular-nums;font-size:1.6em}
+#coast span:nth-child(5){border-radius:5px;font-size:.9em;padding:6px 0}
+#coast .mine span:nth-child(5){background:var(--human);color:#152f2b}
+#coast .rival span:nth-child(5){background:var(--robot);color:#321b26}
+#coast button[data-placed=human]{border-color:var(--human)}
+#coast button[data-reply=robot] span:nth-child(3){font-weight:850;text-decoration:underline;text-underline-offset:2px}
+.reserve-label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 0 7px}
+.reserve-label span{font-size:.74rem;color:#b9c9d4}
+#hand button{min-width:0;padding:10px 3px;background:#223640;color:#edf4ee}
+#hand button[aria-pressed=true]{background:#375348;border-color:var(--human);box-shadow:inset 0 0 0 1px var(--human)}
+#hand button:disabled{opacity:.42}
+#hand span{font-variant-numeric:tabular-nums;color:#f5d875;font-size:1em}
+#info{margin:5px 0;min-height:3em;font-size:.9rem;color:#e0e9ec}
+.row>button{flex:1;padding-inline:5px}
+@media (max-width:380px){main{padding:10px}.score-card{padding:9px 7px;flex-direction:column;align-items:flex-start;gap:3px}.coast-panel{padding-inline:4px}#coast{gap:3px}#coast button{font-size:.69rem;padding-inline:1px}#coast span:nth-child(2){font-size:.95em}#hand{gap:4px}}
+@media (prefers-reduced-motion:no-preference){#coast button,#hand button{transition:background .15s ease,border-color .15s ease,transform .15s ease}.score-card{transition:border-color .15s ease}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@keyframes arriving-post{from{transform:translateY(-5px);opacity:.5}to{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion:no-preference){.new-post{animation:arriving-post .22s ease-out both}}

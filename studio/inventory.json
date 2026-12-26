@@ -25,22 +25,22 @@
       "title": "Forge des marées"
     },
     {
-      "bytes": 8853,
+      "bytes": 15960,
       "category": "strategie",
       "design_id": "influence-cotiere-reserves-symetriques",
       "origin": "original",
-      "package_sha256": "48982cf3f6da639309ca0233c9aba46decaac9c3d68b640e8be755f5ad9f2fc3",
+      "package_sha256": "3b570f1b530d23e6d551fcb4d59fb607df8e09d44bfe613dd2d67e6d719b8718",
       "publication_allowed": false,
       "slug": "garde-des-caps",
       "status": "preflight-only",
       "title": "Garde des caps"
     },
     {
-      "bytes": 8878,
+      "bytes": 18837,
       "category": "reflexion",
       "design_id": "fragment-charniere-double-definition",
       "origin": "original",
-      "package_sha256": "cd61617b8eea87ccf197889603ccf030f6891126f284f0c65b6944655be81331",
+      "package_sha256": "2dc7c1e12acda80fc4253e33a663ca42b3e43357def2500d6b2fb93998985614",
       "publication_allowed": false,
       "slug": "mots-en-cascade",
       "status": "preflight-only",
@@ -58,11 +58,11 @@
       "title": "Orbite fugace"
     },
     {
-      "bytes": 7844,
+      "bytes": 14438,
       "category": "reflexion",
       "design_id": "rayon-unique-cristaux-et-sortie",
       "origin": "original",
-      "package_sha256": "9a2dbb7789fb5f85124178f91ece9eb6b019201e5b8acccfe2f5c22c31c01aa0",
+      "package_sha256": "275dba1253aaade95de60f9148eb3c4bdde98bf48eab7ba5f3a2d6f3d73d99c7",
       "publication_allowed": false,
       "slug": "prismes-de-minuit",
       "status": "preflight-only",

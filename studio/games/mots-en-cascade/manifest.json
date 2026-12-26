@@ -11,7 +11,7 @@
     "Un indice révèle la première lettre et réduit la valeur de base à cinq points."
   ],
   "controls": [
-    "Choisis un fragment avec les boutons ou avec Tab et Entrée. Passe ensuite au duo suivant."
+    "Choisis un fragment avec les boutons, les touches 1 à 4, ou avec Tab et Entrée. Passe ensuite au duo suivant."
   ],
   "origin": {
     "type": "original",
@@ -19,8 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "7c7f94be45aef15b08ee9fc52fdbf0dffa6a4283f733a51864855ae8168537c3",
-    "index.html": "e4de90449b5a32d588615e843bb8b44e1122dfda15da8d79a0c41c8c8f34d1cb",
-    "style.css": "82fbfcff54553a166af6d8b62934f71d82da73cbb98f1f239932555d64eef33f"
+    "game.js": "95f5d01ad7032e566f13cd10d51cad0b93b426c275aede64e67b598cd3f1ffef",
+    "index.html": "69ea743ab6b903a03e0355424823d0afbc388f6add58dec98b2c867da1def2ed",
+    "rules.js": "bf0938ce1e4e74b7ee497294c1cc330cc83622da5179a78cf715ee9bd2dd4262",
+    "style.css": "7825d58901974d83ba0ff7604c1d31711aea86f8949a52af83ea314e3f8c03ec"
   }
 }

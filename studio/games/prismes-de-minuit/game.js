@@ -1,88 +1,106 @@
 "use strict";
-const maps = [
-  {"row": 0, "exit": [3, -1], "mirrors": [0, 18, 21], "initial": [1, 0, 1], "gems": [15, 19, 20]},
-  {"row": 1, "exit": [6, 5], "mirrors": [6, 12, 14, 32], "initial": [1, 0, 0, 0], "gems": [26, 33, 34]},
-  {"row": 2, "exit": [1, 6], "mirrors": [1, 3, 14, 26, 27], "initial": [1, 1, 0, 0, 1], "gems": [15, 25, 31]},
-  {"row": 0, "exit": [-1, 5], "mirrors": [2, 8, 10, 15, 16, 33], "initial": [0, 0, 0, 0, 1, 1], "gems": [0, 9, 21]},
-  {"row": 2, "exit": [5, 6], "mirrors": [4, 5, 16, 18, 23, 24, 29], "initial": [1, 1, 1, 1, 1, 0, 0], "gems": [20, 21, 35]},
-  {"row": 4, "exit": [6, 5], "mirrors": [7, 8, 12, 14, 18, 21, 27, 31], "initial": [1, 0, 1, 1, 1, 0, 1, 0], "gems": [24, 25, 35]}
-];
-const el = id=>document.getElementById(id);
-const pen=el("light").getContext("2d");
-const coord=p=>"ABCDEF"[p%6]+(1+Math.floor(p/6));
-let map, bits, turns, solved;
-function trace() {
-  let x=0,y=map.row,dx=1,dy=0;
-  const seen=new Set(), path=[];
-  while(x>=0 && x<6 && y>=0 && y<6) {
-    const key=[x,y,dx,dy].join();
-    if(seen.has(key)) return {path,hit:false,loop:true};
-    seen.add(key);
-    const pos=y*6+x;
-    path.push(pos);
-    const index=map.mirrors.indexOf(pos);
-    if(index>=0) [dx,dy]=bits[index]?[dy,dx]:[-dy,-dx];
-    x+=dx;y+=dy;
-  }
-  return {path,hit:x===map.exit[0] && y===map.exit[1],x,y};
-}
+const api=window.Prismes;
+const el=id=>document.getElementById(id);
+const canvas=el("light"),pen=canvas.getContext("2d");
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let state=api.start();
 const center=n=>80+n*100;
 const edge=n=>n===-1?15:n===6?645:center(n);
-function paint() {
-  const ray=trace(), active=map.gems.filter(p=>ray.path.includes(p));
-  solved=ray.hit && active.length===3;
+const directions=(x,y)=>x===6?"droite, ligne "+(y+1):x===-1?"gauche, ligne "+(y+1):
+    (y===-1?"haut":"bas")+", colonne "+"ABCDEF"[x];
+function rounded(x,y,w,h,r){pen.beginPath();if(typeof pen.roundRect==="function")pen.roundRect(x,y,w,h,r);else pen.rect(x,y,w,h);}
+function paint(animate=false){
+  const map=api.maps[state.index],ray=state.ray;
   pen.clearRect(0,0,660,660);
-  pen.fillStyle="#10152b";
-  pen.fillRect(30,30,600,600);
-  pen.strokeStyle="#30385c";
-  pen.lineWidth=2;
-  for(let n=0;n<36;n++) pen.strokeRect(30+n%6*100,30+Math.floor(n/6)*100,100,100);
-  pen.fillStyle="#fdbd78";
-  pen.fillRect(edge(map.exit[0])-13,edge(map.exit[1])-13,26,26);
-  pen.beginPath();
-  pen.moveTo(12,center(map.row));
-  for (const pos of ray.path) pen.lineTo(center(pos%6),center(Math.floor(pos/6)));
-  if(!ray.loop) pen.lineTo(edge(ray.x),edge(ray.y));
-  pen.lineWidth=7;
-  pen.strokeStyle=solved?"#8effc0":"#80ebff";
+  pen.fillStyle="#111923";rounded(0,0,660,660,18);pen.fill();
+  for(let n=0;n<36;n++){
+    const x=30+n%6*100,y=30+Math.floor(n/6)*100;
+    pen.fillStyle=(n+Math.floor(n/6))%2?"#233148":"#202c40";
+    rounded(x+2,y+2,96,96,12);pen.fill();
+    pen.strokeStyle="#34445a";pen.lineWidth=2;pen.stroke();
+  }
+  // Coordinates use board margins. Leave the two active ports unobscured.
+  pen.font="bold 17px system-ui";pen.textAlign="center";pen.textBaseline="middle";
+  pen.fillStyle="#a5b7cd";
+  for(let i=0;i<6;i++){
+    if(!(map.exit[1]===-1&&map.exit[0]===i))pen.fillText("ABCDEF"[i],center(i),15);
+    if(!(map.row===i||map.exit[0]===-1&&map.exit[1]===i))pen.fillText(String(i+1),15,center(i));
+    if(map.row===i||map.exit[0]===-1&&map.exit[1]===i){
+      if(!(map.exit[0]===6&&map.exit[1]===i))pen.fillText(String(i+1),645,center(i));
+    }
+  }
+  // The target is a square with bright border, the emitter a blue ring.
+  const exitX=edge(map.exit[0]),exitY=edge(map.exit[1]);
+  pen.fillStyle="#ffc06d";rounded(exitX-12,exitY-12,24,24,4);pen.fill();
+  pen.strokeStyle="#fff0b7";pen.lineWidth=3;pen.stroke();
+  pen.beginPath();pen.moveTo(15,center(map.row));
+  for (const pos of ray.path)pen.lineTo(center(pos%6),center(Math.floor(pos/6)));
+  if(!ray.loop)pen.lineTo(edge(ray.x),edge(ray.y));
+  pen.lineCap="round";pen.lineJoin="round";
+  pen.lineWidth=13;pen.strokeStyle=ray.won?"#7cc59c66":"#55d8ff66";pen.stroke();
+  pen.lineWidth=6;pen.strokeStyle=ray.won?"#c0ffce":"#8beeff";
   pen.shadowColor=pen.strokeStyle;pen.shadowBlur=14;pen.stroke();pen.shadowBlur=0;
-  pen.beginPath();pen.arc(14,center(map.row),12,0,2*Math.PI);pen.fillStyle="#88f4ff";pen.fill();
-  for(const pos of map.gems) {
-    pen.save();pen.translate(center(pos%6),center(Math.floor(pos/6)));
-    pen.rotate(Math.PI/4);pen.fillStyle=active.includes(pos)?"#fff0af":"#483269";
-    pen.fillRect(-18,-18,36,36);pen.strokeStyle="#f9b9ff";pen.lineWidth=5;pen.strokeRect(-18,-18,36,36);
+  pen.beginPath();pen.arc(15,center(map.row),11,0,2*Math.PI);
+  pen.fillStyle="#8beeff";pen.fill();pen.lineWidth=3;pen.strokeStyle="#caffff";pen.stroke();
+  for(const pos of map.gems){
+    pen.save();pen.translate(center(pos%6),center(Math.floor(pos/6)));pen.rotate(Math.PI/4);
+    const lit=ray.active.includes(pos);
+    if(lit){pen.shadowColor="#ffde7f";pen.shadowBlur=22;}
+    pen.fillStyle=lit?"#ffe59b":"#49395e";pen.fillRect(-18,-18,36,36);pen.shadowBlur=0;
+    pen.strokeStyle=lit?"#fff1c1":"#c89ae9";pen.lineWidth=4;pen.strokeRect(-18,-18,36,36);
+    if(lit){pen.strokeStyle="#bd8c29";pen.lineWidth=2;pen.strokeRect(-10,-10,20,20);}
     pen.restore();
   }
   map.mirrors.forEach((p,i)=>{
     const button=el("tiles").children[p];
-    button.textContent=bits[i]?String.fromCharCode(92):"/";
-    button.setAttribute("aria-label",coord(p)+", miroir "+(bits[i]?"descendant":"montant")+", tourner");
-    button.setAttribute("aria-disabled",String(solved));
+    button.dataset.orientation=state.bits[i]?"down":"up";
+    button.setAttribute("aria-label",api.coord(p)+", miroir "+(state.bits[i]?"descendant (haut gauche vers bas droite)":"montant (bas gauche vers haut droite)")+", tourner");
+    button.disabled=ray.won;
   });
-  el("info").textContent=solved?"Signal reçu en "+turns+" rotations !":
-    (ray.hit?"Sortie atteinte, mais il manque des cristaux.":"Dirige le rayon vers le carré orange.")+
-    " Cristaux éclairés : "+active.length+" sur 3.";
-  el("next").hidden=!solved || map===maps.at(-1);
-  el("turns").textContent="Rotations : "+turns;
-  el("path").textContent="Départ à gauche, ligne "+(map.row+1)+". Cristaux : "+map.gems.map(coord).join(", ")+
-    ". Sortie : "+(map.exit[0]===6?"droite, ligne "+(map.exit[1]+1):map.exit[0]===-1?"gauche, ligne "+(map.exit[1]+1):
-    (map.exit[1]===-1?"haut":"bas")+", colonne "+"ABCDEF"[map.exit[0]])+
-    ". Trajet : "+ray.path.map(coord).join(", ")+".";
+  const crystals=ray.active.length;
+  el("info").textContent=ray.won?"Chambre réussie ! Signal reçu en "+state.turns+" rotations. Trois cristaux éclairés.":
+    (ray.loop?"Le rayon tourne en boucle.":ray.hit?"Sortie atteinte, mais il manque des cristaux.":"Dirige le rayon vers la sortie orange.")+
+    " Cristaux éclairés : "+crystals+" sur 3.";
+  el("result").dataset.state=ray.won?"won":"playing";
+  el("next").hidden=!ray.won||state.index===api.maps.length-1;
+  el("turns").textContent=state.turns;
+  el("gems").textContent=crystals+"/3";
+  el("path").textContent="Départ à gauche, ligne "+(map.row+1)+". Cristaux : "+
+    map.gems.map(p=>api.coord(p)+(ray.active.includes(p)?" éclairé":" éteint")).join(", ")+
+    ". Sortie attendue : "+directions(...map.exit)+". Trajet : "+ray.path.map(api.coord).join(", ")+
+    ". "+(ray.loop?"Le rayon tourne en boucle.":"Le rayon sort "+directions(ray.x,ray.y)+".");
+  if(animate&&!reduced.matches){
+    canvas.getAnimations().forEach(a=>a.cancel());
+    canvas.animate([{opacity:.86},{opacity:1}],{duration:160,easing:"ease-out"});
+  }
 }
-function start() {
-  map=maps[el("level").selectedIndex];
-  bits=map.initial.slice();turns=0;
+function turn(index){
+  const next=api.rotate(state,index);
+  if(next===state)return;
+  state=next;
+  paint(true);
+  if(state.ray.won)(el("next").hidden?el("reset"):el("next")).focus();
+}
+function reset(index=state.index){
+  state=api.start(index);
+  el("level").value=String(index);
+  const map=api.maps[index];
   el("tiles").replaceChildren();
-  for(let p=0;p<36;p++) {
+  for(let p=0;p<36;p++){
     const i=map.mirrors.indexOf(p);
     const tile=document.createElement(i<0?"span":"button");
-    if(i>=0) tile.onclick=()=>{if(!solved){bits[i]^=1;turns++;paint();}};
+    if(i>=0){
+      tile.type="button";
+      tile.dataset.mirror=String(i);
+      tile.dataset.orientation=state.bits[i]?"down":"up";
+      tile.addEventListener("click",()=>turn(i));
+    }else tile.setAttribute("aria-hidden","true");
     el("tiles").append(tile);
   }
   paint();
 }
-maps.forEach((_,i)=>el("level").add(new Option("Chambre "+(i+1),i)));
-el("level").onchange=start;
-el("reset").onclick=start;
-el("next").onclick=()=>{el("level").selectedIndex++;start();el("level").focus();};
-start();
+api.maps.forEach((_,i)=>el("level").add(new Option("Chambre "+(i+1),i)));
+el("level").addEventListener("change",()=>reset(Number(el("level").value)));
+el("reset").addEventListener("click",()=>reset());
+el("next").addEventListener("click",()=>{if(state.ray.won&&state.index<api.maps.length-1){reset(state.index+1);el("level").focus();}});
+reset();

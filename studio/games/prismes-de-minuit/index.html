@@ -6,17 +6,20 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Prismes de minuit | PlayBed Originals</title>
 <link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
 <script defer src="game.js"></script>
 </head>
 <body>
 <main>
-<header><small>PlayBed Originals</small><h1>Prismes de minuit</h1><p>Fais passer le rayon par les trois cristaux puis par la sortie orange. Un seul faisceau doit tout relier.</p></header>
-<div class="row"><select id="level" aria-label="Choisir la chambre"></select><b id="turns"></b></div>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Prismes de minuit</h1><p>Un faisceau, trois cristaux. Tourne les miroirs et guide la lumière jusqu’à la sortie.</p></header>
+<section class="lab" aria-label="Chambre de lumière">
+<div class="gamebar"><div><label class="eyebrow" for="level">Mission</label><select id="level"></select></div><div class="stats"><div><span class="eyebrow">Rotations</span><strong id="turns">0</strong></div><div><span class="eyebrow">Cristaux</span><strong id="gems">0/3</strong></div></div></div>
 <div class="field"><canvas id="light" width="660" height="660" aria-hidden="true"></canvas><div id="tiles" role="group" aria-label="Miroirs orientables"></div></div>
-<div class="row"><button id="reset">Recommencer</button><button id="next" class="primary" hidden>Chambre suivante</button></div>
-<details><summary>Détail du trajet</summary><p id="path" aria-live="polite"></p></details>
-<p id="info" role="status" aria-live="polite"></p>
-<details><summary>Règles et commandes</summary><ul><li>Le faisceau part du point bleu à gauche. Chaque miroir le dévie à angle droit.</li><li>Un cristal s’allume uniquement tant que le rayon le traverse. Il faut allumer les trois en même temps.</li><li>Les colonnes vont de A à F depuis la gauche et les lignes de 1 à 6 depuis le haut.</li><li>Touche un miroir pour le tourner. Au clavier, utilise Tab puis Entrée. Le détail du trajet donne les cases traversées.</li></ul></details>
+<div class="legend"><span><i class="legend-start" aria-hidden="true"></i> Départ</span><span><i class="legend-gem" aria-hidden="true"></i> Cristaux</span><span><i class="legend-exit" aria-hidden="true"></i> Sortie</span></div>
+<div id="result" class="result" data-state="playing"><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><div class="controls"><button type="button" id="reset">Recommencer</button><button type="button" id="next" class="primary" hidden>Chambre suivante</button></div></div>
+</section>
+<details><summary>Détail du trajet</summary><p id="path"></p></details>
+<details><summary>Règles et commandes</summary><ul><li>Le faisceau part du point bleu à gauche. Chaque miroir le dévie à angle droit.</li><li>Un cristal s’allume uniquement tant que le rayon le traverse. Il faut allumer les trois en même temps.</li><li>Les colonnes vont de A à F depuis la gauche et les lignes de 1 à 6 depuis le haut.</li><li>Touche un miroir pour le tourner. Au clavier, utilise Tab puis Entrée ou Espace. Le détail du trajet donne la direction, les cristaux et les cases traversées.</li></ul></details>
 </main>
 </body>
 </html>
