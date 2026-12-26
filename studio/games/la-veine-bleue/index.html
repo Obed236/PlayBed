@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>La Veine bleue | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small>PlayBed Originals / strategie</small><h1>La Veine bleue</h1>Rapporte 30 points en trois descentes maximum. Seul le butin remonté compte.</header>
+<section aria-label="Progression"><div>Descente<strong id="val0"></strong></div><div>Butin<strong id="val1"></strong></div><div>Coffre<strong id="val2"></strong></div></section>
+<canvas width="840" height="360" aria-hidden="true"></canvas>
+<p id="legende"></p>
+<div role="status" id="etat"></div>
+<nav aria-label="Actions"><button id="b0">Creuser</button><button id="b1">Consolider</button><button id="b2">Remonter</button></nav>
+<footer><span id="outil"></span><button id="reset">Recommencer</button></footer>
+<details><summary>Règles et commandes</summary>
+<p>Chaque descente commence avec six cristaux azur à 2 points, quatre pépites à 4 points et trois roches. Chaque tirage est uniforme, sans remise.</p><p>Une roche fissure la galerie. Une nouvelle roche sur une galerie fissurée fait perdre le butin de cette descente. Un seul étai par partie permet de réparer une fissure.</p><p>Remonte à tout moment après le premier tirage pour sauver ton butin. La remontée est automatique quand tous les minerais ont été extraits.</p><p>Utilise les boutons ou les touches 1, 2 et 3 pour creuser, consolider ou remonter.</p></details>
+</main>
+</body>
+</html>

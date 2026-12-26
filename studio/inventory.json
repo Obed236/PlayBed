@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 13,
+  "candidate_count": 15,
   "candidates": [
     {
       "bytes": 17578,
@@ -80,6 +80,17 @@
       "title": "Jardins en terrasses"
     },
     {
+      "bytes": 7953,
+      "category": "strategie",
+      "design_id": "extraction-sans-remise-etai-unique",
+      "origin": "original",
+      "package_sha256": "5dbd844a380f19f78a270d85038214f7c229b7538305807c068859be3fa94ae0",
+      "publication_allowed": false,
+      "slug": "la-veine-bleue",
+      "status": "preflight-only",
+      "title": "La Veine bleue"
+    },
+    {
       "bytes": 16143,
       "category": "arcade",
       "design_id": "peche-moulinet-frein-coups-de-queue",
@@ -144,6 +155,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 7463,
+      "category": "simulation",
+      "design_id": "vol-postal-courants-altitude",
+      "origin": "original",
+      "package_sha256": "0714aca6a67d97c7773960bc28c148eaf3f9b1a4a4f21d6d73c2fc8027f70427",
+      "publication_allowed": false,
+      "slug": "vents-de-cuivre",
+      "status": "preflight-only",
+      "title": "Vents de cuivre"
     }
   ],
   "new_published": 0

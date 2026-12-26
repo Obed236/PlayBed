@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "la-veine-bleue",
+  "title": "La Veine bleue",
+  "category": "strategie",
+  "design_id": "extraction-sans-remise-etai-unique",
+  "objective": "Rapporte 30 points en trois descentes maximum. Seul le butin remonté compte.",
+  "rules": [
+    "Chaque descente commence avec six cristaux azur à 2 points, quatre pépites à 4 points et trois roches. Chaque tirage est uniforme, sans remise.",
+    "Une roche fissure la galerie. Une nouvelle roche sur une galerie fissurée fait perdre le butin de cette descente. Un seul étai par partie permet de réparer une fissure.",
+    "Remonte à tout moment après le premier tirage pour sauver ton butin. La remontée est automatique quand tous les minerais ont été extraits."
+  ],
+  "controls": [
+    "Utilise les boutons ou les touches 1, 2 et 3 pour creuser, consolider ou remonter."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "0c99f1af2cd3a8c096c23901aa9415202772a051503513947d337b06bbae5b5a",
+    "index.html": "17aabcda103c7956b070833882478b31f054d00de67d1db35934f4fc9d71b73d",
+    "rules.js": "f31cc2c091001619360645e2a6d65395f8999156679f5ef1ee3d5440539beb56",
+    "style.css": "eb75446987b6314791a283d2392536b1fb32c593e7e0a191391d7016753df575"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "vents-de-cuivre",
+  "title": "Vents de cuivre",
+  "category": "simulation",
+  "design_id": "vol-postal-courants-altitude",
+  "objective": "Récupère les deux lettres puis atterris en colonne 12 au niveau 1.",
+  "rules": [
+    "À chaque tour, choisis ton niveau. Le vent du niveau atteint pousse ensuite le ballon du nombre de colonnes indiqué à gauche.",
+    "Chaque montée coûte une dose de gaz. Rester au même niveau ou descendre ne coûte rien.",
+    "Il faut finir le déplacement sur chaque lettre. La survoler ou la dépasser fait perdre le trajet. Tu peux annuler le dernier mouvement."
+  ],
+  "controls": [
+    "Utilise les boutons ou les touches 1, 2 et 3 pour monter, planer ou descendre."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "7b21ac5088a4313d6059bd005093068875cdc98777e85f9af0f80816adac0765",
+    "index.html": "40fb0fa21cac3722526d40e4a393dfb0b7a9261561633b44ee34b75411abefe3",
+    "rules.js": "5c1bdb8a528913e7dc8786192ed273f1f2a1e6eb0ea1492cd77489b009f67604",
+    "style.css": "1c5eccc21d0f36af646004c5b3f24289f48d90ae7679e06d5cacc65330682b31"
+  }
+}

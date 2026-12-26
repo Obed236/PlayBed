@@ -1,0 +1,21 @@
+:root{--fond:#fff6e3;--texte:#42251e;--carte:#f0dfc8;--accent:#963416}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:1rem/1.45 system-ui,sans-serif}
+main{width:min(94%,720px);margin:clamp(10px,3vh,36px) auto}
+small{font-size:.75rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750}
+h1{font:700 clamp(2.1rem,7vw,3.8rem)/1 Georgia,serif;letter-spacing:-.045em;margin:.2em 0}
+nav,section{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+section div{background:var(--carte);border-radius:12px;padding:9px;font-size:.84rem}
+strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(1.05rem,3vw,1.35rem)}
+canvas{display:block;width:100%;border-radius:16px}
+#legende{font-size:.9rem;margin:10px 0}
+#etat{min-height:3em;font-weight:650}
+button,summary{font:inherit;font-weight:700;cursor:pointer;min-height:46px;color:inherit}
+button{border:none;background:var(--carte);border-radius:12px;padding:8px;touch-action:manipulation}
+nav button:first-child{background:var(--accent);color:var(--fond)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+details{border-top:1px solid currentColor;margin:12px 0}
+summary{padding-top:10px}
+@media(max-width:440px){nav button,footer{font-size:.86rem}button,section div{padding:6px}nav,section{margin:8px 0}}

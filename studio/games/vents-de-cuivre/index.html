@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Vents de cuivre | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small>PlayBed Originals / simulation</small><h1>Vents de cuivre</h1>Récupère les deux lettres puis atterris en colonne 12 au niveau 1.</header>
+<section aria-label="Progression"><div>Trajet<strong id="val0"></strong></div><div>Gaz<strong id="val1"></strong></div><div>Lettres<strong id="val2"></strong></div></section>
+<canvas width="840" height="360" aria-hidden="true"></canvas>
+<p id="legende"></p>
+<div role="status" id="etat"></div>
+<nav aria-label="Actions"><button id="b0">Monter</button><button id="b1">Planer</button><button id="b2">Descendre</button></nav>
+<footer><button id="undo">Annuler</button><button id="next" hidden>Vol suivant</button><button id="reset">Recommencer</button></footer>
+<details><summary>Règles et commandes</summary>
+<p>À chaque tour, choisis ton niveau. Le vent du niveau atteint pousse ensuite le ballon du nombre de colonnes indiqué à gauche.</p><p>Chaque montée coûte une dose de gaz. Rester au même niveau ou descendre ne coûte rien.</p><p>Il faut finir le déplacement sur chaque lettre. La survoler ou la dépasser fait perdre le trajet. Tu peux annuler le dernier mouvement.</p><p>Utilise les boutons ou les touches 1, 2 et 3 pour monter, planer ou descendre.</p></details>
+</main>
+</body>
+</html>
