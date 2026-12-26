@@ -11,6 +11,12 @@ from werkzeug.exceptions import SecurityError
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 SUPPORT_WRITE_ENDPOINTS = frozenset({"contact_administrator", "public_report"})
+# These endpoints are invariant across player/admin sessions. Preserve their
+# public/static caching and existing policy, including PWA versioned assets.
+SESSION_INDEPENDENT_ENDPOINTS = frozenset({
+    "static", "favicon", "health", "readiness", "ads_txt", "robots_txt",
+    "sitemap_xml", "pwa_manifest", "pwa_service_worker",
+})
 
 _SCRIPT_OR_STYLE_TAG = re.compile(
     r"<(?P<tag>script|style)\b(?![^>]*\bnonce\s*=)(?P<attrs>[^>]*)>",
@@ -299,6 +305,24 @@ def register_security(app, db_connection):
                 "upgrade-insecure-requests"
             )
 
+        # Dynamic pages render the current player's identity, even when the
+        # requested page is publicly accessible. Separate anonymous variants
+        # from cookie-authenticated variants and never store a personalized
+        # response, including session mutations, redirects and errors.
+        if request.endpoint not in SESSION_INDEPENDENT_ENDPOINTS:
+            response.vary.add("Cookie")
+            if (is_admin or session or session.modified
+                    or request.method not in {"GET", "HEAD"}
+                    or response.status_code >= 300):
+                response.headers["Cache-Control"] = (
+                    "private, no-store, max-age=0" if is_admin else "private, no-store"
+                )
+        elif response.status_code >= 400:
+            # Even invariant failures must not linger in browser/proxy caches.
+            # Successful responses and conditional 304s keep their own policy.
+            response.cache_control.public = None
+            response.cache_control.s_maxage = None
+            response.cache_control.no_store = True
         if request.is_secure:
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
 
