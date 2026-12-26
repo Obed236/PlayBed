@@ -48,6 +48,16 @@ def check(browser, base):
         expect(mobile.get_by_text("Se connecter ou créer un compte").first).to_be_visible()
         assert mobile.locator("#pseudoInput").count()==0
         assert mobile.locator("body").get_by_text("Jouer en invité",exact=True).count()==0
+        # Legacy scores remain visible and ranked without providing a guest profile.
+        from datetime import datetime, timezone
+        from database import db_connection
+        with db_connection() as conn:
+            conn.execute("INSERT INTO scores(pseudo,game,points,created_at) VALUES (?,?,?,?)",
+                         ("ArchiveMobile","pom",123,datetime.now(timezone.utc).isoformat()))
+        mobile.goto(base+"/classement")
+        expect(mobile.locator("tbody tr").filter(has_text="ArchiveMobile")).to_contain_text("Historique")
+        expect(mobile.locator("tbody tr").filter(has_text="ArchiveMobile").locator("a")).to_have_count(0)
+        assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         mobile.goto(base+"/jeux")
         expect(mobile.locator("[data-game-card]")).to_have_count(100)
         mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()

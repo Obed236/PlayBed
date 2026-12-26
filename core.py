@@ -569,7 +569,7 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "5.5.6",
+        "version": "5.5.7",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

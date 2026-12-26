@@ -26,7 +26,7 @@ Sources officielles : [RGPD, art. 13-22](https://www.cnil.fr/fr/reglement-europe
 - Politique révisée : responsable, données et finalités, bases, destinataires, transferts, durées ou critères, droits et réclamation CNIL.
 - Information au moment de créer un compte ou d'envoyer un message.
 - Désactivation du chargement GTM et de son iframe sans JavaScript en attendant un consentement adapté. Les mécanismes de jeux, de compte et de publicité déjà désactivée sont préservés.
-- Historique du support propriétaire par compte authentifié ou jeton d'une session invitée : aucun accès par simple pseudo. Les anciens messages sans preuve de propriété sont conservés pour l'administration, mais ne sont pas redistribués automatiquement. Pas de suppression de données existantes par la migration. Les résultats d’anciens invités ne sont plus proposés aux profils ou classements publics, et ne sont transférés qu’après authentification avec preuve de la session d’origine.
+- Historique du support propriétaire par compte authentifié ou jeton d'une session invitée : aucun accès par simple pseudo. Les anciens messages sans preuve de propriété sont conservés pour l'administration, mais ne sont pas redistribués automatiquement. Pas de suppression de données existantes par la migration. Les résultats d’anciens invités restent dans les classements publics sous le pseudo historique ; aucun profil actif sans compte. Ils ne sont transférés qu’après authentification avec preuve de la session d’origine.
 - Favicon ICO stable reprenant l'identité visuelle existante.
 
 ## Vérifications restant à faire pour une conformité durable
