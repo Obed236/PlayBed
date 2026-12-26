@@ -43,6 +43,11 @@ APPROVED = {
     "ordre-du-defile": "7e5cd83462c6af5b79248fb51c775eca19cd160986bda83e23b4e6add33b4b3f",
     "perles-des-abysses": "0bb022da1a55b40abba0f79a43553ae690f4eacd39409a75bfed48c00bd23fba",
     "motifs-de-mots": "6b1fbd4a7aad0d155667995e446c15c8b9980a69a569074c23265241ec1a9fbc",
+    "cuisine-en-cadence": "e5199169b200aa65d8be39f7a45199cda1bd6e30fbc2cbd4e3827a078b2358f7",
+    "skate-des-dunes": "f126e98fd91e4b756a5df0e49393d11991e1b8ebb7e41bd49ec927d581211d38",
+    "signaux-du-port": "1086ae9f56ca890a5dea5b79967049b86311759cd95ecb60631069eacf5bd2eb",
+    "duel-des-greniers": "7965b7acfd957f4426f25ad8f41a0238784ebbf5648f5eada9e409c41e27b933",
+    "syllabes-en-file": "c92d794eabf5df7e96b0984e04dff4337ec7c6b64969489ba7fd2b659085b982",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -78,6 +83,11 @@ EDITORIAL = {
     "ordre-du-defile": dict(headline="Un cortège, un seul ordre juste.", scoring="Place les participants selon les indices et valide leur ordre. Trois essais faux terminent le défilé. Les résultats restent sur cet écran.", tips=["Commence par les participants dont la position est imposée.", "Compare les indices d’antériorité et de voisinage avant de valider."], skills="Déduction, ordre et logique."),
     "perles-des-abysses": dict(headline="Six plongées fictives, une réserve à préserver.", scoring="Récolte les perles virtuelles puis refais surface avec l’objectif. La réserve fictive doit couvrir toute la remontée. Annuler permet de corriger un trajet. Aucun achat ni récompense réelle. Les résultats restent sur cet écran.", tips=["Calcule le coût de la remontée avant de choisir un palier.", "Observe les courants et la prochaine récolte."], skills="Planification, logique spatiale et gestion de ressources."),
     "motifs-de-mots": dict(headline="Un motif, une définition, six mots.", scoring="Trouve le mot juste parmi les six propositions. Trois essais distincts par manche. L’indice est gratuit ; annuler ne rend pas les essais dépensés. Les résultats restent sur cet écran.", tips=["Compare d’abord les répétitions de lettres.", "Vérifie que le mot répond aussi à la définition."], skills="Vocabulaire, observation et logique."),
+    "cuisine-en-cadence": dict(headline="Trois postes, des commandes à servir à temps.", scoring="Planifie les étapes de chaque commande fictive et respecte les échéances des trois services. Une commande en retard termine le service. Les durées sont des unités abstraites de jeu, pas des recommandations alimentaires. Les résultats restent sur cet écran.", tips=["Fais travailler les postes libres en parallèle.", "Regarde l’échéance et les étapes restantes de chaque commande."], skills="Planification, logique et gestion du temps."),
+    "skate-des-dunes": dict(headline="Trois pistes, des sauts à réceptionner.", scoring="Valide toutes les zones d’atterrissage et rejoins l’arrivée au sol avant la limite de coups. Le parcours et les trajectoires sont fictifs. Les résultats restent sur cet écran.", tips=["Observe la prévision du prochain coup.", "Adapte ta vitesse avant une réception sur une hauteur."], skills="Vocabulaire, observation et logique."),
+    "signaux-du-port": dict(headline="Seize lampes, une ligne et une colonne à la fois.", scoring="Allume les seize lampes dans le budget de touches de chaque quai. Les résultats restent sur cet écran.", tips=["Toucher deux fois la même lampe ne sert à rien : cherche la combinaison courte.", "Compte les lampes éteintes par ligne avant de toucher."], skills="Logique et déduction."),
+    "duel-des-greniers": dict(headline="Douze lots, deux greniers, des paires qui comptent.", scoring="Termine le marché avec le meilleur total, bonus de paires compris. Solo contre le robot ou duel local à deux. Les résultats restent sur cet écran.", tips=["Un lot moyen qui complète une paire vaut souvent mieux qu'un gros lot isolé.", "Surveille les familles de l'adversaire : lui refuser une paire peut valoir un tour."], skills="Réflexion, draft et anticipation."),
+    "syllabes-en-file": dict(headline="Les syllabes sont en file, à toi de les ranger.", scoring="Forme les huit mots des définitions avant trois erreurs par manche. L'indice est gratuit. Les résultats restent sur cet écran.", tips=["Dis le mot à voix haute en le découpant avant de toucher.", "Les leurres ressemblent aux vraies syllabes : vérifie chaque son."], skills="Vocabulaire et phonétique."),
 }
 
 

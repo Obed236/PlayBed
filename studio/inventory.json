@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 29,
+  "candidate_count": 34,
   "candidates": [
     {
       "bytes": 28345,
@@ -80,6 +80,17 @@
       "title": "Courrier des îles"
     },
     {
+      "bytes": 22768,
+      "category": "logique",
+      "design_id": "commandes-chaines-postes-pulsations-echeances",
+      "origin": "original",
+      "package_sha256": "b2ecbbe822dd1627fde26dbfb7b16c15274c752cb2b6da593c3aa00ed91dfe4b",
+      "publication_allowed": false,
+      "slug": "cuisine-en-cadence",
+      "status": "preflight-only",
+      "title": "Cuisine en cadence"
+    },
+    {
       "bytes": 25985,
       "category": "sport",
       "design_id": "curling-glisse-balayage-collisions-maison",
@@ -89,6 +100,17 @@
       "slug": "curling-des-glaces",
       "status": "preflight-only",
       "title": "Curling des glaces"
+    },
+    {
+      "bytes": 12984,
+      "category": "reflexion",
+      "design_id": "draft-recoltes-paires-familles",
+      "origin": "original",
+      "package_sha256": "0e0b8b2828fb5eab601316a9d2f93377da19c9422cfc03cfc4333499c7746e7a",
+      "publication_allowed": false,
+      "slug": "duel-des-greniers",
+      "status": "preflight-only",
+      "title": "Duel des greniers"
     },
     {
       "bytes": 23071,
@@ -298,6 +320,39 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 10333,
+      "category": "logique",
+      "design_id": "lampes-ligne-colonne-inversion",
+      "origin": "original",
+      "package_sha256": "05687be71f078b807450e33021de1fff25b2cf749eb6f6432b865b549653fa24",
+      "publication_allowed": false,
+      "slug": "signaux-du-port",
+      "status": "preflight-only",
+      "title": "Signaux du port"
+    },
+    {
+      "bytes": 21726,
+      "category": "arcade",
+      "design_id": "dunes-vitesse-impulsion-atterrissage-zones",
+      "origin": "original",
+      "package_sha256": "100d1f1280a004ed69211abe2c3fbb85a74c7764d266ea0b09fbf1f9417b8702",
+      "publication_allowed": false,
+      "slug": "skate-des-dunes",
+      "status": "preflight-only",
+      "title": "Skate des dunes"
+    },
+    {
+      "bytes": 12176,
+      "category": "lettres",
+      "design_id": "definition-syllabes-ordre-leurres",
+      "origin": "original",
+      "package_sha256": "c46c437ab129a37efd9c6fc27ec7a56e394c5f5a6a864157273a8dd448072b8b",
+      "publication_allowed": false,
+      "slug": "syllabes-en-file",
+      "status": "preflight-only",
+      "title": "Syllabes en file"
     },
     {
       "bytes": 21830,

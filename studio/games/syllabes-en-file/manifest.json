@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "syllabes-en-file",
+  "title": "Syllabes en file",
+  "category": "lettres",
+  "design_id": "definition-syllabes-ordre-leurres",
+  "objective": "Remets les syllabes dans l'ordre pour former le mot de la définition, sans te faire piéger par les leurres.",
+  "rules": [
+    "Touche les syllabes dans l'ordre exact du mot cherché.",
+    "Des syllabes leurres traînent dans la file et ne font pas partie du mot.",
+    "Trois erreurs perdent la manche ; l'indice révèle la prochaine syllabe sans pénalité."
+  ],
+  "controls": [
+    "Touche les syllabes dans l'ordre. Ctrl+Z annule le dernier coup."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "7391ec4f1abaa543a5681ba295fef8ab4af3b182a5f2b3c58b93aff4a3e669ed",
+    "index.html": "a99846f5fa02f60ccbd630fbec59e09c79525e742a82207db35a95f702d93ac9",
+    "rules.js": "7bd181fe1c1fcd04009a576ac4e9879828e8a7ddfb8fab0fde9b0579e103ea71",
+    "style.css": "eb4e485693d39894b5ca86a5b244f3d2a002d859e206878d6a3dd0535d9a79dd"
+  }
+}

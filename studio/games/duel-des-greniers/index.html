@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Duel des greniers | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Duel des greniers</h1><p>Draft de récoltes à tour de rôle : valeurs, paires de familles, et un robot qui ne laisse rien passer.</p></header>
+<div class="fieldboard">
+<div class="gamebar"><div><label class="eyebrow" for="level">Marché</label><select id="level"></select></div>
+<div><label class="eyebrow" for="mode">Mode</label><select id="mode"><option value="solo">Solo contre le robot</option><option value="duo">Duel local à deux</option></select></div>
+<div class="budget"><span class="eyebrow">Score</span><strong id="left">0 – 0</strong></div></div>
+<p class="goal" id="goal"></p>
+<p class="eyebrow bank-label" id="grid-label">Les lots du marché — à tour de rôle, prends-en un</p>
+<div class="grid" id="grid" role="group" aria-labelledby="grid-label"></div>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls"><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Marché suivant</button></div>
+</div>
+</div>
+<details><summary>Règles et commandes</summary><ul><li>À tour de rôle, chaque joueur prend un lot de récolte parmi les douze du marché.</li><li>Le score additionne les valeurs des lots, plus 3 points par paire complète d'une même famille (blé, pommes, miel, noix).</li><li>En solo, le robot répond immédiatement en prenant le lot qui lui rapporte le plus, bonus compris.</li><li>En duel local, deux joueurs se passent l'appareil et prennent un lot chacun à leur tour.</li><li>Quand les douze lots sont pris, le meilleur total gagne ; égalité possible. Ctrl+Z annule le dernier tour.</li></ul></details>
+</main>
+</body>
+</html>

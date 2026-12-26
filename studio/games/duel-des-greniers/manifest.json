@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "duel-des-greniers",
+  "title": "Duel des greniers",
+  "category": "reflexion",
+  "design_id": "draft-recoltes-paires-familles",
+  "objective": "Prends les meilleurs lots de récolte à tour de rôle et termine avec le meilleur total, bonus de paires compris.",
+  "rules": [
+    "À tour de rôle, chaque joueur prend un lot parmi les douze du marché.",
+    "Le score additionne les valeurs, plus 3 points par paire complète d'une même famille.",
+    "En solo, le robot répond immédiatement ; en duel local, deux joueurs se passent l'appareil."
+  ],
+  "controls": [
+    "Touche un lot pour le prendre. Ctrl+Z annule le dernier tour."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "099cc43e20d217f83553362250e56a3c2fb2a8e08b8db31ee0fe1d49e19a7223",
+    "index.html": "dc7dd87b828e335a755acb7485d7429d9d2ba7695e0d4bc6e10eb1462cf9f7ef",
+    "rules.js": "b609ae97fe06db895414447dd268653d5952cd5f9594acf460c77c8ec88dca94",
+    "style.css": "ac6250b49d83ea4898a4a789d7f746ea92aca6aff427f482e79af2b52993c695"
+  }
+}

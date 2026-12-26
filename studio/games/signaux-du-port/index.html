@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Signaux du port | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Signaux du port</h1><p>Allume les seize lampes du port : chaque touche inverse une ligne et une colonne entières.</p></header>
+<div class="fieldboard">
+<div class="gamebar"><div><label class="eyebrow" for="level">Quai</label><select id="level"></select></div>
+<div class="budget"><span class="eyebrow">Touches restantes</span><strong id="left">5</strong></div></div>
+<p class="goal" id="goal"></p>
+<p class="eyebrow bank-label" id="grid-label">Les lampes du port — touche une lampe pour inverser sa ligne et sa colonne</p>
+<div class="grid" id="grid" role="group" aria-labelledby="grid-label"></div>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls"><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Quai suivant</button></div>
+</div>
+</div>
+<details><summary>Règles et commandes</summary><ul><li>Toucher une lampe inverse toutes les lampes de sa ligne et de sa colonne, elle comprise.</li><li>Le quai est gagné quand les seize lampes sont allumées, sans dépasser le nombre de touches autorisé.</li><li>Toucher deux fois la même lampe annule son effet mais dépense deux touches : réfléchis avant de toucher.</li><li>Chaque quai admet une solution courte ; si le budget s'épuise, annule un coup ou recommence.</li><li>Au clavier : Tab pour naviguer, Entrée pour toucher une lampe, Ctrl+Z pour annuler.</li></ul></details>
+</main>
+</body>
+</html>
