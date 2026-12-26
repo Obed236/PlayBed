@@ -1,7 +1,8 @@
 (() => {
     const root = document.documentElement;
     const toggle = document.getElementById("themeToggle");
-    const savedTheme = localStorage.getItem("playbed-theme") || "dark";
+    let savedTheme = "dark";
+    try { savedTheme = localStorage.getItem("playbed-theme") || savedTheme; } catch (_) { /* use the default in this page */ }
     root.dataset.theme = savedTheme;
 
     function updateThemeIcon() {
@@ -12,7 +13,8 @@
     if (toggle) {
         toggle.addEventListener("click", () => {
             root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-            localStorage.setItem("playbed-theme", root.dataset.theme);
+            // The page keeps its selected theme even if storage is unavailable.
+            try { localStorage.setItem("playbed-theme", root.dataset.theme); } catch (_) { /* in-memory theme */ }
             updateThemeIcon();
         });
     }

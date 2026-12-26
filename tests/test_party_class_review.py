@@ -191,8 +191,12 @@ class PartyClassHttpTests(unittest.TestCase):
         self.assertNotIn('value="telephone"', selection)
         self.assertIn("19 jeux de classe",self.clients[1].get(path).text)
         self.assertEqual(host.post(path+"/demarrer",data=dict(game=game)).status_code,302)
-        self.assertIn('data-role="captain"',host.get(path).text)
-        self.assertIn('data-classroom="true"',host.get(path).text)
+        page = host.get(path).text
+        self.assertIn('data-role="captain"',page)
+        self.assertIn('data-classroom="true"',page)
+        for marker in ('bingo-live-number', 'bingo-live-claim'):
+            self.assertIn(f'id="{marker}" class="sr-only" role="status" aria-live="polite" aria-atomic="true"',page)
+        self.assertIn('id="prompt" role="status" tabindex="-1"',page)
         self.path = path
         self.state = "/party/C"+code+"/state"
         self.code = "C"+code

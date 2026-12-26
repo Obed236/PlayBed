@@ -55,6 +55,8 @@
                     <button id="party-drawing-submit" type="button" disabled>Envoyer le dessin</button>
                 </div>
             </div>
+            <div id="bingo-live-number" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+            <div id="bingo-live-claim" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
             <div id="party-group" hidden>
                 <div id="bingo-draws" hidden></div>
                 <div id="bingo-card" hidden aria-label="Ta grille de Bingo"></div>
@@ -90,7 +92,7 @@
             <div id="keys" hidden></div>
             {% endif %}
             <strong id="clock" role="timer"></strong>
-            <p id="prompt" role="status"></p>
+            <p id="prompt" role="status" tabindex="-1"></p>
             <p id="rule" class="rule"></p>
         </section>
         <section class="party-box">

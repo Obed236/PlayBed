@@ -10,6 +10,17 @@ for(const level of ['easy','normal','hard']){
   assert.ok(result.solution.every((n,i)=>n>=1&&n<=9&&!S.conflicts(result.solution,i)));
  }
 }
+const covered=new Set();
+for(let block=0;block<9;block++){
+ const start=Math.floor(block/3)*27+(block%3)*3;
+ const region=S.sudokuBlock(start);assert.equal(region.id,block);assert.equal(region.indices.length,9);
+ for(const i of region.indices){
+  assert.equal(S.sudokuBlock(i).id,block);assert.ok(!covered.has(i));covered.add(i);
+  assert.equal(Math.floor(i/9/3)*3,region.y);assert.equal(Math.floor(i%9/3)*3,region.x);
+ }
+}
+assert.equal(covered.size,81);
+for(const i of [-1,81,1.5,NaN])assert.equal(S.sudokuBlock(i),null);
 const initial=S.deal(rng(9));
 const all=initial.stock.concat(initial.tableau.flat().map(c=>c.id));
 assert.equal(new Set(all).size,52);

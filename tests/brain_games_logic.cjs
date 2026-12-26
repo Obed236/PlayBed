@@ -37,6 +37,23 @@ for(let i=0;i<G.DIAGRAMS.length;i++){
  assert.equal(G.nonoWin(game,game.answer),true);
  assert.equal(G.nonoWin(game,game.answer.map((n,j)=>j===0?1-n:n)),false);
 }
+for(let i=0;i<G.DIAGRAMS.length;i++){
+ const game=G.nonogram(i);
+ if(game.w!==10){assert.equal(G.nonoSector(game,0),null);continue;}
+ const covered=new Set();
+ for(const start of [0,5,50,55]){
+  const sector=G.nonoSector(game,start);
+  assert.equal(sector.indices.length,25);
+  for(const index of sector.indices){
+   assert.equal(G.nonoSector(game,index).id,sector.id);
+   assert.ok(!covered.has(index));covered.add(index);
+   assert.equal(Math.floor(index/10/5)*5,sector.y);
+   assert.equal(Math.floor(index%10/5)*5,sector.x);
+  }
+ }
+ assert.equal(covered.size,100);
+ for(const invalid of [-1,100,NaN,1.5])assert.equal(G.nonoSector(game,invalid),null);
+}
 const base=G.layout();assert.equal(base.length,62);
 assert.equal(G.freeTile(base.find(t=>t.x===3&&t.y===2&&t.z===0),base),false);
 assert.equal(G.freeTile(base.find(t=>t.x===0&&t.y===0&&t.z===0),base),true);

@@ -107,7 +107,7 @@ def main():
                 from app import GAMES
                 from database import db_connection
                 assert all(not GAMES[slug].get("score_enabled") for slug in NEW)
-                assert set(GAMES["mosaiques-rivales"]["modes"])=={"solo","local"}
+                assert set(GAMES["mosaiques-rivales"]["modes"])=={"solo","local","groupe"}
                 with db_connection() as conn:
                     assert conn.execute("SELECT COUNT(*) AS n FROM scores WHERE pseudo IN (?,?)",("@next15browserqa","next15browserqa")).fetchone()["n"]==0
                     assert conn.execute("SELECT COUNT(*) AS n FROM scores WHERE game IN (?)",tuple(NEW)).fetchone()["n"]==0

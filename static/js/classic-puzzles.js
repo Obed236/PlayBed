@@ -9,6 +9,11 @@
     const ar=Math.floor(a/9),br=Math.floor(b/9),ac=a%9,bc=b%9;
     return ar===br||ac===bc||(Math.floor(ar/3)===Math.floor(br/3)&&Math.floor(ac/3)===Math.floor(bc/3));
   }
+  function sudokuBlock(index){
+    if(!Number.isInteger(index)||index<0||index>=81)return null;
+    const x=Math.floor(index%9/3)*3,y=Math.floor(index/9/3)*3;
+    return {x,y,id:y/3*3+x/3,indices:Array.from({length:9},(_,i)=>(y+Math.floor(i/3))*9+x+i%3)};
+  }
   const peers=Array.from({length:81},(_,i)=>Array.from({length:81},(_,j)=>j).filter(j=>i!==j&&related(i,j)));
   function options(board,i){const forbidden=new Set(peers[i].map(j=>board[j]));return DIGITS.filter(n=>!forbidden.has(n));}
   function conflicts(board,i){return Boolean(board[i]&&peers[i].some(j=>board[j]===board[i]));}
@@ -116,7 +121,7 @@
     return null;
   }
   if(typeof module!=='undefined'&&module.exports){
-    module.exports={shuffle,related,options,conflicts,solve,sudoku,rank,suit,red,deal,sequence,canPlace,transfer,draw,win,autoFoundation};
+    module.exports={shuffle,related,options,conflicts,solve,sudoku,sudokuBlock,rank,suit,red,deal,sequence,canPlace,transfer,draw,win,autoFoundation};
     return;
   }
   const shell=document.querySelector('[data-classic]');if(!shell)return;
@@ -140,54 +145,85 @@
   $('classic-inspect').addEventListener('click',()=>{overlay.hidden=true;$('classic-new').focus();});
   if(shell.dataset.classic==='sudoku'){
     let givens,answer,values,notes,selected,mode,history,complete,assisted,best;
-    const cells=[];
-    for(let i=0;i<81;i++){
-      const b=document.createElement('button');b.type='button';b.className='sudoku-cell';
+    let blockOpen=false,blockId=-1,blockCells=new Map();
+    const cells=[],blockToggle=$('classic-block-toggle'),blockPanel=$('classic-block-panel'),blockGrid=$('classic-block-grid'),
+      blockNotes=$('classic-block-notes'),blockUndo=$('classic-block-undo');
+    const blockNav=[...blockPanel.querySelectorAll('[data-sudoku-block]')];
+    function makeCell(i){
+      const b=document.createElement('button');b.type='button';b.className='sudoku-cell';b.dataset.cell=String(i);
       b.addEventListener('focus',()=>{if(selected!==i){selected=i;render();}});
-      b.addEventListener('click',()=>{selected=i;render();b.focus({preventScroll:true});});
+      b.addEventListener('click',()=>selectCell(i,true,true));
       b.addEventListener('keydown',e=>{
         const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9};
         if(!(e.key in offset))return;
         e.preventDefault();const n=i+offset[e.key];
-        if(n>=0&&n<81&&!(e.key==='ArrowLeft'&&i%9===0)&&!(e.key==='ArrowRight'&&i%9===8)){
-          selected=n;render();cells[n].focus();
-        }
+        if(n>=0&&n<81&&!(e.key==='ArrowLeft'&&i%9===0)&&!(e.key==='ArrowRight'&&i%9===8))selectCell(n,true);
       });
-      cells.push(b);board.append(b);
+      return b;
     }
+    for(let i=0;i<81;i++){const b=makeCell(i);cells.push(b);board.append(b);}
     const key=()=>'sudoku-'+$('classic-level').value;
+    function buildBlock(block){
+      blockId=block.id;blockCells=new Map();blockGrid.replaceChildren();
+      for(const i of block.indices){const b=makeCell(i);blockCells.set(i,b);blockGrid.append(b);}
+      blockNav.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===blockId)));
+      $('classic-block-range').textContent='Lignes '+(block.y+1)+' à '+(block.y+3)+' · Colonnes '+(block.x+1)+' à '+(block.x+3);
+    }
+    function selectCell(i,focus=false,preventScroll=false){
+      selected=i;render();
+      if(focus)(blockOpen?blockCells.get(i):cells[i]).focus({preventScroll});
+    }
+    function openBlock(){
+      if(complete)return;
+      blockOpen=true;blockPanel.hidden=false;blockToggle.setAttribute('aria-expanded','true');board.setAttribute('inert','');
+      selectCell(selected,true);
+    }
+    function closeBlock(restore=true){
+      if(!blockOpen)return;
+      blockOpen=false;blockPanel.hidden=true;blockToggle.setAttribute('aria-expanded','false');board.removeAttribute('inert');
+      blockGrid.replaceChildren();blockId=-1;blockCells.clear();render();
+      if(restore)(blockToggle.getClientRects().length?blockToggle:cells[selected]).focus();
+    }
+    function renderCell(b,i,activeGrid){
+      const value=values[i];
+      b.classList.toggle('is-given',Boolean(givens[i]));
+      b.classList.toggle('is-peer',related(i,selected));
+      b.classList.toggle('is-match',Boolean(values[selected]&&value===values[selected]));
+      b.classList.toggle('is-selected',i===selected);
+      b.classList.toggle('is-conflict',conflicts(values,i));
+      b.tabIndex=activeGrid&&i===selected?0:-1;
+      b.setAttribute('aria-pressed',String(i===selected));
+      b.setAttribute('aria-label','Ligne '+(Math.floor(i/9)+1)+', colonne '+(i%9+1)+', '+(value?String(value)+(givens[i]?' donné':''):notes[i].length?'notes : '+notes[i].join(', '):'vide'));
+      if(value)b.textContent=value;
+      else if(notes[i].length){
+        const n=document.createElement('span');n.className='sudoku-notegrid';n.setAttribute('aria-hidden','true');
+        DIGITS.forEach(d=>{const s=document.createElement('span');s.textContent=notes[i].includes(d)?d:'';n.append(s);});b.replaceChildren(n);
+      }else b.textContent='';
+    }
     function render(){
-      cells.forEach((b,i)=>{
-        const value=values[i];
-        b.classList.toggle('is-given',Boolean(givens[i]));
-        b.classList.toggle('is-peer',related(i,selected));
-        b.classList.toggle('is-match',Boolean(values[selected]&&value===values[selected]));
-        b.classList.toggle('is-selected',i===selected);
-        b.classList.toggle('is-conflict',conflicts(values,i));
-        b.tabIndex=i===selected?0:-1;
-        b.setAttribute('aria-pressed',String(i===selected));
-        b.setAttribute('aria-label','Ligne '+(Math.floor(i/9)+1)+', colonne '+(i%9+1)+', '+(value?String(value)+(givens[i]?' donné':''):notes[i].length?'notes : '+notes[i].join(', '):'vide'));
-        if(value)b.textContent=value;
-        else if(notes[i].length){
-          const n=document.createElement('span');n.className='sudoku-notegrid';n.setAttribute('aria-hidden','true');
-          DIGITS.forEach(d=>{const s=document.createElement('span');s.textContent=notes[i].includes(d)?d:'';n.append(s);});b.replaceChildren(n);
-        }else b.textContent='';
-      });
+      if(blockOpen){
+        const block=sudokuBlock(selected);
+        if(block.id!==blockId)buildBlock(block);
+      }
+      cells.forEach((b,i)=>renderCell(b,i,!blockOpen));
+      blockCells.forEach((b,i)=>renderCell(b,i,true));
       $('classic-cell-coordinate').textContent='Ligne '+(Math.floor(selected/9)+1)+', colonne '+(selected%9+1);
       $('classic-cell-notes').textContent=values[selected]?(givens[selected]?'Donné : ':'Chiffre : ')+values[selected]:notes[selected].length?'Notes : '+notes[selected].join(', '):'Case vide';
       $('classic-count').textContent=values.filter(v=>!v).length;
       $('classic-best').textContent=best?fmt(best):'--';
-      undo.disabled=complete||!history.length;
+      undo.disabled=blockUndo.disabled=complete||!history.length;
+      $('classic-notes').setAttribute('aria-pressed',String(mode));blockNotes.setAttribute('aria-pressed',String(mode));
       $('classic-hint').disabled=complete;
-      $('classic-erase').disabled=complete;
+      $('classic-erase').disabled=complete;blockToggle.disabled=complete;
     }
     function reset(){
-      const wasInGrid=board.contains(document.activeElement);
+      const wasInGrid=board.contains(document.activeElement)||blockGrid.contains(document.activeElement);
+      closeBlock(false);
       const generated=sudoku($('classic-level').value);
       givens=generated.puzzle;answer=generated.solution;values=givens.slice();
       notes=Array.from({length:81},()=>[]);history=[];selected=values.indexOf(0);
       mode=false;complete=false;assisted=false;best=get(key());resetClock();
-      overlay.hidden=true;$('classic-notes').setAttribute('aria-pressed','false');
+      overlay.hidden=true;
       status.textContent='Nouvelle grille.';render();if(wasInGrid)cells[selected].focus({preventScroll:true});
     }
     function mark(){history.push({values:values.slice(),notes:notes.map(n=>n.slice()),selected});}
@@ -195,7 +231,7 @@
       if(values.some((n,i)=>n!==answer[i]))return;
       complete=true;stop();const t=Math.max(1,elapsed());
       if(!assisted&&(!best||t<best)){best=t;save(key(),t);}
-      render();show('Grille résolue !','Temps : '+fmt(t)+(assisted?' · avec indice':''));
+      closeBlock(false);render();show('Grille résolue !','Temps : '+fmt(t)+(assisted?' · avec indice':''));
     }
     function input(n,isHint=false){
       if(complete||givens[selected])return;
@@ -212,9 +248,13 @@
         peers[selected].forEach(i=>{notes[i]=notes[i].filter(x=>x!==n);});
       }
       status.textContent=conflicts(values,selected)?'Ce chiffre est déjà présent dans cette zone.':'';
-      render();finish();
+      render();if(blockCells.has(selected))window.PlayBedMotion?.pop(blockCells.get(selected));finish();
     }
-    $('classic-notes').addEventListener('click',()=>{mode=!mode;$('classic-notes').setAttribute('aria-pressed',String(mode));status.textContent=mode?'Mode notes.':'Mode chiffres.';});
+    function toggleNotes(){mode=!mode;render();status.textContent=mode?'Mode notes.':'Mode chiffres.';}
+    $('classic-notes').addEventListener('click',toggleNotes);blockNotes.addEventListener('click',toggleNotes);
+    blockToggle.addEventListener('click',()=>blockOpen?closeBlock():openBlock());
+    $('classic-block-close').addEventListener('click',()=>closeBlock());
+    blockNav.forEach((b,i)=>b.addEventListener('click',()=>selectCell(Math.floor(i/3)*27+(i%3)*3,true)));
     $('classic-keypad').querySelectorAll('[data-number]').forEach(b=>b.addEventListener('click',()=>input(Number(b.dataset.number))));
     $('classic-erase').addEventListener('click',()=>input(0));
     $('classic-hint').addEventListener('click',()=>{
@@ -222,10 +262,16 @@
       if(givens[selected]||values[selected]===answer[selected]){const next=values.findIndex((v,i)=>!givens[i]&&v!==answer[i]);if(next<0)return;selected=next;}
       assisted=true;input(answer[selected],true);status.textContent='Indice utilisé : le record ne sera pas modifié.';
     });
-    undo.addEventListener('click',()=>{if(complete||!history.length)return;({values,notes,selected}=history.pop());render();status.textContent='Coup annulé.';});
+    function revert(){
+      if(complete||!history.length)return;
+      ({values,notes,selected}=history.pop());render();status.textContent='Coup annulé.';
+      if(blockCells.has(selected))window.PlayBedMotion?.pop(blockCells.get(selected));
+    }
+    undo.addEventListener('click',revert);blockUndo.addEventListener('click',revert);
     $('classic-new').addEventListener('click',reset);$('classic-restart').addEventListener('click',reset);$('classic-level').addEventListener('change',reset);
     document.addEventListener('keydown',e=>{
       if(e.target.closest('input,textarea,select')||e.ctrlKey||e.altKey||e.metaKey||!overlay.hidden)return;
+      if(e.key==='Escape'&&blockOpen){e.preventDefault();closeBlock();return;}
       if(/^[1-9]$/.test(e.key)){e.preventDefault();input(Number(e.key));}
       if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){e.preventDefault();input(0);}
     });

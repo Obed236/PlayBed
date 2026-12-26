@@ -12,11 +12,11 @@ class DenseGridAccessibilityTests(unittest.TestCase):
         client.environ_base["REMOTE_ADDR"] = "192.0.2.231"
         paths = {
             "/arcade/classic-puzzle/sudoku": (
-                ('id="classic-cell-coordinate"', 'id="classic-cell-notes"', 'id="classic-keypad"', 'aria-describedby="classic-sudoku-help"'),
+                ('id="classic-cell-coordinate"', 'id="classic-cell-notes"', 'id="classic-keypad"', 'aria-describedby="classic-sudoku-help"', 'id="classic-block-toggle"', 'id="classic-block-grid"', 'id="classic-block-panel"'),
                 "/static/js/classic-puzzles.js", "classic-cell-notes",
             ),
             "/arcade/brain/nonogramme": (
-                ('id="brain-board"', 'id="brain-mark"', 'aria-describedby="brain-nonogram-help"', "touche X"),
+                ('id="brain-board"', 'id="brain-mark"', 'aria-describedby="brain-nonogram-help"', "touche X", 'id="brain-sector-toggle"', 'id="brain-sector-board"', 'id="brain-sector-panel"'),
                 "/static/js/brain-games.js", "aria-describedby",
             ),
             "/arcade/puzzle-plus/tuyaux": (
@@ -48,4 +48,6 @@ class DenseGridAccessibilityTests(unittest.TestCase):
                 with client.get(asset) as static:
                     self.assertEqual(static.status_code, 200)
                     self.assertIn(script_marker, static.text)
-        self.assertNotIn('id="classic-cell-notes"', client.get("/arcade/classic-puzzle/solitaire").text)
+        solitaire = client.get("/arcade/classic-puzzle/solitaire").text
+        self.assertNotIn('id="classic-cell-notes"', solitaire)
+        self.assertNotIn('id="classic-block-panel"', solitaire)

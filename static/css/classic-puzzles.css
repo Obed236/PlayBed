@@ -15,3 +15,19 @@
    Below this breakpoint only the keypad reflows, not the complete board. */
 @media(max-width:452px){.sudoku-cell-detail{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:10px 0 0;font-size:.9rem;line-height:1.35;color:var(--text);overflow-wrap:anywhere}.sudoku-cell-detail strong{font-weight:750}.classic-keypad{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.classic-keypad button{min-width:44px;min-height:44px}}
 @media(max-width:375px){.classic-shell{padding-left:6px;padding-right:6px}.classic-scorebar>div{padding:8px}.classic-button{padding:9px}.classic-keypad{gap:2px}.sol-card .sol-corner{left:2px;top:2px}.sol-table{padding:8px 4px;--card-gap:3px;min-height:420px}}
+
+/* Optional 3×3 detail; the 9×9 overview keeps its original dimensions. */
+.sudoku-block-toggle{display:none;width:100%;margin-bottom:9px}
+@media(max-width:452px){.sudoku-block-toggle{display:block}}
+.sudoku-block-panel[hidden]{display:none}
+.sudoku-block-panel{margin-top:16px;min-width:0}
+.sudoku-block-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sudoku-block-header h2{font-size:1.15rem;margin:0}
+#classic-block-help,#classic-block-range{margin:8px 0;color:var(--text);font-size:.875rem;line-height:1.4}
+.sudoku-block-nav{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:240px;margin:auto}
+.sudoku-block-grid{width:min(100%,240px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));grid-template-rows:repeat(3,minmax(44px,1fr));margin:auto;border:2px solid #aeb8bf;border-radius:9px;overflow:hidden;background:#d4dfd9;user-select:none;touch-action:manipulation}
+.sudoku-block-grid .sudoku-cell{min-width:44px;min-height:44px;font-size:1.75rem;border-right:1px solid #b7c9c4;border-bottom:1px solid #b7c9c4}
+.sudoku-block-grid .sudoku-cell:nth-child(3n){border-right:0}
+.sudoku-block-grid .sudoku-cell:nth-child(n+7){border-bottom:0}
+.sudoku-block-grid .sudoku-notegrid{font-size:.875rem}
+.sudoku-block-panel:not([hidden])+.sudoku-cell-detail{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:10px 0 0;font-size:.9rem;line-height:1.35;color:var(--text);overflow-wrap:anywhere}
