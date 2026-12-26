@@ -1,109 +1,130 @@
 "use strict";
-// Le même groupe de lettres termine un mot et commence le suivant.
-const puzzles=[
-  ["CHA","TON","NERRE","Jeune félin","Grondement pendant un orage"],
-  ["JAR","DIN","DE","Espace où poussent les légumes","Volaille souvent servie à Noël"],
-  ["POM","ME","LON","Fruit du pommier","Fruit dont le cœur renferme de nombreux pépins"],
-  ["MAI","SON","NETTE","Habitation","On appuie dessus devant une porte"],
-  ["SOU","RIS","QUE","Petit rongeur","Possibilité qu’un danger survienne"],
-  ["LAM","PE","TIT","Source de lumière sur une table de nuit","Contraire de grand"],
-  ["COU","PE","RLE","Trophée du vainqueur","Trésor nacré d’une huître"],
-  ["MAR","CHE","VAL","Degré d’un escalier","Monture du cavalier"],
-  ["CAN","ARD","OISE","Oiseau qui cancane","Petite tablette sur laquelle on écrit à la craie"],
-  ["TRA","IN","DICE","Il roule sur des rails","Piste laissée à un enquêteur"],
-  ["SA","PIN","CE","Arbre décoré en décembre","Outil pour serrer ou saisir"],
-  ["BIJ","OU","RS","Objet précieux que l’on porte","Grand mammifère qui hiberne"],
-  ["RE","PAS","SAGE","Déjeuner ou dîner","Chemin étroit entre deux bâtiments"],
-  ["SA","BLE","SSURE","Il recouvre la plage","Lésion après une chute"],
-  ["RO","BOT","TE","Machine programmable","Chaussure montant au-dessus de la cheville"],
-  ["LU","NE","IGE","Satellite naturel de la Terre","Elle tombe en flocons"],
-  ["VA","CHE","MISE","Femelle du taureau","Vêtement à col et à boutons"],
-  ["SAV","ON","DE","Il mousse entre les mains","Vibration qui se propage"],
-  ["CHA","LET","TRE","Maison de montagne","Courrier dans une enveloppe"],
-  ["POI","SON","GE","Substance toxique","Rêve pendant le sommeil"],
-  ["RA","DIO","DE","Appareil pour écouter les émissions","Composant qui laisse passer le courant dans un sens"],
-  ["LA","PIN","CEAU","Animal aux longues oreilles","Outil du peintre"],
-  ["PAN","DA","ME","Mammifère amateur de bambou","Pièce la plus mobile aux échecs"]
-];
-const el=id=>document.getElementById(id);
-function shuffle(items) {
-  const copy=items.slice();
-  for(let i=copy.length-1;i>0;i--) {
-    const j=Math.floor(Math.random()*(i+1));
-    [copy[i],copy[j]]=[copy[j],copy[i]];
-  }
-  return copy;
-}
-let deck, index, lives, score, streak, state, hintUsed;
+const rules = CascadeRules;
+const el = id => document.getElementById(id);
+let session;
+let buttons = [];
+const defaultMessage = "Trouve le fragment commun aux deux mots.";
+
 function status() {
-  el("progress").textContent="Duo "+(index+1)+" / "+deck.length;
-  el("score").textContent=score+" pts";
-  el("lives").textContent=lives+" "+(lives===1?"essai":"essais");
+  el("progress").textContent = (session.index + 1) + " / " + session.deck.length;
+  el("runProgress").max = session.deck.length;
+  el("runProgress").value = session.index + Number(["correct","won"].includes(session.outcome));
+  el("score").textContent = session.score + " pts";
+  el("lives").textContent = session.lives + " / 4";
+  el("lives").setAttribute("aria-label", session.lives + " erreurs encore possibles sur 4");
+  el("streak").textContent = session.streak;
 }
-function reveal(answer) {
-  el("left").textContent=answer;
-  el("right").textContent=answer;
-}
-function choose(button,value) {
-  if(state!=="playing" || button.disabled) return;
-  const [a,answer,b]=deck[index];
-  if(value!==answer) {
-    button.disabled=true;streak=0;lives--;
-    el("info").textContent="Ce fragment ne convient pas aux deux mots.";
-    status();
-    if(lives) return;
-  }
-  if(lives) {
-    streak++;
-    score+=(hintUsed?5:10)+Math.min(streak-1,4)*2;
-  }
-  reveal(answer);
-  state=lives===0?"lost":index===deck.length-1?"won":"correct";
-  el("info").textContent=(state==="lost"?"Fin de partie. ":state==="won"?"Série terminée ! ":"Bien joué ! ")+
-    a+answer+" et "+answer+b+". "+(state==="correct"?"Série : "+streak+".":"Total : "+score+" points.");
-  el("hint").disabled=true;
-  Array.from(el("options").children).forEach(item=>{
-    item.disabled=true;
-    if(item.textContent===answer) item.className="answer";
+
+function render(message = defaultMessage) {
+  const {puzzle} = rules.current(session);
+  const [prefix, answer, suffix] = puzzle;
+  const revealed = session.outcome !== "playing";
+  const fragment = revealed ? answer : session.hintUsed ? answer[0] + "·".repeat(answer.length - 1) : "·".repeat(answer.length);
+  el("left").textContent = fragment;
+  el("right").textContent = fragment;
+  el("leftWord").setAttribute("aria-label", revealed ? prefix + answer :
+    "Début " + prefix + ", fragment de " + answer.length + " lettres" + (session.hintUsed ? " commençant par " + answer[0] : ""));
+  el("rightWord").setAttribute("aria-label", revealed ? answer + suffix :
+    "Fragment de " + answer.length + " lettres, fin " + suffix + (session.hintUsed ? ", première lettre " + answer[0] : ""));
+  el("words").dataset.outcome = session.outcome;
+  buttons.forEach(({button, value, note}) => {
+    const wrong = session.wrong.includes(value);
+    const excluded = session.eliminated.includes(value);
+    button.disabled = revealed || excluded;
+    const solution = revealed && value === answer;
+    button.dataset.state = solution ? "solution" : wrong ? "wrong" : excluded ? "excluded" : "available";
+    note.textContent = solution ? "Solution" : wrong ? "Incorrect" : excluded ? "Écarté" : "";
+    button.setAttribute("aria-label", value + (note.textContent ? ", " + note.textContent : ""));
   });
+  el("hint").disabled = revealed || session.hintUsed;
+  el("hint").textContent = session.hintUsed ? "Indice utilisé" : "Indice";
+  el("next").hidden = !revealed;
+  el("next").textContent = session.outcome === "correct" ? "Duo suivant" : "Rejouer";
+  el("info").dataset.outcome = session.outcome;
+  el("info").textContent = message;
   status();
-  el("next").hidden=false;
-  el("next").textContent=state==="correct"?"Duo suivant":"Rejouer";
-  el("next").focus();
 }
-function show() {
-  state="playing";hintUsed=false;
-  const [prefix,answer,suffix,first,second]=deck[index];
-  el("prefix").textContent=prefix;el("suffix").textContent=suffix;
-  el("first").textContent=first;el("second").textContent=second;
-  reveal("·".repeat(answer.length));
-  el("next").hidden=true;el("hint").disabled=false;
-  el("info").textContent="Un seul fragment doit compléter les deux mots.";
-  el("options").replaceChildren();
-  const decoys=shuffle([...new Set(puzzles.map(p=>p[1]))].filter(s=>s!==answer && s.length===answer.length));
-  for(const s of shuffle([answer,...decoys.slice(0,3)])) {
-    const button=document.createElement("button");
-    button.textContent=s;
-    button.onclick=()=>choose(button,s);
-    el("options").append(button);
+
+function focusChoice() {
+  const available = buttons.find(item => !item.button.disabled);
+  if (available) available.button.focus({preventScroll:true});
+}
+
+function choose(value) {
+  const old = session;
+  const updated = rules.choose(session, value);
+  if (updated === old) return;
+  session = updated;
+  if (session.outcome === "playing") {
+    render("Ce fragment ne convient pas. Un essai en moins.");
+    focusChoice();
+    return;
   }
-  status();
+  const [a, answer, b] = rules.current(session).puzzle;
+  const words = a + answer + " et " + answer + b + ". ";
+  const message = session.outcome === "lost" ? "Partie terminée. " + words + "Total : " + session.score + " points." :
+    session.outcome === "won" ? "Dix duos terminés ! " + words + "Score final : " + session.score + " points." :
+    "Bien joué ! " + words + "+" + (session.score - old.score) + " points.";
+  render(message);
+  el("next").focus({preventScroll:true});
 }
-function begin() {
-  deck=shuffle(puzzles).slice(0,10);
-  index=0;lives=4;score=0;streak=0;show();
+
+function show() {
+  const {puzzle, options} = rules.current(session);
+  el("prefix").textContent = puzzle[0];
+  el("suffix").textContent = puzzle[2];
+  el("first").textContent = puzzle[3];
+  el("second").textContent = puzzle[4];
+  el("options").replaceChildren();
+  buttons = options.map((value, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.fragment = value;
+    const key = document.createElement("small");
+    key.className = "choice-key";
+    key.textContent = String(i + 1);
+    key.setAttribute("aria-hidden", "true");
+    const text = document.createElement("strong");
+    text.textContent = value;
+    const note = document.createElement("span");
+    note.className = "choice-note";
+    button.append(key, text, note);
+    button.addEventListener("click", () => choose(value));
+    el("options").append(button);
+    return {button, value, note};
+  });
+  render();
 }
-el("hint").onclick=()=>{
-  if(state!=="playing" || hintUsed) return;
-  hintUsed=true;el("hint").disabled=true;
-  const answer=deck[index][1];
-  const wrong=Array.from(el("options").children).filter(b=>!b.disabled && b.textContent!==answer);
-  if(wrong.length) wrong[0].disabled=true;
-  el("info").textContent="Le fragment commence par "+answer[0]+". Ce duo vaut cinq points de base.";
-};
-el("next").onclick=()=>{
-  if(state==="correct"){index++;show();}else begin();
-  el("options").firstElementChild.focus();
-};
-el("reset").onclick=begin;
+
+function begin(focus = false) {
+  session = rules.start();
+  show();
+  if (focus) focusChoice();
+}
+
+el("hint").addEventListener("click", () => {
+  const updated = rules.hint(session);
+  if (updated === session) return;
+  session = updated;
+  const answer = rules.current(session).puzzle[1];
+  render("Le fragment commence par " + answer[0] + ". Ce duo vaut cinq points de base.");
+  focusChoice();
+});
+el("next").addEventListener("click", () => {
+  if (session.outcome === "correct") {
+    session = rules.next(session);
+    show();
+    focusChoice();
+  } else if (session.outcome === "lost" || session.outcome === "won") begin(true);
+});
+el("reset").addEventListener("click", () => begin(true));
+document.addEventListener("keydown", event => {
+  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+      /^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+  const index = ["1","2","3","4"].indexOf(event.key);
+  if (index >= 0 && buttons[index]) {
+    event.preventDefault();
+    choose(buttons[index].value);
+  }
+});
 begin();

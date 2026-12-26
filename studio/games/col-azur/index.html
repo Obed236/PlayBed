@@ -6,17 +6,23 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Col Azur | PlayBed Originals</title>
 <link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
 <script defer src="game.js"></script>
 </head>
 <body>
 <main>
-<header><small>PlayBed Originals / sport</small><h1>Col Azur</h1>Bats les deux grimpeurs en douze secteurs. Dose tes efforts selon la pente et profite de leur aspiration.</header>
-<section aria-label="Tableau de bord"><div>Secteur<strong id="s0"></strong></div><div>Énergie<strong id="s1"></strong></div><div>Distance<strong id="s2"></strong></div></section>
-<canvas width="840" height="336" aria-hidden="true"></canvas>
+<header><small>PlayBed Originals / sport</small><h1>Col Azur</h1><p>Bats les deux grimpeurs en douze secteurs. Dose tes efforts selon la pente et profite de leur aspiration.</p></header>
+<div class="course-head"><label for="course">Parcours</label><select id="course"><option value="0">Le Col Azur</option><option value="1">Les Lacets</option><option value="2">La Crête</option></select></div>
+<section class="stats" aria-label="Tableau de bord"><div>Secteur<strong id="s0"></strong></div><div>Énergie<strong id="s1"></strong><progress id="energy" max="12" value="10" aria-label="Énergie restante"></progress></div><div>Distance<strong id="s2"></strong></div></section>
+<section class="race-view" aria-label="Position des coureurs">
+<div class="profile" id="profile" role="list" aria-label="Profil des douze secteurs"></div>
+<canvas width="840" height="408" aria-hidden="true"></canvas>
+<div class="riders" id="riders" aria-label="Dossards et distances"></div>
+</section>
 <p id="info" role="status"></p>
 <nav aria-label="Commandes"><button id="b0">Roue libre</button><button id="b1">Tempo</button><button id="b2">Attaque</button></nav>
-<footer><button id="reset">Recommencer</button><details><summary>Règles et commandes</summary>
-<p>Chaque secteur ajoute des mètres. La montée favorise les attaques, la descente permet de récupérer. Les boutons affichent tes gains exacts.</p><p>La roue libre rend 3 points d’énergie, le tempo en coûte 1 et l’attaque 4. La réserve est limitée à 12.</p><p>À 1 ou 2 m derrière un rival, tu gagnes 1 m en roue libre ou au tempo. La victoire exige de finir seul en tête.</p><p>Choisis ton allure avec les boutons ou les touches 1, 2 et 3. Le profil indique les pentes à venir.</p></details></footer>
+<footer><div class="foot-actions"><button id="pause">Pause</button><button id="reset">Recommencer</button><button id="retry" hidden>Rejouer ce parcours</button></div><details><summary>Règles et commandes</summary>
+<p>Chaque secteur ajoute des mètres. La montée favorise les attaques, la descente permet de récupérer. Les boutons affichent tes gains exacts.</p><p>La roue libre rend 3 points d’énergie, le tempo en coûte 1 et l’attaque 4. La réserve est limitée à 12.</p><p>À 1 ou 2 m derrière un rival, tu gagnes 1 m en roue libre ou au tempo. La victoire exige de finir seul en tête.</p><p>Choisis ton allure avec les boutons ou les touches 1, 2 et 3. Le profil indique les pentes à venir. Échap met en pause ; reprends avec le bouton prévu.</p></details></footer>
 </main>
 </body>
 </html>

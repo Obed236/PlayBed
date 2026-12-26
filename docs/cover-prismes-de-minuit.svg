@@ -1,0 +1,25 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#171c2f"/>
+  <path d="M0 0h320v45L0 125z" fill="#302b4d"/>
+  <g transform="translate(63 14) rotate(-5 97 76)">
+    <rect x="4" y="6" width="194" height="151" rx="13" fill="#0c1220"/>
+    <rect width="194" height="151" rx="13" fill="#253249" stroke="#71819c" stroke-width="2"/>
+    <path d="M32 2v147M65 2v147M97 2v147M129 2v147M162 2v147M2 25h190M2 50h190M2 75h190M2 100h190M2 125h190" stroke="#3b4b63" stroke-width="1"/>
+    <path d="M0 38h48v50h64V63h64v76h18" stroke="#50d8ff" stroke-width="8" opacity=".2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M0 38h48v50h64V63h64v76h18" stroke="#8beeff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#4a456a" stroke="#9e8dcb" stroke-width="1.5">
+      <rect x="35" y="27" width="26" height="22" rx="5"/><rect x="35" y="77" width="26" height="22" rx="5"/>
+      <rect x="99" y="77" width="26" height="22" rx="5"/><rect x="99" y="52" width="26" height="22" rx="5"/>
+      <rect x="163" y="52" width="26" height="22" rx="5"/><rect x="163" y="128" width="26" height="22" rx="5"/>
+    </g>
+    <g stroke="#f1ecff" stroke-width="3.2" fill="none" stroke-linecap="round">
+      <path d="m39 29 18 18m0 32-18 18m64 0 18-18m0-7-18-18m64 0 18 18m0 74-18-16"/>
+    </g>
+    <g fill="#ffe59b" stroke="#fff1c1" stroke-width="1.8">
+      <path d="m48 55 8 8-8 8-8-8z"/><path d="m80 80 8 8-8 8-8-8z"/><path d="m144 55 8 8-8 8-8-8z"/>
+    </g>
+    <circle cx="0" cy="38" r="6" fill="#8beeff" stroke="#d3fbff" stroke-width="2"/>
+    <rect x="188" y="133" width="12" height="12" rx="3" fill="#ffc06d" stroke="#fff0b7" stroke-width="2"/>
+  </g>
+  <g fill="#ffcf39"><circle cx="30" cy="37" r="2.4"/><circle cx="284" cy="29" r="2"/><circle cx="290" cy="147" r="2.4"/></g>
+</svg>
