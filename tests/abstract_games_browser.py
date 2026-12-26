@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'test.db'),SECRET_KEY='abstract-browser',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from abstract_games import register_abstract_games, ABSTRACT_GAMES
 if 'abstract_game' not in app.view_functions:register_abstract_games(app)
 server=make_server('127.0.0.1',5100,app,threaded=True)

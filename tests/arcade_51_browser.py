@@ -177,6 +177,9 @@ if __name__=="__main__":
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp)/"arcade.db"), DATABASE_URL="",
                           SESSION_COOKIE_SECURE="0",SECRET_KEY="arcade-51-browser-tests-only")
         from wsgi import app
+        from legacy_identity_fixture import legacy_game_scenarios
+        _legacy_fixture = legacy_game_scenarios(app)
+        _legacy_fixture.__enter__()
         server=make_server("127.0.0.1",0,app,threaded=True)
         thread=Thread(target=server.serve_forever,daemon=True)
         thread.start()

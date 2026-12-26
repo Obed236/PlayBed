@@ -4,6 +4,9 @@ from pathlib import Path
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'strategy.db'),SECRET_KEY='test-strategy',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from strategy_games import register_strategy_games
 if 'strategy_game' not in app.view_functions: register_strategy_games(app)
 from werkzeug.serving import make_server

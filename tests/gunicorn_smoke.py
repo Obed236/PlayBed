@@ -2,6 +2,8 @@
 import json
 import http.client
 import os
+import re
+from urllib.parse import urlencode
 from pathlib import Path
 import shutil
 import socket
@@ -75,15 +77,35 @@ def main(entrypoint):
                     connection.request("POST", "/pseudo", "pseudo=GunicornSmoke", headers)
                     response = connection.getresponse()
                     assert response.status == 302
-                    assert response.getheader("Location") in ("/", "https://playbed.example/")
-                    cookie = response.getheader("Set-Cookie")
-                    assert cookie and "Secure" in cookie and "HttpOnly" in cookie
+                    assert response.getheader("Location").startswith("/compte?pseudo=gunicornsmoke")
+                    login_page = response.getheader("Location")
                     response.read()
-                    headers["Cookie"] = cookie.split(";", 1)[0]
-                    connection.request("GET", "/", headers=headers)
+                    connection.request("GET", login_page, headers=headers)
                     response = connection.getresponse()
                     assert response.status == 200
-                    assert b"GunicornSmoke" in response.read()
+                    cookie = response.getheader("Set-Cookie")
+                    assert cookie and "Secure" in cookie and "HttpOnly" in cookie
+                    html = response.read().decode()
+                    token = re.search(r'name="token" value="([^"]+)"', html).group(1)
+                    headers["Cookie"] = cookie.split(";", 1)[0]
+                    connection.request("POST", "/compte/acces", urlencode({
+                        "mode": "register", "handle": "gunicornsmoke",
+                        "password": "Gunicorn-test-only-password", "token": token,
+                    }), headers=headers)
+                    response=connection.getresponse()
+                    assert response.status == 200
+                    cookie=response.getheader("Set-Cookie")
+                    assert cookie and "Secure" in cookie and "HttpOnly" in cookie
+                    assert b"recovery-code" in response.read()
+                    headers["Cookie"]=cookie.split(";",1)[0]
+                    connection.request("GET", "/", headers=headers)
+                    response=connection.getresponse()
+                    assert response.status==200
+                    assert b"@gunicornsmoke" in response.read()
+                    connection.request("GET", "/start/pom", headers=headers)
+                    response=connection.getresponse()
+                    assert response.status==302 and response.getheader("Location")=="/play/pom"
+                    response.read()
                 finally:
                     connection.close()
                 process.terminate()

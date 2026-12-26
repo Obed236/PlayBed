@@ -6,6 +6,9 @@ from werkzeug.serving import make_server
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'casual.db'),SECRET_KEY='test-casual',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 server=make_server('127.0.0.1',0,app,threaded=True)
 Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'

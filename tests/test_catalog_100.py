@@ -1,6 +1,7 @@
 """The objective is exactly 100 distinct selectable, implemented games, not aliases."""
 import unittest
 import test_playbed
+from legacy_identity_fixture import legacy_game_scenarios
 from catalog_routes import ARCHIVED_DRILLS, party_library
 from party_games import PARTY_GAMES, ALL_GAMES
 from flask import url_for
@@ -9,6 +10,10 @@ app = test_playbed.app.app
 GAMES = test_playbed.app.GAMES
 
 class Catalogue100Tests(unittest.TestCase):
+    def setUp(self):
+        fixture = legacy_game_scenarios(app)
+        fixture.__enter__()
+        self.addCleanup(fixture.__exit__, None, None, None)
     def test_exact_catalog_and_no_placeholder(self):
         active = {slug: meta for slug, meta in GAMES.items() if meta['curated']}
         self.assertEqual(len(active),74)

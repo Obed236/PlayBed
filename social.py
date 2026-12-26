@@ -8,6 +8,7 @@ from flask import Blueprint, abort, redirect, render_template, request, session,
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from core import current_pseudo, GAMES
+from identity_policy import safe_return
 from database import db_connection
 from party import load, role_of
 
@@ -62,13 +63,15 @@ def account_context():
                         code = ""
     if "social_token" not in session:
         session["social_token"] = secrets.token_urlsafe(24)
-    guest = current_pseudo() or ""
+    guest = session.get("pseudo", "") if not me else ""
     requested = request.form.get("handle") if request.method == "POST" else request.args.get("pseudo")
     candidate = (requested or guest).strip().lower().removeprefix("@")
     suggested = candidate if not me and re.fullmatch(r"[a-z0-9_]{3,18}", candidate) else ""
     selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
+    requested_return = request.form.get("next") if request.method == "POST" else request.args.get("next")
     return dict(me=me, friends=friends, invites=invites, avatars=AVATARS,
-                code=code, suggested_handle=suggested, selected_game=selected if selected in GAMES else "")
+                code=code, suggested_handle=suggested, selected_game=selected if selected in GAMES else "",
+                next_url=safe_return(requested_return), legacy_name=guest or "")
 
 
 @social.app_context_processor
@@ -89,6 +92,9 @@ def account():
         # The profile is the single home for account settings. Keep the
         # friend or private-room invitation context when following old links.
         params = {name: request.args[name] for name in ("ami", "salon") if name in request.args}
+        target = safe_return(request.args.get("next"))
+        if target:
+            return redirect(target)
         return redirect(url_for("platform_profile", _anchor="compte", **params))
     return account_page()
 
@@ -205,7 +211,10 @@ def access():
     if signup:
         # Keep the one-time recovery code visible before entering the game.
         return account_page(recovery=code)
+    target = safe_return(request.form.get("next"))
     selected = request.form.get("jeu")
+    if target:
+        return redirect(target)
     return redirect(url_for("start_game", game=selected)) if selected in GAMES else back()
 
 

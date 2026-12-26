@@ -73,6 +73,16 @@ class AdminRefreshTests(unittest.TestCase):
         self.assertNotIn(self.password, detail.text)
         guests = self.super.get("/admin/utilisateurs", query_string={"q": name, "type": "guest"})
         self.assertIn("Aucun pseudo trouvé", guests.text)
+        archive = name + "legacy"
+        with db_connection() as conn:
+            conn.execute("INSERT INTO scores(pseudo,game,points,created_at) VALUES (?,?,?,?)",
+                         (archive, "pom", 12, self.now))
+        default = self.super.get("/admin/utilisateurs", query_string={"q": name})
+        self.assertIn("@" + name, default.text)
+        self.assertNotIn(archive, default.text)
+        historical = self.super.get("/admin/utilisateurs", query_string={"q": name, "type":"guest"})
+        self.assertIn(archive, historical.text)
+        self.assertIn("Ancien", historical.text)
 
     def test_delegated_dashboard_respects_permissions(self):
         username = "t" + self.nonce[:6]

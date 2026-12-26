@@ -2,7 +2,7 @@
 {% block title %}Joueur {{ viewed_pseudo }}{% endblock %}
 {% from 'avatar.html' import face %}
 {% block content %}
-<div class="topbar"><div><div class="player-name">{% if account %}{{ face(account.avatar,48) }}{% endif %}<div><h1>{{ viewed_pseudo }}</h1><span class="badge {{ 'good' if account else '' }}">{{ 'Compte PlayBed' if account else 'Pseudo invité' }}</span></div></div><div class="muted">Fiche joueur et actions de modération. Aucun mot de passe n’est accessible ici.</div></div><div class="actions"><a class="btn" href="{{ url_for('admin_users') }}">← Utilisateurs</a>{% if account or stats.games_played %}<a class="btn" href="{{ url_for('growth_public_profile', pseudo=viewed_pseudo) }}" target="_blank" rel="noopener">Profil public ↗</a>{% endif %}</div></div>
+<div class="topbar"><div><div class="player-name">{% if account %}{{ face(account.avatar,48) }}{% endif %}<div><h1>{{ viewed_pseudo }}</h1><span class="badge {{ 'good' if account else '' }}">{{ 'Compte PlayBed' if account else 'Ancien pseudo (historique)' }}</span></div></div><div class="muted">Fiche joueur et actions de modération. Aucun mot de passe n’est accessible ici.</div></div><div class="actions"><a class="btn" href="{{ url_for('admin_users') }}">← Utilisateurs</a>{% if account %}<a class="btn" href="{{ url_for('growth_public_profile', pseudo=viewed_pseudo) }}" target="_blank" rel="noopener">Profil public ↗</a>{% endif %}</div></div>
 <div class="cards">
   <div class="card"><span class="muted">Rang général</span><strong>#{{ rank or '-' }}</strong></div>
   <div class="card"><span class="muted">Points</span><strong>{{ stats.total_points }}</strong></div>

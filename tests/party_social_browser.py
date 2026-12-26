@@ -64,6 +64,9 @@ if __name__=="__main__":
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp)/"party.db"),DATABASE_URL="",
                           SESSION_COOKIE_SECURE="0",SECRET_KEY="browser-tests-only")
         from wsgi import app
+        from legacy_identity_fixture import legacy_game_scenarios
+        _legacy_fixture = legacy_game_scenarios(app)
+        _legacy_fixture.__enter__()
         server=make_server("127.0.0.1",0,app,threaded=True)
         Thread(target=server.serve_forever,daemon=True).start()
         browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))

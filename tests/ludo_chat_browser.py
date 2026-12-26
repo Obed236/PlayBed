@@ -235,6 +235,9 @@ if __name__ == "__main__":
                           PLAYBED_STUN_URLS="", PLAYBED_TURN_URLS="")
         relay = start_local_turn(temp) if os.getenv("PLAYBED_TEST_LOCAL_TURN") == "1" else None
         from wsgi import app
+        from legacy_identity_fixture import legacy_game_scenarios
+        _legacy_fixture = legacy_game_scenarios(app)
+        _legacy_fixture.__enter__()
         server = make_server("127.0.0.1", 0, app, threaded=True)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

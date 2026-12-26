@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'test.db'),SECRET_KEY='boardplus-browser',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from board_games_plus import register_board_plus
 if 'board_plus_game' not in app.view_functions:register_board_plus(app)
 server=make_server('127.0.0.1',5099,app,threaded=True)

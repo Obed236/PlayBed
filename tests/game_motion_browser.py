@@ -10,6 +10,9 @@ from werkzeug.serving import make_server
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "motion.db"), SECRET_KEY="motion-test", SESSION_COOKIE_SECURE="0", DATABASE_URL="")
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 
 INSTRUMENT = """(() => {
   window.motionEvents=[];
@@ -49,9 +52,7 @@ def main():
             page.on("pageerror",lambda e:errors.append(str(e)))
             # Enter as a disposable guest so even legacy games open their
             # actual play screen instead of redirecting to the pseudo form.
-            page.goto(base+"/")
-            page.locator("#pseudoInput").fill("MotionGuestTest")
-            page.get_by_role("button",name="Jouer en invité").click()
+            page.request.post(base+"/pseudo", form={"pseudo":"MotionGuestTest"})
             page.goto(base+"/jeux")
             entries=page.locator("[data-game-card]").evaluate_all("(els)=>els.map(e=>[e.dataset.gameSlug,e.dataset.gameStartUrl])")
             assert len(entries)==100

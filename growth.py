@@ -126,7 +126,7 @@ def register_growth(app, games, db_connection, current_pseudo):
         stats = _aggregate(db_connection, pseudo)
         with db_connection() as conn:
             account = conn.execute("SELECT avatar FROM player_accounts WHERE handle=?", (pseudo,)).fetchone()
-            if not account and stats["games_played"] == 0:
+            if not account:
                 abort(404)
             recent = conn.execute(
                 "SELECT game, points, created_at FROM scores WHERE pseudo = ? ORDER BY created_at DESC LIMIT 10",

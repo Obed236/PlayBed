@@ -3,6 +3,7 @@ import os
 from flask import redirect, render_template, request, session, url_for
 
 import core as core_module
+import identity_policy
 from core import app, GAMES, db_connection, current_pseudo, init_db, save_score, load_words, load_quiz_questions
 from engagement import register_engagement
 from platform_routes import register_platform_routes, GUIDES, GAME_CONTENT
@@ -318,6 +319,12 @@ def apply_admin_runtime_controls():
 
 register_security(app, db_connection)
 apply_security(app)
+
+
+@app.before_request
+def enforce_player_account():
+    return identity_policy.enforce()
+
 
 
 if __name__ == "__main__":

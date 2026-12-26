@@ -204,7 +204,7 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
                 metrics["Comptes joueurs"] = conn.execute(
                     "SELECT COUNT(*) AS n FROM player_accounts"
                 ).fetchone()["n"]
-                metrics["Pseudos invités avec scores"] = conn.execute(
+                metrics["Anciens pseudos (historique)"] = conn.execute(
                     """SELECT COUNT(DISTINCT s.pseudo) AS n FROM scores s
                     WHERE NOT EXISTS(SELECT 1 FROM player_accounts a WHERE a.handle = s.pseudo)"""
                 ).fetchone()["n"]
@@ -243,9 +243,9 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @admin_required
     def admin_users():
         search = (request.args.get("q") or "").strip()[:60]
-        kind = request.args.get("type", "all")
+        kind = request.args.get("type", "account")
         if kind not in {"all", "account", "guest", "blocked"}:
-            kind = "all"
+            kind = "account"
         page = max(1, min(100000, request.args.get("page", 1, type=int)))
         page_size = 40
         # An account exists before its first score. A blocked pseudo must also

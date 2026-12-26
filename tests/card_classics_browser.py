@@ -6,6 +6,9 @@ from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'card-classics.db'),SECRET_KEY='test-card-classics',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from card_classics import register_card_classics
 if 'card_classic_game' not in app.view_functions:register_card_classics(app)
 server=make_server('127.0.0.1',0,app,threaded=True)

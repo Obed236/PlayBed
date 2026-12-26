@@ -105,7 +105,7 @@ def _ranking(conn, period, limit, pseudo=None):
     return conn.execute("""
         WITH totals AS (
             SELECT pseudo, SUM(points) AS total_points, COUNT(*) AS games_played
-            FROM scores WHERE created_at >= ? GROUP BY pseudo
+            FROM scores WHERE created_at >= ? AND EXISTS (SELECT 1 FROM player_accounts a WHERE a.handle=scores.pseudo) GROUP BY pseudo
         ), ranked AS (
             SELECT *, ROW_NUMBER() OVER (
                 ORDER BY total_points DESC, games_played ASC, pseudo ASC
@@ -123,7 +123,7 @@ def leaderboard_for(db_connection, games, period="general", limit=50):
         records = conn.execute("""
             WITH records AS (
                 SELECT game, pseudo, MAX(points) AS points
-                FROM scores WHERE created_at >= ? GROUP BY game, pseudo
+                FROM scores WHERE created_at >= ? AND EXISTS (SELECT 1 FROM player_accounts a WHERE a.handle=scores.pseudo) GROUP BY game, pseudo
             ), ranked AS (
                 SELECT *, ROW_NUMBER() OVER (
                     PARTITION BY game ORDER BY points DESC, pseudo ASC

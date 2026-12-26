@@ -3,6 +3,7 @@ from pathlib import Path
 from random import choice, randint, sample
 from database import db_connection, init_db, check_schema, USE_POSTGRES
 from engagement import leaderboard_for
+import identity_policy
 import os
 import re
 import secrets
@@ -109,7 +110,7 @@ def clean_pseudo(value):
 
 
 def current_pseudo():
-    return session.get("handle") or session.get("pseudo")
+    return identity_policy.player_pseudo()
 
 
 def save_score(game, points):
@@ -199,7 +200,7 @@ def new_game(game):
 @app.route("/")
 def home():
     resume_ludo = False
-    if session.get("ludo_last_room"):
+    if session.get("ludo_last_room") and identity_policy.may_resume_room():
         from ludo_routes import resumable_code
         try:
             resume_ludo = bool(resumable_code())
@@ -237,25 +238,15 @@ def terms_page():
 
 @app.route("/pseudo", methods=["POST"])
 def set_pseudo():
+    # Compatibility for bookmarked or cached legacy forms. Picking a name
+    # never authenticates the player or creates an independent guest identity.
     if session.get("handle"):
         return redirect(url_for("platform_profile", _anchor="compte"))
-    raw = request.form.get("pseudo", "").strip()
+    name = request.form.get("pseudo", "").strip().lower().removeprefix("@")
     selected = request.form.get("jeu")
-    name = raw.lower().removeprefix("@")
-    # Account names are reserved for the account holder. Typing an account's
-    # name never grants access; the player must sign in with their password.
-    if re.fullmatch(r"[a-z0-9_]{3,18}", name):
-        with db_connection() as conn:
-            registered = conn.execute("SELECT 1 FROM player_accounts WHERE handle=?", ("@" + name,)).fetchone()
-        if registered or raw.startswith("@"):
-            return redirect(url_for("social.account", pseudo=name, jeu=selected if selected in GAMES else None))
-    pseudo = clean_pseudo(raw)
-    if pseudo:
-        session["pseudo"] = pseudo
-        if selected in GAMES:
-            return redirect(url_for("start_game", game=selected))
-        return redirect(request.referrer or url_for("home"))
-    return redirect(url_for("home", pseudo_error=1))
+    return redirect(url_for("social.account",
+        pseudo=name if re.fullmatch(r"[a-z0-9_]{3,18}", name) else None,
+        jeu=selected if selected in GAMES else None))
 
 
 @app.route("/logout")
@@ -578,7 +569,7 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "5.5.5",
+        "version": "5.5.6",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

@@ -1,0 +1,169 @@
+"""Production entry points: never enable the historical guest mechanics fixture."""
+from datetime import datetime, timezone
+from urllib.parse import parse_qs, urlsplit
+import unittest
+
+import test_playbed
+from identity_policy import API_ENDPOINTS, PUBLIC_ENDPOINTS, admin_endpoint
+
+application = test_playbed.app.app
+db_connection = test_playbed.db_connection
+
+
+class AccountPolicyTests(unittest.TestCase):
+    clients_created = 0
+
+    def player(self):
+        client = application.test_client()
+        type(self).clients_created += 1
+        client.environ_base["REMOTE_ADDR"] = f"203.0.113.{30+type(self).clients_created}"
+        return client
+
+    def auth(self, client, name, mode="register", **fields):
+        response = client.get("/compte")
+        self.assertEqual(response.status_code, 200)
+        with client.session_transaction() as state:
+            token = state["social_token"]
+        return client.post("/compte/acces", data={
+            "handle": name, "password": "secure-test-password", "mode": mode,
+            "token": token, **fields,
+        })
+
+    def test_public_discovery_support_and_account_pages_remain_open(self):
+        client = self.player()
+        for path in ("/", "/jeux", "/jeux/ludo", "/classement", "/classement/periode/jour",
+                     "/contact", "/faq", "/comment-jouer", "/politique-confidentialite",
+                     "/conditions-utilisation", "/mentions-legales", "/ready", "/health",
+                     "/compte"):
+            self.assertEqual(client.get(path).status_code, 200, path)
+        self.assertNotIn("Jouer en invité", client.get("/").text)
+        self.assertIn("Un compte gratuit", client.get("/compte").text)
+        # The public support page still works in a browser with no login.
+        self.assertIn("Type de demande", client.get("/contact").text)
+        self.assertIn("/admin/login", client.get("/admin").location)
+
+    def test_all_registered_player_routes_guard_default(self):
+        client = self.player()
+        # Simulate a pre-upgrade session: old names and game tokens are not
+        # authentication, and must not unlock ANY of the newly guarded routes.
+        with client.session_transaction() as state:
+            state.update(pseudo="@madeup", guest_progress="old-proof",
+                         strategy_token="old", naval_token="old", ludo_token="old")
+        before = None
+        with db_connection() as conn:
+            before = conn.execute("SELECT COUNT(*) AS n FROM ludo_rooms").fetchone()["n"]
+        # Explicitly enumerate every live route from the production Flask map:
+        # new games cannot silently fall outside this test or the policy.
+        for rule in application.url_map.iter_rules():
+            if rule.endpoint in PUBLIC_ENDPOINTS or admin_endpoint(rule.endpoint):
+                continue
+            path = rule.rule
+            if "<any(" in path:
+                choices = path.split("<any(", 1)[1].split("):game>", 1)[0]
+                path = path.replace("<any(" + choices + "):game>", choices.split(",")[0].strip(chr(39)+chr(34)))
+            for key, value in {"game":"pom", "code":"12345", "match_id":"0"*32, "token":"abc"}.items():
+                path = path.replace("<"+key+">", value)
+            self.assertNotIn("<", path, rule)
+            with self.subTest(path=path, endpoint=rule.endpoint):
+                if "GET" in rule.methods:
+                    resp = client.get(path)
+                    self.assertIn(resp.status_code, {302,401}, rule)
+                    if resp.status_code == 302:
+                        self.assertTrue(resp.location.startswith("/compte"), resp.location)
+                    else:
+                        self.assertIn("login_url", resp.json)
+                if "POST" in rule.methods:
+                    response = client.post(path, json={"name":"@fake","action":"create","mode":"online"})
+                    self.assertEqual(response.status_code, 401, rule)
+        with db_connection() as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS n FROM ludo_rooms").fetchone()["n"], before)
+        self.assertEqual(client.get("/profil").status_code, 302)
+
+    def test_old_pseudo_form_never_creates_active_guest_identity(self):
+        owner, other = self.player(), self.player()
+        self.assertEqual(self.auth(owner,"strictowner").status_code,200)
+        for value in ("StrictOwner", "NotRegistered", "@strictowner"):
+            response = other.post("/pseudo",data={"pseudo":value,"jeu":"ludo"})
+            self.assertEqual(response.status_code,302)
+            self.assertIn("/compte?",response.location)
+            self.assertNotIn("Jouer en invité",other.get(response.location).text)
+            with other.session_transaction() as state:
+                self.assertNotIn("handle",state)
+                self.assertNotIn("pseudo",state)
+            self.assertEqual(other.get("/start/ludo").status_code,302)
+        self.assertEqual(self.auth(other,"strictowner","login").status_code,302)
+        self.assertEqual(other.get("/profil").status_code,200)
+
+    def test_authentication_returns_to_game_and_real_room_invitation(self):
+        host, entrant = self.player(), self.player()
+        self.assertEqual(self.auth(host,"stricthost").status_code,200)
+        host.get("/ludo")
+        with host.session_transaction() as state:
+            token=state["ludo_token"]
+        created=host.post("/ludo/create",data={"token":token,"mode":"online","capacity":2,"name":"Usurper"})
+        self.assertEqual(created.status_code,302)
+        room=created.location
+        self.assertTrue(room.startswith("/ludo/"))
+        redirect=entrant.get(room)
+        self.assertEqual(parse_qs(urlsplit(redirect.location).query)["next"],[room])
+        login_page=entrant.get(redirect.location)
+        self.assertIn(f'name="next" value="{room}"',login_page.text)
+        self.assertEqual(self.auth(entrant,"strictentrant",next=room).status_code,200)
+        # Registration shows one-time recovery material and the saved room link.
+        joined_page=entrant.get(room)
+        self.assertEqual(joined_page.status_code,200)
+        with entrant.session_transaction() as state:
+            token=state["ludo_token"]
+        joined=entrant.post("/ludo/join",data={"token":token,"code":room.rsplit("/",1)[1],"name":"Usurper"})
+        self.assertEqual(joined.status_code,302)
+        self.assertEqual([p["name"] for p in host.get(room+"/state").json["players"]],["@stricthost","@strictentrant"])
+        extra=self.player()
+        destination="/salles?jeu=party&party_game=bingo"
+        redirected=extra.get(destination)
+        self.assertEqual(parse_qs(urlsplit(redirected.location).query)["next"],[destination])
+        login=self.auth(extra,"strictentrant","login",next=destination)
+        self.assertEqual(login.location,destination)
+        self.assertEqual(extra.get(destination).status_code,200)
+        playing=extra.get("/start/pom",follow_redirects=True)
+        self.assertEqual(playing.request.path,"/play/pom")
+        with extra.session_transaction() as state:
+            secret=state["current_game"]["secret"]
+        self.assertEqual(extra.post("/play/pom",data={"guess":secret}).status_code,200)
+        with db_connection() as conn:
+            self.assertGreater(conn.execute("SELECT COUNT(*) AS n FROM scores WHERE pseudo='@strictentrant'").fetchone()["n"],0)
+        # Same account may authenticate on a new browser and return to existing room.
+        newcomer=self.player()
+        self.assertEqual(self.auth(newcomer,"strictentrant","login",next=room).location,room)
+        self.assertEqual(newcomer.get(room+"/state").status_code,200)
+
+    def test_login_never_redirects_to_external_or_unrelated_privileged_paths(self):
+        owner=self.player()
+        self.assertEqual(self.auth(owner,"strictreturn").status_code,200)
+        for target in ("https://evil.test/", "//evil.test/", "/%2f%2fevil.test/",
+                       "/\\evil.test/", "/admin", "/api/strategy/echecs", "/compte", "/ludo/12345/chat"):
+            with self.subTest(target=target):
+                client=self.player()
+                response=self.auth(client,"strictreturn","login",next=target)
+                self.assertEqual(response.location,"/profil#compte")
+        client=self.player()
+        valid="/start/pom"
+        self.assertEqual(self.auth(client,"strictreturn","login",next=valid).location,valid)
+
+    def test_legacy_scores_stay_private_and_unassigned(self):
+        client=self.player()
+        self.assertEqual(self.auth(client,"publicaccountonly").status_code,200)
+        now=datetime.now(timezone.utc).isoformat()
+        with db_connection() as conn:
+            conn.execute("INSERT INTO scores(pseudo,game,points,created_at) VALUES (?,?,?,?)",("LegacyHidden123","pom",9999,now))
+            conn.execute("INSERT INTO scores(pseudo,game,points,created_at) VALUES (?,?,?,?)",("@publicaccountonly","pom",9998,now))
+        board=client.get("/classement").text
+        self.assertIn("@publicaccountonly",board)
+        self.assertNotIn("LegacyHidden123",board)
+        self.assertEqual(client.get("/joueur/LegacyHidden123").status_code,404)
+        self.assertEqual(client.get("/joueur/@publicaccountonly").status_code,200)
+        with db_connection() as conn:
+            self.assertEqual(conn.execute("SELECT points FROM scores WHERE pseudo='LegacyHidden123'").fetchone()["points"],9999)
+
+
+if __name__ == "__main__":
+    unittest.main()

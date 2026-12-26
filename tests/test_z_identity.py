@@ -36,9 +36,17 @@ class IdentityTests(unittest.TestCase):
     def test_guest_upgrade_uses_session_proof_not_nickname(self):
         owner, other = app.app.test_client(), app.app.test_client()
         name = "IdentityGuest"
-        for client in (owner, other):
-            self.assertEqual(client.post("/pseudo", data={"pseudo": name}).status_code, 302)
-            self.score_game(client)
+        for index, client in enumerate((owner, other), 1):
+            # A pre-upgrade session has a server-generated proof and its own
+            # guest score. New visitors cannot create such a guest session.
+            proof = "legacy-session-proof-" + str(index)
+            with client.session_transaction() as state:
+                state["pseudo"] = name
+                state["guest_progress"] = proof
+            with db_connection() as conn:
+                conn.execute("INSERT INTO scores(pseudo,game,points,created_at,guest_owner) VALUES (?,?,?,?,?)",
+                             (name, "pom", 100, datetime.now(timezone.utc).isoformat(), proof))
+            self.assertEqual(client.get("/start/pom").status_code, 302)
         old_score = 73
         with db_connection() as conn:
             conn.execute("INSERT INTO scores(pseudo,game,points,created_at) VALUES (?,?,?,?)",
@@ -62,7 +70,9 @@ class IdentityTests(unittest.TestCase):
         self.assertIn("no-store", profile.headers["Cache-Control"])
         self.assertIn("@identityguest", owner.get("/classement").text)
         self.assertIn("@identityguest", owner.get("/joueur/@identityguest").text)
-        self.assertIn(name, other.get("/profil").text)
+        self.assertEqual(other.get("/profil").status_code, 302)
+        self.assertEqual(other.get("/joueur/" + name).status_code, 404)
+        self.assertNotIn(">IdentityGuest<", other.get("/classement").text)
 
     def test_account_wallet_and_pseudo_survive_multiple_devices(self):
         first, second = app.app.test_client(), app.app.test_client()
