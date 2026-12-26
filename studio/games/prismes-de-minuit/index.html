@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Prismes de minuit | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small>PlayBed Originals</small><h1>Prismes de minuit</h1><p>Fais passer le rayon par les trois cristaux puis par la sortie orange. Un seul faisceau doit tout relier.</p></header>
+<div class="row"><select id="level" aria-label="Choisir la chambre"></select><b id="turns"></b></div>
+<div class="field"><canvas id="light" width="660" height="660" aria-hidden="true"></canvas><div id="tiles" role="group" aria-label="Miroirs orientables"></div></div>
+<div class="row"><button id="reset">Recommencer</button><button id="next" class="primary" hidden>Chambre suivante</button></div>
+<details><summary>Détail du trajet</summary><p id="path" aria-live="polite"></p></details>
+<p id="info" role="status" aria-live="polite"></p>
+<details><summary>Règles et commandes</summary><ul><li>Le faisceau part du point bleu à gauche. Chaque miroir le dévie à angle droit.</li><li>Un cristal s’allume uniquement tant que le rayon le traverse. Il faut allumer les trois en même temps.</li><li>Les colonnes vont de A à F depuis la gauche et les lignes de 1 à 6 depuis le haut.</li><li>Touche un miroir pour le tourner. Au clavier, utilise Tab puis Entrée. Le détail du trajet donne les cases traversées.</li></ul></details>
+</main>
+</body>
+</html>

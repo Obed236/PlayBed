@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Mots en cascade | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small>PlayBed Originals</small><h1>Mots en cascade</h1><p>Trouve les lettres qui terminent le premier mot et commencent le second. Deux définitions te guident à chaque tour.</p></header>
+<div class="row"><b id="progress"></b><span id="lives"></span><strong id="score"></strong></div>
+<section><p id="first"></p><div class="word"><span id="prefix"></span><b id="left"></b></div></section>
+<section><p id="second"></p><div class="word"><b id="right"></b><span id="suffix"></span></div></section>
+<div id="options" role="group" aria-label="Fragments possibles"></div>
+<div class="row"><button id="hint">Indice</button><button id="reset">Nouvelle partie</button><button id="next" class="primary" hidden>Suite</button></div>
+<p id="info" role="status" aria-live="polite"></p>
+<details><summary>Règles et commandes</summary><ul><li>Une partie contient dix duos tirés sans remise. La quatrième erreur met fin à la partie.</li><li>Une erreur retire un essai et interrompt ta série. Une bonne réponse rapporte dix points, puis deux points de bonus par succès consécutif, jusqu’à huit de bonus.</li><li>Un indice révèle la première lettre et réduit la valeur de base à cinq points.</li><li>Choisis un fragment avec les boutons ou avec Tab et Entrée. Passe ensuite au duo suivant.</li></ul></details>
+</main>
+</body>
+</html>

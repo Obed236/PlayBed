@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "slug": "garde-des-caps",
+  "title": "Garde des caps",
+  "category": "strategie",
+  "design_id": "influence-cotiere-reserves-symetriques",
+  "objective": "Prends le contrôle des cinq caps face au robot. Tu disposes de quatre pièces pour défendre toute la côte.",
+  "rules": [
+    "Chaque camp peut poser une seule pièce par cap, y compris face à une pièce adverse.",
+    "Les trois chiffres indiquent la force envoyée à gauche, sur place et à droite. Au bord, la force qui sort de la côte est perdue.",
+    "La plus forte influence remporte la valeur du cap. Une égalité le laisse neutre. Après quatre tours, le meilleur total gagne."
+  ],
+  "controls": [
+    "Choisis une pièce puis un cap. Annuler retire le tour complet. Revanche alterne le premier joueur."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "e885b4b5714c7a99ce0d4614d886044a5ea8f5db54a12b0a8cdebecb8aa2208f",
+    "index.html": "dfdd98bc31e89e9d32c9c2b56937f6a04831e674da38af8bd02bc385fcde6481",
+    "style.css": "278bbdab1bf59901052b40c79f5c1bcc845bc2ef088fe3f0024869addba993fd"
+  }
+}

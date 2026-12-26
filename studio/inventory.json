@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 1,
+  "candidate_count": 4,
   "candidates": [
     {
       "bytes": 25003,
@@ -12,6 +12,39 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 8853,
+      "category": "strategie",
+      "design_id": "influence-cotiere-reserves-symetriques",
+      "origin": "original",
+      "package_sha256": "48982cf3f6da639309ca0233c9aba46decaac9c3d68b640e8be755f5ad9f2fc3",
+      "publication_allowed": false,
+      "slug": "garde-des-caps",
+      "status": "preflight-only",
+      "title": "Garde des caps"
+    },
+    {
+      "bytes": 8878,
+      "category": "reflexion",
+      "design_id": "fragment-charniere-double-definition",
+      "origin": "original",
+      "package_sha256": "cd61617b8eea87ccf197889603ccf030f6891126f284f0c65b6944655be81331",
+      "publication_allowed": false,
+      "slug": "mots-en-cascade",
+      "status": "preflight-only",
+      "title": "Mots en cascade"
+    },
+    {
+      "bytes": 7844,
+      "category": "reflexion",
+      "design_id": "rayon-unique-cristaux-et-sortie",
+      "origin": "original",
+      "package_sha256": "9a2dbb7789fb5f85124178f91ece9eb6b019201e5b8acccfe2f5c22c31c01aa0",
+      "publication_allowed": false,
+      "slug": "prismes-de-minuit",
+      "status": "preflight-only",
+      "title": "Prismes de minuit"
     }
   ],
   "new_published": 0

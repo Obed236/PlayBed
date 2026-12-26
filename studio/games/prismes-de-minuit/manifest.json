@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "slug": "prismes-de-minuit",
+  "title": "Prismes de minuit",
+  "category": "reflexion",
+  "design_id": "rayon-unique-cristaux-et-sortie",
+  "objective": "Fais passer le rayon par les trois cristaux puis par la sortie orange. Un seul faisceau doit tout relier.",
+  "rules": [
+    "Le faisceau part du point bleu à gauche. Chaque miroir le dévie à angle droit.",
+    "Un cristal s’allume uniquement tant que le rayon le traverse. Il faut allumer les trois en même temps.",
+    "Les colonnes vont de A à F depuis la gauche et les lignes de 1 à 6 depuis le haut."
+  ],
+  "controls": [
+    "Touche un miroir pour le tourner. Au clavier, utilise Tab puis Entrée. Le détail du trajet donne les cases traversées."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "1cda5f0af3efd1dcf385d50eec8a411ffaa9f4a0501d5ee5f268340875070094",
+    "index.html": "b1a9ab6712388ccff2f6ff792a0bc55a71e9ac149a61e577b19b9f9891b432e1",
+    "style.css": "a830d640c1df3e8441a133692ad00bdc69237d5bc94fde49ead11eeeb3538441"
+  }
+}
