@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 29,
+  "candidate_count": 31,
   "candidates": [
     {
       "bytes": 28345,
@@ -144,6 +144,17 @@
       "slug": "garde-des-caps",
       "status": "preflight-only",
       "title": "Garde des caps"
+    },
+    {
+      "bytes": 8737,
+      "category": "sport",
+      "design_id": "concours-rotation-immersion-postures",
+      "origin": "original",
+      "package_sha256": "5ecd18b29f79935a99d1a321a5c2b6f87d9f68f1d004b0edf59b75ddf0e55afe",
+      "publication_allowed": false,
+      "slug": "grand-plongeon",
+      "status": "preflight-only",
+      "title": "Grand Plongeon"
     },
     {
       "bytes": 24281,
@@ -298,6 +309,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 9090,
+      "category": "arcade",
+      "design_id": "ornithologie-cadrage-isole-vol",
+      "origin": "original",
+      "package_sha256": "cd0e745140047c0cb42f47ea411d237b8f78e2cb34405382924910106ad0f599",
+      "publication_allowed": false,
+      "slug": "safari-des-cimes",
+      "status": "preflight-only",
+      "title": "Safari des cimes"
     },
     {
       "bytes": 21830,
