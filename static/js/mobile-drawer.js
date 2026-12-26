@@ -11,6 +11,8 @@
 
     const openDrawer = () => {
         drawer.inert = false;
+        const scroll = drawer.querySelector('.pb-drawer-sections');
+        if (scroll) scroll.scrollTop = 0;
         background.forEach(element => { element.inert = true; });
         drawer.classList.add('is-open');
         backdrop.classList.add('is-open');
