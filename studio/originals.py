@@ -21,8 +21,10 @@ APPROVED = {
     "garde-des-caps": "a2911628773e0b200cc4a36b4f6fd876283b93b7bc3e4bfa3d730b2f3fe8c7b6",
     "prismes-de-minuit": "3de8a12cf94c58dd2be10610f97223c3a932c5714dcda650c6e5778925c4f413",
     "mots-en-cascade": "02345bbd734058fdbdc847ee5aa4eec8e5e1224818df6eec3586dfa9617d58c1",
+    "col-azur": "e432b44bf401f14c3e028c58284fa4716295b37368421b7fa8884732738cbb2d",
+    "ligne-de-brume": "4972239e7991d087df6ec50c134d06ac4a1aa3c9f7104004325702fba3b85e32",
 }
-CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique"}
+CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade"}
 EDITORIAL = {
     SLUG: dict(headline="Trois colis, deux places à bord.", extra_rules=["Une livraison le jour limite reste valable."],
                scoring="Termine les trois missions. Les résultats restent sur cet écran.",
@@ -34,6 +36,8 @@ EDITORIAL = {
     "garde-des-caps": dict(headline="Cinq caps, quatre pièces pour tenir la côte.", scoring="Accumule la valeur des caps que tu contrôles après quatre tours. Les résultats restent sur cet écran.", tips=["Compare les forces envoyées vers les voisins.", "Garde une pièce polyvalente pour le dernier tour."], skills="Stratégie, influence et anticipation."),
     "prismes-de-minuit": dict(headline="Trois cristaux, une trajectoire lumineuse.", scoring="Résous les six chambres en guidant le rayon vers la sortie. Les résultats restent sur cet écran.", tips=["Pars de la sortie et imagine le trajet inverse.", "Vérifie que les trois cristaux restent éclairés."], skills="Logique spatiale et résolution de problèmes."),
     "mots-en-cascade": dict(headline="Deux mots, un fragment commun.", scoring="Réponds aux dix duos avant quatre erreurs. Les résultats restent sur cet écran.", tips=["Lis les deux définitions avant de choisir.", "Utilise un indice si tu hésites."], skills="Vocabulaire et association de mots."),
+    "col-azur": dict(headline="Douze secteurs, une réserve d’énergie.", scoring="Termine seul en tête face aux deux grimpeurs. Les résultats restent sur cet écran.", tips=["Récupère dans les descentes.", "Attaque quand la pente et ta réserve le permettent."], skills="Gestion de l’effort et anticipation."),
+    "ligne-de-brume": dict(headline="Une ligne tendue, trois prises à ramener.", scoring="Ramène trois poissons avant deux prises manquées. Les résultats restent sur cet écran.", tips=["Freine quand la tension approche des limites.", "Le pas à pas facilite le contrôle de chaque action."], skills="Observation, rythme et anticipation."),
 }
 
 

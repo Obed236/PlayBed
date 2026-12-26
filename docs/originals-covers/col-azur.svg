@@ -1,0 +1,18 @@
+<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <rect width="320" height="180" fill="#91d3d0"/>
+  <circle cx="250" cy="38" r="28" fill="#fff1b7"/>
+  <path d="M0 113L64 32L110 80L177 14L252 96L290 49L320 91V180H0Z" fill="#4a8290"/>
+  <path d="M41 61L64 32L88 58L66 48L57 62ZM146 46L177 14L208 47L177 35L166 49ZM273 68L290 49L309 70L290 59Z" fill="#fff7df"/>
+  <path d="M0 121L320 71V180H0Z" fill="#23394a"/>
+  <path d="M0 141L320 94M0 170L320 124" stroke="#88a5af" stroke-width="2" stroke-dasharray="14 9"/>
+  <g transform="translate(178 110) rotate(-8)" stroke="#ffe06a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="-24" cy="0" r="17"/><circle cx="24" cy="0" r="17"/>
+    <path d="M-24 0L-8-22L0 0L18-22H-8L7-38L25-25L24 0"/>
+    <circle cx="12" cy="-46" r="7" fill="#ffe06a"/>
+  </g>
+  <g transform="translate(72 142) rotate(-8) scale(.8)" stroke="#ff9f91" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="-24" cy="0" r="17"/><circle cx="24" cy="0" r="17"/>
+    <path d="M-24 0L-8-22L0 0L18-22H-8L7-38L25-25L24 0"/><circle cx="12" cy="-46" r="7" fill="#ff9f91"/>
+  </g>
+  <path d="M285 92V35L306 40L285 47" stroke="#f4d36a" stroke-width="3" fill="#f4d36a"/>
+</svg>

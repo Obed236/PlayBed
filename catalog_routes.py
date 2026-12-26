@@ -8,7 +8,7 @@ from flask import jsonify, redirect, render_template, request, url_for
 # The six short drills stay accessible via a secondary library without losing records.
 ARCHIVED_DRILLS = frozenset({'melange','vof','pom','calcul','suite','pair'})
 CATALOG_ORDER = (
-    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
+    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','col-azur','ligne-de-brume','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
     'pong','air-hockey','basket','mini-golf','snake','blocs','casse-briques','runner','match3','bowling','flechettes','penalty','billard','course-auto','slalom','tir-arc','anneaux',
     'solitaire','freecell','spider','pyramide','rami','president','coeurs','whist','belote','yams','sudoku','2048','mahjong','demineur','sokoban','nonogramme','code-secret','taquin','mots-mystere','mots-meles','hanoi','labyrinthe','tangram','tuyaux','puzzle','futoshiki','kakuro','ponts','mots-croises','grille-mots','anagrammes','memoire-sequentielle',
     'imposteur','memory','quiz','pendu','chrono','action-verite','melange','vof','pom','calcul','suite','pair',
@@ -21,6 +21,8 @@ CATALOG_META = {
     'garde-des-caps': ('solo', 'Solo', 'Défends cinq caps face au robot avec quatre pièces.'),
     'prismes-de-minuit': ('solo', 'Solo', 'Oriente les miroirs pour éclairer trois cristaux.'),
     'mots-en-cascade': ('solo', 'Solo', 'Relie deux mots grâce à un fragment de lettres.'),
+    'col-azur': ('solo', 'Solo', 'Gravis trois parcours cyclistes en dosant tes efforts.'),
+    'ligne-de-brume': ('solo', 'Solo', 'Ramène trois poissons en maîtrisant la tension du fil.'),
     'echecs': ('solo local online groupe', 'Solo · Duo · En ligne', 'Domine l’échiquier et mets le roi adverse mat.'),
     'dames': ('solo local online groupe', 'Solo · Duo · En ligne', 'Prises en chaîne et dames volantes sur 100 cases.'),
     'bataille-navale': ('solo online groupe', 'Solo · Duel en ligne', 'Cache ta flotte et découvre celle de ton rival.'),

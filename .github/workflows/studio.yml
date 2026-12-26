@@ -30,6 +30,8 @@ jobs:
           node tests/garde_des_caps_logic.cjs
           node tests/prismes_de_minuit_logic.cjs
           node tests/mots_en_cascade_logic.cjs
+          node tests/col_azur_logic.cjs
+          node tests/ligne_de_brume_logic.cjs
       - name: Prepare local Chromium
         run: |
           pip install playwright
@@ -43,3 +45,5 @@ jobs:
           python tests/garde_des_caps_browser.py
           python tests/prismes_de_minuit_browser.py
           python tests/mots_en_cascade_browser.py
+          python tests/col_azur_browser.py
+          python tests/ligne_de_brume_browser.py

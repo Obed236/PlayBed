@@ -1,7 +1,18 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 7,
+  "candidate_count": 9,
   "candidates": [
+    {
+      "bytes": 16297,
+      "category": "sport",
+      "design_id": "cyclisme-aspiration-relances-profil",
+      "origin": "original",
+      "package_sha256": "bc62ad26da61346ad2d7f595c17023d8250bc9b681d25620be70755f1fa7a99c",
+      "publication_allowed": false,
+      "slug": "col-azur",
+      "status": "preflight-only",
+      "title": "Col Azur"
+    },
     {
       "bytes": 25003,
       "category": "strategie",
@@ -34,6 +45,17 @@
       "slug": "garde-des-caps",
       "status": "preflight-only",
       "title": "Garde des caps"
+    },
+    {
+      "bytes": 16143,
+      "category": "arcade",
+      "design_id": "peche-moulinet-frein-coups-de-queue",
+      "origin": "original",
+      "package_sha256": "5eeb794fc5f5cab361e9cb2ac57728d64a8b334811792502dddd71bd3846de28",
+      "publication_allowed": false,
+      "slug": "ligne-de-brume",
+      "status": "preflight-only",
+      "title": "Ligne de brume"
     },
     {
       "bytes": 18837,
