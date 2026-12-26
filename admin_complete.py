@@ -207,6 +207,22 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
 
     def complete_questions_view():
         sections = {}
+        search = (request.args.get("q") or "").strip()[:100]
+        selected_game = request.args.get("game", "all")
+        kind = request.args.get("status", "all")
+        if selected_game not in {"all", "vof", "quiz"}:
+            selected_game = "all"
+        if kind not in {"all", "active", "inactive", "modified", "custom"}:
+            kind = "all"
+
+        def include(item):
+            return ((not search or search.casefold() in
+                     f"{item['question']} {item['answer']} {' '.join(map(str, item['options']))}".casefold())
+                    and (kind == "all" or (kind == "active" and item["active"])
+                         or (kind == "inactive" and not item["active"])
+                         or (kind == "modified" and item["modified"] and item["source"] == "base")
+                         or (kind == "custom" and item["source"] == "custom")))
+
         for game in ("vof", "quiz"):
             base = raw_questions(game)
             overrides = question_overrides(game)
@@ -240,8 +256,11 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
                     "question": row["question"], "answer": row["answer"], "options": options,
                     "active": bool(int(row["active"])), "modified": True,
                 })
-            sections[game] = {"base": base_rows, "custom": custom_rows}
-        return render_template("admin/questions.html", sections=sections)
+            if selected_game in {"all", game}:
+                sections[game] = {"base": [row for row in base_rows if include(row)],
+                                  "custom": [row for row in custom_rows if include(row)]}
+        return render_template("admin/questions.html", sections=sections, search=search,
+                               selected_game=selected_game, kind=kind)
 
     # Keep the established /admin/questions URL but replace its limited view.
     app.view_functions["admin_questions"] = admin_required(complete_questions_view)
@@ -391,11 +410,21 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
             abort(400)
         with db_connection() as conn:
             canonical = conn.execute(
-                "SELECT pseudo FROM scores WHERE LOWER(pseudo) = LOWER(?) LIMIT 1", (requested,)
+                """SELECT pseudo FROM (
+                    SELECT handle AS pseudo FROM player_accounts
+                    UNION SELECT pseudo FROM scores
+                    UNION SELECT pseudo FROM admin_blocked_pseudos
+                ) AS identities
+                WHERE LOWER(pseudo) = LOWER(?)
+                ORDER BY CASE WHEN pseudo = ? THEN 0 ELSE 1 END, pseudo LIMIT 1""",
+                (requested, requested),
             ).fetchone()
             if not canonical:
                 abort(404)
             pseudo = canonical["pseudo"]
+            account = conn.execute(
+                "SELECT handle, avatar FROM player_accounts WHERE handle = ?", (pseudo,)
+            ).fetchone()
             stats = conn.execute(
                 "SELECT COUNT(*) AS games_played, COALESCE(SUM(points),0) AS total_points, COALESCE(MAX(points),0) AS best_score, "
                 "COUNT(DISTINCT game) AS distinct_games, MIN(created_at) AS first_seen, MAX(created_at) AS last_seen "
@@ -423,7 +452,7 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         rank = next((i + 1 for i, row in enumerate(ranking) if row["pseudo"] == pseudo), None)
         return render_template(
             "admin/user_detail.html", viewed_pseudo=pseudo, stats=stats, by_game=by_game,
-            recent=recent, rank=rank, blocked=blocked, note=note, games=games,
+            recent=recent, rank=rank, blocked=blocked, note=note, games=games, account=account,
         )
 
     @app.route("/admin/utilisateurs/note", methods=["POST"])
@@ -455,17 +484,31 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
     @app.route("/admin/journal")
     @admin_required
     def admin_logs_page():
-        action_filter = (request.args.get("action") or "").strip()
-        query = "SELECT actor, action, details, created_at FROM admin_logs"
-        params = []
+        action_filter = (request.args.get("action") or "").strip()[:60]
+        actor_filter = (request.args.get("actor") or "").strip()[:60]
+        page = max(1,min(100000,request.args.get("page",1,type=int)))
+        page_size = 50
+        clauses, params = [], []
         if action_filter:
-            query += " WHERE action = ?"
+            clauses.append("action = ?")
             params.append(action_filter)
-        query += " ORDER BY created_at DESC LIMIT 500"
+        if actor_filter:
+            clauses.append("actor = ?")
+            params.append(actor_filter)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
         with db_connection() as conn:
-            logs = conn.execute(query, tuple(params)).fetchall()
+            total = conn.execute("SELECT COUNT(*) AS n FROM admin_logs" + where, params).fetchone()["n"]
+            pages = max(1,(total + page_size - 1)//page_size)
+            page = min(page,pages)
+            logs = conn.execute(
+                "SELECT actor,action,details,created_at FROM admin_logs" + where
+                + " ORDER BY created_at DESC,id LIMIT ? OFFSET ?", (*params,page_size,(page-1)*page_size)
+            ).fetchall()
             actions = conn.execute("SELECT DISTINCT action FROM admin_logs ORDER BY action ASC").fetchall()
-        return render_template("admin/logs.html", logs=logs, actions=actions, action_filter=action_filter)
+            actors = conn.execute("SELECT DISTINCT actor FROM admin_logs ORDER BY actor ASC").fetchall()
+        return render_template("admin/logs.html", logs=logs, actions=actions, actors=actors,
+                               action_filter=action_filter, actor_filter=actor_filter,
+                               total=total,page=page,pages=pages)
 
     @app.route("/admin/annonces")
     @admin_required
@@ -559,7 +602,7 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         game_cache["loaded"] = 0.0
         refresh_game_overrides(force=True)
         log_action("game_edit", f"Fiche jeu modifiée : {slug}")
-        return redirect(url_for("admin_games"))
+        return redirect(url_for("admin_games", q=slug))
 
     @app.route("/admin/jeux/reinitialiser", methods=["POST"])
     @admin_required
@@ -574,7 +617,7 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         games[slug].update(base_game_meta[slug])
         game_cache["loaded"] = 0.0
         log_action("game_reset", f"Fiche jeu réinitialisée : {slug}")
-        return redirect(url_for("admin_games"))
+        return redirect(url_for("admin_games", q=slug))
 
     @app.route("/signaler", methods=["POST"])
     def public_report():

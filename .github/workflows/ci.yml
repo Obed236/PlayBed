@@ -143,6 +143,7 @@ jobs:
       - run: pip install -r requirements.lock playwright
       - run: python -m playwright install --with-deps chromium
       - run: PYTHONPATH=. python tests/browser_smoke.py
+      - run: PYTHONPATH=. python tests/admin_refresh_browser.py
       - run: PYTHONPATH=. python tests/library_browser.py
       - run: PYTHONPATH=. python tests/game_motion_browser.py
       - run: PYTHONPATH=. python tests/advertising_browser.py

@@ -128,7 +128,29 @@ def register_admin_action_verite(app, db_connection):
     @admin_required
     def admin_av_content():
         refresh(force=True)
-        return render_template("admin/action_verite_content.html", sections=view_rows())
+        catalog = view_rows()
+        search = (request.args.get("q") or "").strip()[:100]
+        selected_bucket = request.args.get("bucket", "all")
+        kind = request.args.get("status", "all")
+        if selected_bucket not in {"all", *catalog}:
+            selected_bucket = "all"
+        if kind not in {"all", "active", "inactive", "modified", "custom"}:
+            kind = "all"
+
+        def include(item):
+            return ((not search or search.casefold() in item["prompt"].casefold())
+                    and (kind == "all" or (kind == "active" and item["active"])
+                         or (kind == "inactive" and not item["active"])
+                         or (kind == "modified" and item["modified"] and item["source"] == "base")
+                         or (kind == "custom" and item["source"] == "custom")))
+
+        sections = {key: {"label": value["label"],
+                          "base": [item for item in value["base"] if include(item)],
+                          "custom": [item for item in value["custom"] if include(item)]}
+                    for key,value in catalog.items() if selected_bucket in {"all",key}}
+        return render_template("admin/action_verite_content.html", sections=sections,
+                               categories={key: value["label"] for key,value in catalog.items()},
+                               search=search, selected_bucket=selected_bucket, kind=kind)
 
     @app.route("/admin/action-verite-contenu/ajouter", methods=["POST"])
     @admin_required

@@ -1,5 +1,6 @@
 import hmac
 import re
+import secrets
 from datetime import datetime, timezone
 
 from flask import abort, redirect, request, session, url_for
@@ -14,7 +15,7 @@ def register_admin_linking(app, db_connection):
 
     def valid_pseudo(value):
         value = (value or "").strip()
-        return 2 <= len(value) <= 20 and bool(re.fullmatch(r"[A-Za-zÀ-ÿ0-9 _-]+", value))
+        return bool(re.fullmatch(r"@?[A-Za-z0-9_]{3,18}", value))
 
     def current_admin_key():
         if session.get("admin_source") == "environment" or session.get("admin_role") == "super_admin":
@@ -58,16 +59,22 @@ def register_admin_linking(app, db_connection):
         abort(400)
 
     def canonical_pseudo(pseudo):
+        handle = "@" + pseudo.strip().lower().removeprefix("@")
         with db_connection() as conn:
-            score_row = conn.execute(
-                "SELECT pseudo FROM scores WHERE LOWER(pseudo) = LOWER(?) ORDER BY created_at DESC LIMIT 1",
-                (pseudo,),
-            ).fetchone()
-        return score_row["pseudo"] if score_row else pseudo
+            row = conn.execute("SELECT handle FROM player_accounts WHERE handle = ?", (handle,)).fetchone()
+        return row["handle"] if row else None
 
     def save_link(admin_key, pseudo):
         canonical = canonical_pseudo(pseudo)
+        if not canonical:
+            return None, "Aucun compte joueur ne correspond à ce pseudo."
         with db_connection() as conn:
+            # One transaction protects the uniqueness of the player link even
+            # when two administrators try to claim the same account in parallel.
+            if conn.postgres:
+                conn.execute("SELECT pg_advisory_xact_lock(703103)")
+            else:
+                conn.execute("BEGIN IMMEDIATE")
             conflict = conn.execute(
                 "SELECT admin_key FROM admin_player_links WHERE LOWER(player_pseudo) = LOWER(?) AND admin_key <> ? LIMIT 1",
                 (canonical, admin_key),
@@ -89,13 +96,21 @@ def register_admin_linking(app, db_connection):
                     "INSERT INTO admin_player_links (admin_key, player_pseudo, updated_at) VALUES (?, ?, ?)",
                     (admin_key, canonical, now_iso()),
                 )
-            conn.commit()
+            conn.execute(
+                "INSERT INTO admin_logs(id,actor,action,details,created_at) VALUES (?,?,?,?,?)",
+                (secrets.token_hex(16), session.get("playbed_admin"), "player_link",
+                 f"Compte {canonical} associé à {admin_key}", now_iso()),
+            )
         return canonical, None
 
     def remove_link(admin_key):
         with db_connection() as conn:
             conn.execute("DELETE FROM admin_player_links WHERE admin_key = ?", (admin_key,))
-            conn.commit()
+            conn.execute(
+                "INSERT INTO admin_logs(id,actor,action,details,created_at) VALUES (?,?,?,?,?)",
+                (secrets.token_hex(16), session.get("playbed_admin"), "player_unlink",
+                 f"Liaison retirée : {admin_key}", now_iso()),
+            )
 
     @app.context_processor
     def inject_admin_player_link_helpers():
@@ -103,12 +118,12 @@ def register_admin_linking(app, db_connection):
             return {
                 "admin_linked_pseudo": None,
                 "admin_linked_player": lambda _key: None,
-                "current_player_pseudo": session.get("pseudo"),
+                "current_player_pseudo": session.get("handle"),
             }
         return {
             "admin_linked_pseudo": linked_pseudo(current_admin_key()),
             "admin_linked_player": linked_pseudo,
-            "current_player_pseudo": session.get("pseudo"),
+            "current_player_pseudo": session.get("handle"),
         }
 
     @app.route("/mon-compte-admin/pseudo", methods=["POST"])
@@ -127,9 +142,16 @@ def register_admin_linking(app, db_connection):
             remove_link(admin_key)
             return redirect(url_for("admin_dashboard", message="Liaison avec ton pseudo joueur supprimée."))
 
-        pseudo = (request.form.get("pseudo") or session.get("pseudo") or "").strip()
+        if action != "link":
+            abort(400)
+        # A guest nickname or a freely edited form field is not proof of
+        # ownership. The authenticated account is the only allowed self-link.
+        pseudo = session.get("handle") or ""
         if not valid_pseudo(pseudo):
-            return redirect(url_for("admin_dashboard", error="Pseudo invalide : utilise un pseudo PlayBed de 2 à 20 caractères."))
+            return redirect(url_for("admin_dashboard", error="Connecte-toi d’abord à ton compte joueur, puis à l’administration."))
+        supplied_pseudo = (request.form.get("pseudo") or "").strip()
+        if supplied_pseudo and supplied_pseudo.lower().removeprefix("@") != pseudo.lower().removeprefix("@"):
+            abort(403)
 
         canonical, error = save_link(admin_key, pseudo)
         if error:
@@ -153,9 +175,11 @@ def register_admin_linking(app, db_connection):
             remove_link(admin_key)
             return redirect(url_for("admin_accounts_page", message="Liaison avec le pseudo supprimée."))
 
+        if action != "link":
+            abort(400)
         pseudo = (request.form.get("pseudo") or "").strip()
         if not valid_pseudo(pseudo):
-            return redirect(url_for("admin_accounts_page", error="Pseudo invalide : utilise un pseudo PlayBed de 2 à 20 caractères."))
+            return redirect(url_for("admin_accounts_page", error="Saisis le pseudo d’un compte joueur existant (3 à 18 lettres, chiffres ou _)."))
 
         canonical, error = save_link(admin_key, pseudo)
         if error:

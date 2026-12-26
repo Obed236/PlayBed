@@ -6,7 +6,7 @@
     {% endfor %}
     <div class="party-grid">
         <form class="party-box" method="post" action="{{ url_for('social.avatar') }}">
-            {{ token() }}<h2>Mon avatar</h2>
+            {{ token() }}<h2>Mon avatar</h2><p>Choisis ton avatar. Il restera associé à ton pseudo sur tous tes appareils.</p>
             <div class="faces">
             {% for label in avatars %}
             <label><input type="radio" name="avatar" value="{{ loop.index0 }}" {% if session.avatar==loop.index0 %}checked{% endif %}>{{ face(loop.index0,58) }}{{ label }}</label>

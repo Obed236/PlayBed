@@ -4,7 +4,7 @@
 <div class="topbar">
   <div>
     <h1>Administrateurs</h1>
-    <p class="muted" style="margin:5px 0 0">Crée des comptes séparés, choisis leurs droits et associe chaque admin à son pseudo joueur PlayBed.</p>
+    <p class="muted" style="margin:5px 0 0">Crée des comptes séparés, choisis leurs droits et associe chaque admin à un compte joueur PlayBed existant.</p>
   </div>
 </div>
 
@@ -20,15 +20,15 @@
   {% else %}
     <p class="muted" style="margin:8px 0">Aucun pseudo joueur n’est encore lié à ce compte.</p>
   {% endif %}
-  <p class="muted">La liaison ne change ni ton pseudo ni tes anciens scores : elle indique simplement à PlayBed que ce profil joueur appartient au super-admin.</p>
+  <p class="muted">La liaison ne change ni ton pseudo, ni tes scores, ni tes droits. Seul un compte joueur inscrit peut recevoir le badge.</p>
 
   <form class="inline-form" method="post" action="{{ url_for('admin_player_link_update') }}" style="margin-top:14px">
     <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
     <input type="hidden" name="target" value="environment">
     <input type="hidden" name="action" value="link">
     <div class="field">
-      <label for="primary-player-pseudo">Pseudo joueur à associer</label>
-      <input id="primary-player-pseudo" name="pseudo" value="{{ primary_linked or current_player_pseudo or '' }}" placeholder="Ton pseudo PlayBed" required>
+      <label for="primary-player-pseudo">Pseudo du compte joueur à associer</label>
+      <input id="primary-player-pseudo" name="pseudo" value="{{ primary_linked or current_player_pseudo or '' }}" placeholder="@pseudo" required>
     </div>
     <button class="btn primary" type="submit">Associer ce pseudo</button>
   </form>
@@ -112,7 +112,7 @@
           <input type="hidden" name="action" value="link">
           <div class="field">
             <label for="pseudo-{{ account.id }}">Pseudo joueur associé</label>
-            <input id="pseudo-{{ account.id }}" name="pseudo" value="{{ account_linked or '' }}" placeholder="Pseudo PlayBed" required>
+            <input id="pseudo-{{ account.id }}" name="pseudo" value="{{ account_linked or '' }}" placeholder="@pseudo" required>
           </div>
           <button class="btn primary" type="submit">Associer le pseudo</button>
         </form>

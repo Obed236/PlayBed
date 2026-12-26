@@ -9,8 +9,15 @@ db_connection = test_playbed.db_connection
 
 
 class IdentityTests(unittest.TestCase):
+    _next_client_ip = 145
+
     def register_or_login(self, client, pseudo, mode="register"):
-        client.get("/compte")
+        # The production rate limiter is shared across the suite. Give each
+        # simulated device its own test address, like real separate browsers.
+        if not client.environ_base.get("REMOTE_ADDR", "").startswith("198.51.100."):
+            type(self)._next_client_ip += 1
+            client.environ_base["REMOTE_ADDR"] = f"198.51.100.{type(self)._next_client_ip}"
+        client.get("/compte", follow_redirects=True)
         with client.session_transaction() as state:
             csrf = state["social_token"]
         return client.post("/compte/acces", data={
@@ -83,6 +90,46 @@ class IdentityTests(unittest.TestCase):
             self.assertGreater(rows[0]["balance"], balance)
             scores = conn.execute("SELECT COUNT(*) AS n FROM scores WHERE pseudo=?", ("@" + name,)).fetchone()
             self.assertEqual(scores["n"], 2)
+
+    def test_reserved_pseudo_sends_to_account_without_granting_identity(self):
+        owner, newcomer = app.app.test_client(), app.app.test_client()
+        self.assertEqual(self.register_or_login(owner, "therealone").status_code, 200)
+        result = newcomer.post("/pseudo", data={"pseudo": "TherealOne", "jeu": "pom"})
+        self.assertEqual(result.status_code, 302)
+        self.assertIn("/compte?", result.location)
+        landing = newcomer.get(result.location)
+        self.assertIn('value="therealone"', landing.text)
+        self.assertIn('name="jeu" value="pom"', landing.text)
+        with newcomer.session_transaction() as state:
+            self.assertNotIn("handle", state)
+            self.assertNotIn("pseudo", state)
+        self.assertEqual(self.register_or_login(newcomer, "therealone").status_code, 400)
+        self.assertEqual(self.register_or_login(newcomer, "therealone", "login").status_code, 302)
+        self.assertEqual(newcomer.get("/compte").location, "/profil#compte")
+        profile = newcomer.get("/profil")
+        self.assertIn("@therealone", profile.text)
+
+    def test_avatar_sync_is_not_limited_to_profile_page(self):
+        first, second = app.app.test_client(), app.app.test_client()
+        self.assertEqual(self.register_or_login(first, "identityavatar").status_code, 200)
+        self.assertEqual(self.register_or_login(second, "identityavatar", "login").status_code, 302)
+        profile = first.get("/profil")
+        for label in ("Max", "Milo", "Sacha", "Léo", "Alex", "Iris"):
+            self.assertIn(label, profile.text)
+        with first.session_transaction() as state:
+            token = state["social_token"]
+        self.assertEqual(first.post("/compte/avatar", data={"token": token, "avatar": 4}).status_code, 302)
+        # Second device joins a room without opening the account page first.
+        second.get("/ludo")
+        with second.session_transaction() as state:
+            self.assertEqual(state["avatar"], 4)
+            self.assertEqual(state["pseudo"], "@identityavatar")
+            token = state["ludo_token"]
+        result = second.post("/ludo/create", data={"token": token, "name": "BadName", "mode": "online", "capacity": 2})
+        self.assertEqual(result.status_code, 302)
+        room = second.get(result.location + "/state")
+        self.assertEqual(room.json["players"][0]["name"], "@identityavatar")
+        self.assertEqual(room.json["players"][0]["avatar"], 4)
 
     def test_connected_player_uses_account_pseudo_in_classrooms(self):
         client = app.app.test_client()

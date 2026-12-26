@@ -7,12 +7,12 @@ import time
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from core import current_pseudo
+from core import current_pseudo, GAMES
 from database import db_connection
 from party import load, role_of
 
 social = Blueprint("social", __name__, url_prefix="/compte")
-AVATARS = ("Citron", "Menthe", "Prune", "Corail", "Azur", "Rose")
+AVATARS = ("Max", "Milo", "Sacha", "Léo", "Alex", "Iris")
 
 
 @social.before_request
@@ -63,9 +63,12 @@ def account_context():
     if "social_token" not in session:
         session["social_token"] = secrets.token_urlsafe(24)
     guest = current_pseudo() or ""
-    suggested = guest.lower() if not me and re.fullmatch(r"[a-zA-Z0-9_]{3,18}", guest) else ""
+    requested = request.form.get("handle") if request.method == "POST" else request.args.get("pseudo")
+    candidate = (requested or guest).strip().lower().removeprefix("@")
+    suggested = candidate if not me and re.fullmatch(r"[a-z0-9_]{3,18}", candidate) else ""
+    selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
     return dict(me=me, friends=friends, invites=invites, avatars=AVATARS,
-                code=code, suggested_handle=suggested)
+                code=code, suggested_handle=suggested, selected_game=selected if selected in GAMES else "")
 
 
 @social.app_context_processor
@@ -82,6 +85,11 @@ def account_page(error="", status=200, recovery=None):
 
 @social.get("")
 def account():
+    if session.get("handle"):
+        # The profile is the single home for account settings. Keep the
+        # friend or private-room invitation context when following old links.
+        params = {name: request.args[name] for name in ("ami", "salon") if name in request.args}
+        return redirect(url_for("platform_profile", _anchor="compte", **params))
     return account_page()
 
 
@@ -103,11 +111,14 @@ def check_version():
     handle = session.get("handle")
     if handle:
         with db_connection() as conn:
-            row = conn.execute("SELECT auth_version FROM player_accounts WHERE handle=?", (handle,)).fetchone()
+            row = conn.execute("SELECT auth_version,avatar FROM player_accounts WHERE handle=?", (handle,)).fetchone()
         if not row or row["auth_version"] != session.get("auth_version"):
             session.clear()
-        elif session.get("pseudo") != handle:
-            session["pseudo"] = handle
+        else:
+            if session.get("pseudo") != handle:
+                session["pseudo"] = handle
+            if session.get("avatar") != row["avatar"]:
+                session["avatar"] = row["avatar"]
 
 
 @social.post("/recuperer")
@@ -191,7 +202,11 @@ def access():
     session.sid = secrets.token_urlsafe(32)
     session.update(handle=handle, pseudo=handle, avatar=avatar,
                    auth_version=1 if signup else row["auth_version"])
-    return account_page(recovery=code) if signup else back()
+    if signup:
+        # Keep the one-time recovery code visible before entering the game.
+        return account_page(recovery=code)
+    selected = request.form.get("jeu")
+    return redirect(url_for("start_game", game=selected)) if selected in GAMES else back()
 
 
 @social.post("/sortir")

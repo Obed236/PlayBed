@@ -22,7 +22,8 @@ def register_admin_badges(app, db_connection):
         try:
             with db_connection() as conn:
                 links = conn.execute(
-                    "SELECT admin_key, player_pseudo FROM admin_player_links"
+                    """SELECT l.admin_key, l.player_pseudo FROM admin_player_links l
+                    JOIN player_accounts a ON a.handle = l.player_pseudo"""
                 ).fetchall()
                 link_map = {
                     row["admin_key"]: (row["player_pseudo"] or "").strip()
@@ -39,8 +40,8 @@ def register_admin_badges(app, db_connection):
             link_map = {}
             rows = []
 
-        if primary_username:
-            player_pseudo = link_map.get("environment") or primary_username
+        if primary_username and link_map.get("environment", "").startswith("@"):
+            player_pseudo = link_map["environment"]
             identities[player_pseudo.casefold()] = {
                 "username": primary_username,
                 "player_pseudo": player_pseudo,
@@ -54,7 +55,9 @@ def register_admin_badges(app, db_connection):
             if not username:
                 continue
             role = row["role"] or "admin"
-            player_pseudo = link_map.get(f"account:{row['id']}") or username
+            player_pseudo = link_map.get(f"account:{row['id']}")
+            if not player_pseudo or not player_pseudo.startswith("@"):
+                continue
             identities[player_pseudo.casefold()] = {
                 "username": username,
                 "player_pseudo": player_pseudo,
