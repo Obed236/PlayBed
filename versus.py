@@ -146,82 +146,90 @@ class VersusManager:
             return "opponent"
         return None
 
-    def _settle_if_ready(self, match_id):
-        match = self.get_match(match_id)
-        if not match or match["status"] != "playing":
-            return match
-        if match["creator_score"] is None or match["opponent_score"] is None:
-            return match
+    def _lock_match(self, conn, match_id):
+        """Lock one match before checking status or changing any wallet."""
+        if not conn.postgres:
+            conn.execute("BEGIN IMMEDIATE")
+        suffix = " FOR UPDATE" if conn.postgres else ""
+        row = conn.execute("SELECT * FROM versus_matches WHERE id = ?" + suffix,
+                           (match_id,)).fetchone()
+        return dict(row) if row else None
 
+    def _finish_locked(self, conn, match, status, winner_name, payouts):
+        now = _now()
+        changed = conn.execute(
+            "UPDATE versus_matches SET status = ?, winner_name = ?, updated_at = ?, finished_at = ? "
+            "WHERE id = ? AND status = ?",
+            (status, winner_name, now, now, match["id"], match["status"]),
+        )
+        if changed.rowcount != 1:
+            raise RuntimeError("État du défi modifié pendant sa clôture")
+        # Every terminal transition owns the match lock. Lock the wallets in
+        # deterministic order as distinct matches may share the same players.
+        for token, amount in sorted(payouts):
+            if not self._change_balance(conn, token, amount):
+                # Context manager rolls back both the status and prior credits.
+                raise RuntimeError("Portefeuille du défi introuvable")
+
+    def _refund_locked(self, conn, match):
+        stake = int(match["stake"])
+        payouts = [(match["creator_token"], stake)]
+        if match.get("opponent_token"):
+            payouts.append((match["opponent_token"], stake))
+        self._finish_locked(conn, match, "cancelled", None, payouts)
+
+    def _settle_locked(self, conn, match):
+        if not match or match["status"] != "playing":
+            return
+        if match["creator_score"] is None or match["opponent_score"] is None:
+            return
         creator_score = int(match["creator_score"])
         opponent_score = int(match["opponent_score"])
         stake = int(match["stake"])
-        winner_name = None
-        now = _now()
+        if creator_score > opponent_score:
+            self._finish_locked(conn, match, "finished", match["creator_name"],
+                                [(match["creator_token"], stake * 2)])
+        elif opponent_score > creator_score:
+            self._finish_locked(conn, match, "finished", match["opponent_name"],
+                                [(match["opponent_token"], stake * 2)])
+        else:
+            self._finish_locked(conn, match, "finished", None,
+                                [(match["creator_token"], stake), (match["opponent_token"], stake)])
 
+    def _settle_if_ready(self, match_id):
         with self.db_connection() as conn:
-            current = conn.execute("SELECT * FROM versus_matches WHERE id = ?", (match_id,)).fetchone()
-            if not current or current["status"] != "playing":
-                return dict(current) if current else None
-
-            if creator_score > opponent_score:
-                self._change_balance(conn, match["creator_token"], stake * 2)
-                winner_name = match["creator_name"]
-            elif opponent_score > creator_score:
-                self._change_balance(conn, match["opponent_token"], stake * 2)
-                winner_name = match["opponent_name"]
-            else:
-                self._change_balance(conn, match["creator_token"], stake)
-                self._change_balance(conn, match["opponent_token"], stake)
-
-            conn.execute(
-                "UPDATE versus_matches SET status = ?, winner_name = ?, updated_at = ?, finished_at = ? WHERE id = ?",
-                ("finished", winner_name, now, now, match_id),
-            )
-            conn.commit()
+            match = self._lock_match(conn, match_id)
+            self._settle_locked(conn, match)
         return self.get_match(match_id)
 
     def cleanup_expired_matches(self):
         cutoff = (datetime.now(timezone.utc) - timedelta(hours=MATCH_TTL_HOURS)).isoformat()
         with self.db_connection() as conn:
             rows = conn.execute(
-                "SELECT * FROM versus_matches WHERE status IN ('waiting', 'playing') AND created_at < ?",
+                "SELECT id FROM versus_matches WHERE status IN ('waiting', 'playing') AND created_at < ? ORDER BY id",
                 (cutoff,),
             ).fetchall()
-            for raw in rows:
-                match = dict(raw)
-                stake = int(match["stake"])
-                now = _now()
+        # A fresh transaction per match, with a locked recheck. Do not retain
+        # locks across multiple matches or pay from a stale list of candidates.
+        for row in rows:
+            with self.db_connection() as conn:
+                match = self._lock_match(conn, row["id"])
+                if not match or match["status"] not in {"waiting", "playing"} or match["created_at"] >= cutoff:
+                    continue
                 if match["status"] == "waiting":
-                    self._change_balance(conn, match["creator_token"], stake)
-                    conn.execute(
-                        "UPDATE versus_matches SET status = 'cancelled', updated_at = ?, finished_at = ? WHERE id = ?",
-                        (now, now, match["id"]),
-                    )
+                    self._refund_locked(conn, match)
                 else:
+                    stake = int(match["stake"])
                     creator_done = match["creator_score"] is not None
                     opponent_done = match["opponent_score"] is not None
                     if creator_done and not opponent_done:
-                        self._change_balance(conn, match["creator_token"], stake * 2)
-                        conn.execute(
-                            "UPDATE versus_matches SET status = 'finished', winner_name = ?, updated_at = ?, finished_at = ? WHERE id = ?",
-                            (match["creator_name"], now, now, match["id"]),
-                        )
+                        self._finish_locked(conn, match, "finished", match["creator_name"],
+                                            [(match["creator_token"], stake * 2)])
                     elif opponent_done and not creator_done:
-                        self._change_balance(conn, match["opponent_token"], stake * 2)
-                        conn.execute(
-                            "UPDATE versus_matches SET status = 'finished', winner_name = ?, updated_at = ?, finished_at = ? WHERE id = ?",
-                            (match["opponent_name"], now, now, match["id"]),
-                        )
+                        self._finish_locked(conn, match, "finished", match["opponent_name"],
+                                            [(match["opponent_token"], stake * 2)])
                     else:
-                        self._change_balance(conn, match["creator_token"], stake)
-                        if match.get("opponent_token"):
-                            self._change_balance(conn, match["opponent_token"], stake)
-                        conn.execute(
-                            "UPDATE versus_matches SET status = 'cancelled', updated_at = ?, finished_at = ? WHERE id = ?",
-                            (now, now, match["id"]),
-                        )
-            conn.commit()
+                        self._refund_locked(conn, match)
 
     def save_score(self, game, points):
         self.base_save_score(game, points)
@@ -241,24 +249,28 @@ class VersusManager:
         if not isinstance(active, dict) or active.get("game") != game:
             return
         match_id = active.get("id")
-        match = self.get_match(match_id)
-        role = self.role_for(match, token)
-        if not match or match["status"] != "playing" or not role:
+        if not re.fullmatch(r"[A-Za-z0-9]{8,16}", match_id or ""):
             session.pop("versus_active_match", None)
             return
-
-        score_field = "creator_score" if role == "creator" else "opponent_score"
-        if match.get(score_field) is None:
-            with self.db_connection() as conn:
-                conn.execute(
-                    "UPDATE versus_matches SET creator_score = ?, updated_at = ? WHERE id = ? AND creator_score IS NULL"
+        with self.db_connection() as conn:
+            match = self._lock_match(conn, match_id)
+            role = self.role_for(match, token)
+            if not match or match["status"] != "playing" or not role or match["game"] != game:
+                session.pop("versus_active_match", None)
+                return
+            score_field = "creator_score" if role == "creator" else "opponent_score"
+            if match.get(score_field) is None:
+                changed = conn.execute(
+                    "UPDATE versus_matches SET creator_score = ?, updated_at = ? WHERE id = ? AND status = 'playing' AND creator_score IS NULL"
                     if score_field == "creator_score" else
-                    "UPDATE versus_matches SET opponent_score = ?, updated_at = ? WHERE id = ? AND opponent_score IS NULL",
+                    "UPDATE versus_matches SET opponent_score = ?, updated_at = ? WHERE id = ? AND status = 'playing' AND opponent_score IS NULL",
                     (points, _now(), match_id),
                 )
-                conn.commit()
+                if changed.rowcount != 1:
+                    raise RuntimeError("Score du défi modifié pendant sa validation")
+                match[score_field] = points
+            self._settle_locked(conn, match)
         session.pop("versus_active_match", None)
-        self._settle_if_ready(match_id)
 
     def register_routes(self):
         if self._routes_registered:
@@ -411,12 +423,13 @@ class VersusManager:
 
             now = _now()
             with self.db_connection() as conn:
-                current = conn.execute("SELECT status FROM versus_matches WHERE id = ?", (match_id,)).fetchone()
-                if not current or current["status"] != "waiting":
+                current = self._lock_match(conn, match_id)
+                if not current or current["status"] != "waiting" or current["creator_token"] == wallet["player_token"]:
                     return redirect(url_for("versus_match", match_id=match_id))
+                stake = int(current["stake"])
                 if not self._change_balance(conn, wallet["player_token"], -stake):
                     return redirect(url_for("versus_match", match_id=match_id, solde=1))
-                conn.execute(
+                claimed = conn.execute(
                     """
                     UPDATE versus_matches
                     SET opponent_token = ?, opponent_name = ?, status = 'playing', updated_at = ?
@@ -424,7 +437,9 @@ class VersusManager:
                     """,
                     (wallet["player_token"], pseudo, now, match_id),
                 )
-                conn.commit()
+                if claimed.rowcount != 1:
+                    # No status transition means no debit can be committed.
+                    raise RuntimeError("Défi modifié pendant son acceptation")
             return redirect(url_for("versus_match", match_id=match_id))
 
         @app.route("/affronter/<match_id>/jouer")
@@ -459,15 +474,12 @@ class VersusManager:
             if match["creator_score"] is not None or match["opponent_score"] is not None:
                 return redirect(url_for("versus_match", match_id=match_id))
 
-            stake = int(match["stake"])
             with self.db_connection() as conn:
-                self._change_balance(conn, match["creator_token"], stake)
-                if match.get("opponent_token"):
-                    self._change_balance(conn, match["opponent_token"], stake)
-                conn.execute(
-                    "UPDATE versus_matches SET status = 'cancelled', updated_at = ?, finished_at = ? WHERE id = ?",
-                    (_now(), _now(), match_id),
-                )
-                conn.commit()
+                current = self._lock_match(conn, match_id)
+                if (not current or not self.role_for(current, token)
+                        or current["status"] not in {"waiting", "playing"}
+                        or current["creator_score"] is not None or current["opponent_score"] is not None):
+                    return redirect(url_for("versus_match", match_id=match_id))
+                self._refund_locked(conn, current)
             session.pop("versus_active_match", None)
             return redirect(url_for("versus_home"))

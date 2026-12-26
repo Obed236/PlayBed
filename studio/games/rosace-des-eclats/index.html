@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Rosace des éclats | PlayBed Originals</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head><body><main>
+<header><p class="eyebrow">PLAYBED ORIGINALS / ARCADE</p><h1>Rosace des éclats</h1><p>Un quart de tour au bon moment. Accueille chaque éclat dans le réceptacle de sa forme.</p></header>
+<section class="arena" aria-label="Rosace et progression">
+<div class="setup"><label for="level">Parcours</label><select id="level"></select><label for="mode">Mode</label><select id="mode"><option value="timed">Cadence</option><option value="step">Pas à pas</option></select></div>
+<div class="scoreboard"><div><span id="score-label">Points</span><strong id="score">0</strong><small id="maximum"></small></div><div><span>Vague</span><strong id="wave">1 / 12</strong><small id="tempo"></small></div><div><span>Vies</span><strong id="lives">3 / 3</strong><small id="life-help">Une erreur = une vie</small></div></div>
+<p id="arrival" class="arrival" role="status" aria-live="polite" aria-atomic="true"></p><div id="clock-slot" class="clock-slot" aria-hidden="true"><progress id="clock" value="1400" max="1400" aria-hidden="true"></progress></div>
+<div class="wheel" id="wheel" role="group" aria-label="Orientation prévue de la rosace">
+  <div class="socket north" id="socket0"><span class="direction">Nord</span><i class="shape" id="shape0" aria-hidden="true"></i><strong id="symbol0"></strong><span class="incoming" id="incoming0"></span></div>
+  <div class="socket east" id="socket1"><span class="direction">Est</span><i class="shape" id="shape1" aria-hidden="true"></i><strong id="symbol1"></strong><span class="incoming" id="incoming1"></span></div>
+  <div class="socket south" id="socket2"><span class="direction">Sud</span><i class="shape" id="shape2" aria-hidden="true"></i><strong id="symbol2"></strong><span class="incoming" id="incoming2"></span></div>
+  <div class="socket west" id="socket3"><span class="direction">Ouest</span><i class="shape" id="shape3" aria-hidden="true"></i><strong id="symbol3"></strong><span class="incoming" id="incoming3"></span></div>
+  <div class="hub"><span class="hub-mark" aria-hidden="true">+</span><span id="orientation">Position prévue</span></div>
+</div>
+<p class="preview-label">Deux prochaines vagues</p><div class="preview"><p id="next1">À venir</p><p id="next2">À venir</p></div>
+</section>
+<section class="panel" aria-label="Commandes"><div class="actions"><button id="left" type="button" aria-pressed="false"><span aria-hidden="true">↶</span> Gauche</button><button id="stay" type="button" aria-pressed="true">Garder</button><button id="right" type="button" aria-pressed="false"><span aria-hidden="true">↷</span> Droite</button></div><p id="guide"></p><div class="controls"><button id="toggle" type="button">Commencer</button><button id="step" type="button" hidden>Valider la vague</button><button id="reset" type="button">Recommencer</button></div></section>
+<section class="panel result" id="result" data-state="idle"><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><small id="feedback"></small></section>
+<details><summary>Règles et commandes</summary><ul>
+<li>La rosace possède quatre réceptacles : cercle, triangle, carré et losange. Chaque vague annonce un ou deux éclats, avec leur forme et leur direction.</li>
+<li>Choisis un seul quart de tour à gauche ou à droite, ou garde la position. Tu peux modifier ce choix avant l'impact, mais jamais cumuler plusieurs rotations dans une même vague.</li>
+<li>Le réceptacle de chaque éclat doit avoir la bonne forme. Une vague simple réussie vaut 1 point, une vague double réussie vaut 3 points. Une erreur ne rapporte rien et retire une vie.</li>
+<li>Après une erreur, la roue se remet automatiquement dans l'orientation attendue, sans rendre de vie ni de point. Le parcours se termine après la dernière vague si tu as encore une vie, ou dès que tes trois vies sont perdues.</li>
+<li>Les deux prochaines vagues sont visibles pour anticiper. Le mode Cadence impose un délai par vague. En Pas à pas, choisis et valide quand tu veux : les points restent indicatifs, aucun record n'est comparé.</li>
+<li>Le jeu se met en pause si la page passe en arrière-plan. Reprends explicitement pour continuer. Clavier : Tab puis Entrée ou Espace sur les boutons, flèches gauche/droite pour choisir, flèche bas pour garder.</li>
+</ul></details>
+</main></body></html>

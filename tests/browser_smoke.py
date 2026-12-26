@@ -7,6 +7,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 
 def check(browser, base):
@@ -132,6 +133,12 @@ def check_opening(browser, base):
         # Let the emblem and lettering settle, then verify every part fits.
         page.wait_for_timeout(max(0, 1300 - page.evaluate("performance.now() - window.entryStarted")))
         assert page.locator(".pb-entry").is_visible()
+        assert page.locator(".pb-entry-wordmark").text_content() == "PLAYBED"
+        assert page.locator(".pb-entry-tagline").text_content() == "STUDIO"
+        word, studio = [page.locator(selector).bounding_box() for selector in
+                        (".pb-entry-wordmark", ".pb-entry-tagline")]
+        assert word and studio and studio["y"] >= word["y"] + word["height"], (word, studio)
+        assert studio["height"] < word["height"] and studio["width"] < word["width"], (word, studio)
         for selector in (".pb-entry-mark", ".pb-entry-wordmark", ".pb-entry-tagline", ".pb-entry-track"):
             actual = page.locator(selector).bounding_box()
             assert actual and actual["x"] >= 0 and actual["y"] >= 0, (selector, actual)
@@ -594,7 +601,7 @@ if __name__ == "__main__":
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            browser = launch(pw)
             check_mobile_drawer(browser, f"http://127.0.0.1:{server.server_port}")
             check_pwa_icons(browser, f"http://127.0.0.1:{server.server_port}")
             check_opening(browser, f"http://127.0.0.1:{server.server_port}")

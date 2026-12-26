@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "rosace-des-eclats",
+  "title": "Rosace des éclats",
+  "category": "arcade",
+  "design_id": "rosace-quatre-symboles-quarts-de-tour-vagues-anticipees",
+  "objective": "Aligne le bon réceptacle avant chaque vague d'éclats et termine le parcours avec au moins une vie.",
+  "rules": [
+    "Chaque vague annonce un ou deux éclats, leur forme et leur direction. Choisis au plus un quart de tour à gauche ou à droite, ou garde la position.",
+    "Une vague simple réussie vaut 1 point, une vague double réussie vaut 3 points. Une erreur retire une vie et réaligne la rosace, sans rapporter de point.",
+    "Les deux prochaines vagues sont visibles. Le parcours est réussi si toutes les vagues sont passées avec au moins une vie ; il est perdu après trois erreurs.",
+    "La cadence augmente sur trois parcours. Le mode Pas à pas permet de jouer sans chronomètre ni record comparé. Quitter la vue met le jeu en pause jusqu'à une reprise explicite."
+  ],
+  "controls": [
+    "Touche Gauche, Garder ou Droite pour préparer la rotation. En Pas à pas, valide ensuite la vague.",
+    "Clavier : Tab, Entrée ou Espace sur les boutons, flèches gauche/droite pour choisir un quart de tour, flèche bas pour garder la position."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mécanique, programmation, textes et graphismes originaux créés pour PlayBed sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "17cfaa0393c7ebf663b11396e3cbb7bf28fe58f878ef2af9a74947bf9f7c08b2",
+    "index.html": "b134b8329617508cddbd95f95e247c0f3b5cac74cc3c68c8da99986bbd7546a9",
+    "rules.js": "369dfb8438be2425c1c8aa5470ee00d31a9c3ac5a0d1be9fd4ce565ced44c802",
+    "style.css": "b33d80a0769b1196d7a3fb93374a173553d831845e40e9e363b5a6f9cce48321"
+  }
+}

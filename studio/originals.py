@@ -59,6 +59,8 @@ APPROVED = {
     "duel-des-passages": "d18af2d4bea5047f0d0e96824ef3d946c1d30ae4bab3d7b2e26dfef2ad2e2c44",
     "atelier-des-plis": "8e29fb5045e0cc9ad2b1627729afb60085494ddf9127e986536da0eb80301b93",
     "toits-du-soleil": "f7042234c7b00b5217ddf2a0e84bb09c29517a66dafbda4706d66ab2f9299e91",
+    "depeches-codees": "39246eb373457cb5a1d37e6929a2534b5c3b07699849fee9e035151594fc8a42",
+    "rosace-des-eclats": "ee31e3d8dc7140a54f7914182a39e0903ad1b6c9e16237f9c2b6429cbe39a8e1",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -109,6 +111,8 @@ EDITORIAL = {
     "duel-des-passages": dict(headline="Deux coureurs, une course de passages.", scoring="Atteins la ligne opposée ou ferme un passage sans supprimer le dernier trajet de ton rival. Les deux joueurs ont le même nombre de tours ; égalité si les deux arrivent, ou après 50 tours chacun sans arrivée. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Compare ton trajet à celui de ton rival.", "Garde tes barrières pour les passages les plus utiles."], skills="Stratégie, recherche de chemins et anticipation."),
     "atelier-des-plis": dict(headline="Une feuille, plusieurs couches, un motif.", scoring="Reproduis exactement le motif en huit modèles. Chaque perforation traverse toutes les couches de la case ; un trou en trop ou un budget épuisé termine la tentative. Annulation possible. Les résultats restent sur cet écran.", tips=["Observe le rabat hachuré avant chaque pli.", "Compare les épaisseurs au nombre de trous du modèle."], skills="Logique spatiale et anticipation."),
     "toits-du-soleil": dict(headline="Le soleil change, les ombres aussi.", scoring="Accumule le plus de lumière après huit manches. Chaque capteur bas éclairé rapporte un point, chaque haut éclairé deux, les capteurs derrière lui zéro. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Observe les prochaines directions du soleil.", "Anticipe l’ombre de tes propres capteurs hauts."], skills="Stratégie, placement et anticipation."),
+    "depeches-codees": dict(headline="Plusieurs messages, un alphabet secret.", scoring="Déchiffre chaque lot grâce à la banque de mots. Trois compositions complètes différentes mais incorrectes terminent le lot. Un indice révèle un signe vide ; annuler ne rend pas les essais ni l’indice. Huit lots. Les résultats restent sur cet écran.", tips=["Compare les signes répétés dans les différents messages.", "Écarte les mots incompatibles avec les correspondances déjà trouvées."], skills="Déduction, vocabulaire et logique."),
+    "rosace-des-eclats": dict(headline="Quatre formes, des éclats à anticiper.", scoring="Tourne la rosace au plus d’un quart de tour par vague. Une vague simple vaut un point, une double trois. Trois erreurs terminent le parcours. Trois parcours et un mode Pas à pas sans chronomètre ni record comparé. Les résultats restent sur cet écran.", tips=["Observe la forme et la direction des deux prochaines vagues.", "Prépare ta rotation avant l’impact."], skills="Observation, anticipation et coordination."),
 }
 
 
