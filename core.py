@@ -564,7 +564,7 @@ def robots_txt():
 def health():
     return {
         "status": "ok",
-        "version": "5.5.16",
+        "version": "5.5.17",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

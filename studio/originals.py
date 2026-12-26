@@ -32,6 +32,8 @@ APPROVED = {
     "fabrique-des-mots": "6014417357f58e7afe5f56d86fbbf1397b3aaf842653c1c69ca7bc08a1dcba22",
     "brigade-des-braises": "08ed662103e7317e318d49bca22344b543fa73c7315c3226c2eada98d06e5043",
     "elan-de-corde": "56009792041f54d672e336a06a2b4572d750827d05645cd31b05d18ce67406ff",
+    "vents-de-cuivre": "16791342af9c97ca53956f97815e41fcada757f99ebe824bdafcb6d2c08ba2a0",
+    "la-veine-bleue": "377e094687f459a40b806d48d5f04376e3158396d710968ba793e52a3074f593",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -56,6 +58,8 @@ EDITORIAL = {
     "fabrique-des-mots": dict(headline="Trois pièces, un mot juste.", scoring="Fabrique les huit mots des définitions. Trois mots faux distincts terminent la tentative. Les résultats restent sur cet écran.", tips=["Cherche d’abord la racine : elle porte le sens principal.", "L’indice pose une pièce juste sans retirer de tentative."], skills="Vocabulaire et morphologie."),
     "brigade-des-braises": dict(headline="Un front de feu, chaque tour compte.", scoring="Sauve tous les bâtiments et éteins le dernier foyer dans le temps imparti. Les résultats restent sur cet écran.", tips=["Observe les deux directions du vent avant d’arroser.", "Une case protégée reste humide pendant deux tours : utilise ta réserve avec soin."], skills="Anticipation, logique spatiale et gestion de ressources."),
     "elan-de-corde": dict(headline="Prends de l’élan et saisis le prochain ancrage.", scoring="Utilise tous les ancrages et atterris sur la plateforme avant de manquer de coups. Les résultats restent sur cet écran.", tips=["Observe le trajet prévu avant de lâcher la corde.", "Accroche-toi seulement lorsque le prochain ancrage est à portée."], skills="Précision, trajectoire et anticipation."),
+    "vents-de-cuivre": dict(headline="Deux lettres, un ballon, des courants d’air.", scoring="Récupère les deux lettres et atteins exactement la piste en colonne 12, au niveau 1. Les résultats restent sur cet écran.", tips=["Observe le vent du niveau que tu vas atteindre.", "Économise le gaz et utilise l’annulation pour corriger une trajectoire."], skills="Planification, logique spatiale et anticipation."),
+    "la-veine-bleue": dict(headline="Trois descentes pour rapporter trente points virtuels.", scoring="Rapporte 30 points virtuels en trois descentes maximum. Aucun pari, achat, argent ou récompense réelle. Les résultats restent sur cet écran.", tips=["Les minerais extraits disparaissent de la réserve ; observe les roches restantes.", "Remonte pour conserver tes points virtuels et utilise l’étai au bon moment."], skills="Probabilités, anticipation et gestion de ressources."),
 }
 
 
