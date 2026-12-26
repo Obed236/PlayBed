@@ -1,0 +1,22 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#302536"/>
+  <path d="M0 148Q38 132 76 148T152 148T228 148T320 148V180H0Z" fill="#463648"/>
+  <path d="M0 162Q38 146 76 162T152 162T228 162T320 162" stroke="#a782a4" stroke-width="2"/>
+  <path d="M26 26h54m-52 10h28m210 76h35m-44 10h25" stroke="#5b465d" stroke-width="3" stroke-linecap="round"/>
+  <g transform="translate(24 18)" stroke="#211925" stroke-width="2">
+    <g fill="#f3e5d7"><rect width="30" height="35" rx="5"/><rect x="34" width="30" height="35" rx="5"/><rect x="68" width="30" height="35" rx="5"/><rect x="102" width="30" height="35" rx="5"/></g>
+    <g fill="#382934" stroke="none" font-family="system-ui,sans-serif" font-weight="850" font-size="21" text-anchor="middle"><text x="15" y="24">M</text><text x="49" y="24">O</text><text x="83" y="24">N</text><text x="117" y="24">T</text></g>
+  </g>
+  <g transform="translate(92 72)" stroke="#211925" stroke-width="2">
+    <rect width="30" height="35" rx="5" fill="#ffcf70"/>
+    <g fill="#f3e5d7"><rect x="34" width="30" height="35" rx="5"/><rect x="68" width="30" height="35" rx="5"/><rect x="102" width="30" height="35" rx="5"/></g>
+    <g fill="#382934" stroke="none" font-family="system-ui,sans-serif" font-weight="850" font-size="21" text-anchor="middle"><text x="15" y="24">P</text><text x="49" y="24">O</text><text x="83" y="24">N</text><text x="117" y="24">T</text></g>
+  </g>
+  <g transform="translate(160 126)" stroke="#211925" stroke-width="2">
+    <g fill="#f3e5d7"><rect width="30" height="35" rx="5"/><rect x="34" width="30" height="35" rx="5"/><rect x="102" width="30" height="35" rx="5"/></g>
+    <rect x="68" width="30" height="35" rx="5" fill="#ffcf70"/>
+    <g fill="#382934" stroke="none" font-family="system-ui,sans-serif" font-weight="850" font-size="21" text-anchor="middle"><text x="15" y="24">P</text><text x="49" y="24">O</text><text x="83" y="24">R</text><text x="117" y="24">T</text></g>
+  </g>
+  <path d="M161 42Q184 50 177 65M170 59l7 6 8-7M230 97Q251 104 244 119M238 112l6 7 9-7" stroke="#eabd78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#b9a2c2"><circle cx="31" cy="111" r="3"/><circle cx="45" cy="119" r="3"/><circle cx="59" cy="127" r="3"/><circle cx="278" cy="19" r="3"/><circle cx="290" cy="28" r="3"/></g>
+</svg>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Ligne de brume | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Ligne de brume</h1><p>Ramène trois poissons avant de perdre deux prises. Garde la tension de la ligne entre 10 et 90.</p></header>
+<section class="dock" aria-label="Pêche">
+<div class="stats" aria-label="Tableau de bord"><div><span class="eyebrow">Prises</span><strong id="s0"></strong></div><div><span class="eyebrow">Fil restant</span><strong id="s2"></strong></div><div><span class="eyebrow">Pertes</span><strong id="loss"></strong></div></div>
+<canvas id="water" width="840" height="336" aria-hidden="true"></canvas>
+<div class="tension-panel"><div class="tension-head"><label for="gauge">Tension de la ligne</label><strong id="s1"></strong></div><meter id="gauge" min="0" max="100" low="10" high="90" optimum="50" value="50" aria-describedby="range-help"></meter><p id="range-help">10 à 90 : zone sûre. Trop de tension casse le fil.</p></div>
+<div class="status-row"><span id="cue" class="cue"></span><span id="action-label" class="action-label"></span></div>
+<div class="commands" aria-label="Commandes de pêche"><button type="button" id="b0"><strong>Mouliner</strong><small>1 · Fil plus court</small></button><button type="button" id="b1"><strong>Freiner</strong><small>2 · Stabilité</small></button><button type="button" id="b2"><strong>Rendre du fil</strong><small>3 · Tension ↓</small></button></div>
+<div id="result" class="result" data-state="ready"><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><div class="controls"><button type="button" id="start" class="primary">Lancer</button><button type="button" id="reset">Recommencer</button></div><label class="step-option"><input id="step" type="checkbox" aria-describedby="step-help"> Pas à pas</label><p id="step-help">Chaque commande avance de 0,25 seconde. Sans cette option, l’action continue jusqu’à la suivante.</p></div>
+</section>
+<details><summary>Règles et commandes</summary><ul><li>Mouliner raccourcit le fil et augmente la tension. Rendre du fil calme la tension mais éloigne le poisson. Le frein stabilise la ligne vers 50.</li><li>Les poissons tirent pendant les ruées et reviennent vers toi pendant les accalmies. Une tension hors limites fait perdre la prise, même au dernier mètre.</li><li>Chaque poisson démarre à 50 de tension. Une prise manquée se rejoue si tu as encore une chance.</li><li>Choisis une action persistante avec les boutons ou les touches 1 à 3. En mode pas à pas, chaque action avance de 0,25 seconde. Échap met en pause.</li></ul></details>
+</main>
+</body>
+</html>

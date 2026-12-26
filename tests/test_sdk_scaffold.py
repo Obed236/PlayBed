@@ -5,13 +5,15 @@ import tempfile
 import unittest
 
 from sdk.scaffold import ScaffoldError, build_manifest, check_inputs, create_scaffold
+from studio.pipeline import PackageError, validate_package, inventory
+from studio.seal import seal
 
 
 class SdkScaffoldTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name)
+        self.root = Path(self.tmp.name).resolve()
 
     def scaffold(self, slug="mon-jeu", target=None, **kwargs):
         base = dict(slug=slug, title="Mon Jeu", category="logique",
@@ -62,6 +64,62 @@ class SdkScaffoldTest(unittest.TestCase):
         with self.assertRaises(ScaffoldError):
             self.scaffold(design_id="Mecanique Unique")
         check_inputs("mon-jeu", "Mon Jeu", "logique", "mecanique-unique", "PlayBed Studio")
+
+    def test_titre_html_echappe_et_csp(self):
+        title = 'Jeu <img src="https://example.invalid/x" onerror="alert(1)">'
+        self.scaffold(title=title)
+        folder = self.root / "mon-jeu"
+        html = (folder / "index.html").read_text()
+        self.assertNotIn('<img src=', html)
+        self.assertIn('&lt;img src=', html)
+        self.assertIn("connect-src 'none'", html)
+        self.assertEqual(json.loads((folder / 'manifest.json').read_text())['title'], title)
+
+    def test_refuse_traversee_et_liens_parents(self):
+        safe = self.root / 'sortie'; safe.mkdir()
+        reserved = self.root / 'static'; reserved.mkdir()
+        (safe / 'alias').symlink_to(reserved, target_is_directory=True)
+        (self.root / 'alias').symlink_to(safe, target_is_directory=True)
+        for target in (safe/'..'/'mon-jeu', safe/'alias'/'mon-jeu', self.root/'alias'/'mon-jeu'):
+            with self.subTest(target=target), self.assertRaises(ScaffoldError):
+                self.scaffold(target=target)
+        self.assertFalse((reserved/'mon-jeu').exists())
+        self.assertFalse((safe/'mon-jeu').exists())
+
+    def test_refuse_cible_lien_meme_cassee_et_preserve_existant(self):
+        target = self.root/'mon-jeu'
+        target.symlink_to(self.root/'absent', target_is_directory=True)
+        with self.assertRaises(ScaffoldError): self.scaffold()
+        target.unlink(); target.mkdir(); marker=target/'marker.txt'; marker.write_text('intact')
+        with self.assertRaises(ScaffoldError): self.scaffold()
+        self.assertEqual(marker.read_text(), 'intact')
+        self.assertEqual({p.name for p in target.iterdir()}, {'marker.txt'})
+
+    def test_moteur_alternatif_uniquement_si_identique(self):
+        engine = Path(__file__).resolve().parents[1]/'sdk'/'engine.js'
+        alternative = self.root/'engine.js'; alternative.write_bytes(engine.read_bytes())
+        self.scaffold(engine_path=alternative)
+        self.assertEqual((self.root/'mon-jeu'/'engine.js').read_bytes(), engine.read_bytes())
+        alternative.write_text('fetch("https://example.invalid/")')
+        with self.assertRaises(ScaffoldError): self.scaffold(slug='autre-jeu',engine_path=alternative)
+        self.assertFalse((self.root/'autre-jeu').exists())
+        alias = self.root/'linked.js'; alias.symlink_to(engine)
+        with self.assertRaises(ScaffoldError): self.scaffold(slug='trois',engine_path=alias)
+
+    def test_squelette_non_qualifie_puis_pipeline_quarantaine(self):
+        self.scaffold()
+        folder=self.root/'mon-jeu'
+        # Sealing alone is insufficient; an unmodified demo must not pass.
+        seal(folder)
+        with self.assertRaises(PackageError): validate_package(folder)
+        path=folder/'manifest.json'; manifest=json.loads(path.read_text())
+        manifest.update(objective='Objectif fictif de vérification du pipeline local.',rules=['Règle de test uniquement.'],controls=['Contrôle de test uniquement.'])
+        path.write_text(json.dumps(manifest),encoding='utf-8')
+        report=validate_package(folder)
+        self.assertEqual(report['status'],'preflight-only'); self.assertFalse(report['publication_allowed'])
+        baseline=Path(__file__).resolve().parents[1]/'docs'/'catalogue-100.md'
+        summary=inventory(self.root,baseline)
+        self.assertEqual(summary['candidate_count'],1); self.assertEqual(summary['new_published'],0)
 
     def test_manifest_conforme_au_schema(self):
         manifest = build_manifest("mon-jeu", "Mon Jeu", "logique",

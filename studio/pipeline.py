@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 FILE = re.compile(r"[a-z0-9][a-z0-9_-]{0,79}\.(?:html|css|js|json|txt|png|jpg|webp)\Z")
 HASH = re.compile(r"[0-9a-f]{64}\Z")
-CATEGORIES = {"action", "aventure", "arcade", "cartes", "educatif", "logique",
+CATEGORIES = {"action", "aventure", "arcade", "cartes", "educatif", "lettres", "logique",
               "reflexion", "simulation", "sport", "strategie", "party"}
 MAX_MANIFEST = 32_768
 MAX_FILE = 2 * 1024 * 1024

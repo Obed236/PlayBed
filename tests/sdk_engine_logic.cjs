@@ -63,6 +63,41 @@ var a11y = PB.createA11y();
 check('a11y annonce sans dom', a11y.announce('test') === false);
 check('a11y reduced motion booleen', typeof a11y.prefersReducedMotion() === 'boolean');
 
+var assert = require('node:assert/strict');
+check('rng seed zero distinct and deterministic', PB.createRng(0)() === PB.createRng(0)() && PB.createRng(0)() !== PB.createRng(0x9e3779b9)());
+check('rng invalid bounds and invalid samples', [NaN, Infinity, -1, 0, 1.5].every(n => PB.rngInt(()=>0.5,n)===0) && PB.rngInt(()=>1,6)===0 && PB.rngPick(()=>0.5,[])===undefined);
+check('loop finite cap and invalid step', (function(){
+  var n=0, alpha=-1;var l=PB.createLoop({update(){n++;},render(a){alpha=a;}},{step:0.001,maxSteps:Infinity});
+  assert.equal(l.tick(1),5);assert.ok(alpha>=0&&alpha<=1);assert.equal(n,5);
+  assert.equal(PB.createLoop({},{step:Infinity,maxSteps:1e9}).tick(1),60);
+  assert.equal(PB.createLoop({},{step:0.00000000001,maxSteps:5}).tick(1),5);return true;
+})());
+check('loop decimal step and no runaway reentry',(function(){var l,n=0;l=PB.createLoop({update(){n++;assert.equal(l.tick(1),0);}},{step:0.1,maxSteps:10});assert.equal(l.tick(0.3),3);assert.equal(n,3);return true;})());
+check('loop exactly one RAF and stop/restart inside callback',(function(){
+  var queue=new Map(),seq=0,n=0;
+  global.requestAnimationFrame=cb=>{queue.set(++seq,cb);return seq;};global.cancelAnimationFrame=id=>queue.delete(id);
+  function frame(t){assert.equal(queue.size,1);var [id,cb]=queue.entries().next().value;queue.delete(id);cb(t);}
+  var l=PB.createLoop({update(){n++;if(n===1){l.stop();l.start();}else l.stop();}},{step:0.1});
+  l.start();l.start();frame(0);frame(110);assert.equal(n,1);assert.equal(queue.size,1);frame(120);frame(230);assert.equal(n,2);assert.equal(queue.size,0);assert.equal(l.isRunning(),false);
+  delete global.requestAnimationFrame;delete global.cancelAnimationFrame;assert.equal(l.start(),false);return true;
+})());
+check('input two keys one action and multiple pointers', (function(){
+  var i=PB.createInput({left:['ArrowLeft','KeyA']},{pointer:['pointer','left']});
+  i.handleKey('ArrowLeft',true);i.handleKey('KeyA',true);i.endFrame();i.handleKey('ArrowLeft',false);assert.equal(i.isDown('left'),true);assert.equal(i.wasPressed('left'),false);
+  i.handlePointer('left',true,1);i.handleKey('KeyA',false);assert.equal(i.isDown('left'),true);i.handlePointer('left',false,1);assert.equal(i.isDown('left'),false);
+  i.handlePointer('pointer',true,1);i.handlePointer('pointer',true,2);i.handlePointer('pointer',false,1);assert.ok(i.isDown('pointer'));i.releaseAll();assert.equal(i.isDown('pointer'),false);
+  assert.equal(i.handleKey('toString',true),null);assert.equal(i.wasPressed('__proto__'),false);return true;
+})());
+check('storage namespace, no probe writes, memory fallback and invalid values',(function(){
+  var store=new Map([['__pb_probe__','keep'],['site-account','keep']]);var fail=false;
+  var backend={getItem:k=>store.has(k)?store.get(k):null,setItem(k,v){if(fail)throw Error('quota');store.set(k,v);},removeItem:k=>store.delete(k)};
+  var one=PB.createStorage('one',backend),two=PB.createStorage('two',backend),anonymous=PB.createStorage(backend);
+  assert.ok(one.persistent);assert.equal(anonymous.persistent,false);assert.equal(store.size,2);
+  one.set('record',10);two.set('record',20);assert.equal(one.get('record'),10);assert.equal(two.get('record'),20);assert.equal(store.get('__pb_probe__'),'keep');assert.equal(store.get('site-account'),'keep');
+  assert.equal(one.set('record',undefined),false);assert.equal(one.set('record','x'.repeat(65537)),false);assert.equal(one.set('foo:bar',1),false);
+  fail=true;assert.ok(one.set('record',30));assert.equal(one.persistent,false);assert.equal(one.get('record'),30);assert.equal(two.get('record'),20);return true;
+})());
+
 check('version exposee', PB.VERSION === '0.1.0');
 check('exports attendus', ['createRng', 'rngInt', 'rngPick', 'createLoop', 'createInput', 'createStorage', 'createA11y']
   .every(function (name) { return typeof PB[name] === 'function'; }));
