@@ -245,11 +245,11 @@
       "title": "Passerelle des lettres"
     },
     {
-      "bytes": 20143,
+      "bytes": 20148,
       "category": "reflexion",
       "design_id": "plongee-paliers-oxygene-perles",
       "origin": "original",
-      "package_sha256": "29935c5109f5f96cbcc1089c67d21135087d7dfff233c2145945616067e970bd",
+      "package_sha256": "9dc0b7120ed12e28854353c7b9263683875184e3b686b20bef70c25522e13a2d",
       "publication_allowed": false,
       "slug": "perles-des-abysses",
       "status": "preflight-only",

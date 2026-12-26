@@ -73,7 +73,7 @@ select{max-width:100%;width:100%;font-size:.85rem;padding-inline:8px}
 .cell.reachable[data-danger=yes]{box-shadow:inset 0 0 0 2px #ffc17a;border-color:#ffc17a}
 .cell.visited{border-color:#f1ce7b;background:#264e60}
 .cell.here{box-shadow:inset 0 0 0 2px #f1ce7b;background:#326274;animation:arrival .3s ease}
-@keyframes arrival{from{transform:scale(.88);opacity:.7}to{transform:none;opacity:1}}
+@keyframes arrival{from{transform:translateY(2px);opacity:.7}to{transform:none;opacity:1}}
 .result{padding:8px;margin-top:8px}
 #info{min-height:2em;margin-bottom:7px}
 .controls{gap:5px}.controls button{padding-inline:7px;font-size:.78rem}

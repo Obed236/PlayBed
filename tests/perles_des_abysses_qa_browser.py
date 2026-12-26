@@ -24,7 +24,18 @@ def check(browser,origin,width,height):
     def guard(route):
         if urlsplit(route.request.url).netloc==urlsplit(origin).netloc:route.continue_()
         else:blocked.append(route.request.url);route.abort()
-    page.route("**/*",guard);page.goto(origin)
+    page.route("**/*",guard)
+    # Capture each real CSS animation during its render's microtask, before
+    # a slow browser runner can advance its compositor clock.
+    page.add_init_script("""window.qaArrival = new WeakMap();
+      new MutationObserver(()=>{
+        for(const e of document.querySelectorAll('.cell.here,#result[data-state=won]')){
+          const a=e.getAnimations().find(a=>a.animationName==='arrival');
+          if(a && window.qaArrival.get(e)!==a){window.qaArrival.set(e,a);a.pause();}
+        }
+      }).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class','data-state']});
+    """)
+    page.goto(origin)
     expect(page.get_by_role("heading",name="Perles des abysses")).to_be_visible()
     def press(a):
         b=page.locator(a);expect(b).to_be_enabled()
@@ -38,9 +49,32 @@ def check(browser,origin,width,height):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         for b in page.locator("button:visible").all():
             z=b.bounding_box();assert z["width"]>=44 and z["height"]>=44,(width,b.inner_text(),z)
+    def check_arrival(selector):
+        # The target must retain its full hit size throughout the actual
+        # animation, not merely after a compositor-dependent delay.
+        element=page.locator(selector)
+        if width==320:
+            assert element.evaluate("(e)=>getComputedStyle(e).animationName")=="none"
+            check_layout()
+            return
+        assert element.evaluate("(e)=>getComputedStyle(e).animationName")=="arrival"
+        assert element.evaluate("(e)=>Boolean(window.qaArrival.get(e))")
+        try:
+            for fraction in (0,.5,1):
+                transform=element.evaluate("""(e,f)=>{
+                  const a=window.qaArrival.get(e);
+                  a.currentTime=a.effect.getTiming().duration*f;
+                  return getComputedStyle(e).transform;
+                }""",fraction)
+                if fraction==0:
+                    assert transform!="none",transform
+                check_layout()
+        finally:
+            element.evaluate("(e)=>window.qaArrival.get(e).play()")
     check_layout()
     expect(page.locator("#surface")).to_be_disabled()
     descend(1)
+    check_arrival(".cell.here")
     expect(page.locator("#left")).to_have_text("20")
     expect(page.locator('.cell[data-col="1"]:enabled')).to_be_focused()
     if touch:press("#surface")
@@ -71,7 +105,7 @@ def check(browser,origin,width,height):
         expect(page.locator("#info")).to_contain_text("Victoire")
         expect(page.locator(".surface-cell.here")).to_have_count(1)
         expect(page.locator(".cell:enabled")).to_have_count(0)
-        check_layout()
+        check_arrival("#result")
         if width==320 and i==5:
             assert page.locator("#result").evaluate("(e)=>getComputedStyle(e).animationName")=="none"
             page.screenshot(path="/tmp/perles-320.png",full_page=True)

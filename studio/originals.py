@@ -41,7 +41,7 @@ APPROVED = {
     "curling-des-glaces": "5a3aaa433c1e818f6dea41a808e65e8887b96f9d74bbc41bbfb2ac2d321a4f05",
     "tempo-du-fleuret": "95aeb2bcdafcfd1e1bfa454056ec24b65a24a84a98c4bb121098cce702a17d6a",
     "ordre-du-defile": "7e5cd83462c6af5b79248fb51c775eca19cd160986bda83e23b4e6add33b4b3f",
-    "perles-des-abysses": "e955259ad222edd1385f22f679cfc58c5a83c731f630c1ad1efae7bb5f8f566d",
+    "perles-des-abysses": "0bb022da1a55b40abba0f79a43553ae690f4eacd39409a75bfed48c00bd23fba",
     "motifs-de-mots": "6b1fbd4a7aad0d155667995e446c15c8b9980a69a569074c23265241ec1a9fbc",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
