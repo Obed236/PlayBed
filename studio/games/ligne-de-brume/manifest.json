@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "slug": "ligne-de-brume",
+  "title": "Ligne de brume",
+  "category": "arcade",
+  "design_id": "peche-moulinet-frein-coups-de-queue",
+  "objective": "Ramène trois poissons avant de perdre deux prises. Surveille les coups de queue et garde la tension entre 10 et 90.",
+  "rules": [
+    "Mouliner raccourcit le fil et augmente la tension. Rendre du fil calme la tension mais éloigne le poisson. Le frein stabilise la ligne vers 50.",
+    "Les poissons tirent pendant les ruées et reviennent vers toi pendant les accalmies. Une tension hors limites fait perdre la prise, même au dernier mètre.",
+    "Chaque poisson démarre à 50 de tension. Une prise manquée se rejoue si tu as encore une chance."
+  ],
+  "controls": [
+    "Choisis une action persistante avec les boutons ou les touches 1 à 3. En mode pas à pas, chaque action avance de 0,25 seconde."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "441e7de5e15a0d6d8ef3347661d31128d17d9c07e396960075ff16579e9aa7e2",
+    "index.html": "a3b7cdfaddcecb1e0b8f1c27aac807938918cce22b2bdda72788c0d6033786a4",
+    "style.css": "4192cf0cab6e29ed34887155f86be47851c31994bc94d10eccea7add7c853680"
+  }
+}
