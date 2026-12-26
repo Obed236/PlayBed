@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Passerelle des lettres | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Passerelle des lettres</h1><p>Relie le mot de départ au mot d’arrivée en changeant une seule lettre à chaque pas, avec les mots de la réserve.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Passerelle</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Pas restants</span><strong id="left">4</strong></div>
+  </div>
+  <div class="goal"><span id="start-word"></span><span class="arrow" aria-hidden="true">→</span><span id="target-word"></span></div>
+  <ol id="chain" aria-label="Chaîne de mots construite"></ol>
+  <p class="eyebrow bank-label" id="bank-label">Réserve de mots</p>
+  <div id="bank" role="group" aria-labelledby="bank-label"></div>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="hint">Indice</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Passerelle suivante</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Touche un mot de la réserve pour l’ajouter à la chaîne. Il doit différer du mot actuel par exactement une lettre.</li>
+<li>Chaque mot de la réserve ne peut servir qu’une fois. Les mots en pointillés sont jouables tout de suite.</li>
+<li>Atteins le mot d’arrivée avant d’épuiser tes pas. Certains mots sont des impasses : annule pour revenir en arrière.</li>
+<li>L’indice surligne un mot qui garde un chemin vers l’arrivée, sans pénalité.</li>
+<li>Au clavier : Tab pour choisir un mot, Entrée pour le jouer, Ctrl+Z pour annuler.</li>
+</ul></details>
+</main>
+</body>
+</html>

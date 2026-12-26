@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Brume et boussole | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Brume et boussole</h1><p>Dix nuits de traversée, trois jauges à tenir en équilibre : voiles, vivres et moral. Aucune ne doit tomber à zéro ni déborder.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Traversée</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Nuit</span><strong id="night">1 / 10</strong></div>
+  </div>
+  <div id="gauges" aria-label="Jauges du bateau"></div>
+  <section class="card" aria-labelledby="event">
+    <p id="event"></p>
+    <div class="choices">
+      <button type="button" id="choice0"></button>
+      <button type="button" id="choice1"></button>
+    </div>
+  </section>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Traversée suivante</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Chaque nuit, choisis l’une des deux décisions. Leurs effets sur les voiles, les vivres et le moral sont affichés avant de choisir.</li>
+<li>Une jauge qui tombe à 0 ou monte à 10 met fin à la traversée : un bateau sans voiles, sans vivres ou sans moral ne rentre pas au port, et la surcharge le fait chavirer.</li>
+<li>Tiens les trois jauges entre 1 et 9 pendant dix nuits pour arriver au port.</li>
+<li>Annuler revient sur la dernière décision, même après un naufrage.</li>
+<li>Au clavier : 1 ou 2 pour choisir, Ctrl+Z pour annuler.</li>
+</ul></details>
+</main>
+</body>
+</html>

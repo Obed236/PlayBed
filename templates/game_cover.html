@@ -165,6 +165,41 @@
     <circle cx="39" cy="28" r="2"/><circle cx="74" cy="62" r="1.5"/><circle cx="267" cy="30" r="2"/><circle cx="283" cy="128" r="1.5"/><circle cx="37" cy="127" r="1.5"/><circle cx="253" cy="103" r="1.5"/>
   </g>
   <path d="M17 16H47M17 16V35M303 16H273M303 16V35M17 164H47M17 164V145M303 164H273M303 164V145" stroke="#66819c" stroke-width="2"/>
+{% elif slug == 'jardins-en-terrasses' %}
+<rect width="320" height="180" fill="#1d2b15"/>
+<g stroke="#0f160c" stroke-width="3">
+<rect x="52" y="24" width="64" height="64" rx="8" fill="#31452a"/><rect x="122" y="24" width="64" height="64" rx="8" fill="#31452a"/><rect x="192" y="24" width="64" height="64" rx="8" fill="#31452a"/>
+<rect x="52" y="94" width="64" height="64" rx="8" fill="#31452a"/><rect x="122" y="94" width="64" height="64" rx="8" fill="#31452a"/><rect x="192" y="94" width="64" height="64" rx="8" fill="#31452a"/>
+</g>
+<g font-size="15" font-weight="900" text-anchor="middle" fill="#10150e">
+<path d="M68 24h32l-6 14H74Z" fill="#4fa8d8"/><path d="M138 24h32l-6 14h-20Z" fill="#f2c94c"/><path d="M208 24h32l-6 14h-20Z" fill="#e2705f"/>
+<path d="M68 158h32l-6-14H74Z" fill="#6fbf73"/><path d="M138 158h32l-6-14h-20Z" fill="#b49bd0"/><path d="M208 158h32l-6-14h-20Z" fill="#4fa8d8"/>
+<circle cx="84" cy="56" r="11" fill="#e8f3d2"/><circle cx="154" cy="56" r="11" fill="#e8f3d2"/><circle cx="224" cy="56" r="11" fill="#e8f3d2"/>
+<circle cx="84" cy="126" r="11" fill="#e8f3d2"/><circle cx="154" cy="126" r="11" fill="#e8f3d2"/><circle cx="224" cy="126" r="11" fill="#e8f3d2"/>
+</g>
+<path d="M116 50h6M186 120h6M84 88v6M224 88v6" stroke="#b7e26b" stroke-width="5" stroke-linecap="round"/>
+{% elif slug == 'brume-et-boussole' %}
+<rect width="320" height="180" fill="#16232f"/>
+<circle cx="160" cy="88" r="62" fill="#101c29" stroke="#8fd0e8" stroke-width="3"/>
+<path d="M160 34v14M160 128v14M106 88h14M200 88h14" stroke="#8fd0e8" stroke-width="4" stroke-linecap="round"/>
+<path d="M160 88 186 52 172 92 196 112 156 96 132 120 146 84 122 66Z" fill="#f2d38a" stroke="#0e141c" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="160" cy="88" r="7" fill="#eef6fb"/>
+<path d="M0 150Q40 134 80 150T160 150T240 150T320 150V180H0Z" fill="#27455e" opacity=".85"/>
+<path d="M0 164Q40 150 80 164T160 164T240 164T320 164" stroke="#8fd0e8" stroke-width="3" fill="none"/>
+<g fill="#cfe6f2"><circle cx="42" cy="36" r="2.4"/><circle cx="282" cy="30" r="2"/><circle cx="262" cy="58" r="1.7"/><circle cx="56" cy="70" r="1.7"/></g>
+{% elif slug == 'passerelle-des-lettres' %}
+<rect width="320" height="180" fill="#271a2e"/>
+<g font-family="system-ui,sans-serif" font-size="21" font-weight="850" text-anchor="middle">
+<g fill="#f6e8f0" stroke="#c9a3bc" stroke-width="2">
+<rect x="34" y="34" width="34" height="42" rx="7"/><rect x="72" y="34" width="34" height="42" rx="7"/><rect x="110" y="34" width="34" height="42" rx="7"/><rect x="148" y="34" width="34" height="42" rx="7"/>
+<rect x="104" y="104" width="34" height="42" rx="7"/><rect x="142" y="104" width="34" height="42" rx="7"/><rect x="180" y="104" width="34" height="42" rx="7"/><rect x="218" y="104" width="34" height="42" rx="7"/>
+</g>
+<rect x="72" y="34" width="34" height="42" rx="7" fill="#ffd98a"/>
+<rect x="180" y="104" width="34" height="42" rx="7" fill="#ffd98a"/>
+<g fill="#35203a"><text x="51" y="63">M</text><text x="89" y="63">O</text><text x="127" y="63">N</text><text x="165" y="63">T</text>
+<text x="121" y="133">P</text><text x="159" y="133">A</text><text x="197" y="133">R</text><text x="235" y="133">T</text></g>
+</g>
+<path d="M150 84Q176 96 196 100" stroke="#f2b8d8" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="2 8"/>
 {% elif slug in ['dames', 'gomoku', 'renard-poules', 'lignes-action', 'ataxx', 'huit-americain', 'freecell', 'spider', 'rami', 'president', 'coeurs', 'whist', 'belote', 'dominos', 'mahjong', 'yams', 'sudoku', 'nonogramme', 'code-secret', 'mots-mystere', 'mots-meles', 'labyrinthe', 'tangram', 'tuyaux', 'puzzle', 'ponts', 'futoshiki', 'kakuro', 'mots-croises', 'grille-mots', 'anagrammes', 'memoire-sequentielle', 'taquin', 'slalom', 'tir-arc', 'anneaux', 'action-verite', 'quiz'] or slug.startswith('party-') %}
 {% include 'game_cover_custom.html' %}
 {% elif slug == 'ludo' %}

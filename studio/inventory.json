@@ -1,7 +1,18 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 7,
+  "candidate_count": 10,
   "candidates": [
+    {
+      "bytes": 17250,
+      "category": "reflexion",
+      "design_id": "jauges-dilemmes-dix-nuits",
+      "origin": "original",
+      "package_sha256": "d2ac61d430878762969e88fb9a550cfe58d2dacc4f86d4e6e6276c3aeadfebe3",
+      "publication_allowed": false,
+      "slug": "brume-et-boussole",
+      "status": "preflight-only",
+      "title": "Brume et boussole"
+    },
     {
       "bytes": 25003,
       "category": "strategie",
@@ -36,6 +47,17 @@
       "title": "Garde des caps"
     },
     {
+      "bytes": 19162,
+      "category": "logique",
+      "design_id": "tuiles-bords-assortis-file-imposee",
+      "origin": "original",
+      "package_sha256": "2bf827458c40ac9b7532929edf55acfcf3c728279c757d3ac77c996169476fc2",
+      "publication_allowed": false,
+      "slug": "jardins-en-terrasses",
+      "status": "preflight-only",
+      "title": "Jardins en terrasses"
+    },
+    {
       "bytes": 18837,
       "category": "reflexion",
       "design_id": "fragment-charniere-double-definition",
@@ -56,6 +78,17 @@
       "slug": "orbite-fugace",
       "status": "preflight-only",
       "title": "Orbite fugace"
+    },
+    {
+      "bytes": 14075,
+      "category": "lettres",
+      "design_id": "chaine-mots-une-lettre-reserve",
+      "origin": "original",
+      "package_sha256": "3c500f59238a7536be9bdc911f9f3c42090f110404d37535b4d80feec5c0ad9a",
+      "publication_allowed": false,
+      "slug": "passerelle-des-lettres",
+      "status": "preflight-only",
+      "title": "Passerelle des lettres"
     },
     {
       "bytes": 14438,

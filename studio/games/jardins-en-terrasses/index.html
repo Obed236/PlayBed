@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Jardins en terrasses | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Jardins en terrasses</h1><p>Pose chaque parcelle dans l’ordre de la file. Les voisins et la bordure imposent leurs symboles : source, soleil, feuille, pierre ou braise.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Terrasse</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Score</span><strong id="score">0</strong></div>
+  </div>
+  <div class="tray">
+    <div>
+      <span class="eyebrow" id="next-label">Parcelle à poser</span>
+      <div id="current" role="img" aria-labelledby="next-label"></div>
+      <p id="queue" class="queue"></p>
+    </div>
+    <button type="button" id="rotate">Tourner ⟳</button>
+  </div>
+  <div class="grid-wrap">
+    <div class="frame-row" id="frame-north" aria-hidden="true"></div>
+    <div class="frame-middle">
+      <div class="frame-col" id="frame-west" aria-hidden="true"></div>
+      <div id="grid" role="group" aria-label="Terrasse à compléter"></div>
+      <div class="frame-col" id="frame-east" aria-hidden="true"></div>
+    </div>
+    <div class="frame-row" id="frame-south" aria-hidden="true"></div>
+  </div>
+  <div class="legend" aria-label="Légende des bords">
+    <span><i class="swatch c0" aria-hidden="true">●</i> Source</span>
+    <span><i class="swatch c1" aria-hidden="true">▲</i> Soleil</span>
+    <span><i class="swatch c2" aria-hidden="true">■</i> Feuille</span>
+    <span><i class="swatch c3" aria-hidden="true">◆</i> Pierre</span>
+    <span><i class="swatch c4" aria-hidden="true">♥</i> Braise</span>
+  </div>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Terrasse suivante</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Les parcelles arrivent dans l’ordre affiché. Tourne la parcelle, puis touche une case libre pour la poser.</li>
+<li>La première parcelle peut aller n’importe où. Les suivantes doivent toucher une parcelle déjà posée.</li>
+<li>Chaque bord commun doit porter le même symbole des deux côtés, et les bords extérieurs doivent respecter la bordure affichée autour de la terrasse. Une pose qui contredit un voisin ou la bordure est refusée et ne consomme pas la parcelle.</li>
+<li>Tu marques 10 points par parcelle, plus 15 points par bord assorti avec un voisin.</li>
+<li>Si la parcelle en main ne peut plus être posée nulle part, la terrasse est perdue : annule ou recommence. Complète toute la terrasse pour gagner.</li>
+<li>Au clavier : Tab pour choisir une case, Entrée pour poser, R pour tourner, Ctrl+Z pour annuler.</li>
+</ul></details>
+</main>
+</body>
+</html>

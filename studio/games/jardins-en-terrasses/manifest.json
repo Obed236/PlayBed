@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "jardins-en-terrasses",
+  "title": "Jardins en terrasses",
+  "category": "logique",
+  "design_id": "tuiles-bords-assortis-file-imposee",
+  "objective": "Pose les parcelles dans l’ordre de la file, assortis les bords voisins et respecte la bordure de la terrasse.",
+  "rules": [
+    "Les parcelles arrivent dans l’ordre affiché. Tourne la parcelle, puis pose-la sur une case libre.",
+    "Après la première pose, chaque parcelle doit toucher le jardin déjà construit.",
+    "Chaque bord commun doit porter le même symbole des deux côtés, et les bords extérieurs respectent la bordure affichée."
+  ],
+  "controls": [
+    "Touche une case pour poser, le bouton Tourner ou la touche R pour pivoter. Annuler retire la dernière parcelle."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "bba4c42554334c0c94e916d20d5e3fc4e32ee7ba90b91fb09c71803be6459dba",
+    "index.html": "1636c77655b4a9ea530b4c1dd8a50419a906603aabb859f6d21cb909be52e2a1",
+    "rules.js": "0e337a680b4cd4b129b53a3ab14a7dea9e970521da838fe2920d2eb40c50991e",
+    "style.css": "d052bf672d3e08a87a4c13a008018da5842eecddd6c7cf606f9c0f26ffad8edd"
+  }
+}
