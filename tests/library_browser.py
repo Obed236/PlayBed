@@ -42,12 +42,11 @@ def main():
                 page.goto(base+'/jeux')
                 cards=page.locator('[data-game-card]')
                 expect(cards).to_have_count(36)
-                page.get_by_role('link',name='Suivante').click()
-                expect(cards).to_have_count(36)
-                assert 'page=2' in page.url
-                page.get_by_role('link',name='Suivante').click()
-                expect(cards).to_have_count(min(PAGE_SIZE,TOTAL-2*PAGE_SIZE))
-                assert 'page=3' in page.url
+                for number in range(2,(TOTAL+PAGE_SIZE-1)//PAGE_SIZE+1):
+                    page.get_by_role('link',name='Suivante').click()
+                    expect(cards).to_have_count(min(PAGE_SIZE,TOTAL-(number-1)*PAGE_SIZE))
+                    assert f'page={number}' in page.url
+                expect(page.get_by_role('link',name='Suivante')).to_have_count(0)
                 page.goto(base+'/jeux')
                 page.locator('label:has(input[name=mode][value=online])').click()
                 page.get_by_role('button',name='Rechercher').click()
@@ -66,7 +65,8 @@ def main():
                 page.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
                 assert '/salles' in page.url and 'party_game=bingo' in page.url
                 expect(page.locator('form[data-create=party] select[name=game]')).to_have_value('bingo')
-                page.goto(base+'/jeux')
+                # Search reaches Snake independently of the size of the first page.
+                page.goto(base+'/jeux?q=snake')
                 page.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
                 expect(page.locator('#aaCanvas')).to_be_visible()
                 page.locator('#aaStart').click()

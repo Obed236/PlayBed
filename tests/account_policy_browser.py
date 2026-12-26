@@ -60,6 +60,8 @@ def check(browser, base):
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         mobile.goto(base+"/jeux")
         expect(mobile.locator("[data-game-card]")).to_have_count(36)
+        # The catalogue has multiple pages; find Snake through the public search.
+        mobile.goto(base+"/jeux?q=snake")
         mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
         assert "/compte?next=" in mobile.url
         destination=parse_qs(urlsplit(mobile.url).query)["next"][0]

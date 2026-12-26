@@ -35,6 +35,8 @@ jobs:
           node tests/jardins_en_terrasses_logic.cjs
           node tests/brume_et_boussole_logic.cjs
           node tests/passerelle_des_lettres_logic.cjs
+          node tests/balancier_acier_logic.cjs
+          node tests/balancier_acier_independent.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -57,5 +59,7 @@ jobs:
           python tests/jardins_en_terrasses_browser.py
           python tests/brume_et_boussole_browser.py
           python tests/passerelle_des_lettres_browser.py
+          python tests/balancier_acier_browser.py
+          python tests/balancier_acier_independent_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py

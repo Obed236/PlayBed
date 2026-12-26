@@ -25,6 +25,7 @@ APPROVED = {
     "ligne-de-brume": "4972239e7991d087df6ec50c134d06ac4a1aa3c9f7104004325702fba3b85e32",
     "jardins-en-terrasses": "86a814dab0cb65f6df7ed9f6892cb55d00f6828bb058ff74d6670ac17d617ff9",
     "brume-et-boussole": "02cb8f8c16cedc23143269b09fd8472368f41c8c1a57aee3dbacc0af2ec4eae9",
+    "balancier-acier": "a00918ecd16275f0807595e304a7c647b6c25d11592cc93051739ae1676ac7d3",
     "passerelle-des-lettres": "b45c13c1c9c9db2f7afd7296fb0138aadaebce7b0fc397792357798ce0305c63",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
@@ -43,6 +44,7 @@ EDITORIAL = {
     "ligne-de-brume": dict(headline="Une ligne tendue, trois prises à ramener.", scoring="Ramène trois poissons avant deux prises manquées. Les résultats restent sur cet écran.", tips=["Freine quand la tension approche des limites.", "Le pas à pas facilite le contrôle de chaque action."], skills="Observation, rythme et anticipation."),
     "jardins-en-terrasses": dict(headline="Chaque bord doit trouver son écho.", scoring="Complète la terrasse. Dix points par parcelle, quinze par bord assorti avec un voisin ou la bordure. Les résultats restent sur cet écran.", tips=["Commence par les coins : la bordure y impose deux symboles.", "Un point indique une pose immédiate, des tirets une pose possible après rotation."], skills="Logique spatiale et planification."),
     "brume-et-boussole": dict(headline="Dix nuits, trois jauges, un cap.", scoring="Arrive au port après dix nuits sans laisser une jauge sortir de ses limites. Les résultats restent sur cet écran.", tips=["Regarde la jauge la plus fragile avant chaque décision.", "Un choix excellent ce soir peut coûter la traversée demain."], skills="Réflexion et gestion d’équilibres."),
+    "balancier-acier": dict(headline="Une poutre, des charges, un équilibre.", scoring="Franchis tous les contrôles sans basculer ni dépasser la limite de secousses. Les résultats restent sur cet écran.", tips=["Compare inclinaison et rotation prévues avant de choisir.", "Anticipe la prochaine charge et la position du contrepoids."], skills="Précision, anticipation et équilibre."),
     "passerelle-des-lettres": dict(headline="Un mot, une lettre, un pas.", scoring="Relie les deux mots dans la limite de pas. Les résultats restent sur cet écran.", tips=["Cherche les mots qui partagent déjà presque toutes leurs lettres.", "L’indice propose un mot qui garde un chemin vers l’arrivée dans le budget restant."], skills="Vocabulaire et déduction."),
 }
 
