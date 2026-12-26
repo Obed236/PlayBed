@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sablier de brume | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Sablier de brume</h1><p>Estime la durée cible au jugé : le sable coule à vue, puis la brume voile le sablier. Arrête à l'instinct, au plus près de la cible.</p></header>
+<div class="fieldboard">
+<div class="gamebar"><div><span class="eyebrow">Manche</span><strong class="round" id="round"></strong></div>
+<div class="budget"><span class="eyebrow">Score</span><strong id="score"></strong></div></div>
+<p class="goal" id="goal"></p>
+<div class="stage" id="stage" data-state="ready">
+<div class="hourglass" aria-hidden="true">
+<div class="bulb top"><div class="sand" id="sand-top"></div></div>
+<div class="neck"><div class="stream" id="stream"></div></div>
+<div class="bulb bottom"><div class="sand" id="sand-bottom"></div></div>
+<div class="veil" id="veil"></div>
+</div>
+<p class="veil-note" id="veil-note"></p>
+</div>
+<button type="button" class="primary big" id="action"></button>
+<ol class="chips" id="chips" aria-label="Résultats des manches"></ol>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls"><button type="button" id="undo">Retenter la manche</button><button type="button" id="reset">Recommencer</button></div>
+</div>
+</div>
+<details><summary>Règles et commandes</summary><ul><li>Huit manches : chaque manche affiche une durée cible (de 1,8 à 5 secondes). Appuie sur « Lancer le sablier », puis sur « Arrêter ! » quand tu penses que la durée cible est écoulée.</li><li>Le sable coule à vue au début de la manche pour te donner le rythme, puis la brume voile le sablier — de plus en plus tôt au fil des manches. Après le voile, seul ton sens du temps compte.</li><li>L'écart est mesuré en millisecondes : parfait à 2 % près, excellent à 5 %, bien à 10 %. Chaque manche rapporte jusqu'à 1 000 points ; 5 600 points sur 8 000 font gagner la partie.</li><li>Si tu attends trop longtemps (au-delà de 1,8 fois la cible), la manche s'arrête d'office. « Retenter la manche » annule la dernière manche jouée.</li><li>Commandes : gros bouton tactile, ou touche Espace pour lancer et arrêter. Si l'onglet passe en arrière-plan pendant une manche, elle est annulée sans pénalité.</li></ul></details>
+</main>
+</body>
+</html>
