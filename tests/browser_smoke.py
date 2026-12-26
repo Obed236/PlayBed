@@ -219,7 +219,7 @@ def check_accounts(browser, base):
         assert form.locator("[name=handle]").input_value() == name.lower()
         form.locator("[name=handle]").fill(name)
         form.locator("[name=password]").fill("browser-test-only")
-        form.locator("button").click()
+        form.get_by_role("button", name="Créer un compte", exact=True).click()
         page.locator('[name=avatar][value="3"]').check()
         page.get_by_role("button", name="Enregistrer", exact=True).click()
         assert page.url.endswith("/profil#compte")

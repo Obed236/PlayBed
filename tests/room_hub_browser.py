@@ -30,7 +30,7 @@ def main():
                     form=page.locator('form').filter(has=page.locator(f'input[value="{mode}"]'))
                     form.locator('[name=handle]').fill(('HubHost','HubGuest')[index])
                     form.locator('[name=password]').fill('room-hub-test-only')
-                    form.locator('button').click()
+                    form.get_by_role('button',name='Créer un compte' if mode=='register' else 'Se connecter',exact=True).click()
                 return pages
             a,b=pair()
             def renew():
