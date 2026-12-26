@@ -31,9 +31,12 @@ def main():
                     page.on("pageerror", lambda e: errors.append(str(e)))
                     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
                     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base+"/") else route.abort())
-                    # Start through actual catalogue account gate; never bypass identity.
+                    # Start from actual catalogue link and choose a real account; no identity bypass.
                     page.goto(base+"/jeux?q=tours")
-                    page.locator('[data-game-slug="tours-de-la-ville"] .tile-cover').tap()
+                    # Choose account explicitly; the same catalogue link is now guest-playable.
+                    destination=page.locator('[data-game-slug="tours-de-la-ville"] .tile-cover').get_attribute("href")
+                    assert destination=="/start/tours-de-la-ville"
+                    page.goto(base+"/compte?next="+destination)
                     page.wait_for_url(lambda url: "/compte?next=" in url)
                     register = page.locator("form").filter(has=page.locator('input[value="register"]'))
                     register.locator("[name=handle]").fill("muse6browserqa")

@@ -8,6 +8,7 @@ import time
 
 from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session, url_for
 
+import identity_policy
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from ludo_engine import Ludo, FINISH, TRACK_STEPS, RULES_VERSION
@@ -146,7 +147,7 @@ def page(error="", status=200, code="", room=None, resume=False):
 
 
 def player_name():
-    return session.get("handle") or clean_pseudo(request.form.get("name")) or clean_pseudo(current_pseudo())
+    return session.get("handle") or identity_policy.guest_identity() or clean_pseudo(request.form.get("name")) or clean_pseudo(current_pseudo())
 
 
 def player(key, name, bot=False):
@@ -180,7 +181,7 @@ def resumable_code(include_lobby=False):
 
 @ludo.get("")
 def home():
-    return page(resume=bool(resumable_code()))
+    return page(resume=not identity_policy.is_guest() and bool(resumable_code()))
 
 
 @ludo.get("/reprendre")
@@ -195,6 +196,8 @@ def create():
     capacity = request.form.get("capacity", type=int)
     if mode not in ("solo", "local", "online") or capacity not in (2, 3, 4):
         abort(400)
+    if identity_policy.is_guest() and mode == "online":
+        return identity_policy.account_required()
     name = player_name() or ("Joueur 1" if mode != "online" else None)
     if not name:
         return page("Choisis un pseudo pour le salon.", 400)
@@ -230,8 +233,13 @@ def create():
 
 @ludo.get("/<code>")
 def room(code):
+    guest = identity_policy.is_guest()
+    if guest and re.fullmatch(r"[0-9]{5}", code):
+        return identity_policy.account_required()
     with db_connection() as conn:
         data = load(conn, code)
+    if guest and (not data or data["mode"] not in ("solo", "local") or member(data, identity()) is None):
+        return identity_policy.account_required()
     if not data:
         # A guessed five-digit link does not reveal whether the room exists.
         if re.fullmatch(r"[0-9]{5}", code):
@@ -277,9 +285,14 @@ def join():
 @ludo.route("/<code>/state", methods=["GET", "POST"])
 def state(code):
     write = request.method == "POST"
+    guest = identity_policy.is_guest()
+    if guest and re.fullmatch(r"[0-9]{5}", code):
+        return identity_policy.account_required()
     key = identity()
     with db_connection() as conn:
         room = load(conn, code, write)
+        if guest and (not room or room["mode"] not in ("solo", "local") or member(room, key) is None):
+            return identity_policy.account_required()
         if not room:
             abort(403 if re.fullmatch(r"[0-9]{5}", code) else 404)
         current = view(room, key)

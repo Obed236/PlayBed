@@ -3,6 +3,7 @@ import os
 import threading
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
@@ -73,7 +74,7 @@ def main():
     base=f"http://127.0.0.1:{server.server_port}/arcade/puzzle-plus/"
     try:
         with sync_playwright() as p:
-            browser=p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"),args=["--no-sandbox"])
+            browser=launch(p)
             for width in (320,390,800):
                 page=browser.new_page(viewport={"width":width,"height":844},has_touch=True,is_mobile=width<500)
                 errors=[];page.on("pageerror",lambda e:errors.append(str(e)))

@@ -26,20 +26,13 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
 
     def set_setting(key, value):
         with db_connection() as conn:
-            existing = conn.execute(
-                "SELECT key FROM admin_settings WHERE key = ?",
-                (key,),
-            ).fetchone()
-            if existing:
-                conn.execute(
-                    "UPDATE admin_settings SET value = ?, updated_at = ? WHERE key = ?",
-                    (value, now_iso(), key),
-                )
-            else:
-                conn.execute(
-                    "INSERT INTO admin_settings (key, value, updated_at) VALUES (?, ?, ?)",
-                    (key, value, now_iso()),
-                )
+            # One atomic upsert also serializes game status changes with the
+            # row lock used by a concurrent challenge creation/acceptance.
+            conn.execute(
+                "INSERT INTO admin_settings (key, value, updated_at) VALUES (?, ?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at",
+                (key, value, now_iso()),
+            )
             conn.commit()
 
     def log_action(action, details=""):
@@ -401,11 +394,17 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
     @app.route("/admin/jeux")
     @admin_required
     def admin_games():
+        from catalog_routes import ARCHIVED_DRILLS, fold, party_library
+        from growth import NON_SCORED_GAMES
+
         search = (request.args.get("q") or "").strip()[:60]
         status = request.args.get("status", "all")
         category = (request.args.get("category") or "").strip()[:60]
+        scope = request.args.get("scope", "all")
         if status not in {"all", "enabled", "disabled"}:
             status = "all"
+        if scope not in {"all", "autonomous", "mini", "party"}:
+            scope = "all"
         with db_connection() as conn:
             rows = conn.execute(
                 """SELECT game, COUNT(*) AS plays, SUM(points) AS total_points,
@@ -416,17 +415,35 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
         stats = {row["game"]: row for row in rows}
         overrides = {row["key"].removeprefix("game_enabled:"): row["value"] for row in settings}
         statuses = {slug: overrides.get(slug, "1") != "0" for slug in games}
-        categories = sorted({meta.get("tag", "Jeu") for meta in games.values()})
-        filtered = {
-            slug: meta for slug, meta in sorted(games.items(), key=lambda item: item[1].get("name", item[0]).casefold())
-            if (not search or search.casefold() in f"{slug} {meta.get('name', '')}".casefold())
-            and (not category or meta.get("tag", "Jeu") == category)
-            and (status == "all" or statuses[slug] == (status == "enabled"))
-        }
-        total = len(filtered)
-        return render_template("admin/games.html", games=filtered, stats=stats, statuses=statuses,
+        # Public Party entries are catalog metadata, not keys accepted by the
+        # existing admin edit/status endpoints. Keep them strictly read-only.
+        autonomous = {slug: meta for slug, meta in games.items() if slug not in ARCHIVED_DRILLS}
+        mini = {slug: meta for slug, meta in games.items() if slug in ARCHIVED_DRILLS}
+        party = party_library()
+        groups = (("autonomous", "Jeux autonomes", autonomous),
+                  ("mini", "Mini-défis", mini), ("party", "PlayBed Party", party))
+        categories = sorted({meta.get("tag", "Jeu") for _, _, entries in groups
+                             for meta in entries.values()}, key=fold)
+        query = fold(search)
+        sections = []
+        for key, label, entries in groups:
+            if scope not in {"all", key}:
+                continue
+            managed = key != "party"
+            filtered = {
+                slug: meta for slug, meta in sorted(entries.items(), key=lambda item: fold(item[1].get("name", item[0])))
+                if (not query or query in fold(f"{slug.replace('-', ' ')} {slug} {meta.get('name', '')}"))
+                and (not category or meta.get("tag", "Jeu") == category)
+                and (status == "all" or (managed and statuses[slug] == (status == "enabled")))
+            }
+            sections.append(dict(key=key, label=label, entries=filtered, managed=managed,
+                                 count=len(filtered), total=len(entries)))
+        return render_template("admin/games.html", sections=sections, stats=stats, statuses=statuses,
                                search=search, status_filter=status, category=category, categories=categories,
-                               total=total, catalog_total=len(games), enabled_count=sum(statuses.values()))
+                               scope=scope, total=sum(s["count"] for s in sections),
+                               public_total=len(autonomous)+len(party), autonomous_total=len(autonomous),
+                               mini_total=len(mini), party_total=len(party), managed_total=len(games),
+                               enabled_count=sum(statuses.values()), non_scored=NON_SCORED_GAMES)
 
     @app.route("/admin/jeux/statut", methods=["POST"])
     @admin_required

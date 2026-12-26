@@ -2,6 +2,7 @@ import os,tempfile,pathlib
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 TEMP=tempfile.TemporaryDirectory();os.environ.update(PLAYBED_SQLITE_PATH=str(pathlib.Path(TEMP.name)/'logic.db'),SECRET_KEY='logic-test',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
@@ -14,7 +15,7 @@ def main():
     server=make_server('127.0.0.1',0,app,threaded=True);thread=Thread(target=server.serve_forever,daemon=True);thread.start();base=f'http://127.0.0.1:{server.server_port}'
     try:
         with sync_playwright() as p:
-            browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox']);errors=[]
+            browser=launch(p);errors=[]
             for width in (320,390,800):
                 page=browser.new_page(viewport={'width':width,'height':844});page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
                 def go(slug):

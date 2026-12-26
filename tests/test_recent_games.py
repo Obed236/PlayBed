@@ -1,4 +1,4 @@
-"""Recent entries are enabled only by successful authenticated game views."""
+"""Recent entries are enabled only by successful guest or authenticated game views."""
 from pathlib import Path
 import re
 import subprocess
@@ -31,10 +31,22 @@ class RecentGamesTests(unittest.TestCase):
         client=app.test_client();client.environ_base['REMOTE_ADDR']='192.0.2.234'
         for path in ('/','/jeux','/jeux/duel-des-passages'):
             response=client.get(path);self.assertEqual(response.status_code,200);self.assertNotIn('recent-games.js',response.text)
-        target='/start/duel-des-passages'
-        response=client.get(target);self.assertEqual(response.status_code,302)
-        self.assertEqual(parse_qs(urlsplit(response.location).query)['next'],[target])
+        # Abandon a real account-only online game invitation: no guest
+        # identity or recent marker may be fabricated by that failed entry.
+        blocked='/start/imposteur'
+        response=client.get(blocked);self.assertEqual(response.status_code,302)
+        self.assertEqual(parse_qs(urlsplit(response.location).query)['next'],[blocked])
         self.assertNotIn('recent-games.js',client.get(response.location).text)
+        self.assertNotIn('recent-games.js',client.get('/').text)
+        with client.session_transaction() as state:self.assertNotIn('guest_token',state)
+        target='/start/duel-des-passages'
+        response=client.get(target,follow_redirects=True)
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.request.path,'/arcade/originals/duel-des-passages/')
+        self.assertIn('data-recent-game="duel-des-passages"',response.text)
+        self.assertIn('strict-dynamic',response.headers['Content-Security-Policy'])
+        with client.session_transaction() as state:
+            self.assertIn('guest_token',state);self.assertNotIn('handle',state)
         self.assertNotIn('recent-games.js',client.get('/').text)
         self.auth(client,'recententryqa',target)
         response=client.get(target,follow_redirects=True)

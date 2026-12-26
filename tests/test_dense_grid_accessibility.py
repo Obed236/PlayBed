@@ -1,4 +1,4 @@
-"""Authenticated entry-point contracts for dense-grid accessibility controls."""
+"""Guest and authenticated entry-point contracts for dense-grid accessibility controls."""
 import unittest
 
 import test_playbed
@@ -24,10 +24,18 @@ class DenseGridAccessibilityTests(unittest.TestCase):
                 "/static/js/puzzle-plus.js", "moveFocus",
             ),
         }
-        for path in paths:
+        for path, (markers, asset, script_marker) in paths.items():
             response = client.get(path)
-            self.assertEqual(response.status_code, 302)
-            self.assertTrue(response.location.startswith("/compte?next="))
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("no-store", response.headers["Cache-Control"])
+            self.assertIn("strict-dynamic", response.headers["Content-Security-Policy"])
+            for marker in markers:
+                self.assertIn(marker,response.text)
+            with client.get(asset) as static:
+                self.assertEqual(static.status_code,200)
+                self.assertIn(script_marker,static.text)
+            with client.session_transaction() as state:
+                self.assertIn("guest_token",state);self.assertNotIn("handle",state)
         self.assertEqual(client.get("/compte").status_code, 200)
         with client.session_transaction() as state:
             token = state["social_token"]

@@ -1,9 +1,9 @@
 """Originals integration, including identity and release boundaries."""
+from hashlib import sha256
 import unittest
 from unittest.mock import patch
 
 import test_playbed
-from legacy_identity_fixture import legacy_game_scenarios
 from studio.originals import SLUG, reviewed_files
 
 
@@ -13,30 +13,62 @@ class OriginalTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 reviewed_files()
 
+    def assert_guest_page(self, client, base, slug, manifest):
+        with client:
+            page = client.get(base)
+            self.assertEqual(page.status_code, 200)
+            self.assertEqual(page.request.path, base)
+            self.assertIn("game-motion.js", page.text)
+            self.assertIn(f'data-recent-game="{slug}"', page.text)
+            self.assertIn("no-store", page.headers["Cache-Control"])
+            self.assertIn("nonce-", page.headers["Content-Security-Policy"])
+            from guest_identity import current_guest
+            proof = current_guest()
+            self.assertIsNotNone(proof)
+            self.assertNotIn(proof["id"], page.text)
+        with client.session_transaction() as state:
+            self.assertIn("guest_token", state)
+            self.assertNotIn("handle", state)
+            self.assertNotIn(state["guest_token"], page.text)
+        for name in set(manifest["files"])-{"index.html"}:
+            asset=client.get(base+name)
+            self.assertEqual(asset.status_code,200)
+            self.assertEqual(sha256(asset.data).hexdigest(),manifest["files"][name])
+        return page
+
     def test_public_details_and_protected_game(self):
+        from studio.originals import MANIFESTS
         app = test_playbed.app.app
         client = app.test_client()
+        client.environ_base['REMOTE_ADDR']='198.51.100.222'
         self.assertIn("Courrier des îles", client.get("/jeux/" + SLUG).text)
         base = "/arcade/originals/" + SLUG + "/"
-        for path in (base, base + "game.js"):
-            self.assertTrue(client.get(path).location.startswith("/compte"))
-        with legacy_game_scenarios(app):
-            response = client.get("/start/" + SLUG, follow_redirects=True)
-            self.assertEqual(response.request.path, base)
-            self.assertEqual(response.status_code, 200)
-            self.assertIn('nonce="', response.text)
-            self.assertIn('id="moves"', response.text)
-            for name in ("game.js", "rules.js", "style.css"):
-                self.assertEqual(client.get(base + name).status_code, 200)
-            for path in (base + "manifest.json", "/arcade/originals/inconnu/"):
-                self.assertEqual(client.get(path).status_code, 404)
+        asset=client.get(base+"game.js")
+        self.assertEqual(asset.status_code,302)
+        self.assertTrue(asset.location.startswith("/compte"))
+        with client.session_transaction() as state:
+            self.assertNotIn("guest_token",state)
+        self.assert_guest_page(client,base,SLUG,MANIFESTS[SLUG])
+        response = client.get("/start/" + SLUG, follow_redirects=True)
+        self.assertEqual(response.request.path, base)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('nonce="', response.text)
+        self.assertIn('id="moves"', response.text)
+        for name in ("game.js", "rules.js", "style.css"):
+            self.assertEqual(client.get(base + name).status_code, 200)
+        self.assertEqual(client.get(base + "manifest.json").status_code,404)
+        denied=client.get("/arcade/originals/inconnu/")
+        self.assertEqual(denied.status_code,302)
+        self.assertTrue(denied.location.startswith("/compte"))
         self.assertFalse(test_playbed.app.GAMES[SLUG]["score_enabled"])
 
     def test_exact_reviewed_registry_and_lazy_assets(self):
         from studio.originals import APPROVED, MANIFESTS, ORIGINALS, ROOT, approved_manifest, verified_asset
         from studio.pipeline import validate_package
         app = test_playbed.app.app
+        public = app.test_client()
         client = app.test_client()
+        client.environ_base['REMOTE_ADDR']='198.51.100.223'
         self.assertEqual(set(APPROVED), set(ORIGINALS))
         self.assertEqual(set(APPROVED), set(MANIFESTS))
         for slug, pin in APPROVED.items():
@@ -45,23 +77,37 @@ class OriginalTests(unittest.TestCase):
                 self.assertEqual(validate_package(ROOT/slug)["slug"],slug)
                 for name in manifest["files"]:
                     self.assertTrue(verified_asset(slug,manifest,name))
-                self.assertEqual(client.get("/jeux/"+slug).status_code,200)
-                self.assertIn("/jeux/"+slug,client.get("/sitemap.xml").text)
+                self.assertEqual(public.get("/jeux/"+slug).status_code,200)
+                self.assertIn("/jeux/"+slug,public.get("/sitemap.xml").text)
                 base=f"/arcade/originals/{slug}/"
-                self.assertTrue(client.get(base).location.startswith("/compte"))
-                self.assertTrue(client.get(base+"game.js").location.startswith("/compte"))
-                with legacy_game_scenarios(app):
-                    # No candidate path, metadata, or unapproved assets ever run.
-                    result=client.get("/start/"+slug,follow_redirects=True)
-                    self.assertEqual(result.status_code,200)
-                    self.assertEqual(result.request.path,base)
-                    self.assertIn("game-motion.js",result.text)
-                    for asset in set(manifest["files"])-{"index.html"}:
-                        self.assertEqual(client.get(base+asset).status_code,200)
-                    for asset in ("manifest.json","../../app.py","index.html","unreviewed.js"):
-                        self.assertEqual(client.get(base+asset).status_code,404)
-                    with patch("studio.originals.verified_asset", side_effect=ValueError("changed file")):
-                        self.assertEqual(client.get(base+"game.js").status_code,404)
-        with legacy_game_scenarios(app):
-            self.assertEqual(client.get("/arcade/originals/unreviewed-game/").status_code,404)
-            self.assertEqual(client.get("/arcade/originals/unreviewed-game/game.js").status_code,404)
+                # No guest or account may be minted by requesting an asset.
+                asset=public.get(base+"game.js")
+                self.assertEqual(asset.status_code,302)
+                self.assertTrue(asset.location.startswith("/compte"))
+                with public.session_transaction() as state:
+                    self.assertNotIn("guest_token",state)
+                self.assert_guest_page(client,base,slug,manifest)
+                result=client.get("/start/"+slug,follow_redirects=True)
+                self.assertEqual(result.status_code,200)
+                self.assertEqual(result.request.path,base)
+                self.assertIn("game-motion.js",result.text)
+                for asset in set(manifest["files"])-{"index.html"}:
+                    self.assertEqual(client.get(base+asset).status_code,200)
+                for asset in ("manifest.json","../../app.py","index.html","unreviewed.js"):
+                    self.assertEqual(client.get(base+asset).status_code,404)
+                with patch("studio.originals.verified_asset", side_effect=ValueError("changed file")):
+                    self.assertEqual(client.get(base+"game.js").status_code,404)
+        for path in ("/arcade/originals/unreviewed-game/","/arcade/originals/unreviewed-game/game.js"):
+            r=public.get(path)
+            self.assertEqual(r.status_code,302)
+            self.assertTrue(r.location.startswith("/compte"))
+        with public.session_transaction() as state:
+            self.assertNotIn("guest_token",state)
+        # The real authenticated route still rejects unreviewed content; a
+        # guest's account gate is not a substitute for the native hash guard.
+        public.environ_base['REMOTE_ADDR']='198.51.100.224'
+        public.get('/compte')
+        with public.session_transaction() as state:token=state['social_token']
+        self.assertEqual(public.post('/compte/acces',data={'token':token,'handle':'originalguardqa','password':'fictitious-original-guard','mode':'register'}).status_code,200)
+        self.assertEqual(public.get("/arcade/originals/unreviewed-game/").status_code,404)
+        self.assertEqual(public.get("/arcade/originals/unreviewed-game/game.js").status_code,404)

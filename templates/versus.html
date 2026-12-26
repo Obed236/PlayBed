@@ -16,18 +16,19 @@
         <article class="content-card versus-create-card">
             <span class="eyebrow">NOUVEAU DÉFI</span>
             <h2>Créer un affrontement</h2>
-            {% if error %}<p class="versus-error">{{ error }}</p>{% endif %}
+            {% if error %}<p class="versus-error" role="alert">{{ error }}</p>{% endif %}
+            {% if not has_available_games %}<p class="versus-error">Aucun jeu de défi n’est disponible pour l’instant.</p>{% endif %}
             <form method="post" class="versus-form">
                 <label for="versusGame">Jeu</label>
-                <select id="versusGame" name="game" required>
+                <select id="versusGame" name="game" required{% if not has_available_games %} disabled{% endif %}>
                     {% for slug, game in games.items() %}
-                    <option value="{{ slug }}" {% if slug == selected_game %}selected{% endif %}>{{ game.emoji }} {{ game.name }}</option>
+                    <option value="{{ slug }}"{% if slug == selected_game %} selected{% endif %}{% if slug in disabled_games %} disabled{% endif %}>{{ game.emoji }} {{ game.name }}{% if slug in disabled_games %} (indisponible){% endif %}</option>
                     {% endfor %}
                 </select>
                 <label for="versusStake">Mise par joueur</label>
                 <input id="versusStake" name="stake" type="number" min="{{ min_stake }}" max="{{ max_stake }}" step="10" value="100" required>
                 <p class="versus-note">La mise est retirée dès la création du défi et remboursée si personne ne l’accepte ou si le défi est annulé avant le début.</p>
-                <button class="primary-button" type="submit">Créer le défi</button>
+                <button class="primary-button" type="submit"{% if not has_available_games %} disabled{% endif %}>Créer le défi</button>
             </form>
         </article>
 

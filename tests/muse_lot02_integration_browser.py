@@ -1,4 +1,4 @@
-"""Actual account-gated main application and catalogue, not a standalone copy."""
+"""Actual authenticated main application and catalogue, not a standalone copy."""
 import os
 from pathlib import Path
 import tempfile
@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 NEW={
  "engrenages-du-moulin": "Engrenages du moulin",
@@ -27,7 +28,7 @@ def main():
         base=f"http://127.0.0.1:{server.server_port}"
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox"])
+                browser=launch(p)
                 page=browser.new_page(viewport={"width":390,"height":844},has_touch=True,reduced_motion="reduce")
                 errors=[]
                 page.on("pageerror",lambda e:errors.append(str(e)))
@@ -51,12 +52,23 @@ def main():
                     assert detail.status==200
                     assert title in page.title()
                     assert page.locator('link[rel="canonical"]').get_attribute("href")=="https://playbed.fr/jeux/"+slug
-                    for tail in ("","game.js","rules.js","style.css"):
+                    for tail in ("game.js","rules.js","style.css"):
                         r=page.request.get(base+"/arcade/originals/"+slug+"/"+tail,max_redirects=0)
                         assert r.status==302 and r.headers["location"].startswith("/compte"),(slug,tail,r.status)
+                    # A real page GET now creates a verified guest, unlike asset requests.
+                    guest_context=browser.new_context()
+                    try:
+                        guest_page=guest_context.request.get(base+"/arcade/originals/"+slug+"/",max_redirects=0)
+                        assert guest_page.status==200 and "no-store" in guest_page.headers["cache-control"]
+                        assert guest_context.request.get(base+"/arcade/originals/"+slug+"/"+"game.js",max_redirects=0).status==200
+                    finally:
+                        guest_context.close()
                 # Reuse a real authenticated player session, no test bypass.
                 page.goto(base+"/jeux?q=engrenages")
-                page.locator('[data-game-slug="engrenages-du-moulin"] .tile-cover').tap()
+                # Choose account explicitly; the same catalogue link is now guest-playable.
+                destination=page.locator('[data-game-slug="engrenages-du-moulin"] .tile-cover').get_attribute("href")
+                assert destination=="/start/engrenages-du-moulin"
+                page.goto(base+"/compte?next="+destination)
                 page.wait_for_url(lambda url: "/compte?next=" in url)
                 register=page.locator("form").filter(has=page.locator('input[value="register"]'))
                 register.locator("[name=handle]").fill("muse02browserqa")
@@ -95,6 +107,6 @@ def main():
                 assert page.request.get(base+"/arcade/originals/not-approved/").status==404
                 browser.close()
         finally:server.shutdown();worker.join()
-    print(f"{expected} catalogue titles, canonical sitemap, 3 real account-gated Originals and CSP assets verified.")
+    print(f"{expected} catalogue titles, canonical sitemap, 3 real authenticated Originals and CSP assets verified.")
 
 if __name__=="__main__":main()

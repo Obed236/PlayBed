@@ -5,6 +5,7 @@ from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 
 def main():
@@ -19,7 +20,7 @@ def main():
         base=f'http://127.0.0.1:{server.server_port}'
         try:
             with sync_playwright() as pw:
-                browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox'])
+                browser=launch(pw)
                 page=browser.new_page(viewport={'width':390,'height':844})
                 errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
                 page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())

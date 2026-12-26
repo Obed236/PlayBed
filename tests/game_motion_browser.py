@@ -55,9 +55,14 @@ def main():
             page=phone()
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
-            # Enter as a disposable guest so even legacy games open their
-            # actual play screen instead of redirecting to the pseudo form.
-            page.request.post(base+"/pseudo", form={"pseudo":"MotionGuestTest"})
+            # Traverse the whole catalogue with a real disposable account:
+            # phase-one guests may play solo/local, not online-only titles.
+            page.goto(base+"/compte")
+            register=page.locator("form").filter(has=page.locator('input[value="register"]'))
+            register.locator("[name=handle]").fill("motionguesttest")
+            register.locator("[name=password]").fill("motion-browser-only-password")
+            register.get_by_role("button",name="Créer un compte").click()
+            expect(page.locator("#recovery-code")).to_be_visible()
             entries=[]
             for number in range(1,(TOTAL+PAGE_SIZE-1)//PAGE_SIZE+1):
                 page.goto(base+"/jeux?page="+str(number))

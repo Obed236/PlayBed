@@ -1,11 +1,12 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
+from guest_identity import TOKEN_KEY
 import json
 from pathlib import Path
 from flask import Response
 from zoneinfo import ZoneInfo
 
-from flask import redirect, render_template, request, url_for
+from flask import redirect, render_template, request, url_for, session
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
 VALID_PERIODS = {
@@ -182,7 +183,7 @@ def register_engagement(app, games, db_connection, current_pseudo):
     def inject_engagement():
         pseudo = current_pseudo()
         endpoint = request.endpoint or ""
-        if not pseudo or endpoint not in {
+        if not pseudo or TOKEN_KEY in session or endpoint not in {
             "platform_profile",
             "leaderboard",
             "platform_period_leaderboard",

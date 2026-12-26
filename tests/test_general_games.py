@@ -19,7 +19,14 @@ class GeneralGameRules(unittest.TestCase):
         client=test_playbed.app.app.test_client()
         client.environ_base['REMOTE_ADDR']='192.0.2.232'
         path='/arcade/general/memoire-sequentielle'
-        self.assertEqual(client.get(path).status_code,302)
+        guest=client.get(path)
+        self.assertEqual(guest.status_code,200)
+        self.assertIn('no-store',guest.headers['Cache-Control'])
+        self.assertIn('strict-dynamic',guest.headers['Content-Security-Policy'])
+        for marker in ('id="gg-presentation"','Numéros annoncés','sans record','id="gg-sequence-step" class="gg-sequence-step" role="status" aria-live="polite" aria-atomic="true"','aria-label="1, vert, haut gauche"'):
+            self.assertIn(marker,guest.text)
+        with client.session_transaction() as state:
+            self.assertIn('guest_token',state);self.assertNotIn('handle',state)
         self.assertEqual(client.get('/compte').status_code,200)
         with client.session_transaction() as state: token=state['social_token']
         self.assertEqual(client.post('/compte/acces',data=dict(token=token,mode='register',handle='memorya11yqa',password='Local-fictitious-memory-only')).status_code,200)

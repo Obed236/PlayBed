@@ -7,6 +7,7 @@ import secrets
 import time
 
 from flask import abort, jsonify, render_template, request, session
+import identity_policy
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 
@@ -249,9 +250,11 @@ def register_strategy_games(app):
             key=identity()
             # Never enumerate available codes; only a member may fetch state.
             code=request.args.get("code","")
+            if identity_policy.guest_online_request(code=code):
+                return identity_policy.account_required()
             with db_connection() as conn:
                 room=load(conn,code)
-                if not room or room["game"]!=game: abort(404)
+                if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
                 return jsonify(public_state(room,key,code))
         expected=session.get("strategy_token","")
         supplied=request.headers.get("X-Strategy-Token","")
@@ -261,6 +264,8 @@ def register_strategy_games(app):
         if not isinstance(data,dict): abort(400)
         action=data.get("action")
         code=data.get("code","")
+        if identity_policy.guest_online_request(action,data.get("mode"),code):
+            return identity_policy.account_required()
         name=session.get("handle") or clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur"
         if action=="create":
             mode=data.get("mode")
@@ -309,7 +314,7 @@ def register_strategy_games(app):
                 return jsonify(error="Trop de coups. Réessaie dans une minute."),429
         with db_connection() as conn:
             room=load(conn,code,True)
-            if not room or room["game"]!=game: abort(404)
+            if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
             seat=member(room,key)
             if seat is None: abort(404)
             if type(data.get("revision")) is not int or data["revision"]!=room["revision"]:

@@ -40,6 +40,11 @@ class ServerSideSession(CallbackDict, SessionMixin):
         self.new = new
         self.modified = False
 
+    def rotate_id(self):
+        """Use only after the caller has invalidated the previous SID."""
+        self.sid = secrets.token_urlsafe(32)
+        self.new = True
+
 
 class DatabaseSessionInterface(SessionInterface):
     serializer = TaggedJSONSerializer()
@@ -102,11 +107,29 @@ class DatabaseSessionInterface(SessionInterface):
             if expires_at <= self._now():
                 try:
                     with self.db_connection() as conn:
-                        conn.execute("DELETE FROM web_sessions WHERE sid = ?", (sid,))
+                        deleted = conn.execute(
+                            "DELETE FROM web_sessions WHERE sid = ? AND expires_at = ?",
+                            (sid, row["expires_at"]),
+                        )
+                        # A concurrent request may have renewed the session
+                        # just before expiry. Do not delete the newer row, and
+                        # re-read it once rather than signing the player out.
+                        row = None if deleted.rowcount == 1 else conn.execute(
+                            "SELECT data, expires_at FROM web_sessions WHERE sid = ?",
+                            (sid,),
+                        ).fetchone()
                         conn.commit()
+                    if row:
+                        renewed = datetime.fromisoformat(row["expires_at"])
+                        if renewed.tzinfo is None:
+                            renewed = renewed.replace(tzinfo=timezone.utc)
+                        if renewed <= self._now():
+                            row = None
                 except Exception:
                     app.logger.exception("Impossible de supprimer une session expirée")
-                return ServerSideSession(sid=self._new_sid(), new=True)
+                    row = None
+                if not row:
+                    return ServerSideSession(sid=self._new_sid(), new=True)
 
             data = self.serializer.loads(row["data"])
             if not isinstance(data, dict):
@@ -128,8 +151,12 @@ class DatabaseSessionInterface(SessionInterface):
             if not session.new and getattr(session, "sid", None):
                 try:
                     with self.db_connection() as conn:
-                        conn.execute("DELETE FROM web_sessions WHERE sid = ?", (session.sid,))
+                        deleted = conn.execute("DELETE FROM web_sessions WHERE sid = ?", (session.sid,))
                         conn.commit()
+                        # A late response from an already revoked session must
+                        # not clear a newer cookie in the same browser either.
+                        if deleted.rowcount != 1:
+                            return
                 except Exception:
                     app.logger.exception("Impossible de supprimer la session serveur")
             # A fresh anonymous browser has nothing to delete. An invalid,
@@ -160,25 +187,35 @@ class DatabaseSessionInterface(SessionInterface):
             cookie_expires = None
 
         payload = self.serializer.dumps(dict(session))
-        sid = getattr(session, "sid", None) or self._new_sid()
-        session.sid = sid
+        sid = getattr(session, "sid", None)
+        if not sid:
+            if not session.new:
+                return
+            sid = self._new_sid()
+            session.sid = sid
 
         try:
             with self.db_connection() as conn:
-                existing = conn.execute(
-                    "SELECT sid FROM web_sessions WHERE sid = ?",
-                    (sid,),
-                ).fetchone()
-                if existing:
-                    conn.execute(
-                        "UPDATE web_sessions SET data = ?, expires_at = ?, updated_at = ? WHERE sid = ?",
-                        (payload, expires.isoformat(), now.isoformat(), sid),
-                    )
-                else:
-                    conn.execute(
-                        "INSERT INTO web_sessions (sid, data, expires_at, updated_at) VALUES (?, ?, ?, ?)",
+                if session.new:
+                    # Fresh sessions (including explicit rotations) may only
+                    # insert. Even an improbable SID collision cannot overwrite.
+                    written = conn.execute(
+                        "INSERT INTO web_sessions (sid, data, expires_at, updated_at) VALUES (?, ?, ?, ?) "
+                        "ON CONFLICT(sid) DO NOTHING",
                         (sid, payload, expires.isoformat(), now.isoformat()),
                     )
+                else:
+                    # Never resurrect a session deleted by logout, rotation,
+                    # revocation or expiry while this request was in flight.
+                    written = conn.execute(
+                        "UPDATE web_sessions SET data = ?, expires_at = ?, updated_at = ? "
+                        "WHERE sid = ? AND expires_at > ?",
+                        (payload, expires.isoformat(), now.isoformat(), sid, now.isoformat()),
+                    )
+                if written.rowcount != 1:
+                    # Send no stale Set-Cookie. The browser may already have a
+                    # new session from a login in another tab.
+                    return
 
                 if secrets.randbelow(100) == 0:
                     conn.execute(
@@ -190,6 +227,7 @@ class DatabaseSessionInterface(SessionInterface):
             app.logger.exception("Impossible d'enregistrer la session serveur")
             return
 
+        session.new = False
         response.set_cookie(
             cookie_name,
             self._encode_sid(app, sid),

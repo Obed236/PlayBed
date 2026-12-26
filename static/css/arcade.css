@@ -231,3 +231,24 @@ body :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 
 /* The tiles clip their artwork, so keep the discovery keyboard ring inside it. */
 #discoverSection .tile-cover:focus-visible::before{content:"";position:absolute;inset:3px;border:3px solid #fff;box-shadow:0 0 0 2px #18171b,inset 0 0 0 2px #18171b;border-radius:4px;pointer-events:none;z-index:3}
+
+/* Optional guest account actions, separate from the primary play controls. */
+.guest-access{min-width:0;overflow-wrap:anywhere}
+.guest-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.guest-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;max-width:100%;padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:.88rem;font-weight:750;line-height:1.3;text-align:center;white-space:normal;overflow-wrap:anywhere;text-decoration:none}
+.guest-action:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.guest-actions .guest-action:first-child,.guest-postgame .guest-action:first-child{border-color:var(--primary)}
+.guest-online-note{margin-top:12px;line-height:1.45;overflow-wrap:anywhere}
+.guest-online-note .guest-action{margin-top:6px;display:flex;width:100%}
+.guest-catalogue-note{margin:0 0 12px}
+.tile-account-note{display:block;color:var(--muted);font-size:.64rem;line-height:1.2;margin-top:3px}
+.guest-postgame{margin:16px 0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.guest-postgame h2{font-size:1.08rem;margin:0 0 5px}.guest-postgame p{margin:0 0 10px;color:var(--muted);line-height:1.45}
+.guest-postgame-memory{display:none}.play-card:has(.pb-game-result[data-outcome="win"]) .guest-postgame-memory{display:block}
+.guest-profile .content-hero,.guest-profile .content-card{overflow-wrap:anywhere}
+.guest-profile .guest-alias-form{display:grid;gap:8px;max-width:400px;margin-top:10px}
+.guest-profile .guest-alias-form input{font-size:16px;width:100%;min-height:44px;min-width:0;padding:9px 12px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:8px}
+.guest-score-list{list-style:none;padding:0!important}.guest-score-list li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--border)}
+.guest-account-intro .guest-action{background:#242824;color:#fff4d6;border-color:#242824;line-height:1.3}
+.social .guest-login-confirm{display:flex;align-items:flex-start;gap:10px;line-height:1.4;min-height:44px;padding-block:6px}.social .guest-login-confirm input{flex:0 0 24px;width:24px;height:24px;padding:0;margin:0;accent-color:#222}
+@media(max-width:620px){.guest-access .guest-actions,.guest-profile .guest-actions{width:100%}.guest-access .guest-actions>.guest-action,.guest-profile .guest-actions>.guest-action{width:100%}.guest-account-intro{display:block}.guest-account-intro>svg{display:none}.guest-account-intro .guest-action{width:100%}}

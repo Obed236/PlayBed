@@ -4,6 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 from flask import abort, redirect, render_template, request, session, url_for
 
+import identity_policy
+
 
 STARTING_BALANCE = 1000
 MIN_STAKE = 50
@@ -82,6 +84,8 @@ class VersusManager:
         return dict(row) if row else None
 
     def wallet(self, create=True):
+        if not identity_policy.is_account():
+            return None
         pseudo = self.current_pseudo()
         if not pseudo:
             return None
@@ -145,6 +149,22 @@ class VersusManager:
         if match.get("opponent_token") == token:
             return "opponent"
         return None
+
+    def _game_enabled(self, conn, game, lock=False):
+        key = f"game_enabled:{game}"
+        if lock:
+            # A missing admin setting means enabled. Materialize that default
+            # without overwriting an explicit disable, so PostgreSQL can lock
+            # the same row even on the first concurrent admin toggle. SQLite
+            # callers already hold BEGIN IMMEDIATE for the entire mutation.
+            conn.execute(
+                "INSERT INTO admin_settings (key, value, updated_at) VALUES (?, '1', ?) "
+                "ON CONFLICT(key) DO NOTHING", (key, _now()),
+            )
+        suffix = " FOR UPDATE" if lock and conn.postgres else ""
+        row = conn.execute("SELECT value FROM admin_settings WHERE key = ?" + suffix,
+                           (key,)).fetchone()
+        return not row or row["value"] != "0"
 
     def _lock_match(self, conn, match_id):
         """Lock one match before checking status or changing any wallet."""
@@ -231,8 +251,15 @@ class VersusManager:
                     else:
                         self._refund_locked(conn, match)
 
-    def save_score(self, game, points):
-        self.base_save_score(game, points)
+    def save_score(self, game, points, result_id=None):
+        if result_id is None:
+            self.base_save_score(game, points)
+        else:
+            self.base_save_score(game, points, result_id=result_id)
+        # Guest results may be saved by the private proof-based score service,
+        # but are never wallet credit or a virtual challenge settlement.
+        if not identity_policy.is_account():
+            return
         pseudo = self.current_pseudo()
         if not pseudo or game not in self.scored_games:
             return
@@ -283,6 +310,8 @@ class VersusManager:
 
         if original_start:
             def versus_start_guard(game):
+                if not identity_policy.is_account():
+                    return original_start(game)
                 active = session.get("versus_active_match")
                 if isinstance(active, dict):
                     match = self.get_match(active.get("id"))
@@ -303,6 +332,8 @@ class VersusManager:
 
         if original_restart:
             def versus_restart_guard(game):
+                if not identity_policy.is_account():
+                    return original_restart(game)
                 active = session.get("versus_active_match")
                 if isinstance(active, dict) and active.get("game") == game:
                     match = self.get_match(active.get("id"))
@@ -313,7 +344,7 @@ class VersusManager:
 
         @app.context_processor
         def inject_versus_wallet():
-            if not self.current_pseudo():
+            if not identity_policy.is_account() or not self.current_pseudo():
                 return {"versus_wallet": None}
             endpoint = request.endpoint or ""
             if endpoint not in {"home", "versus_home", "versus_match", "platform_profile"}:
@@ -328,6 +359,7 @@ class VersusManager:
             self.cleanup_expired_matches()
             wallet = self.wallet(create=True)
             error = None
+            unavailable = False
             selected_game = (request.args.get("jeu") or request.form.get("game") or "quiz").strip()
 
             if request.method == "POST":
@@ -340,14 +372,17 @@ class VersusManager:
                     error = "Choisis un jeu avec un score."
                 elif stake < MIN_STAKE or stake > MAX_STAKE:
                     error = f"La mise doit être comprise entre {MIN_STAKE} et {MAX_STAKE} points."
-                elif stake > int(wallet["balance"]):
-                    error = "Tu n’as pas assez de points de défi pour cette mise."
                 else:
                     match_id = secrets.token_urlsafe(8).replace("-", "").replace("_", "")[:10]
                     now = _now()
                     with self.db_connection() as conn:
-                        if not self._change_balance(conn, wallet["player_token"], -stake):
-                            error = "Solde insuffisant."
+                        if not conn.postgres:
+                            conn.execute("BEGIN IMMEDIATE")
+                        if not self._game_enabled(conn, game, lock=True):
+                            unavailable = True
+                            error = "Ce jeu est temporairement indisponible. Aucun point n’a été retiré."
+                        elif not self._change_balance(conn, wallet["player_token"], -stake):
+                            error = "Tu n’as pas assez de points de défi pour cette mise."
                         else:
                             conn.execute(
                                 """
@@ -371,18 +406,28 @@ class VersusManager:
                     """,
                     (token, token),
                 ).fetchall()
+                disabled_rows = conn.execute(
+                    "SELECT key FROM admin_settings WHERE key LIKE ? AND value = '0'",
+                    ("game_enabled:%",),
+                ).fetchall()
+            disabled_games = {row["key"].removeprefix("game_enabled:") for row in disabled_rows}
+            available_games = [slug for slug in self.scored_games if slug not in disabled_games]
+            if selected_game not in available_games:
+                selected_game = "quiz" if "quiz" in available_games else next(iter(available_games), None)
             recent = [dict(row) for row in recent_rows]
             return render_template(
                 "versus.html",
                 pseudo=pseudo,
                 wallet=wallet,
                 games=self.scored_games,
-                selected_game=selected_game if selected_game in self.scored_games else "quiz",
+                selected_game=selected_game,
+                disabled_games=disabled_games,
+                has_available_games=bool(available_games),
                 recent=recent,
                 error=error,
                 min_stake=MIN_STAKE,
                 max_stake=MAX_STAKE,
-            )
+            ), 503 if unavailable else 200
 
         @app.route("/affronter/<match_id>")
         def versus_match(match_id):
@@ -394,6 +439,8 @@ class VersusManager:
             wallet = self.wallet(create=True) if pseudo else None
             token = wallet["player_token"] if wallet else None
             role = self.role_for(match, token)
+            with self.db_connection() as conn:
+                game_enabled = self._game_enabled(conn, match["game"])
             share_url = url_for("versus_match", match_id=match_id, _external=True, _scheme="https")
             return render_template(
                 "versus_match.html",
@@ -403,6 +450,7 @@ class VersusManager:
                 role=role,
                 meta=self.games.get(match["game"], {}),
                 share_url=share_url,
+                game_enabled=game_enabled,
                 min_stake=MIN_STAKE,
             )
 
@@ -417,15 +465,13 @@ class VersusManager:
                 return redirect(url_for("versus_match", match_id=match_id))
             if match["creator_token"] == wallet["player_token"]:
                 return redirect(url_for("versus_match", match_id=match_id))
-            stake = int(match["stake"])
-            if int(wallet["balance"]) < stake:
-                return redirect(url_for("versus_match", match_id=match_id, solde=1))
-
             now = _now()
             with self.db_connection() as conn:
                 current = self._lock_match(conn, match_id)
                 if not current or current["status"] != "waiting" or current["creator_token"] == wallet["player_token"]:
                     return redirect(url_for("versus_match", match_id=match_id))
+                if not self._game_enabled(conn, current["game"], lock=True):
+                    return redirect(url_for("versus_match", match_id=match_id, indisponible=1))
                 stake = int(current["stake"])
                 if not self._change_balance(conn, wallet["player_token"], -stake):
                     return redirect(url_for("versus_match", match_id=match_id, solde=1))
@@ -455,6 +501,13 @@ class VersusManager:
             score_field = "creator_score" if role == "creator" else "opponent_score"
             if match.get(score_field) is not None:
                 return redirect(url_for("versus_match", match_id=match_id))
+
+            # A stale link must not erase the open round while the underlying
+            # game is administratively disabled. This is a read-only check;
+            # the runtime guard remains authoritative when the game is started.
+            with self.db_connection() as conn:
+                if not self._game_enabled(conn, match["game"]):
+                    return redirect(url_for("versus_match", match_id=match_id, jouer_indisponible=1))
 
             session.pop("current_game", None)
             extra_key = EXTRA_SESSION_KEYS.get(match["game"])

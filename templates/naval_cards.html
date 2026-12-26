@@ -14,8 +14,9 @@
  <h2>Choisis ton mode de jeu</h2><p>{{ meta.description }}</p>
  {% if not pseudo %}<label>Ton pseudo<input id="nc-name" autocomplete="nickname" minlength="2" maxlength="20" placeholder="Joueur"></label>{% endif %}
  {% if game=='huit-americain' %}<label>Nombre de joueurs<select id="nc-cap"><option>2</option><option selected>3</option><option>4</option></select></label>{% endif %}
- <div class="nc-modes"><button data-mode="solo">Solo contre les robots</button>{% if game=='huit-americain' %}<button data-mode="local">Même écran</button>{% endif %}<button data-mode="online">Créer un salon</button></div>
- <form id="nc-join"><label>Code du salon<input id="nc-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000"></label><button>Rejoindre</button></form>
+ <div class="nc-modes"><button data-mode="solo">Solo contre les robots</button>{% if game=='huit-americain' %}<button data-mode="local">Même écran</button>{% endif %}<button data-mode="online"{% if verified_guest %} hidden disabled{% endif %}>Créer un salon</button></div>
+ <form id="nc-join"{% if verified_guest %} hidden inert{% endif %}><label>Code du salon<input id="nc-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000"></label><button>Rejoindre</button></form>
+{% if verified_guest %}<p class="guest-online-note">Tu joues en invité. Un compte est nécessaire pour créer ou rejoindre un salon en ligne. <a class="guest-action" href="{{ url_for('social.account', next=request.path) }}">Se connecter ou créer un compte</a></p>{% endif %}
  <button id="nc-resume" hidden>Reprendre la partie</button>
 </section>
 <section id="nc-lobby" class="nc-panel" hidden><h2>Salle d'attente</h2><p>Invite tes amis avec ce code</p><strong id="nc-lobby-code"></strong><button id="nc-copy">Copier le lien</button><div id="nc-lobby-players"></div><button id="nc-start" hidden>Lancer la partie</button><button data-back>Retour aux modes</button></section>

@@ -3,6 +3,7 @@ import os, tempfile, pathlib, re
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(pathlib.Path(TEMP.name)/'hub.db'),SECRET_KEY='hub-test',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
@@ -14,7 +15,7 @@ def main():
     base=f'http://127.0.0.1:{server.server_port}'
     try:
         with sync_playwright() as p:
-            browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox'])
+            browser=launch(p)
             errors=[]
             pair_no=0
             def pair():

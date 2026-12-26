@@ -2,7 +2,8 @@
 
 This module is never imported by the application. It runs the existing guest
 scenarios against their original rules, preserving movement, scoring, room,
-permissions and voice regression coverage while production now requires login.
+permissions and voice regression coverage while production guests use an isolated
+solo/local identity and accounts own online rooms and virtual challenges.
 New account-policy tests and the production WSGI smoke never use this fixture.
 """
 from contextlib import contextmanager
@@ -31,6 +32,9 @@ def legacy_game_scenarios(application):
     with (
         patch.object(identity_policy, "enforce", lambda: None),
         patch.object(identity_policy, "may_resume_room", lambda: True),
+        # This historical fixture deliberately exercises the old wallet and
+        # challenge mechanics; production guests cannot enter those paths.
+        patch.object(identity_policy, "is_account", lambda: bool(session.get("handle") or session.get("pseudo"))),
         patch.object(identity_policy, "player_pseudo",
                      lambda: session.get("handle") or session.get("pseudo")),
         patch.dict(application.view_functions, {"set_pseudo": _legacy_pseudo_form}),

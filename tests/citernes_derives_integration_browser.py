@@ -38,7 +38,10 @@ def main():
                     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
                     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base+"/") else r.abort())
                     page.goto(base+"/jeux?q=circuit%20des%20citernes")
-                    page.locator('[data-game-slug="circuit-des-citernes"] .tile-cover').tap()
+                    # Choose account explicitly; the same catalogue link is now guest-playable.
+                    destination=page.locator('[data-game-slug="circuit-des-citernes"] .tile-cover').get_attribute("href")
+                    assert destination=="/start/circuit-des-citernes"
+                    page.goto(base+"/compte?next="+destination)
                     page.wait_for_url(lambda url: "/compte?next=" in url)
                     assert page.evaluate("!JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('circuit-des-citernes')")
                     form = page.locator("form").filter(has=page.locator('input[value="register"]'))

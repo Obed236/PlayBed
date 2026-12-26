@@ -4,6 +4,7 @@ from random import choice, randint, sample
 from database import db_connection, init_db, check_schema, USE_POSTGRES
 from engagement import leaderboard_for
 import identity_policy
+import guest_identity
 import os
 import re
 import secrets
@@ -113,7 +114,13 @@ def current_pseudo():
     return identity_policy.player_pseudo()
 
 
-def save_score(game, points):
+def save_score(game, points, result_id=None):
+    # New guest scores remain private until a proof-based account conversion.
+    # A stale/claimed guest token must never fall back to old public guest rows.
+    if guest_identity.TOKEN_KEY in session and not session.get("handle"):
+        if game in GAMES:
+            guest_identity.record_score(game, points, result_id)
+        return
     pseudo = current_pseudo()
     if not pseudo or game not in GAMES:
         return
@@ -136,6 +143,7 @@ def new_game(game):
     if game == "pom":
         return {
             "game": game,
+            "result_id": secrets.token_hex(16),
             "secret": randint(0, 100),
             "attempts": 0,
             "finished": False,
@@ -147,6 +155,7 @@ def new_game(game):
         word = choice(load_words())
         return {
             "game": game,
+            "result_id": secrets.token_hex(16),
             "word": word,
             "guessed": [],
             "lives": 10,
@@ -160,6 +169,7 @@ def new_game(game):
         questions = sample(load_vof_questions(), k=min(10, len(load_vof_questions())))
         return {
             "game": game,
+            "result_id": secrets.token_hex(16),
             "questions": questions,
             "index": 0,
             "score": 0,
@@ -172,6 +182,7 @@ def new_game(game):
         questions = sample(load_quiz_questions(), k=min(10, len(load_quiz_questions())))
         return {
             "game": game,
+            "result_id": secrets.token_hex(16),
             "questions": questions,
             "index": 0,
             "score": 0,
@@ -184,6 +195,7 @@ def new_game(game):
         icons = ["A", "B", "C", "D", "E", "F", "G", "H"]
         return {
             "game": game,
+            "result_id": secrets.token_hex(16),
             "memory_board": sample(icons + icons, k=16),
             "memory_first": None,
             "memory_matched": [],
@@ -298,7 +310,7 @@ def play_game(game):
 
     if state.get("finished") and not state.get("saved") and game != "memory":
         points = calculate_points(game, state)
-        save_score(game, points)
+        guest_identity.submit_result(save_score, game, points, state)
         state["saved"] = True
         state["points"] = points
 
@@ -494,7 +506,7 @@ def memory_flip():
         state["memory_seconds"] = elapsed
         if not state.get("saved"):
             points = max(100, 1800 - state["memory_moves"] * 45 - elapsed * 4)
-            save_score("memory", points)
+            guest_identity.submit_result(save_score, "memory", points, state)
             state["saved"] = True
             state["points"] = points
         else:
@@ -564,7 +576,7 @@ def robots_txt():
 def health():
     return {
         "status": "ok",
-        "version": "5.5.32",
+        "version": "5.5.33",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

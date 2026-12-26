@@ -7,6 +7,7 @@
 {% block content %}
 <main class="playbed-library library-catalog">
     <div class="library-welcome"><div><span class="library-kicker">LA BIBLIOTHÈQUE · {{ total }} JEUX</span><h1>{{ "Mini-défis." if archive else "Tous les jeux." }}</h1><p>{{ "Les anciens défis rapides restent accessibles." if archive else "Trouve ton prochain jeu préféré." }}</p></div><a class="library-outline" href="{{ url_for('rooms_catalog') }}">Salons privés →</a></div>
+    {% if not session.handle %}<p class="library-note guest-catalogue-note">Les jeux en solo et sur le même écran sont accessibles en invité. Un compte gratuit est nécessaire pour jouer en ligne.</p>{% endif %}
     <form class="library-filter catalogue-filter" action="{{ url_for('games_catalog') }}" method="get" aria-label="Filtrer les jeux">
         {% if archive %}<input type="hidden" name="collection" value="mini-defis">{% endif %}
         <fieldset class="mode-filters"><legend>Mode de jeu</legend>

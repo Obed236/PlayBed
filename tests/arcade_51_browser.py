@@ -11,6 +11,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 
 GROUPS = {
@@ -184,8 +185,7 @@ if __name__=="__main__":
         thread=Thread(target=server.serve_forever,daemon=True)
         thread.start()
         try:
-            browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"),
-                                       args=["--no-sandbox","--disable-gpu"])
+            browser=launch(pw, disable_gpu=True)
             try:
                 check(browser,f"http://127.0.0.1:{server.server_port}")
             finally:

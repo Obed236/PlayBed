@@ -66,22 +66,23 @@
     </header>
     {% if resume %}<a class="ludo-primary ludo-resume" href="{{ url_for('ludo.resume') }}">Reprendre ma partie en cours</a>{% endif %}
     <div id="ludo-modes" class="ludo-modes">
-        {% for mode, title, caption in [('solo','Contre les robots','Un à trois adversaires stratégiques.'),('local','En local','Partage le même écran avec tes proches.'),('online','En ligne','Un salon privé accessible par un code.')] %}
+        {% for mode, title, caption in [('solo','Contre les robots','Un à trois adversaires stratégiques.'),('local','En local','Partage le même écran avec tes proches.'),('online','En ligne','Un salon privé accessible par un code.')] if mode != 'online' or not verified_guest %}
         <form class="ludo-card" method="post" action="{{ url_for('ludo.create') }}">
             <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="mode" value="{{ mode }}">
             <p class="ludo-kicker">MODE 0{{ loop.index }}</p><h2>{{ title }}</h2><p>{{ caption }}</p>
-            {% if session.handle %}<p>Ton compte : {{ session.handle }}</p>{% else %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" {% if mode == 'online' %}required{% endif %} autocomplete="nickname"></label>{% endif %}
+            {% if session.handle %}<p>Ton compte : {{ session.handle }}</p>{% elif verified_guest %}<p>Pseudo invité : {{ pseudo }}</p>{% else %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" {% if mode == 'online' %}required{% endif %} autocomplete="nickname"></label>{% endif %}
             <label>{{ 'Robots' if mode == 'solo' else 'Joueurs maximum' if mode == 'online' else 'Joueurs' }}<select name="capacity">{% for count in (2,3,4) %}<option value="{{ count }}">{{ count-1 if mode == 'solo' else count }}</option>{% endfor %}</select></label>
             <button type="submit" class="ludo-primary">{{ 'Créer un salon' if mode == 'online' else 'Jouer' }}</button>
         </form>
         {% endfor %}
+        {% if verified_guest %}<article class="ludo-card"><p class="ludo-kicker">EN LIGNE</p><h2>Jouer avec des amis</h2><p>Un compte gratuit est nécessaire pour créer ou rejoindre un salon en ligne.</p><a class="ludo-primary guest-action" href="{{ url_for('social.account', next=url_for('ludo.home')) }}">Se connecter ou créer un compte</a></article>{% endif %}
     </div>
-    <form class="ludo-card ludo-join" method="post" action="{{ url_for('ludo.join') }}">
+    {% if not verified_guest %}<form class="ludo-card ludo-join" method="post" action="{{ url_for('ludo.join') }}">
         <input type="hidden" name="token" value="{{ token }}"><div><p class="ludo-kicker">INVITATION</p><h2>Rejoindre une partie</h2></div>
         <label>Code du salon<input name="code" maxlength="8" minlength="5" inputmode="numeric" pattern="[0-9]{5}|[A-HJ-NP-Z2-9]{8}" autocomplete="off" placeholder="48271" required></label>
         {% if not session.handle %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" required autocomplete="nickname"></label>{% endif %}
         <button class="ludo-primary">Rejoindre</button>
-    </form>
+    </form>{% endif %}
     {% endif %}
     <details class="ludo-rules"><summary>Règles du jeu</summary><ul><li>Obtiens un six pour sortir un pion et rejouer.</li><li>Avance un pion du nombre exact de cases indiqué par le dé. Avec un seul pion en jeu et un résultat de 1 à 5, il avance automatiquement si le coup est légal. Sur un six ou avec plusieurs pions, choisis. Quand trois pions sont arrivés, le dernier avance automatiquement si le coup est possible, y compris sur un six.</li><li>Capture un adversaire sur une case non protégée pour le renvoyer en base et rejouer. Deux pions de même couleur forment un barrage infranchissable pour les adversaires. Le propriétaire peut déplacer l’un de ses pions. Un six permet toujours de sortir un pion sur sa propre case de départ, même si des adversaires y forment un barrage.</li><li>Chaque pion qui atteint exactement le centre de sa couleur donne un tour supplémentaire, sauf si le joueur a terminé. Pour gagner, amène tes quatre pions exactement à l’arrivée. Le classement se complète au fil des arrivées ; les joueurs classés peuvent regarder la fin du jeu.</li></ul></details>
 </main>
