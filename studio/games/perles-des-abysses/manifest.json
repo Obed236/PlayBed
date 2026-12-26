@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "perles-des-abysses",
+  "title": "Perles des abysses",
+  "category": "reflexion",
+  "design_id": "plongee-paliers-oxygene-perles",
+  "objective": "Descends palier par palier ramasser des perles, puis refais surface avec au moins l'objectif sans épuiser ton oxygène.",
+  "rules": [
+    "À chaque pas, descends d'un palier en restant dans ta colonne ou en glissant d'une colonne à gauche ou à droite.",
+    "Chaque case rapporte ses perles et coûte 2 d'oxygène, plus la force du courant.",
+    "Remonter coûte 1 d'oxygène par palier descendu. Si la réserve fictive ne permet plus la remontée, la partie est immédiatement perdue."
+  ],
+  "controls": [
+    "Touche une case du palier suivant pour descendre, puis Remonter quand la récolte suffit. Touches 1 à 5, R pour remonter, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "8395007076b8d023e888dc114a2b5fa9c3f325ed262aaa19cc228534aabf8c49",
+    "index.html": "ad33c2a044d73aa53e37ef9579472bee1144481ac52b32c94702ff8ffd28df3f",
+    "rules.js": "0dbe1e52fed39ecbc3b1ecb6f8119c066807630bb9d22e753d950afccc277373",
+    "style.css": "082b9cace8a33cb6caabbcc1dbe22878a155d2d5aa2def8fc4dbf1cbd1b0326d"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 26,
+  "candidate_count": 29,
   "candidates": [
     {
       "bytes": 28345,
@@ -190,6 +190,17 @@
       "title": "Le marché aux épices"
     },
     {
+      "bytes": 20859,
+      "category": "lettres",
+      "design_id": "definition-motif-repetitions-lettres",
+      "origin": "original",
+      "package_sha256": "c7322f469e513962068be32e867fb75b0ada18d5b69b02f6a2a91a18105c52d5",
+      "publication_allowed": false,
+      "slug": "motifs-de-mots",
+      "status": "preflight-only",
+      "title": "Motifs de mots"
+    },
+    {
       "bytes": 18837,
       "category": "reflexion",
       "design_id": "fragment-charniere-double-definition",
@@ -212,6 +223,17 @@
       "title": "Orbite fugace"
     },
     {
+      "bytes": 19982,
+      "category": "logique",
+      "design_id": "cortege-indices-position-voisinage",
+      "origin": "original",
+      "package_sha256": "c87920e990067dda579c432fdc8a1bb8397edbbea769dd68d61632079160dde6",
+      "publication_allowed": false,
+      "slug": "ordre-du-defile",
+      "status": "preflight-only",
+      "title": "Ordre du défilé"
+    },
+    {
       "bytes": 19835,
       "category": "lettres",
       "design_id": "chaine-mots-une-lettre-reserve",
@@ -221,6 +243,17 @@
       "slug": "passerelle-des-lettres",
       "status": "preflight-only",
       "title": "Passerelle des lettres"
+    },
+    {
+      "bytes": 20148,
+      "category": "reflexion",
+      "design_id": "plongee-paliers-oxygene-perles",
+      "origin": "original",
+      "package_sha256": "9dc0b7120ed12e28854353c7b9263683875184e3b686b20bef70c25522e13a2d",
+      "publication_allowed": false,
+      "slug": "perles-des-abysses",
+      "status": "preflight-only",
+      "title": "Perles des abysses"
     },
     {
       "bytes": 14438,

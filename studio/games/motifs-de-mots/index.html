@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Motifs de mots | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow brand-label">PlayBed Originals</small><h1>Motifs de mots</h1><p>Même chiffre, même lettre. Trouve le mot qui suit le motif et la définition.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Manche</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Essais</span><strong id="left">3</strong><progress id="try-progress" max="3" value="3" aria-label="Essais restants"></progress></div>
+    <div class="budget"><span class="eyebrow">Réussies</span><strong id="score">0 / 8</strong></div>
+  </div>
+  <div class="clue-card"><span class="eyebrow">DÉFINITION</span><h2 class="goal" id="goal"></h2></div>
+  <h2 class="section-title">Motif de lettres</h2>
+  <div class="pattern" id="pattern" role="group" aria-label="Motif de lettres imposé"></div>
+  <p id="hint-text" class="hint-text" hidden></p>
+  <div class="options-heading"><h2 class="section-title" id="options-label">Propositions</h2><span aria-hidden="true">Touches 1 à 6</span></div>
+  <div class="options" id="options" role="group" aria-labelledby="options-label"></div>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="hint">Indice</button><button type="button" id="reset" title="Recommencer la manche">Rejouer</button><button type="button" class="primary" id="validate">Valider le mot</button><button type="button" class="primary" id="next" hidden>Manche suivante</button><button type="button" class="primary" id="new-series" hidden>Nouvelle série</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Deux cases portant le même chiffre correspondent à la même lettre ; deux chiffres différents correspondent à deux lettres différentes. Par exemple, 1-2-3-3-4 peut donner « pomme ».</li>
+<li>Les accents ne comptent pas dans le motif : « é » et « e » sont la même lettre. Les ligatures œ et æ sont lues oe et ae.</li>
+<li>Parmi les six propositions, une seule répond à la fois à la définition et au motif. Certaines suivent le motif sans répondre à la définition.</li>
+<li>Choisis un mot puis valide. Tu as trois essais par manche. L’indice, gratuit, donne la première lettre et les répétitions. Annuler retire un choix avant validation, sans rendre un essai dépensé.</li>
+<li>Au clavier : touches 1 à 6 ou Tab et Entrée pour choisir, Ctrl+Z ou Cmd+Z pour annuler.</li>
+<li>Les huit manches peuvent être jouées dans l’ordre souhaité. Le compteur de réussite reste local à la série et ne compte chaque manche qu’une fois.</li>
+</ul></details>
+</main>
+</body>
+</html>

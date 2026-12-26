@@ -1,0 +1,22 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<rect width="320" height="180" fill="#38251a"/>
+<path d="M0 24Q80 49 160 21T320 24" fill="none" stroke="#e0b07b" stroke-width="2"/>
+<path d="M16 28l14 3-9 13Zm41 6h16l-8 15Zm42 0 16-2-6 15Zm42-8 16-3-5 15Zm40-4 16 1-8 14Zm42 5 16 3-10 13Zm43 7 16 1-8 14Z" fill="#d9a46e"/>
+<path d="M0 139h320v41H0Z" fill="#211711"/>
+<path d="M26 151h268" stroke="#f0c58d" stroke-width="3" stroke-dasharray="11 8"/>
+<g transform="translate(40 105)">
+<circle r="28" fill="#594b76" stroke="#f0c58d" stroke-width="2"/><circle cy="-10" r="10" fill="#e9d8bd"/><path d="M-17 19v-7c0-10 8-16 17-16s17 6 17 16v7Z" fill="#d7bdea"/><path d="M-6 5 0 11 6 5M0 11v9" fill="none" stroke="#4a3a63" stroke-width="2"/>
+</g>
+<g transform="translate(120 105)">
+<circle r="28" fill="#466052" stroke="#f0c58d" stroke-width="2"/><circle cy="-10" r="10" fill="#e9d8bd"/><path d="M-17 19v-7c0-10 8-16 17-16s17 6 17 16v7Z" fill="#b6d79d"/><path d="M-6 5 0 11 6 5M0 11v9" fill="none" stroke="#3b513c" stroke-width="2"/>
+</g>
+<g transform="translate(200 105)">
+<circle r="28" fill="#366a72" stroke="#f0c58d" stroke-width="2"/><circle cy="-10" r="10" fill="#e9d8bd"/><path d="M-17 19v-7c0-10 8-16 17-16s17 6 17 16v7Z" fill="#a1dbd6"/><path d="M-6 5 0 11 6 5M0 11v9" fill="none" stroke="#36565b" stroke-width="2"/>
+</g>
+<g transform="translate(280 105)">
+<circle r="28" fill="#82622c" stroke="#f0c58d" stroke-width="2"/><circle cy="-10" r="10" fill="#e9d8bd"/><path d="M-17 19v-7c0-10 8-16 17-16s17 6 17 16v7Z" fill="#f3d288"/><path d="M-6 5 0 11 6 5M0 11v9" fill="none" stroke="#785c2b" stroke-width="2"/>
+</g>
+<g fill="#e9c38b" font-family="system-ui,sans-serif" font-size="16" font-weight="800" text-anchor="middle"><text x="40" y="146">1</text><text x="120" y="146">2</text><text x="200" y="146">3</text><text x="280" y="146">4</text></g>
+<path d="M73 105h14m-5-5 5 5-5 5M153 105h14m-5-5 5 5-5 5M233 105h14m-5-5 5 5-5 5" stroke="#f2c48d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(109 53)" font-family="system-ui,sans-serif" font-size="13" font-weight="750"><rect x="-7" y="-13" width="116" height="26" rx="6" fill="#f2c48d"/><text x="51" y="5" fill="#392719" text-anchor="middle">2 avant 4</text></g>
+</svg>

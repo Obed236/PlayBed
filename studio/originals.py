@@ -40,6 +40,9 @@ APPROVED = {
     "aiguillages-du-soir": "eac18e5d9fd369c641c262de5319a999d6c3b0cb3ce73afcfdfa2835358bddae",
     "curling-des-glaces": "5a3aaa433c1e818f6dea41a808e65e8887b96f9d74bbc41bbfb2ac2d321a4f05",
     "tempo-du-fleuret": "95aeb2bcdafcfd1e1bfa454056ec24b65a24a84a98c4bb121098cce702a17d6a",
+    "ordre-du-defile": "7e5cd83462c6af5b79248fb51c775eca19cd160986bda83e23b4e6add33b4b3f",
+    "perles-des-abysses": "0bb022da1a55b40abba0f79a43553ae690f4eacd39409a75bfed48c00bd23fba",
+    "motifs-de-mots": "6b1fbd4a7aad0d155667995e446c15c8b9980a69a569074c23265241ec1a9fbc",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -72,6 +75,9 @@ EDITORIAL = {
     "aiguillages-du-soir": dict(headline="Plusieurs trains, une seule horloge.", scoring="Conduis tous les convois vers leurs gares dans les trois scénarios. Une collision, une mauvaise gare ou l’épuisement des créneaux termine le scénario. Les résultats restent sur cet écran.", tips=["Observe les destinations avant de choisir une voie.", "Un détour prend un créneau de plus : anticipe les convergences."], skills="Planification, logique spatiale et anticipation."),
     "curling-des-glaces": dict(headline="Trois manches sur la glace.", scoring="Place tes pierres au plus près du centre. Le meilleur total après trois manches gagne ; une égalité donne un match nul. Contre le robot ou à deux sur le même appareil. Variante courte sans garde protégée. Les résultats restent sur cet écran.", tips=["Le balayage prolonge la glisse et réduit la courbe.", "Observe la trajectoire prévue et les pierres adverses."], skills="Précision, planification et anticipation."),
     "tempo-du-fleuret": dict(headline="Cinq touches, cinq choix, un adversaire.", scoring="Marque cinq touches avant le robot, ou mène au score après 24 échanges. Duel abstrait et simplifié, sans règlement sportif officiel. Les résultats restent sur cet écran.", tips=["Observe la distance et l’initiative avant chaque choix.", "Une fente manquée nécessite un échange de récupération."], skills="Anticipation, stratégie et rythme."),
+    "ordre-du-defile": dict(headline="Un cortège, un seul ordre juste.", scoring="Place les participants selon les indices et valide leur ordre. Trois essais faux terminent le défilé. Les résultats restent sur cet écran.", tips=["Commence par les participants dont la position est imposée.", "Compare les indices d’antériorité et de voisinage avant de valider."], skills="Déduction, ordre et logique."),
+    "perles-des-abysses": dict(headline="Six plongées fictives, une réserve à préserver.", scoring="Récolte les perles virtuelles puis refais surface avec l’objectif. La réserve fictive doit couvrir toute la remontée. Annuler permet de corriger un trajet. Aucun achat ni récompense réelle. Les résultats restent sur cet écran.", tips=["Calcule le coût de la remontée avant de choisir un palier.", "Observe les courants et la prochaine récolte."], skills="Planification, logique spatiale et gestion de ressources."),
+    "motifs-de-mots": dict(headline="Un motif, une définition, six mots.", scoring="Trouve le mot juste parmi les six propositions. Trois essais distincts par manche. L’indice est gratuit ; annuler ne rend pas les essais dépensés. Les résultats restent sur cet écran.", tips=["Compare d’abord les répétitions de lettres.", "Vérifie que le mot répond aussi à la définition."], skills="Vocabulaire, observation et logique."),
 }
 
 

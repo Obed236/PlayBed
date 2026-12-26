@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Exploration fictive des abysses, grille de perles lumineuses">
+<defs><linearGradient id="perles-eau" x2="0" y2="1"><stop stop-color="#337c91"/><stop offset="1" stop-color="#101832"/></linearGradient><radialGradient id="perles-nacre" cx=".3" cy=".2"><stop stop-color="#fff"/><stop offset=".35" stop-color="#d2f3f2"/><stop offset="1" stop-color="#5a9aae"/></radialGradient></defs>
+<rect width="320" height="180" rx="18" fill="url(#perles-eau)"/>
+<path d="M0 26q40-14 80 0t80 0 80 0 80 0V0H0z" fill="#6bc5cc" opacity=".65"/>
+<path d="m137 17 10 0 6 6h25l-8 9h-29z" fill="#f2cb78"/>
+<g fill="#203d57" stroke="#5996a8" stroke-opacity=".5">
+<rect x="64" y="46" width="36" height="24" rx="5"/><rect x="104" y="46" width="36" height="24" rx="5"/><rect x="144" y="46" width="36" height="24" rx="5"/><rect x="184" y="46" width="36" height="24" rx="5"/><rect x="224" y="46" width="36" height="24" rx="5"/>
+<rect x="64" y="76" width="36" height="24" rx="5"/><rect x="104" y="76" width="36" height="24" rx="5"/><rect x="144" y="76" width="36" height="24" rx="5"/><rect x="184" y="76" width="36" height="24" rx="5"/><rect x="224" y="76" width="36" height="24" rx="5"/>
+<rect x="64" y="106" width="36" height="24" rx="5"/><rect x="104" y="106" width="36" height="24" rx="5"/><rect x="144" y="106" width="36" height="24" rx="5"/><rect x="184" y="106" width="36" height="24" rx="5"/><rect x="224" y="106" width="36" height="24" rx="5"/>
+<rect x="64" y="136" width="36" height="24" rx="5"/><rect x="104" y="136" width="36" height="24" rx="5"/><rect x="144" y="136" width="36" height="24" rx="5"/><rect x="184" y="136" width="36" height="24" rx="5"/><rect x="224" y="136" width="36" height="24" rx="5"/>
+</g>
+<path d="M160 35v23l-38 30 40 30 40 30" fill="none" stroke="#f4cf77" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 6"/>
+<g fill="url(#perles-nacre)"><circle cx="82" cy="58" r="6"/><circle cx="122" cy="58" r="5"/><circle cx="162" cy="58" r="6"/><circle cx="202" cy="58" r="5"/><circle cx="242" cy="58" r="6"/><circle cx="122" cy="88" r="7"/><circle cx="242" cy="88" r="5"/><circle cx="82" cy="118" r="7"/><circle cx="162" cy="118" r="8"/><circle cx="242" cy="118" r="6"/><circle cx="122" cy="148" r="7"/><circle cx="202" cy="148" r="9"/></g>
+<circle cx="202" cy="148" r="13" fill="none" stroke="#f4cf77" stroke-width="2"/>
+<path d="M24 147q-5-26 12-29-3 15 9 23m-12-5-4-20m261 29q9-22-5-30 2 17-11 24" fill="none" stroke="#73b9b0" stroke-width="4" stroke-linecap="round"/>
+<g fill="none" stroke="#c7e7ee" opacity=".48"><circle cx="279" cy="52" r="4"/><circle cx="287" cy="37" r="6"/><circle cx="45" cy="80" r="3"/><circle cx="37" cy="58" r="5"/></g>
+</svg>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Perles des abysses | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Perles des abysses</h1><p>Trouve le chemin le plus riche sans épuiser ta réserve. Une exploration fictive, pas un guide de plongée.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Plongée</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Oxygène</span><strong id="left">22</strong></div>
+  </div>
+  <p class="goal" id="goal"></p><div class="reserve" role="progressbar" aria-label="Réserve fictive" aria-valuemin="0"><span></span></div>
+  <p class="eyebrow bank-label" id="sea-label">Perles et coût de chaque case</p>
+  <div class="sea" id="sea" role="group" aria-labelledby="sea-label"></div>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="surface">Remonter à la surface</button><button type="button" class="primary" id="next" hidden>Plongée suivante</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Tu pars de la surface, au centre. À chaque pas, descends d'un palier en restant dans ta colonne ou en glissant d'une colonne à gauche ou à droite.</li>
+<li>Chaque case affiche le nombre de perles en haut et son coût total en bas : 2 unités de réserve, plus le courant.</li>
+<li>Remonter coûte 1 d'oxygène par palier descendu. La récolte ne compte que si tu refais surface avec au moins l'objectif de perles.</li>
+<li>Si la réserve devient insuffisante pour la remontée, la partie est immédiatement perdue. Surveille donc ta réserve avant de viser les perles profondes.</li>
+<li>Au clavier : Tab et Entrée, ou 1 à 5 pour choisir la colonne suivante, R pour remonter, Ctrl+Z pour annuler le dernier pas. Les unités sont fictives.</li>
+</ul></details>
+</main>
+</body>
+</html>

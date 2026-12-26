@@ -53,6 +53,11 @@ jobs:
           node tests/aiguillages_du_soir_logic.cjs
           node tests/curling_des_glaces_logic.cjs
           node tests/tempo_du_fleuret_logic.cjs
+          node tests/ordre_du_defile_logic.cjs
+          node tests/ordre_du_defile_independent.cjs
+          node tests/perles_des_abysses_logic.cjs
+          node tests/perles_des_abysses_qa.cjs
+          node tests/motifs_de_mots_logic.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -90,5 +95,8 @@ jobs:
           python tests/aiguillages_du_soir_browser.py
           python tests/curling_des_glaces_browser.py
           python tests/tempo_du_fleuret_browser.py
+          python tests/ordre_du_defile_browser.py
+          python tests/perles_des_abysses_qa_browser.py
+          python tests/motifs_de_mots_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py

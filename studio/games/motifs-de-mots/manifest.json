@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "motifs-de-mots",
+  "title": "Motifs de mots",
+  "category": "lettres",
+  "design_id": "definition-motif-repetitions-lettres",
+  "objective": "Retrouve le mot de la définition dont les lettres suivent le motif de répétitions imposé.",
+  "rules": [
+    "Même chiffre, même lettre ; chiffres différents, lettres différentes. Les accents ne comptent pas dans le motif.",
+    "Parmi les six propositions, une seule répond à la fois à la définition et au motif.",
+    "Trois essais par manche. L’indice, gratuit, donne la première lettre. Annuler retire un choix avant validation, sans rendre les essais dépensés."
+  ],
+  "controls": [
+    "Touche un mot puis Valider. Les touches 1 à 6 ou Tab et Entrée permettent de jouer au clavier ; Ctrl+Z ou Cmd+Z annule le choix."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "a0f60279063e8d17e7b6166d1ec0a0d4948f03ca9150de500c27efedbe4d752a",
+    "index.html": "154bfd13fdfebab8284012a8f93f0954669212ec82f4c0070473d0f88440ce76",
+    "rules.js": "bfcd70b23e1a6aa0fb41298b8c21295a1bbf05cd71186854cdc70d59efe47f96",
+    "style.css": "9c6f699ce2bdb2e6d6950ebd998ac31aa459cac9bee6952e4590d110779336b0"
+  }
+}
