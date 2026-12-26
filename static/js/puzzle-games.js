@@ -80,7 +80,9 @@
   const grid=$('puzzle-grid'), status=$('puzzle-status'), overlay=$('puzzle-overlay');
   const get=(key,fallback)=>{try {const s=localStorage.getItem('playbed-puzzle-'+key);return s===null?fallback:Number(s)||fallback;}catch{return fallback;}};
   const save=(key,value)=>{try{localStorage.setItem('playbed-puzzle-'+key,String(value));}catch{/* optional storage */}};
-  const show=(title,detail,focus)=>{
+  const show=(title,detail,focus,outcome)=>{
+    window.PlayBedMotion?.result($('puzzle-result'));
+    window.PlayBedMotion?.result($('puzzle-result'),outcome);
     $('puzzle-result').textContent=title;
     $('puzzle-result-detail').textContent=detail;
     overlay.hidden=false; status.textContent=title+' '+detail;
@@ -134,15 +136,15 @@
       draw(addTile(board),result.paths);status.textContent='Score '+score;
       if(!won&&board.includes(2048)){
         won=true;$('puzzle-continue').hidden=false;
-        show('2048 atteint !','Score : '+score+'. Jusqu’où peux-tu aller ?',$('puzzle-continue'));
+        show('2048 atteint !','Score : '+score+'. Jusqu’où peux-tu aller ?',$('puzzle-continue'),'win');
       }else if(!canMove(board)){
         finished=true;$('puzzle-continue').hidden=true;
-        show('Grille pleine','Score final : '+score,$('puzzle-restart'));
+        show('Grille pleine','Score final : '+score,$('puzzle-restart'),won?'win':'loss');
       }
     }
     $('puzzle-continue').addEventListener('click',()=>{
       overlay.hidden=true;
-      if(!canMove(board)){finished=true;$('puzzle-continue').hidden=true;show('Grille pleine','Score final : '+score,$('puzzle-restart'));}
+      if(!canMove(board)){finished=true;$('puzzle-continue').hidden=true;show('Grille pleine','Score final : '+score,$('puzzle-restart'),won?'win':'loss');}
     });
     $('puzzle-new').addEventListener('click',reset);
     $('puzzle-restart').addEventListener('click',reset);
@@ -215,7 +217,7 @@
     function finish(win){
       finished=true;clearInterval(timer);tick();
       if(win){const record=Math.max(1,elapsed());if(!best||record<best){best=record;save('mines-'+$('puzzle-level').value,best);}}
-      draw();show(win?'Terrain sécurisé !':'Une mine !',win?'Temps : '+fmt(elapsed()):'Réessaie, chaque indice compte.',$('puzzle-restart'));
+      draw();show(win?'Terrain sécurisé !':'Une mine !',win?'Temps : '+fmt(elapsed()):'Réessaie, chaque indice compte.',$('puzzle-restart'),win?'win':'loss');
     }
     function choose(i,flag){
       if(finished||revealed.has(i))return;

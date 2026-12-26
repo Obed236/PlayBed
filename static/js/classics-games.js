@@ -108,6 +108,7 @@
     }
     const st=$(".classics-status");
     st.textContent=next.winner===null?"Tour de "+next.players[next.turn-1]+(next.check?" · Échec":""):next.winner===0?"Match nul · "+next.reason:next.players[next.winner-1]+" gagne · "+next.reason;
+    window.PlayBedMotion?.duelResult(st,next.winner,next.seat,next.mode,[null,...next.players],0);
     $(".classics-rematch").hidden=!(next.winner!==null&&next.seat===1);
     $(".classics-resign").hidden=next.winner!==null;
     $(".classics-offer").hidden=next.winner!==null||next.mode==="solo"||next.offer!==null;

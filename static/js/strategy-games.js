@@ -94,6 +94,7 @@
         const win = next.winner;
         if (win !== null) turn.textContent = win === 0 ? "Match nul" : next.players[win-1] + " remporte la partie !";
         else turn.textContent = (next.passed ? next.players[next.passed-1]+" passe. " : "") + "Tour de "+next.players[next.turn-1];
+        window.PlayBedMotion?.duelResult(turn,win,next.seat,next.mode,[null,...next.players],0);
         const rematch = find(".strategy-rematch");
         rematch.hidden = !(win !== null && next.seat === 1);
         if (win !== null && next.seat !== 1) turn.textContent += " En attente d’une revanche.";

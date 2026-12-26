@@ -119,6 +119,8 @@
                 </section>
                 {% elif room.status == 'finished' %}
                 <section class="im-panel">
+                    {% if member and room.winner in ('citizens','impostors') %}{% set won = (member.role == 'impostor' and room.winner == 'impostors') or (member.role != 'impostor' and room.winner == 'citizens') %}
+                    <div class="pb-game-result" data-outcome="{{ 'win' if won else 'loss' }}" role="status">{{ 'Ton équipe a gagné !' if won else 'Ton équipe a perdu' }}</div>{% endif %}
                     {% if room.winner == 'citizens' %}<h2>Les citoyens gagnent !</h2><p>Tous les imposteurs ont été éliminés.</p>
                     {% else %}<h2>Les imposteurs gagnent !</h2><p>Ils sont devenus assez nombreux pour prendre le contrôle de la partie.</p>{% endif %}
                     <p>Le mot secret était <strong>{{ room.secret_word }}</strong> ({{ room.category }}).</p>

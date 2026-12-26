@@ -15,6 +15,10 @@
             </div>
         </div>
 
+        {% if state.finished %}
+        {% set result_kind = 'win' if game in ('pom','memory') or (game == 'pendu' and state.won) else ('loss' if game == 'pendu' else 'complete') %}
+        <div class="pb-game-result" data-outcome="{{ result_kind }}" role="status">{{ 'Tu as gagné !' if result_kind == 'win' else 'Tu as perdu' if result_kind == 'loss' else 'Sans-faute !' if game in ('quiz','vof') and state.questions and state.score == state.questions|length else 'Partie terminée' }}</div>
+        {% endif %}
         <div class="message">{{ state.message }}</div>
 
         {% if game == 'pom' %}
@@ -35,8 +39,8 @@
             {% if not state.finished %}<div class="question-box">{{ current_question.question }}</div><form method="post" class="quiz-grid">{% for option in current_question.options %}<button class="choice-button" type="submit" name="answer" value="{{ option }}">{{ option }}</button>{% endfor %}</form>{% endif %}
 
         {% elif game == 'memory' %}
-            <div class="memory-toolbar"><div><span>Coups</span><strong id="memoryMoves">0</strong></div><div><span>Temps</span><strong><span id="memoryTime">0</span>s</strong></div></div>
-            <div id="memoryGame" class="memory-grid" data-flip-url="{{ url_for('memory_flip') }}"></div><div id="memoryResult" class="memory-result" hidden></div>
+            <div class="memory-toolbar"><div><span>Coups</span><strong id="memoryMoves">{{ state.memory_moves if state.finished else 0 }}</strong></div><div><span>Temps</span><strong><span id="memoryTime">{{ state.memory_seconds if state.finished else 0 }}</span>s</strong></div></div>
+            {% if state.finished %}<div id="memoryResult" class="memory-result">Les huit paires ont été retrouvées.</div>{% else %}<div id="memoryGame" class="memory-grid" data-flip-url="{{ url_for('memory_flip') }}"></div><div id="memoryResult" class="memory-result" hidden></div>{% endif %}
         {% endif %}
 
         {% if state.finished and state.points is defined %}<div class="points-earned">+ {{ state.points }} points </div>{% endif %}

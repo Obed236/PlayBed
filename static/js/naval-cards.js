@@ -23,6 +23,7 @@
   screen('nc-game');$('nc-game').dataset.phase=next.phase;
   $('nc-players').replaceChildren(...next.players.map((n,i)=>{const d=document.createElement('div');d.className='nc-player'+(next.turn===i&&next.phase==='play'?' active':'');const b=document.createElement('strong');b.textContent=n;d.append(b);const s=document.createElement('small');s.textContent=next.counts?next.counts[i]+' cartes · '+next.wins[i]+' victoire(s)':next.wins[i]+' victoire(s)';d.append(s);return d;}));
   $('nc-turn').textContent=next.phase==='end'?(next.winner===-1?'Match nul':next.players[next.winner]+' gagne !'):next.phase==='placement'?(next.ready[next.seat]?'En attente de l’autre flotte':'Prépare ta flotte'):('Tour de '+next.players[next.turn]+(next.last?' · '+next.players[next.last.seat]+' : '+next.last.result:''));
+  window.PlayBedMotion?.duelResult($('nc-turn'),next.phase==='end'?next.winner:null,next.seat,next.mode,next.players,-1);
   $('nc-rematch').hidden=next.phase!=='end'||next.seat!==0;
   if(naval)renderNaval(next);else renderCards(next);
  }

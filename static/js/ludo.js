@@ -128,8 +128,27 @@
     by("fullscreen").hidden=!state.started||state.starting;
     by("victory").hidden=state.winner===null;
     by("rematch").hidden=!state.host;
+    const rankNow=state.ranking||[];
+    const personalPlace=rankNow.indexOf(state.you);
+    // During a four-player match, a placed player may continue watching.
+    // The compact status is not a dialog, and must never block the board.
+    let earlyOutcome=null,earlyLabel=null;
+    if(state.winner===null&&rankNow.length&&state.mode==="local"){
+      earlyOutcome="win";earlyLabel="Victoire de "+state.players[rankNow[0]].name;
+    }else if(state.winner===null&&personalPlace>=0){
+      earlyOutcome=personalPlace===0?"win":"complete";
+      earlyLabel=personalPlace===0?"Tu as gagné ! Tu peux regarder la suite.":`${personalPlace+1}e place. Tu peux regarder la suite.`;
+    }
+    window.PlayBedMotion?.result(by("controls"),earlyOutcome,earlyLabel);
     if(state.winner!==null){
       tickText(by("winner"),state.players[state.winner].name+" gagne !");
+      if(state.mode==='local'||state.winner===state.you||personalPlace<0){
+        window.PlayBedMotion?.duelResult(by("winner"),state.winner,state.you,state.mode,state.players.map(p=>p.name),-1);
+      }else{
+        // A placed runner-up has finished the race successfully: state the
+        // actual rank instead of calling every non-first place a defeat.
+        window.PlayBedMotion?.result(by("winner"),"complete",`Tu termines en ${personalPlace+1}e place.`);
+      }
       by("rematch").disabled=busy;
       const rank=state.ranking||[state.winner],key=rank.join(",");
       if(by("ranking").dataset.positions!==key){
@@ -144,6 +163,7 @@
         }));
       }
     }else{
+      window.PlayBedMotion?.result(by("winner"));
       by("ranking").dataset.positions="";by("ranking").replaceChildren();
     }
     by("players").replaceChildren(...state.players.map((p,i)=>{

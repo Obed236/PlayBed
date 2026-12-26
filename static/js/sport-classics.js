@@ -220,7 +220,7 @@
  const names=()=>[mode==='solo'?'Ordinateur':'Joueur 2',main.dataset.player||'Joueur 1'];
  function saveBest(value,less=false){if(!best||(less?value<best:value>best)){best=value;try{localStorage.setItem(storageKey,String(value));}catch{}}}
  function format(t){return t.toFixed(1)+' s';}
- function banner(title,message,label){$('scTitle').textContent=title;$('scMessage').textContent=message;start.textContent=label;overlay.hidden=false;$('scStatus').textContent=title+'. '+message;}
+ function banner(title,message,label){window.PlayBedMotion?.result($('scTitle'));$('scTitle').textContent=title;$('scMessage').textContent=message;start.textContent=label;overlay.hidden=false;$('scStatus').textContent=title+'. '+message;}
  function readyToShoot(){return phase==='playing'&&!game.done&&(isBow?!game.rolling:game.settled);}
  function update(){
     let labels,values;
@@ -255,6 +255,9 @@
     else if(isPool){if(mode==='solo'){saveBest(game.strokes+game.fouls,true);banner('Table nettoyée',game.strokes+' coups, '+game.fouls+' fautes.','Rejouer');}
       else banner(game.scores[0]===game.scores[1]?'Égalité !':names()[game.scores[1]>game.scores[0]?1:0]+' gagne !',game.scores[1]+' à '+game.scores[0]+'.','Revanche');}
     else{saveBest(game.time,true);banner(isRace?'Arrivée !':'Descente terminée',format(game.time)+' avec pénalités. Record : '+format(best)+'.','Rejouer');}
+    if(isPenalty)window.PlayBedMotion?.duelResult($('scTitle'),game.winner,1,mode,names(),-1);
+    else if(isPool&&mode!=='solo')window.PlayBedMotion?.duelResult($('scTitle'),game.scores[0]===game.scores[1]?-1:game.scores[1]>game.scores[0]?1:0,1,mode,names(),-1);
+    else window.PlayBedMotion?.result($('scTitle'),isDart||isPool?'win':'complete');
     update();draw();
  }
  function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}

@@ -108,6 +108,8 @@
   const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
   function stats(labelA,a,labelB,b){$('brain-label-a').textContent=labelA;$('brain-a').textContent=a;$('brain-label-b').textContent=labelB;$('brain-b').textContent=b;}
   function show(title,detail,button){
+    window.PlayBedMotion?.result($('brain-result'));
+    window.PlayBedMotion?.result($('brain-result'),'win');
     $('brain-result').textContent=title;$('brain-detail').textContent=detail;$('brain-next').textContent=button;
     overlay.hidden=false;status.textContent=title;$('brain-next').focus();
   }

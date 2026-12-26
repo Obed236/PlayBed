@@ -316,11 +316,26 @@
         else if (vote) message = view.preview ? "Les choix vont apparaître." : host ? "À vos téléphones !" : !view.can_vote ? (view.drawing ? (view.can_draw ? "À toi de dessiner." : "En attente du dessin ou des réponses.") : "Tu es éliminé. Suis la fin de la partie.") :
             mine ? "Choix enregistré : " + options[mine - 1] : "À toi de jouer.";
         else if (end && (game==="jamais"||game==="telephone")) message="Fin de la partie. Rejouez quand vous voulez."
-        else if (end) {
+        else if (end && sorted.length) {
             const winners = sorted.filter(p => p.score === sorted[0].score);
             message = (winners.length > 1 ? "Ex æquo : " : "Victoire de ") + winners.map(p => p.name).join(", ");
         } else message = host ? "Les scores sont à jour." : "La prochaine manche se lance sur le grand écran.";
         if (byId("prompt").textContent !== message) byId("prompt").textContent = message;
+        let outcome=null,label=null;
+        if(end){
+            if(game==="jamais"||game==="telephone"||!sorted.length)outcome="complete";
+            else {
+                const winners=game==="village"?sorted.filter(p=>p.gain>0):sorted.filter(p=>p.score===sorted[0].score);
+                const me=sorted.find(p=>p.me);
+                if(game==="village"){
+                    outcome=me?(winners.includes(me)?"win":"loss"):"win";
+                    if(!me)label=view.prompt;
+                }else if(!me){outcome=winners.length>1?"draw":"win";label=message;}
+                else if(winners.includes(me)){outcome=winners.length>1?"draw":"win";if(winners.length>1)label="Tu es premier ex æquo !";}
+                else outcome="loss";
+            }
+        }
+        window.PlayBedMotion?.result(byId("prompt"),outcome,label);
         if (host || captain) {
             if (host) byId("invite").hidden = !lobby;
             next.hidden = vote;

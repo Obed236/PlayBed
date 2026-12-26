@@ -392,5 +392,27 @@
     }catch(_){release(f);}
   }
   function text(el,value){const next=String(value);if(el&&el.textContent!==next)el.textContent=next;}
-  window.PlayBedMotion=Object.freeze({enabled,effect,pop,reveal,flash,slide,slideFrom,snapshot,settle,flip,canvasImpact,text,stop,vanish});
+  // Only game engines call this with their real outcome. Keep the existing
+  // status/score/replay controls intact, including their accessible names.
+  const results=new WeakMap();
+  const resultLabels={win:'Tu as gagné !',loss:'Tu as perdu',draw:'Match nul',complete:'Partie terminée'};
+  function result(anchor,kind=null,label=null){
+    if(!anchor)return;
+    let banner=results.get(anchor);
+    if(!kind){if(banner){banner.remove();results.delete(anchor);}return;}
+    if(!Object.prototype.hasOwnProperty.call(resultLabels,kind))return;
+    const title=label||resultLabels[kind];
+    if(banner?.dataset.outcome===kind&&banner.textContent===title)return;
+    if(!banner){banner=document.createElement('div');banner.className='pb-game-result';banner.setAttribute('role','status');banner.setAttribute('aria-live','polite');results.set(anchor,banner);anchor.before(banner);}
+    banner.dataset.outcome=kind;banner.textContent=title;
+    if(enabled())effect(banner,[{opacity:.5,transform:'scale(.96)'},{opacity:1,transform:'scale(1)'}],{duration:320});
+  }
+  function duelResult(anchor,winner,seat,mode,names,draw){
+    if(winner===null||winner===undefined)return result(anchor);
+    if(winner===draw)return result(anchor,'draw');
+    if(mode==='local'||mode==='duel')return result(anchor,'win','Victoire de '+names[winner]);
+    if(seat===null||seat===undefined)return result(anchor,'win','Victoire de '+names[winner]);
+    return result(anchor,winner===seat?'win':'loss');
+  }
+  window.PlayBedMotion=Object.freeze({enabled,effect,pop,reveal,flash,slide,slideFrom,snapshot,settle,flip,canvasImpact,text,stop,vanish,result,duelResult});
 })();

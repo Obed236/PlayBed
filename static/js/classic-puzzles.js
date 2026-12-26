@@ -132,6 +132,8 @@
   const begin=()=>{if(!started){started=Date.now();timer=setInterval(tick,250);}};
   const stop=()=>{ended=Date.now();clearInterval(timer);tick();};
   const show=(title,detail)=>{
+    window.PlayBedMotion?.result($('classic-result'));
+    window.PlayBedMotion?.result($('classic-result'),'win');
     $('classic-result').textContent=title;$('classic-detail').textContent=detail;
     overlay.hidden=false;status.textContent=title;$('classic-restart').focus();
   };
