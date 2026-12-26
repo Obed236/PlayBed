@@ -10,7 +10,7 @@ from flask import Blueprint, abort, g, jsonify, redirect, render_template, reque
 
 from core import clean_pseudo, current_pseudo
 from database import db_connection
-from ludo_engine import Ludo, FINISH, TRACK_STEPS
+from ludo_engine import Ludo, FINISH, TRACK_STEPS, RULES_VERSION
 
 ludo = Blueprint("ludo", __name__, url_prefix="/ludo")
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -83,7 +83,8 @@ def save_engine(room, game):
 
 
 def start(room):
-    room.setdefault("rules_version", 1)
+    # Keep active games unchanged; new games and rematches use the latest rules.
+    room["rules_version"] = RULES_VERSION
     room["events"] = []
     if room["rules_version"] >= 2:
         previous = room.get("palette")
@@ -99,6 +100,8 @@ def perform_move(room, game, index, name):
     room["message"] = f"{name} avance son pion {index + 1}."
     if event["captured"]:
         room["message"] = f"{name} capture {len(event['captured'])} pion(s) et rejoue."
+    if game.rules_version >= 3 and event["target"] == game.finish and game.turn == event["seat"] and not event.get("rank"):
+        room["message"] = f"{name} amène un pion au centre et rejoue."
     if event.get("rank"):
         room["message"] = f"{name} termine à la place {event['rank']}."
     if game.winner is not None:
@@ -195,7 +198,7 @@ def create():
     name = player_name() or ("Joueur 1" if mode != "online" else None)
     if not name:
         return page("Choisis un pseudo pour le salon.", 400)
-    room = dict(mode=mode, capacity=capacity, rules_version=2, players=[player(identity(), name)],
+    room = dict(mode=mode, capacity=capacity, rules_version=RULES_VERSION, players=[player(identity(), name)],
                 revision=0, game=None, last_die=0, message="En attente des joueurs.")
     if mode != "online":
         for i in range(1, capacity):
