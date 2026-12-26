@@ -37,18 +37,18 @@ function snapshot(remaining, scores, role = 'captain', phase = 'end') {
             me: role !== 'host' && i === (role === 'captain' ? 0 : 1), score: scores[i], gain: 0, detail: 'Réponses'}))};
 }
 async function session(role, views) {
-    const nodes = new Map(), events = new Map(), outcomes = [], posts=[];
+    const nodes = new Map(), events = new Map(), outcomes = [], posts=[], recents=[];
     const byId = id => { if (role==='player'&&id==='next')return null; if (!nodes.has(id)) nodes.set(id, new Element(document)); return nodes.get(id); };
     const document = {getElementById: byId, querySelector: () => root, createElement: () => new Element(document),
         addEventListener: (name, callback) => events.set(name, callback), hidden: false, activeElement:null};
     const root = new Element(document); root.dataset = {role, classroom: role === 'host' ? 'false' : 'true', code: '12345'};
-    const window = {addEventListener() {}, PlayBedMotion: {result(anchor, kind, label) { outcomes.push({kind, label}); }}};
+    const window = {addEventListener() {}, PlayBedMotion: {result(anchor, kind, label) { outcomes.push({kind, label}); }}, PlayBedRecents:{recordParty:slug=>recents.push(slug)}};
     let index = 0;
     vm.runInNewContext(script, {document, window, AbortController, setTimeout: () => 1, clearTimeout() {},
-        fetch: async (_url,options) => {if(options.body)posts.push(JSON.parse(options.body));return {status:200,ok:true,json:async()=>views[index]};}});
+        fetch: async (_url,options) => {if(options.body)posts.push(JSON.parse(options.body));const status=views[index].httpStatus||200;return {status,ok:status===200,json:async()=>views[index]};}});
     async function settle() { await new Promise(resolve => setImmediate(resolve)); assert.equal(byId('problem').textContent, ''); }
     await settle();
-    return {byId, outcomes, posts, document, async poll(nextIndex) {index = nextIndex; events.get('visibilitychange')(); await settle();}};
+    return {byId, outcomes, posts, recents, document, async poll(nextIndex) {index = nextIndex; events.get('visibilitychange')(); await settle();}};
 }
 (async () => {
     const views = [snapshot(30, [14, 13, 9, 8]), snapshot(21, [12, 13, 9, 8]),
@@ -139,5 +139,9 @@ async function session(role, views) {
     await bingoPlayer.poll(4);assert.equal(num.textContent,'Dernier numéro : 4');assert.equal(claim.writes,claimWrites);
     await bingoPlayer.poll(5);assert.equal(num.textContent,'');assert.equal(claim.textContent,'');
     await bingoPlayer.poll(6);assert.equal(num.textContent,'Dernier numéro : 4');assert.equal(claim.textContent,'');
+    const recentViews=[{...base,phase:'lobby',turn:0,review:undefined}, {...base,httpStatus:409}, base];
+    const recentRoom=await session('captain',recentViews);assert.deepEqual(recentRoom.recents,[]);
+    await recentRoom.poll(1);assert.deepEqual(recentRoom.recents,[],'no recent from a failed response');
+    await recentRoom.poll(2);assert.deepEqual(recentRoom.recents,['petitbac']);
     console.log('Party class final review, stable arbitration focus, Bingo live announcements and classic host verified.');
 })().catch(error => {console.error(error); process.exitCode = 1;});

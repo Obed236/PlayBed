@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 
 def check(browser, base):
@@ -64,6 +65,12 @@ def check(browser, base):
         mobile.goto(base+"/jeux?q=snake")
         mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
         assert "/compte?next=" in mobile.url
+        assert mobile.evaluate("localStorage.getItem('playbed-recent-v1')") is None
+        mobile.goto(base+"/")  # Abandon this first login attempt.
+        expect(mobile.locator("#recentSection")).to_be_hidden()
+        mobile.goto(base+"/jeux?q=snake")
+        mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
+        assert "/compte?next=" in mobile.url
         destination=parse_qs(urlsplit(mobile.url).query)["next"][0]
         assert destination.startswith("/"),destination
         mobile.locator("#oubli summary").click()
@@ -73,8 +80,15 @@ def check(browser, base):
         mobile.locator("#oubli summary").click()
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         register(mobile,"mobileplay")
+        assert mobile.evaluate("localStorage.getItem('playbed-recent-v1')") is None
         mobile.get_by_role("link",name="Continuer vers mon jeu").click()
         expect(mobile.locator("#aaCanvas")).to_be_visible()
+        assert mobile.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['snake']
+        mobile.goto(base+"/start/duel-des-passages")
+        assert mobile.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['duel-des-passages','snake']
+        mobile.goto(base+"/")
+        expect(mobile.locator('#recentGames')).to_contain_text('Duel des passages')
+        expect(mobile.locator('#recentGames')).to_contain_text('Snake')
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         # A party selection from the public catalog retains game and query.
         visitor=device(390)
@@ -83,6 +97,7 @@ def check(browser, base):
         assert parse_qs(urlsplit(visitor.url).query)["next"][0].endswith("party_game=bingo")
         login(visitor,"mobileplay")
         expect(visitor.locator('form[data-create="party"] select[name="game"]')).to_have_value("bingo")
+        assert visitor.evaluate("localStorage.getItem('playbed-recent-v1')") is None
         visitor.goto(base+"/profil")
         rotate=visitor.locator('form[action="/compte/nouveau-code"]')
         rotate.locator("..").locator("summary").click()
@@ -99,11 +114,13 @@ def check(browser, base):
         register(guest,"friendplay")
         guest.get_by_role("link",name="Continuer vers mon jeu").click()
         expect(guest.get_by_text("@friendplay",exact=False).first).to_be_visible()
+        assert guest.evaluate("localStorage.getItem('playbed-recent-v1')") is None
         guest.get_by_role("button",name="Rejoindre",exact=False).first.click()
         expect(mobile.locator("strong").filter(has_text="@friendplay").first).to_be_visible(timeout=12000)
         # Reopening an invitation while signed in does not need another login.
         guest.reload()
         assert guest.url==room
+        assert guest.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['ludo']
         fresh=device(320)
         fresh.goto(base+"/contact")
         expect(fresh.locator("#support-category")).to_be_visible()
@@ -123,7 +140,7 @@ if __name__=="__main__":
         server=make_server("127.0.0.1",0,app,threaded=True)
         thread=Thread(target=server.serve_forever,daemon=True);thread.start()
         try:
-            browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+            browser=launch(pw)
             check(browser, f"http://127.0.0.1:{server.server_port}")
             browser.close()
         finally:

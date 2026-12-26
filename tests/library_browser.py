@@ -92,6 +92,13 @@ def main():
                 page.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
                 assert '/salles' in page.url and 'party_game=bingo' in page.url
                 expect(page.locator('form[data-create=party] select[name=game]')).to_have_value('bingo')
+                # Recents require a real authenticated game view, even in this legacy fixture.
+                page.goto(base+'/compte')
+                form=page.locator('form').filter(has=page.locator('input[value="register"]'))
+                form.locator('[name=handle]').fill(f'libraryqa{width}')
+                form.locator('[name=password]').fill('Library-test-only-password')
+                form.get_by_role('button',name='Créer un compte').click()
+                expect(page.locator('#recovery-code')).to_be_visible()
                 # Search reaches Snake independently of the size of the first page.
                 page.goto(base+'/jeux?q=snake')
                 page.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
