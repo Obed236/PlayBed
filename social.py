@@ -4,13 +4,15 @@ import hashlib
 import secrets
 import time
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, g, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from core import current_pseudo, GAMES
+from account_deletion import DeletionDenied, erase_account, lock_account_name, retired_handle
 from identity_policy import safe_return
 from database import db_connection
 from party import load, role_of
+import room_moderation as moderation
 
 social = Blueprint("social", __name__, url_prefix="/compte")
 AVATARS = ("Max", "Milo", "Sacha", "Léo", "Alex", "Iris")
@@ -33,14 +35,14 @@ def private(response):
 
 @social.after_app_request
 def private_profile(response):
-    if request.endpoint == "platform_profile" and session.get("handle"):
+    if request.endpoint in {"platform_profile","growth_public_profile"} and session.get("handle"):
         return private(response)
     return response
 
 
 def account_context():
     me = session.get("handle")
-    friends, invites = [], []
+    friends, invites, blocked = [], [], []
     code = request.args.get("salon", "")
     if me:
         with db_connection() as conn:
@@ -54,9 +56,13 @@ def account_context():
                         THEN f.second_handle ELSE f.first_handle END
                     WHERE f.first_handle = ? OR f.second_handle = ?
                     ORDER BY f.accepted,a.handle""", (me, me, me)).fetchall()
+                own,mutual=moderation.block_sets(conn,me)
+                blocked=[{"blocked":name} for name in sorted(own)]
+                friends = [f for f in friends if f["handle"] not in mutual]
                 invites = conn.execute("""
                     SELECT i.sender,i.code FROM party_invites i JOIN party_rooms r ON i.code=r.code
                     WHERE i.recipient=? AND r.expires_at > ?""", (me, int(time.time()))).fetchall()
+                invites = [item for item in invites if item["sender"] not in mutual]
                 if code:
                     room = load(conn, code)
                     if not room or role_of(room) != "host" or room["turn"]:
@@ -69,7 +75,7 @@ def account_context():
     suggested = candidate if not me and re.fullmatch(r"[a-z0-9_]{3,18}", candidate) else ""
     selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
     requested_return = request.form.get("next") if request.method == "POST" else request.args.get("next")
-    return dict(me=me, friends=friends, invites=invites, avatars=AVATARS,
+    return dict(me=me, friends=friends, invites=invites, blocked=blocked, avatars=AVATARS,
                 code=code, suggested_handle=suggested, selected_game=selected if selected in GAMES else "",
                 next_url=safe_return(requested_return), legacy_name=guest or "")
 
@@ -78,6 +84,12 @@ def account_context():
 def profile_account():
     if request.endpoint == "platform_profile" and session.get("handle"):
         return account_context()
+    if request.endpoint=="growth_public_profile" and session.get("handle"):
+        me=session["handle"]; other=(request.view_args or {}).get("pseudo")
+        session.setdefault("social_token",secrets.token_urlsafe(24))
+        with db_connection() as conn:
+            own,mutual=moderation.block_sets(conn,me)
+        return {"profile_blocked":other in own,"profile_communication_blocked":other in mutual}
     return {}
 
 
@@ -121,6 +133,7 @@ def check_version():
         if not row or row["auth_version"] != session.get("auth_version"):
             session.clear()
         else:
+            g.playbed_player_auth = (handle, row["auth_version"])
             if session.get("pseudo") != handle:
                 session["pseudo"] = handle
             if session.get("avatar") != row["avatar"]:
@@ -178,13 +191,19 @@ def access():
     handle = "@" + name
     signup = request.form.get("mode") == "register"
     with db_connection() as conn:
-        if conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo) IN (?,?)",
-                        (handle, name)).fetchone():
+        if signup:
+            lock_account_name(conn, handle)
+            if retired_handle(conn, handle):
+                return account_page("Ce pseudo n’est pas disponible.", 400)
+        blocked = bool(conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo) IN (?,?)",
+                                    (handle, name)).fetchone())
+        if blocked and signup:
             abort(403)
         if signup:
             code = new_code()
-            result = conn.execute("""INSERT INTO player_accounts(handle,password_hash,avatar,recovery_hash)
-                VALUES (?,?,0,?) ON CONFLICT DO NOTHING""", (handle, generate_password_hash(password), digest(code)))
+            version = 2 + secrets.randbelow(1_000_000_000)
+            result = conn.execute("""INSERT INTO player_accounts(handle,password_hash,avatar,recovery_hash,auth_version)
+                VALUES (?,?,0,?,?) ON CONFLICT DO NOTHING""", (handle, generate_password_hash(password), digest(code), version))
             failed = not result.rowcount
             avatar = 0
         else:
@@ -198,7 +217,7 @@ def access():
             # of ownership of older scores or another player's session.
             guest = session.get("pseudo")
             owner = session.get("guest_progress")
-            if owner and guest and guest.lower() == name:
+            if not blocked and owner and guest and guest.lower() == name:
                 conn.execute("""UPDATE scores SET pseudo=?, guest_owner=NULL
                     WHERE guest_owner=? AND pseudo=?""", (handle, owner, guest))
             conn.execute("DELETE FROM web_sessions WHERE sid=?", (session.sid,))
@@ -207,7 +226,11 @@ def access():
     session.clear()
     session.sid = secrets.token_urlsafe(32)
     session.update(handle=handle, pseudo=handle, avatar=avatar,
-                   auth_version=1 if signup else row["auth_version"])
+                   auth_version=version if signup else row["auth_version"])
+    if blocked:
+        # Moderation never grants game access, but an authenticated data
+        # subject must still be able to request erasure of their own account.
+        return redirect(url_for("social.request_deletion"))
     if signup:
         # Keep the one-time recovery code visible before entering the game.
         return account_page(recovery=code)
@@ -216,6 +239,65 @@ def access():
     if target:
         return redirect(target)
     return redirect(url_for("start_game", game=selected)) if selected in GAMES else back()
+
+
+@social.route("/supprimer", methods=["GET", "POST"])
+def request_deletion():
+    """Execute the holder's request only after fresh password verification."""
+    handle = session.get("handle")
+    if not handle:
+        abort(403)
+    account_context()  # issue the normal per-session CSRF token
+    if request.method == "POST":
+        password = request.form.get("password", "")
+        if request.form.get("confirm_delete") != "yes" or not 8 <= len(password) <= 128:
+            return render_template("account_delete.html", error="Confirme la suppression et saisis ton mot de passe.", pending=False), 400
+        try:
+            erase_account(db_connection, handle, session.get("auth_version"), password)
+        except DeletionDenied:
+            return render_template("account_delete.html", error="Mot de passe incorrect ou session expirée.", pending=False), 400
+        # The deleted account and *all* its prior sessions no longer exist.
+        # Only an unbound, one-use confirmation is carried in a new session.
+        session.clear()
+        session.sid = secrets.token_urlsafe(32)
+        session["deletion_success"] = True
+        return redirect(url_for("social.deletion_complete"), code=303)
+    with db_connection() as conn:
+        pending = bool(conn.execute("SELECT 1 FROM admin_reports WHERE owner_key=? AND target_type='account-deletion' AND status='open'",
+                                    ("account:" + handle,)).fetchone())
+    return render_template("account_delete.html", error="", pending=pending)
+
+
+@social.get("/supprime")
+def deletion_complete():
+    if not session.pop("deletion_success", False):
+        return redirect(url_for("home"))
+    return render_template("account_deleted.html")
+
+
+@social.post("/bloquer")
+def block_profile():
+    me=session.get("handle")
+    other=request.form.get("handle")
+    operation=request.form.get("operation")
+    if operation not in {"block","unblock"}:
+        abort(400)
+    with db_connection() as conn:
+        if not conn.postgres:
+            conn.execute("BEGIN IMMEDIATE")
+        moderation.action(conn,me,other,operation,"profile")
+    return redirect(url_for("growth_public_profile",pseudo=other),code=303)
+
+
+@social.post("/debloquer")
+def unblock():
+    handle = session.get("handle")
+    other = request.form.get("handle", "")
+    if not handle or not re.fullmatch(r"@[a-z0-9_]{3,18}",other):
+        abort(400)
+    with db_connection() as conn:
+        conn.execute("DELETE FROM player_blocks WHERE blocker=? AND blocked=?",(handle,other))
+    return back()
 
 
 @social.post("/sortir")
@@ -254,6 +336,8 @@ def friends():
         lock = " FOR UPDATE" if conn.postgres else ""
         relation = conn.execute("SELECT * FROM friendships WHERE first_handle=? AND second_handle=?" + lock,
                                 pair).fetchone()
+        if action in ("add","accept","invite") and moderation.blocked_pair(conn,me,other):
+            abort(403)
         if action == "add":
             if not conn.execute("SELECT 1 FROM player_accounts WHERE handle=?", (other,)).fetchone():
                 error = "Aucun compte avec cet identifiant."

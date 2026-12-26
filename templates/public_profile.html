@@ -11,11 +11,16 @@
         <p>Un aperçu public des performances enregistrées sous ce pseudo sur PlayBed.</p>
         <div class="share-inline">
             {% if session.handle and avatar is not none and session.handle != viewed_pseudo %}
-            <a class="secondary-button" href="{{ url_for('social.account', ami=viewed_pseudo) }}">Amis</a>
+            {% if not profile_communication_blocked %}<a class="secondary-button" href="{{ url_for('social.account', ami=viewed_pseudo) }}">Amis</a>{% endif %}
+            <form method="post" action="{{ url_for('social.block_profile') }}"{% if not profile_blocked %} data-csp-confirm="Bloquer les échanges avec ce joueur ?"{% endif %}>
+                <input type="hidden" name="token" value="{{ session.social_token }}"><input type="hidden" name="handle" value="{{ viewed_pseudo }}">
+                <input type="hidden" name="operation" value="{{ 'unblock' if profile_blocked else 'block' }}">
+                <button class="secondary-button" type="submit">{{ 'Débloquer' if profile_blocked else 'Bloquer' }}</button>
+            </form>
             {% endif %}
             <span class="season-pill">Niveau {{ progression.level }}</span>
             <span class="season-pill">Rang {% if rank %}#{{ rank }}{% else %}-{% endif %}</span>
-            {% if pseudo != viewed_pseudo %}<button class="secondary-button" type="button" data-follow-player="{{ viewed_pseudo }}" aria-pressed="false">Suivre ce joueur</button>{% endif %}
+            {% if pseudo != viewed_pseudo and not profile_communication_blocked %}<button class="secondary-button" type="button" data-follow-player="{{ viewed_pseudo }}" aria-pressed="false">Suivre ce joueur</button>{% endif %}
             <button class="secondary-button" type="button" data-share-url="{{ request.url }}" data-share-title="Profil de {{ viewed_pseudo }} sur PlayBed">Partager le profil</button>
         </div>
     </header>

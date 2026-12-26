@@ -59,14 +59,50 @@ class DatabaseAdapter:
     def __init__(self, connection):
         self.connection = connection
         self.postgres = USE_POSTGRES
+        self._player_guarded = False
+
+    def _guard_player(self, query):
+        # The request-level authentication check alone cannot protect a write
+        # that was already queued before account erasure on another device.
+        # Hold a shared account-row lock for each PostgreSQL transaction,
+        # before any game/room lock. SQLite's writer transaction provides the
+        # equivalent protection for its mutating statements. No extra pooled
+        # connection is held. Admin access stays independent of player identity.
+        if self._player_guarded:
+            return
+        from flask import g, has_request_context, request, session
+        if not has_request_context():
+            return
+        endpoint = request.endpoint or ""
+        if endpoint.startswith("admin_") or endpoint == "social.request_deletion":
+            return
+        verified = getattr(g, "playbed_player_auth", None)
+        if not verified or verified[0] != session.get("handle"):
+            return
+        if not self.postgres:
+            operation = query.lstrip().split(None, 1)[0].upper() if query.strip() else ""
+            if operation not in {"INSERT", "UPDATE", "DELETE", "REPLACE"}:
+                return
+            if not self.connection.in_transaction:
+                self.connection.execute("BEGIN IMMEDIATE")
+        row = self.connection.execute(
+            "SELECT auth_version FROM player_accounts WHERE handle=" +
+            ("%s FOR KEY SHARE" if self.postgres else "?"), (verified[0],),
+        ).fetchone()
+        if not row or row["auth_version"] != verified[1]:
+            from werkzeug.exceptions import Forbidden
+            raise Forbidden("La connexion au compte joueur a expiré.")
+        self._player_guarded = True
 
     def execute(self, query, params=()):
+        self._guard_player(query)
         if self.postgres:
             query = query.replace("?", "%s")
         return self.connection.execute(query, params)
 
     def commit(self):
         self.connection.commit()
+        self._player_guarded = False
 
 
 @contextmanager

@@ -244,9 +244,6 @@ def register_action_verite_no_repeat(app, db_connection):
                     conn.commit()
             return response
 
-        match = re.fullmatch(r"/action-verite/classe/(\d{4})/fermer", request.path)
-        if match:
-            with db_connection() as conn:
-                conn.execute("DELETE FROM av_used_prompts WHERE room_code = ?", (match.group(1),))
-                conn.commit()
+        # Used prompts are cleared inside the authorized close transaction,
+        # not by interpreting recovery redirects as successful closures.
         return response

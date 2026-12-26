@@ -1,10 +1,12 @@
 import json
+import hashlib
 import secrets
 import time
 from datetime import datetime, timezone
 from functools import wraps
 
 from support_routes import support_owner_key
+import room_moderation as moderation
 from flask import abort, redirect, render_template, request, session, url_for
 
 
@@ -631,17 +633,17 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
         target_type = (request.form.get("target_type") or "").strip()[:40]
         target_value = (request.form.get("target_value") or "").strip()[:120]
         reason = (request.form.get("reason") or "").strip()[:500]
-        if target_type not in {"player", "game", "content"} or not target_value or len(reason) < 5:
+        if target_type!="player" or not target_value or target_value==reporter or len(reason)<5:
             abort(400)
         last_report = float(session.get("last_public_report", 0) or 0)
         if time.time() - last_report < 30:
-            return redirect(request.referrer or url_for("home"))
+            return redirect(url_for("growth_public_profile",pseudo=target_value))
         with db_connection() as conn:
-            conn.execute(
-                "INSERT INTO admin_reports (id, reporter_pseudo, target_type, target_value, reason, status, created_at, resolved_at, owner_key) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (secrets.token_hex(16), reporter, target_type, target_value, reason, "open", now_iso(), None, support_owner_key(create=True)),
-            )
-            conn.commit()
-        session["last_public_report"] = time.time()
-        return redirect(request.referrer or url_for("home"))
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            other_is_account=bool(moderation.account(target_value) and conn.execute(
+                "SELECT 1 FROM player_accounts WHERE handle=?",(target_value,)).fetchone())
+            moderation.action(conn,reporter,target_value,"report","profile",hashlib.sha256(reason.encode()).hexdigest(),
+                              moderation.report_reason("Profil public","Motif du signalement",reason),legacy_report=not other_is_account)
+        session["last_public_report"]=time.time()
+        return redirect(url_for("growth_public_profile",pseudo=target_value))

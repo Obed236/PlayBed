@@ -75,6 +75,9 @@ def register_admin_linking(app, db_connection):
                 conn.execute("SELECT pg_advisory_xact_lock(703103)")
             else:
                 conn.execute("BEGIN IMMEDIATE")
+            if not conn.execute("SELECT handle FROM player_accounts WHERE handle=?" +
+                                (" FOR KEY SHARE" if conn.postgres else ""), (canonical,)).fetchone():
+                return None, "Aucun compte joueur ne correspond à ce pseudo."
             conflict = conn.execute(
                 "SELECT admin_key FROM admin_player_links WHERE LOWER(player_pseudo) = LOWER(?) AND admin_key <> ? LIMIT 1",
                 (canonical, admin_key),

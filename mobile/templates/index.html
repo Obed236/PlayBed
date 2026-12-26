@@ -1,0 +1,37 @@
+<!doctype html><html lang="fr" data-theme="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101013"><meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://playbed.fr; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>PlayBed</title><link rel="icon" href="static/icons/playbed-192.png"><link rel="stylesheet" href="app.css">{% for chunk in chunks %}<script defer src="{{chunk}}"></script>{% endfor %}<script defer src="native.js"></script>
+</head><body class="pb-mobile-app">
+<header class="app-top"><a class="brand" href="index.html"><img src="static/icons/playbed-192.png" width="38" height="38" alt=""><strong>PlayBed</strong></a><button type="button" class="icon-btn" id="settings" aria-label="Réglages">Réglages</button></header>
+<main id="catalog">
+<section class="hero"><span class="overline">LA SALLE DE JEUX</span><h1>À toi de jouer.</h1><p>{{game_count}} jeux, seul ou entre amis. {{offline_count}} disponibles sans connexion.</p><div class="hero-actions"><a class="primary" data-online href="https://playbed.fr/salles">Jouer entre amis</a><button class="secondary" data-filter="offline">Sans Internet</button></div><div class="network" id="network" role="status">Mode local disponible</div></section>
+<section class="account-panel" aria-labelledby="account-heading"><div><h2 id="account-heading">Mon compte PlayBed</h2><p id="account-status">Associe ton compte pour jouer, même sans Internet pendant sept jours.</p></div><div class="hero-actions"><button class="primary" id="pair-start" type="button">Associer mon compte</button><button class="secondary" id="pair-open" type="button" hidden>Ouvrir PlayBed</button><button class="secondary" id="pair-check" type="button" hidden>Vérifier la liaison</button></div><p id="pair-code" role="status" hidden></p></section>
+<form class="account-panel" id="open-invitation"><h2>Une invitation ?</h2><label for="invite-url">Colle le lien du salon PlayBed</label><input id="invite-url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="240" required placeholder="https://playbed.fr/..."><button type="submit" class="secondary">Ouvrir l’invitation</button></form><section class="search-panel"><label for="search">Trouver un jeu</label><input id="search" type="search" placeholder="Ludo, échecs, 2048..." autocomplete="off"><div class="filters" aria-label="Filtrer les jeux"><button data-filter="all" aria-pressed="true">Tous</button><button data-filter="offline" aria-pressed="false">Hors ligne</button><button data-filter="online" aria-pressed="false">En ligne</button><button data-filter="favorite" aria-pressed="false">Favoris</button></div></section>
+<section class="recent" id="recent" hidden><h2>À rejouer</h2><div id="recent-games"></div></section>
+<section><div class="section-title"><h2 id="catalogue-heading" tabindex="-1">Les jeux</h2><span id="results" aria-live="polite">Chargement du catalogue</span></div><div class="cards" id="game-cards" data-count="{{game_count}}" data-page-size="{{page_size}}" aria-busy="true">
+
+</div><p id="empty" hidden>Aucun jeu ne correspond.</p><p id="catalogue-error" role="alert" hidden>Catalogue indisponible. Relance PlayBed.</p><nav id="catalogue-pages" class="catalogue-pages" aria-label="Pages du catalogue" hidden><button type="button" id="page-prev">Précédent</button><span id="page-number" aria-live="polite"></span><button type="button" id="page-next">Suivant</button></nav></section>
+</main><nav class="tabs" aria-label="Navigation"><a href="index.html" aria-current="page">Jeux</a><a href="https://playbed.fr/salles" data-online>Salles</a><a href="https://playbed.fr/classement" data-online>Classement</a><a href="https://playbed.fr/compte" data-online>Compte</a></nav>
+<dialog id="settings-panel" aria-labelledby="settings-heading">
+<div class="settings-header"><h2 id="settings-heading">Réglages</h2><button id="close-settings-top" type="button" aria-label="Fermer les réglages">Fermer</button></div>
+<label class="setting-row">Vibrations <input type="checkbox" id="haptics" checked></label>
+<section class="settings-section" aria-labelledby="privacy-heading">
+<h3 id="privacy-heading">Données sur cet appareil</h3>
+<label class="setting-row">Garder mes jeux récents <input type="checkbox" id="remember-recent" aria-describedby="recent-explanation"></label>
+<p id="recent-explanation">Un raccourci facultatif vers tes derniers jeux, uniquement sur cet appareil. Le désactiver efface cette liste.</p>
+<p>Les favoris et records locaux ne sont pas envoyés au classement. Tes parties en ligne utilisent ton compte PlayBed. La liaison locale ne donne aucun accès au compte en ligne.</p>
+</section>
+<section class="settings-section" aria-labelledby="notification-heading">
+<h3 id="notification-heading">Notifications</h3>
+<p id="push-service-status" class="settings-badge">Service non disponible dans cette version</p>
+<p id="push-explanation">Choisis tes alertes pour plus tard. Ces choix restent sur l’appareil. Tu ne recevras rien pour l’instant et tu devras confirmer l’activation quand le service sera disponible.</p>
+<label class="setting-row">Invitations à jouer <input type="checkbox" id="notification-invites" aria-describedby="push-explanation"></label>
+<label class="setting-row">À mon tour de jouer <input type="checkbox" id="notification-turns" aria-describedby="push-explanation"></label>
+<p>Aucune permission système ni inscription auprès d’un fournisseur n’est demandée.</p>
+</section>
+<p id="privacy-save-status" role="status" aria-live="polite"></p>
+<a data-online href="https://playbed.fr/politique-confidentialite">Confidentialité</a><a data-online href="https://playbed.fr/contact">Aide et contact</a><a data-online href="https://playbed.fr/compte/supprimer">Demander la suppression de mon compte</a>
+<button type="button" id="local-forget">Effacer mes données locales</button><p id="forget-confirm" hidden>Cette opération supprime uniquement les records, favoris, préférences et la liaison de cet appareil. <button id="forget-yes" type="button">Confirmer</button></p><button id="share" type="button">Partager PlayBed</button>
+<button id="close-settings" type="button" class="primary">Fermer</button></dialog>
+<div id="notice" role="status" hidden></div></body></html>

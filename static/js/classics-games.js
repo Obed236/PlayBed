@@ -166,7 +166,8 @@
   $(".classics-decline").addEventListener("click",()=>act({action:"decline_draw",code:state.code,revision:state.revision}));
   root.querySelectorAll(".classics-back").forEach(b=>b.addEventListener("click",()=>{if(busy)return;resume.hidden=!state||state.winner!==null;state=null;prefix=[];screen(menu);msg("")}));
   $(".classics-copy").addEventListener("click",async()=>{
-    const url=new URL(location.pathname,location.origin);url.searchParams.set("join",state.code);
+    if(!state||state.mode!=="online"||!/^\d{5}$/.test(state.code))return;
+    const url=new URL("/mobile/invitation/"+game+"/"+state.code,location.origin);
     try{await navigator.clipboard.writeText(url.href);$(".classics-copy").textContent="Lien copié"}catch{msg("Code : "+state.code)}
   });
   async function restore(){if(!saved||busy)return;busy=true;try{render(await api(null,saved));msg("")}catch(e){msg(e.message);if(e.status===404)resume.hidden=true}finally{busy=false}}

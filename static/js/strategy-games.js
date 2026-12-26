@@ -126,8 +126,8 @@
     if (incoming && /^[0-9]{5}$/.test(incoming)) find("#strategy-code").value = incoming;
     find(".strategy-copy").addEventListener("click",async()=>{
         if (!state) return;
-        const share = new URL(location.pathname,location.origin);
-        share.searchParams.set("join",state.code);
+        if(state.mode!=="online"||!/^\d{5}$/.test(state.code))return;
+        const share = new URL("/mobile/invitation/"+game+"/"+state.code,location.origin);
         try { await navigator.clipboard.writeText(share.href); find(".strategy-copy").textContent = "Lien copié"; }
         catch(_) { message("Code du salon : "+state.code); }
     });

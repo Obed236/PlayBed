@@ -4,11 +4,20 @@
 {% block description %}Classe privée Action ou Vérité PlayBed.{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/action-verite.css') }}"><script defer src="{{ url_for('static', filename='js/action-verite.js') }}"></script>{% endblock %}
 {% block content %}
-<main class="content-shell av-shell" data-av-room data-state-url="{{ url_for('av_room_state', code=room.code) }}" data-room-version="{{ room.updated_at }}">
+{% macro safety_form(other,operation,label,content_id='') %}
+<form method="post" action="{{ url_for('av_room_moderate',code=room.code) }}" class="av-safety-form"{% if operation in ('block','report') %} data-csp-confirm="{{ 'Bloquer ce joueur ?' if operation=='block' else 'Envoyer le signalement à PlayBed ?' }}"{% endif %}>
+<input type="hidden" name="token" value="{{ moderation_csrf }}"><input type="hidden" name="target" value="{{ other }}"><input type="hidden" name="operation" value="{{ operation }}">
+{% if content_id %}<input type="hidden" name="content_id" value="{{ content_id }}">{% endif %}<button class="secondary-button" type="submit">{{ label }}</button></form>
+{% endmacro %}
+<main class="content-shell av-shell" data-av-room data-state-url="{{ url_for('av_room_state', code=room.code) }}" data-room-version="{{ room.updated_at }}" data-moderation-version="{{ moderation_version }}">
     <nav class="breadcrumb"><a href="{{ url_for('av_home') }}">Action ou Vérité</a><span>›</span><span>Classe {{ room.code }}</span></nav>
     <section class="av-room-header"><div><span class="eyebrow">CLASSE PRIVÉE</span><h1>Code <button class="av-code-button" type="button" data-copy-code="{{ room.code }}">{{ room.code }}</button></h1><p>Partage seulement ce code avec les personnes que tu veux inviter.</p></div><span class="av-mode-pill {% if av_level_available %}adult{% endif %}">{% if av_level_available %}Tous majeurs · chacun choisit son niveau{% else %}Classique · mineur présent{% endif %}</span></section>
+    {% if request.args.get('safety') %}<p role="status" class="message">{% if request.args.get('safety')=='invalid' %}Le texte est invalide ou contient des insultes, menaces ou coordonnées privées. Modifie-le ou passe ton tour.{% elif request.args.get('safety')=='reported' %}Signalement envoyé.{% else %}Préférence enregistrée.{% endif %}</p>{% endif %}
     <section class="av-room-layout">
-        <aside class="content-card av-room-players"><div class="av-side-title"><h2>Joueurs</h2><span>{{ players|length }}/25</span></div><div class="av-player-list">{% for player in players %}{% set level = av_level_by_token.get(player.player_token, 0) %}<div class="av-player-chip {% if current_player and current_player.player_token == player.player_token %}current{% endif %}"><span>{{ loop.index }}</span><strong>{{ player.name }}</strong><small>{% if not player.is_adult %}-18 · Classique{% elif level >= 2 %}18+ · Très osé{% elif level == 1 %}18+ · Osé{% else %}18+ · Classique{% endif %}</small>{% if player.player_token == room.creator_token %}<em>Créateur</em>{% endif %}</div>{% endfor %}</div>{% if room.status == 'waiting' %}<p class="av-note">La partie peut commencer dès que vous êtes au moins 2. Chaque majeur choisit son propre niveau.</p>{% endif %}</aside>
+        <aside class="content-card av-room-players"><div class="av-side-title"><h2>Joueurs</h2><span>{{ players|length }}/25</span></div><div class="av-player-list">{% for player in players %}{% set level = av_level_by_token.get(player.player_token, 0) %}<div class="av-player-chip {% if current_player and current_player.player_token == player.player_token %}current{% endif %}"><span>{{ loop.index }}</span><strong>{{ player.name }}</strong><small>{% if not player.is_adult %}-18 · Classique{% elif level >= 2 %}18+ · Très osé{% elif level == 1 %}18+ · Osé{% else %}18+ · Classique{% endif %}</small>{% if player.player_token == room.creator_token %}<em>Créateur</em>{% endif %}</div>{% endfor %}</div>{% if room.status == 'waiting' %}<p class="av-note">La partie peut commencer dès que vous êtes au moins 2. Chaque majeur choisit son propre niveau.</p>{% endif %}
+        <details class="av-safety"><summary>Sécurité de la classe</summary><p>Bloquer masque les réponses entre les comptes et évite les prochains salons communs. Tu peux aussi signaler un comportement.</p>
+        {% for p in safety_players %}<div class="av-safety-item"><strong>{{ p.name }}</strong><br>{{ safety_form(p.name,'unblock' if p.blocked else 'block','Débloquer' if p.blocked else 'Bloquer') }}{{ safety_form(p.name,'report','Signaler le joueur') }}</div>{% endfor %}
+        </details></aside>
         <section class="av-game-card av-remote-game">
             {% if room.status == 'waiting' %}
                 {% if is_creator %}
@@ -46,10 +55,12 @@
                             {% else %}
                                 <p class="av-response-text">{{ av_response.response_text }}</p>
                             {% endif %}
+                            {% if av_response.reportable %}{{ safety_form(av_response.player_name,'report','Signaler cette réponse',av_response.created_at) }}{% endif %}
                         </section>
                         {% if is_current or is_creator %}<form method="post" action="{{ url_for('av_room_next', code=room.code) }}" class="av-next-form"><button class="primary-button" type="submit">Tour suivant →</button></form>{% else %}<div class="av-waiting">Réponse envoyée. En attente du tour suivant…</div>{% endif %}
                     {% elif is_current %}
                         <form method="post" action="{{ url_for('av_room_answer', code=room.code) }}" class="av-answer-form">
+                            <input type="hidden" name="safety_token" value="{{ moderation_csrf }}">
                             {% if room.current_kind == 'verite' %}
                                 <label for="avAnswer">Ta réponse</label>
                                 <textarea id="avAnswer" name="answer_text" maxlength="500" required placeholder="Écris ta réponse ici…"></textarea>

@@ -14,6 +14,8 @@ from qrcode.image.svg import SvgPathFillImage
 
 from core import clean_pseudo, current_pseudo
 from database import db_connection
+import room_moderation as moderation
+from party_moderation import participants, moderated_view
 
 party = Blueprint("party", __name__, url_prefix="/party")
 CAPACITY = 25
@@ -28,7 +30,9 @@ def private(response):
 
 def page(code="", role="", error="", status=200):
     return render_template("party.html", code=code, role=role, error=error,
-                           pseudo=current_pseudo(), party_games=PARTY_GAMES, classroom=code[1:] if len(code)==5 else ""), status
+                           pseudo=current_pseudo(), party_games=PARTY_GAMES,
+                           moderation_csrf=moderation.csrf_token() if role else "",
+                           classroom=code[1:] if len(code)==5 else ""), status
 
 
 def identity():
@@ -65,6 +69,12 @@ def role_of(room):
     return "player" if key in room["players"] else ""
 
 
+@party.app_context_processor
+def evidence_helpers():
+    return {"moderation_drawing": moderation.drawing_evidence,
+            "moderation_drawing_prefix": moderation.DRAWING_PREFIX}
+
+
 @party.get("")
 def home():
     return page()
@@ -75,7 +85,7 @@ def create():
     game = request.form.get("game", "solo")
     if game not in ALL_GAMES:
         abort(400)
-    room = dict(game=game, host=identity(), players={}, turn=0, deadline=0, votes={}, match=1)
+    room = dict(game=game, host=identity(), host_name=session.get("handle"), players={}, turn=0, deadline=0, votes={}, match=1)
     now = int(time.time())
     with db_connection() as conn:
         conn.execute("DELETE FROM party_invites WHERE code IN (SELECT code FROM party_rooms WHERE expires_at <= ?)", (now,))
@@ -119,6 +129,8 @@ def join():
                 "SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo) = LOWER(?)", (name,)
             ).fetchone():
                 return page(code, error="Choisis un autre pseudo.", status=400)
+            if any(moderation.blocked_pair(conn,name,other) for other in participants(room)):
+                return page(error="Impossible de rejoindre ce salon.",status=409)
             if any(p["name"].casefold() == name.casefold() for p in players.values()):
                 return page(code, error="Ce pseudo est déjà pris.", status=409)
             players[identity()] = dict(name=name, score=0, avatar=session.get("avatar"))
@@ -132,7 +144,7 @@ def qr(code):
         room = load(conn, code)
     if not room or role_of(room) != "host":
         abort(403)
-    image = qrcode.make(url_for("party.room_page", code=code, _external=True),
+    image = qrcode.make(url_for("mobile_links.invitation", game="party", code=code, _external=True, _scheme="https"),
                         image_factory=SvgPathFillImage)
     buffer = BytesIO()
     image.save(buffer)
@@ -151,15 +163,37 @@ def state(code):
             abort(403)
         now = time.time()
         room.setdefault("game", "solo")
-        view = snapshot(room, now, member_key(room))
+        key=member_key(room)
+        me=session.get("handle")
+        view = snapshot(room, now, key)
+        public, reportable = moderated_view(conn,room,view,key,me)
         if not write:
-            return jsonify(view)
+            return jsonify(public)
         data = request.get_json(silent=True)
         if not isinstance(data, dict):
             abort(400)
         if (data.get("match"), data.get("turn")) != (room["match"], room["turn"]):
-            return jsonify(view), 409
+            return jsonify(public), 409
         action = data.get("action")
+        if action=="moderate":
+            moderation.require_csrf(data.get("csrf"))
+            operation=data.get("operation")
+            other=data.get("target")
+            if other not in participants(room) or not moderation.account(me) or other==me:
+                abort(400)
+            event=data.get("content_id")
+            if event is not None:
+                if operation!="report" or not isinstance(event,str) or event not in reportable or reportable[event]["name"]!=other:
+                    abort(400)
+                reason=reportable[event]["reason"]
+                fingerprint=f"{room['match']}:{room['turn']}:{room.get('extra_party',{}).get('stage',0)}:{event}"
+            else:
+                reason=moderation.report_reason("PlayBed Party","Comportement d’un joueur")
+                fingerprint="behavior"
+            message=moderation.action(conn,me,other,operation,"party:"+code+":"+room["host"],fingerprint,reason)
+            public,_=moderated_view(conn,room,view,key,me)
+            public["moderation_message"]=message
+            return jsonify(public)
         players = room["players"]
         group_status = group_action(room, view, member_key(room), role, action, data, now)
         if group_status is None:
@@ -168,10 +202,10 @@ def state(code):
             if group_status == 400:
                 abort(400)
             if group_status != 200:
-                return jsonify(view), group_status
+                return jsonify(public), group_status
         elif action == "draw" and role == "player":
             if room["game"] != "dessin" or view["phase"] != "vote" or not view.get("can_draw"):
-                return jsonify(view), 409
+                return jsonify(public), 409
             strokes = data.get("strokes")
             if not valid_strokes(strokes):
                 abort(400)
@@ -183,7 +217,7 @@ def state(code):
             if type(number) is not int or not 1 <= number <= len(view["options"]) or number == view["banned"]:
                 abort(400)
             if view["phase"] != "vote" or view["mine"] or not view["can_vote"]:
-                return jsonify(view), 409
+                return jsonify(public), 409
             key = member_key(room)
             room["votes"][key] = number
             if room["game"] == "indices":
@@ -193,7 +227,7 @@ def state(code):
                 challenge["times"][key] = now - challenge["start"] - challenge["signal"]
         elif action == "next" and role in ("host", "captain"):
             if view["phase"] == "vote" or len(players) < view["minimum"]:
-                return jsonify(view), 409
+                return jsonify(public), 409
             # Le score de la manche reste calculé à la lecture jusqu'au tour suivant.
             replay = view["phase"] == "end"
             for player, row in zip(players.values(), view["players"]):
@@ -209,4 +243,5 @@ def state(code):
         else:
             abort(403)
         save(conn, code, room)
-        return jsonify(snapshot(room, now, member_key(room)))
+        public,_=moderated_view(conn,room,snapshot(room,now,key),key,me)
+        return jsonify(public)

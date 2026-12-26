@@ -1,0 +1,24 @@
+# PlayBed Mobile 0.3 : état et suite
+
+Ce code est dans une branche isolée, basé sur PlayBed 5.5.8 et le premier lot Originals. Il ne déploie pas le serveur, ne crée aucun compte de boutique et n'engage aucun frais.
+
+## Identité et jeux
+- La liaison locale passe par la session authentifiée du site et un défi à usage unique. Elle ne permet jamais de créer un compte ou d'enregistrer un score sur le serveur. La liaison doit être renouvelée après sept jours ou après effacement des données locales. L'application conserve uniquement le pseudo local, l'expiration, les préférences et les records locaux ; une session connectée utilise toujours les cookies du site dans le navigateur système intégré. Le mot de passe n'est jamais stocké dans l'application. Une récupération du compte invalide la liaison serveur tant qu'elle n'a pas été échangée ; une liaison déjà acquise reste locale jusqu'à expiration, sans aucun accès au serveur.
+- Le navigateur système intégré est conservé pour le microphone et les sessions web. Les tests navigateur automatisés ne remplacent pas une validation iPhone/Android réelle des permissions et des retours de liaison. Aucune URL en ligne n'expose de pont JavaScript natif.
+- Le serveur doit être déployé avant de diffuser cette version mobile à des utilisateurs. Une procédure de mise en production séparée inclura les migrations SQL et les contrôles de régression.
+
+## Suppression de compte
+Le titulaire peut supprimer son compte via le profil ou le lien dans les réglages de l’application. Le serveur requiert le mot de passe actuel, le jeton CSRF et la confirmation explicite de l’irréversibilité. Il exécute la transaction puis confirme le succès ; l’ancien système de demande administrative ne peut plus prétendre résoudre une suppression sans action du titulaire.
+
+Voir [le détail de la procédure et de ses limites](account-deletion.md) : scores et identités propres effacés, identités de tiers et résultats partagés protégés, défis en cours annulés avec remboursement du joueur restant, sessions et preuves de liaison mobile retirées, empreinte pseudonymisée de prévention de réattribution. Terminaux hors ligne et sauvegardes externes restent limités par leurs cycles de conservation ; l’utilisateur peut effacer les records locaux depuis les réglages. La procédure est testée uniquement sur des données fictives. Aucun effacement réel, aucune migration de production n'est exécutée depuis cette branche.
+
+## Modération et notifications
+Le chat Ludo permet de signaler un message précis ou un comportement de joueur, et de bloquer les échanges écrits et audio entre deux comptes. Le blocage ne termine pas le jeu ; le serveur filtre messages, roster et signalisation, et les clients conformes ferment le lien vocal au prochain rafraîchissement. Les signalements sont visibles par l'administration, sans enregistrement audio. Party, L’Imposteur et Action ou Vérité disposent aussi de signalement et de blocage des contenus de groupe. Voir [modération](group-moderation.md) pour le filtrage limité, les preuves et les limites restant à traiter, dont la protection des mineurs.
+
+L’historique local des jeux récents est optionnel, désactivé par défaut et effaçable lors du retrait. Les souhaits de notifications restent des préférences locales. Voir [confidentialité et notifications](../mobile/PRIVACY-NOTIFICATIONS.md). Les notifications push ne sont pas activées. Architecture prévue : inscription native au fournisseur seulement après une demande explicite dans les réglages et autorisation système, liaison du jeton APNs/FCM à une session authentifiée, révocation à la déconnexion et au retrait, pas de jeton dans le navigateur ou les journaux, limitation aux invitations/événements demandés, pas de marketing par défaut. Les clés de signature et configurations APNs/FCM doivent être fournies avec les autorisations du propriétaire. Ne pas solliciter la permission si aucun service opérationnel n'est configuré.
+
+## Invitations
+Les 10 choix du hub Salles acceptent un lien HTTPS limité à la destination PlayBed et à un code de salon. Les associations Android/iOS restent inactives sans empreinte/identifiant de distribution. Voir [liens d’invitation](mobile-room-links.md).
+
+## Publication
+Tests de build, tests web et intégrations API sont possibles sans paiement. La signature iOS réelle, les comptes développeurs, les tests physiques, l'enrôlement Google/Apple, la vérification de la procédure d'effacement et des durées de sauvegarde en production, la modération exhaustive, les déclarations de collecte et la classification par âge restent des conditions avant publication. Pas de publicité avant clarification du statut et autorisation explicite. Aucun changement de production sans validation. Ne pas présenter un APK de débogage ou une compilation iOS simulateur comme une version publiée dans une boutique.

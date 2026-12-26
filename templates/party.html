@@ -6,7 +6,7 @@
 {% if role %}<script defer src="{{ url_for('static', filename='js/party.js') }}"></script>{% endif %}
 {% endblock %}
 {% block content %}
-<main class="party" data-role="{{ role }}" data-code="{{ code }}">
+<main class="party" data-role="{{ role }}" data-code="{{ code }}" data-moderation-csrf="{{ moderation_csrf }}">
     <div class="party-title">
         <a href="{{ url_for('party.home') }}">PlayBed Party</a>
         {% if role == "host" %}<button id="full" hidden>Plein écran</button>{% endif %}
@@ -96,6 +96,14 @@
         <section class="party-box">
             <h2 id="count">Joueurs</h2>
             <ol id="players"></ol>
+            <details id="party-moderation" class="room-moderation" hidden>
+                <summary>Sécurité du salon</summary>
+                <p>Ne partage pas de coordonnées privées. Bloquer masque les textes et dessins entre les deux comptes et empêche de rejoindre ensemble de nouveaux salons Party. Les règles et scores restent inchangés.</p>
+                <p>Si un contenu te gêne sur l’écran commun, quitte le salon ou signale-le.</p>
+                <div id="party-moderation-players"></div>
+                <div id="party-moderation-content"></div>
+                <p id="party-moderation-status" role="status"></p>
+            </details>
         </section>
     </div>
     <p id="problem" role="alert"></p>

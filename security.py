@@ -143,8 +143,14 @@ def register_security(app, db_connection):
 
         try:
             if request.path.startswith("/compte/") and request.method == "POST":
-                auth = request.path in {"/compte/acces", "/compte/recuperer", "/compte/nouveau-code"}
+                auth = request.path in {"/compte/acces", "/compte/recuperer", "/compte/nouveau-code", "/compte/supprimer"}
                 limited, retry_after = hit_rate_limit("account" if auth else "friends", 15 if auth else 90, 60)
+                if limited:
+                    return reject_rate_limit(retry_after)
+
+            if request.path.startswith("/api/mobile/pair/") and request.method == "POST":
+                bucket = "mobile-pair-start" if request.endpoint == "mobile.start" else "mobile-pair-redeem"
+                limited, retry_after = hit_rate_limit(bucket, 10 if request.endpoint == "mobile.start" else 90, 60)
                 if limited:
                     return reject_rate_limit(retry_after)
 
@@ -198,7 +204,7 @@ def register_security(app, db_connection):
                     return reject_rate_limit(retry_after)
         except Exception:
             app.logger.exception("Rate limiting temporairement indisponible")
-            if request.endpoint in {"ludo.chat","ludo.join","ludo.room"} or (request.path.startswith("/compte/") and request.method == "POST"):
+            if request.endpoint in {"ludo.chat","ludo.join","ludo.room","mobile.start","mobile.redeem"} or (request.path.startswith("/compte/") and request.method == "POST"):
                 abort(503)
             if request.path == "/admin/login" and request.method == "POST":
                 return app.response_class(

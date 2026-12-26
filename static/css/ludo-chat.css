@@ -58,3 +58,5 @@
 #ludo-controls #ludo-chat-anchor .ludo-voice-status:not(.is-routine):not(:empty){position:absolute;right:4px;bottom:calc(100% + 2px);max-width:min(90%,260px);background:#242932;padding:6px!important;border-radius:8px;z-index:20}
 #ludo-controls #ludo-chat-anchor .ludo-chat-panel:not([hidden]){top:auto;bottom:calc(100% + 4px);right:0;left:auto;width:min(100%,300px);max-height:min(37dvh,230px)}
 @media(max-width:360px){#ludo-controls #ludo-chat-anchor .ludo-chat-toggle,#ludo-controls #ludo-chat-anchor .ludo-voice-toggle{padding:4px;min-width:32px}#ludo-controls #ludo-chat-anchor .ludo-chat-title{font-size:.7rem;gap:2px}}
+
+#ludo-chat-moderation-list>div{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;margin:.4rem 0}#ludo-chat-moderation-list>div>span{flex:1;font-size:.85rem}#ludo-chat-moderation-list button,.ludo-chat-line .ludo-report-message{font-size:.75rem;padding:.3rem .5rem;min-height:32px;min-width:0;border:1px solid currentColor;background:transparent;border-radius:6px;color:inherit}.ludo-chat-line .ludo-report-message{display:block;margin-left:auto}

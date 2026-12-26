@@ -125,6 +125,13 @@ def save_score(game, points):
             guest_owner = secrets.token_urlsafe(32)
             session["guest_progress"] = guest_owner
     with db_connection() as conn:
+        if session.get("handle"):
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            account = conn.execute("SELECT auth_version FROM player_accounts WHERE handle=?" +
+                                   (" FOR KEY SHARE" if conn.postgres else ""), (pseudo,)).fetchone()
+            if not account or account["auth_version"] != session.get("auth_version"):
+                return
         conn.execute(
             "INSERT INTO scores (pseudo, game, points, created_at, guest_owner) VALUES (?, ?, ?, ?, ?)",
             (pseudo, game, points, datetime.now(timezone.utc).isoformat(), guest_owner),

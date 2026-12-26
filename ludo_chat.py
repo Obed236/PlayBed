@@ -1,6 +1,8 @@
 """Ephemeral room text and audio-only WebRTC signaling; no media is stored."""
 import base64
 import hmac
+import hashlib
+from datetime import datetime, timezone
 import json
 import os
 import re
@@ -78,19 +80,38 @@ def current_voice(state, seat, supplied):
     return voice if valid_voice_id(supplied) and voice and hmac.compare_digest(voice["id"], supplied) else None
 
 
-def public_view(room, state, seat, voice_id=None, after=0):
+def account_handle(player):
+    identity = player.get("id", "")
+    return identity.removeprefix("account:") if identity.startswith("account:@") else None
+
+
+def communication_blocks(conn, room, seat):
+    me = account_handle(room["players"][seat])
+    if not me:
+        return set(), set()
+    rows = conn.execute("SELECT blocker,blocked FROM player_blocks WHERE blocker=? OR blocked=?",(me,me)).fetchall()
+    own = {r["blocked"] for r in rows if r["blocker"]==me}
+    both = own | {r["blocker"] for r in rows if r["blocked"]==me}
+    excluded = {i for i,p in enumerate(room["players"]) if account_handle(p) in both}
+    return excluded, own
+
+
+def public_view(room, state, seat, voice_id=None, after=0, excluded=frozenset(), own=frozenset()):
     active = current_voice(state, seat, voice_id)
     voices = []
     for index, voice in state["voices"].items():
+        if int(index) in excluded:
+            continue
         row = dict(seat=int(index), name=room["players"][int(index)]["name"], muted=voice["muted"])
         if active:
             row["id"] = voice["id"]
         voices.append(row)
-    result = dict(you=seat, messages=state["messages"], voices=voices, voice_active=bool(active))
+    result = dict(you=seat, messages=[m for m in state["messages"] if m["sender"] not in excluded], voices=voices, voice_active=bool(active),
+                  moderation=[dict(seat=i,name=p["name"],blocked=account_handle(p) in own) for i,p in enumerate(room["players"]) if i!=seat and account_handle(p)] if account_handle(room["players"][seat]) else [])
     if active:
         result["signals"] = [
             {key: s[key] for key in ("id", "sender", "sender_id", "kind", "payload")}
-            for s in state["signals"] if s["target"] == seat and s["target_id"] == voice_id and s["id"] > after
+            for s in state["signals"] if s["target"] == seat and s["target_id"] == voice_id and s["id"] > after and s["sender"] not in excluded
         ]
     return result
 
@@ -192,8 +213,9 @@ def register_chat(blueprint, load_room, identity, member):
             ).fetchone():
                 abort(403)
             state = load_chat(conn, code, now, len(room["players"]))
+            excluded, own = communication_blocks(conn,room,seat)
             if not write:
-                return jsonify(public_view(room, state, seat))
+                return jsonify(public_view(room, state, seat, excluded=excluded,own=own))
 
             if request.content_length is None or request.content_length > 20000:
                 abort(413)
@@ -214,6 +236,40 @@ def register_chat(blueprint, load_room, identity, member):
                 state["messages"].append(dict(id=next_id(state), sender=seat, name=room["players"][seat]["name"],
                                               text=text, at=now))
                 state["messages"] = state["messages"][-40:]
+            elif action in ("block", "unblock", "report"):
+                reporter = account_handle(room["players"][seat])
+                target = data.get("target")
+                if not reporter or type(target) is not int or target==seat or not 0<=target<len(room["players"]):
+                    abort(400)
+                other = account_handle(room["players"][target])
+                if not other or other==reporter:
+                    abort(400)
+                if action == "block":
+                    conn.execute("INSERT INTO player_blocks(blocker,blocked,created_at) VALUES (?,?,?) ON CONFLICT DO NOTHING",(reporter,other,now))
+                    # No old signalling is replayed after an unblock.
+                    state["signals"] = [s for s in state["signals"] if {s["sender"],s["target"]}!={seat,target}]
+                elif action == "unblock":
+                    conn.execute("DELETE FROM player_blocks WHERE blocker=? AND blocked=?",(reporter,other))
+                else:
+                    message_id = data.get("message_id")
+                    if message_id is not None:
+                        msg = next((m for m in state["messages"] if m["id"]==message_id and m["sender"]==target),None)
+                        if not msg or target in excluded:
+                            abort(400)
+                        reason = "Signalement de message écrit Ludo : " + msg["text"]
+                        event = str(msg["at"])+":"+str(msg["id"])
+                    else:
+                        reason = "Signalement de comportement dans un salon Ludo. Aucune voix enregistrée."
+                        event = "room:"+str(int(now//1800))
+                    fingerprint = hashlib.sha256((reporter+":"+other+":"+code+":"+event).encode()).hexdigest()
+                    previous = conn.execute("SELECT 1 FROM admin_reports WHERE id=?",(fingerprint,)).fetchone()
+                    since = datetime.fromtimestamp(now - 600, timezone.utc).isoformat()
+                    if not previous and conn.execute("SELECT COUNT(*) AS n FROM admin_reports WHERE owner_key=? AND target_type='player' AND created_at>=?",("account:"+reporter,since)).fetchone()["n"]>=10:
+                        abort(429)
+                    conn.execute("""INSERT INTO admin_reports(id,reporter_pseudo,target_type,target_value,reason,status,created_at,owner_key)
+                        VALUES (?,?,'player',?,?,'open',?,?) ON CONFLICT DO NOTHING""",
+                        (fingerprint,reporter,other,reason,datetime.now(timezone.utc).isoformat(),"account:"+reporter))
+                excluded, own = communication_blocks(conn,room,seat)
             elif action == "join":
                 muted = data.get("muted", True)
                 if not valid_voice_id(voice_id) or type(muted) is not bool:
@@ -237,6 +293,8 @@ def register_chat(blueprint, load_room, identity, member):
                     target, target_id = data.get("target"), data.get("target_id")
                     if type(target) is not int or target == seat or not 0 <= target < len(room["players"]):
                         abort(400)
+                    if target in excluded:
+                        return jsonify(error="peer_inactive"),409
                     target_voice = current_voice(state, target, target_id)
                     if not target_voice:
                         return jsonify(error="peer_inactive"), 409
@@ -268,7 +326,7 @@ def register_chat(blueprint, load_room, identity, member):
             g.ludo_chat_cleanup = action in ("message", "join", "leave") or now % 30 == 0
             if action in ("signal", "mute"):
                 return jsonify(ok=True)
-            result = public_view(room, state, seat, voice_id, data.get("after", 0) if action == "poll" else 0)
+            result = public_view(room, state, seat, voice_id, data.get("after", 0) if action == "poll" else 0, excluded, own)
             if action == "join":
                 result["ice_servers"] = ice_servers(now)
             return jsonify(result)

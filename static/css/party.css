@@ -140,3 +140,16 @@
 .profile-hero > div:first-child{min-width:0}
 .profile-hero h1{overflow-wrap:anywhere}
 #compte{scroll-margin-top:90px}
+
+.social .account-delete-form{display:grid;gap:14px;min-width:0}
+.social .account-delete-consent{display:flex;align-items:flex-start;gap:10px;font-size:.95rem}
+.social .account-delete-consent input{flex:0 0 20px;width:20px;height:20px;margin-top:3px;padding:0;accent-color:#982b2f}
+.social .account-delete-submit{background:#982b2f;border-color:#712024;color:#fff}
+
+
+.room-moderation{border-top:1px solid var(--border, #555);margin-top:16px;padding-top:12px}
+.room-moderation summary{cursor:pointer;font-weight:700}
+.room-moderation p{font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
+.room-moderation-item{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.room-moderation-item span{flex:1 0 100%;overflow-wrap:anywhere}
+.room-moderation .room-moderation-item button{width:auto;min-width:0;padding:7px 10px;font-size:.8rem;margin:0}

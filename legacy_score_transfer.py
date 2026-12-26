@@ -45,7 +45,7 @@ def apply_score_transfer(db_connection, logger=None, command=None):
                     raise ValueError("operation_scope_mismatch")
                 status = "already_applied"
             else:
-                if not conn.execute("SELECT 1 FROM player_accounts WHERE handle=?", (target,)).fetchone():
+                if not conn.execute("SELECT 1 FROM player_accounts WHERE handle=?" + (" FOR UPDATE" if conn.postgres else ""), (target,)).fetchone():
                     raise ValueError("target_missing")
                 if conn.execute("SELECT 1 FROM player_accounts WHERE LOWER(handle)=LOWER(?)", (source,)).fetchone():
                     raise ValueError("source_is_account")

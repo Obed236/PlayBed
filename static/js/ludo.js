@@ -324,7 +324,8 @@
   by("start").addEventListener("click",()=>act("start"));
   by("rematch").addEventListener("click",()=>act("rematch"));
   by("copy")?.addEventListener("click",async()=>{
-    try{await navigator.clipboard.writeText(location.href);tickText(by("status"),"Lien copié.");}
+    if(!state||state.mode!=="online"||state.started||!/^\d{5}$/.test(root.dataset.ludoRoom))return;
+    try{await navigator.clipboard.writeText(new URL("/mobile/invitation/ludo/"+root.dataset.ludoRoom,location.origin).href);tickText(by("status"),"Lien copié.");}
     catch{tickText(by("status"),"Partage le code ou l’adresse de cette page.");}
   });
   // Accidental taps on the fixed navigation must not silently abandon a

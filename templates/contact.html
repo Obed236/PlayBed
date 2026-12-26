@@ -90,7 +90,7 @@
           {% endif %}
         </p>
         <p class="muted">Envoyée le {{ r['created_at'][:19].replace('T',' ') }}</p>
-        <p>{{ r['reason'] }}</p>
+        <p>{{ 'Dessin signalé dans PlayBed Party. La copie est réservée à la modération.' if r['target_type']=='player' and r['id']|length==64 and moderation_drawing(r['reason']) else r['reason'] }}</p>
         {% if r['status'] == 'resolved' and r['admin_message'] %}
           <p><strong>Réponse de l’administrateur :</strong> {{ r['admin_message'] }}</p>
         {% elif r['status'] == 'dismissed' and r['admin_message'] %}
