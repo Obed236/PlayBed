@@ -8,13 +8,13 @@
   // Quatre couleurs, quotas exacts par couleur, provinces voisines de
   // couleurs différentes, quelques provinces déjà coloriées (indices
   // verrouillés). Chaque carte admet une seule coloration valable.
-  const COLORS = [
+  const COLORS = Object.freeze([
     { name: "rouge", symbol: "●" },
     { name: "bleu", symbol: "▲" },
     { name: "vert", symbol: "■" },
     { name: "jaune", symbol: "◆" }
-  ];
-  const levels = [
+  ].map(Object.freeze));
+  const levels = Object.freeze([
     { name: "Petite carte", rows: ["AAB", "ACC", "DDC"],
       quota: [1, 1, 1, 1], clues: { A: 0, B: 2, C: 1 } },
     { name: "Vallée partagée", rows: ["AAAB", "ACBB", "ACDD", "EEDD"],
@@ -27,7 +27,7 @@
       quota: [2, 3, 2, 1], clues: { G: 3, A: 0 } },
     { name: "Grande carte", rows: ["AAABBBCC", "ADDBEECC", "ADFFEEGG", "HHFFIIGG", "HHJJIIKK"],
       quota: [3, 3, 4, 1], clues: { C: 3, A: 0 } }
-  ];
+  ].map(l => Object.freeze({...l, rows:Object.freeze(l.rows), quota:Object.freeze(l.quota), clues:Object.freeze(l.clues)})));
   const ATTEMPTS = 3;
   function regions(level) {
     return [...new Set(level.rows.join(""))].sort();
@@ -57,7 +57,7 @@
     return { index, colors, history: [], attempts: ATTEMPTS, status: "playing" };
   }
   function isClue(state, region) {
-    return region in levels[state.index].clues;
+    return Object.hasOwn(levels[state.index].clues, region);
   }
   function counts(state) {
     const result = [0, 0, 0, 0];
@@ -66,7 +66,7 @@
   }
   function paint(state, region, color) {
     const level = levels[state.index];
-    if (state.status !== "playing" || !(region in state.colors) ||
+    if (state.status !== "playing" || state.attempts <= 0 || !Object.hasOwn(state.colors, region) ||
         isClue(state, region) ||
         !(color === null || (Number.isInteger(color) && color >= 0 && color < 4)))
       return { state, reason: "refused" };
@@ -77,11 +77,11 @@
       reason: color === null ? "erased" : "painted" };
   }
   function undo(state) {
-    if (!state.history.length) return state;
+    if (state.status !== "playing" || state.attempts <= 0 || !state.history.length) return state;
     const last = state.history[state.history.length - 1];
     return { ...state,
       colors: { ...state.colors, [last.region]: last.before },
-      history: state.history.slice(0, -1), status: "playing" };
+      history: state.history.slice(0, -1) };
   }
   function faults(state) {
     const level = levels[state.index];
@@ -105,7 +105,7 @@
     return list;
   }
   function validate(state) {
-    if (state.status !== "playing") return { state, reason: "refused", faults: [] };
+    if (state.status !== "playing" || state.attempts <= 0) return { state, reason: "refused", faults: [] };
     if (Object.values(state.colors).some(c => c === null))
       return { state, reason: "incomplete", faults: faults(state) };
     const list = faults(state);

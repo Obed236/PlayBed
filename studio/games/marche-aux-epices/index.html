@@ -11,13 +11,13 @@
 </head>
 <body>
 <main>
-<header><small class="eyebrow">PlayBed Originals</small><h1>Le marché aux épices</h1><p>Six jours pour faire fructifier ta bourse : achète bas, vends haut, et lis la prévision du lendemain.</p></header>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Le marché aux épices</h1><p>Six jours, trois épices, un étal à remplir. Anticipe les prix du lendemain et atteins le total demandé. Les pièces sont fictives.</p></header>
 <div class="fieldboard">
   <div class="gamebar">
     <div><label class="eyebrow" for="level">Marché</label><select id="level"></select></div>
     <div class="budget"><span class="eyebrow">Bourse</span><strong id="cash">60</strong></div>
   </div>
-  <p class="goal" id="goal"></p>
+  <p class="goal" id="goal"></p><div class="meter" role="progressbar" aria-label="Valeur actuelle de l’étal et de la bourse" aria-valuemin="0"><span></span></div>
   <div id="goods" role="group" aria-label="Épices à acheter et vendre"></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -30,7 +30,7 @@
 <li>Chaque jour, achète et vends des caisses de cannelle, poivre et safran aux prix affichés. La flèche annonce le prix exact du lendemain.</li>
 <li>Ton étal a une capacité limitée et tu ne peux garder que quatre caisses d'une même épice. Ta bourse ne peut pas passer sous zéro.</li>
 <li>À la fermeture du sixième jour, tout ton stock est vendu au prix du jour. Atteins l'objectif de bourse pour gagner.</li>
-<li>Au clavier : Tab pour naviguer, Entrée pour acheter ou vendre, Ctrl+Z pour annuler la dernière action.</li>
+<li>Les pièces sont des points de jeu, sans achat ni valeur réelle. Tu peux annuler la dernière action, même après la fermeture du marché.</li><li>Au clavier : Tab pour naviguer, Entrée pour acheter ou vendre, Ctrl+Z pour annuler la dernière action.</li>
 </ul></details>
 </main>
 </body>

@@ -177,7 +177,24 @@ def check_opening(browser, base):
     # (as if an error interrupted the initializer after the class was added).
     interrupted.wait_for_timeout(3050)
     interrupted.evaluate("document.documentElement.classList.add('pb-entry-open')")
-    expect(interrupted.locator(".pb-entry")).to_be_hidden(timeout=3400)
+    # Measure the actual CSS animation deadline independently of Chromium's
+    # compositor throttling in headless CI. The normal opening timing above
+    # still uses real wall time. Seek the native animation just before and
+    # after its own declared duration, with the forced class still present.
+    failsafe = interrupted.locator(".pb-entry").evaluate("""el => {
+        const a = el.getAnimations().find(x => x.animationName === 'pb-entry-failsafe');
+        if (!a) return null;
+        const duration = a.effect.getTiming().duration;
+        a.pause();
+        a.currentTime = duration - 1;
+        const before = getComputedStyle(el).visibility;
+        a.currentTime = duration + 1;
+        const after = getComputedStyle(el).visibility;
+        return {duration,before,after,independent:document.documentElement.classList.contains('pb-entry-open')};
+    }""")
+    assert failsafe and 0 < failsafe["duration"] <= 3400, failsafe
+    assert failsafe["before"] == "visible" and failsafe["after"] == "hidden" and failsafe["independent"], failsafe
+    expect(interrupted.locator(".pb-entry")).to_be_hidden()
     interrupted.context.close()
 
     touched = fresh(has_touch=True, is_mobile=True)

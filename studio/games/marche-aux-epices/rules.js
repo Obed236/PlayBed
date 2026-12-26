@@ -12,17 +12,17 @@
   const GOODS = ["Cannelle", "Poivre", "Safran"];
   const MAX_PER_GOOD = 4;
   const levels = [
-    { name: "Premier marché", cash: 60, capacity: 10, target: 112,
+    { name: "Premier marché", cash: 60, capacity: 10, target: 132,
       prices: [[5, 8, 12], [7, 6, 11], [9, 7, 14], [6, 10, 12], [11, 9, 10], [13, 12, 15]] },
-    { name: "Épices rares", cash: 70, capacity: 10, target: 138,
+    { name: "Épices rares", cash: 70, capacity: 10, target: 178,
       prices: [[6, 10, 14], [9, 8, 12], [7, 12, 16], [12, 10, 13], [10, 15, 11], [14, 13, 17]] },
-    { name: "Semaine agitée", cash: 55, capacity: 12, target: 127,
+    { name: "Semaine agitée", cash: 55, capacity: 12, target: 174,
       prices: [[4, 7, 10], [8, 5, 12], [6, 9, 8], [10, 7, 13], [7, 11, 10], [12, 9, 15]] },
-    { name: "Port aux aromates", cash: 80, capacity: 12, target: 148,
+    { name: "Port aux aromates", cash: 80, capacity: 12, target: 193,
       prices: [[8, 12, 16], [11, 9, 14], [9, 14, 18], [13, 11, 15], [11, 16, 13], [15, 14, 19]] },
-    { name: "Crise et reprise", cash: 50, capacity: 10, target: 109,
+    { name: "Crise et reprise", cash: 50, capacity: 10, target: 151,
       prices: [[5, 6, 9], [3, 8, 7], [7, 5, 11], [9, 8, 9], [6, 10, 13], [10, 12, 11]] },
-    { name: "Grand bazar", cash: 90, capacity: 14, target: 158,
+    { name: "Grand bazar", cash: 90, capacity: 11, target: 208,
       prices: [[7, 11, 15], [10, 8, 13], [8, 13, 17], [12, 10, 14], [10, 15, 12], [14, 13, 18]] }
   ];
   function start(index = 0) {

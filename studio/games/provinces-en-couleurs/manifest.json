@@ -8,10 +8,10 @@
   "rules": [
     "Chaque lettre est une province, même si elle couvre plusieurs cases. Les provinces déjà coloriées sont des indices verrouillés.",
     "Deux provinces qui se touchent ne peuvent pas avoir la même couleur, et chaque couleur doit être utilisée exactement le nombre de fois de son quota.",
-    "Valide la carte complète : trois validations fausses perdent la carte. Chaque carte n'a qu'une seule coloration valable."
+    "Valide la carte complète : trois validations fausses perdent la carte. Chaque carte n'a qu'une seule coloration valable. Après une victoire ou une défaite, recommence ou choisis la carte suivante."
   ],
   "controls": [
-    "Choisis une couleur ou la gomme, puis touche une province. Ctrl+Z annule le dernier coloriage."
+    "Choisis une couleur ou la gomme, puis touche une province. Au clavier : 1 à 4 choisissent une couleur, 0 la gomme, Tab et Entrée sélectionnent une province. Ctrl+Z annule avant la fin."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "765b147a93e4571cac14e2d5be4aa392b54f3176cc1f17b3a0db4f8fae7baaf6",
-    "index.html": "bf9a2f782f97b0c7a90c50bea9c5a6335767e2eb9296a43253c2ecaa41b80612",
-    "rules.js": "14eabe2519a0c42420c09a80f91e8f81884dae1e347c71b3018eed79920c2a20",
-    "style.css": "468406a17d67a52a72ba9eb39bafaf843b695bafae57501058156be305d13dab"
+    "game.js": "98b6ad82a8909b44a5984c60dcb6c086aa7ef3a80b83c18be43fe055870f4934",
+    "index.html": "ca8fc551a11571a2b783863d38381e575e97809cecfce3ad1db33a815cd877e8",
+    "rules.js": "3af9e6f9645995354f219a28bbb3330d82d00a0458eeecf0200c929b9f08d58a",
+    "style.css": "28948fc6cf051023194b2095cf0db7eecbfbcc5f427640b859514f771e62600e"
   }
 }

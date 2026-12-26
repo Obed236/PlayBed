@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Provinces en couleurs | PlayBed Originals</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="rules.js"></script>
@@ -18,11 +18,14 @@
     <div class="budget"><span class="eyebrow">Validations restantes</span><strong id="left">3</strong></div>
   </div>
   <p class="goal" id="goal"></p>
-  <p class="eyebrow bank-label" id="palette-label">Couleur — choisis, puis touche une province</p>
+  <p class="eyebrow bank-label" id="palette-label">Couleur : choisis, puis touche une province</p>
   <div id="palette" role="group" aria-labelledby="palette-label"></div>
-  <div class="map" id="map" role="group" aria-label="Carte des provinces"></div>
+  <svg class="map" id="map" aria-hidden="true"></svg>
+  <p class="eyebrow bank-label" id="regions-label">Provinces (commande clavier ou tactile)</p>
+  <div id="regions" role="group" aria-labelledby="regions-label"></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <ul id="faults" aria-label="Erreurs de la dernière validation"></ul>
     <div class="controls">
       <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="validate">Valider la carte</button><button type="button" class="primary" id="next" hidden>Carte suivante</button>
     </div>
@@ -33,7 +36,7 @@
 <li>Deux provinces qui se touchent ne peuvent pas avoir la même couleur. Chaque couleur doit être utilisée exactement le nombre de fois indiqué dans son quota.</li>
 <li>Choisis une couleur (ou la gomme), puis touche une province pour la colorier. Chaque carte n'a qu'une seule coloration valable.</li>
 <li>Quand la carte est complète, valide : une erreur coûte une validation. Trois validations ratées et la carte est perdue.</li>
-<li>Au clavier : Tab pour naviguer, Entrée pour choisir, Ctrl+Z pour annuler le dernier coloriage.</li>
+<li>Au clavier : 1 à 4 choisissent une couleur, 0 la gomme, Tab et Entrée permettent de sélectionner une province. Ctrl+Z annule le dernier coloriage avant la fin. Après trois erreurs, recommence.</li>
 </ul></details>
 </main>
 </body>

@@ -7,11 +7,11 @@
   "objective": "Répartis les seize mots en quatre familles de quatre, chacune unie par un thème caché.",
   "rules": [
     "Sélectionne quatre mots puis valide : une famille exacte se verrouille et révèle son thème.",
-    "Une validation fausse coûte une erreur ; si trois mots sur quatre partagent un thème, le jeu signale « à un mot près ».",
-    "Quatre erreurs perdent la grille."
+    "Une nouvelle validation fausse coûte une erreur ; si trois mots sur quatre partagent un thème, le jeu signale « à un mot près ».",
+    "Quatre combinaisons fausses différentes perdent la grille. Les solutions restantes peuvent être révélées après la défaite."
   ],
   "controls": [
-    "Touche les mots pour les sélectionner ou les retirer, puis Valider la famille. Ctrl+Z annule la dernière sélection."
+    "Touche les mots pour les sélectionner ou les retirer, puis Valider la famille. Ctrl+Z ou Cmd+Z annule la dernière sélection."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "c08ac177dfc567ec208601034d6b792fa35192a6f07ca49c8303c9f823023d7b",
-    "index.html": "81f8dd80241c5a3e9be3a412e50914114578b452bbfd7383eb6b85b77354c796",
-    "rules.js": "d1d31866b43c670ccfc6de147dbc8f78e81999fb8f1446592517756173c30df4",
-    "style.css": "d4db552cea6e0cc7d0dfeeff6b8deb4f67d384a00f53df465e8b5d1327afc3a4"
+    "game.js": "b0720b43f848bdd89458d5991979e9607c1fe3f98534c429f9a9c1ac431ee927",
+    "index.html": "e2947f056050299381cb8c9c5fdcc6e68b9c65e6b8e9c45c7a0ff109b45b5a01",
+    "rules.js": "0219c73c4f81aa26de4ff3ce7c1de4890b513131bec3dfcfb981a73462740821",
+    "style.css": "85ca0b91e04d5c1fd3442564a05ea992f2edae2d1908c1f3c812916263838c9a"
   }
 }

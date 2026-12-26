@@ -11,27 +11,29 @@
 </head>
 <body>
 <main>
-<header><small class="eyebrow">PlayBed Originals</small><h1>Quatre familles</h1><p>Seize mots, quatre thèmes cachés : retrouve les quatre familles de quatre mots.</p></header>
+<header><small class="eyebrow brand-label">PlayBed Originals</small><h1>Quatre familles</h1><p>Seize mots, quatre thèmes cachés. Retrouve les quatre familles.</p></header>
 <div class="fieldboard">
   <div class="gamebar">
     <div><label class="eyebrow" for="level">Grille</label><select id="level"></select></div>
-    <div class="budget"><span class="eyebrow">Erreurs restantes</span><strong id="left">4</strong></div>
+    <div class="budget"><span class="eyebrow">Erreurs restantes</span><strong id="left">4</strong><progress id="error-progress" max="4" value="4" aria-label="Erreurs restantes"></progress></div>
   </div>
-  <p class="goal" id="goal"></p>
+  <div class="scoreboard" aria-hidden="true"><div>Familles <strong id="families-count"></strong></div><div>Sélection <strong id="selection-count"></strong></div></div>
+  <p class="sr-only" id="goal"></p>
   <div id="found" aria-label="Familles trouvées"></div>
-  <div class="grid" id="grid" role="group" aria-label="Seize mots à répartir en familles"></div>
+  <div class="grid" id="grid" role="group" aria-label="Mots à répartir en familles" aria-describedby="goal"></div>
+  <div id="solutions" role="region" aria-label="Solutions restantes" tabindex="-1" hidden></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
     <div class="controls">
-      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="submit">Valider la famille</button><button type="button" class="primary" id="next" hidden>Grille suivante</button>
+      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="submit">Valider la famille</button><button type="button" id="reveal" hidden>Voir les solutions</button><button type="button" class="primary" id="next" hidden>Grille suivante</button>
     </div>
   </div>
 </div>
 <details><summary>Règles et commandes</summary><ul>
 <li>Les seize mots se répartissent en quatre familles de quatre, chacune unie par un thème caché.</li>
 <li>Sélectionne quatre mots, puis valide. Une famille exacte se verrouille et révèle son thème.</li>
-<li>Une validation fausse coûte une erreur ; si trois mots sur quatre sont bons, le jeu te le signale. Quatre erreurs et la grille est perdue.</li>
-<li>Au clavier : Tab pour naviguer, Entrée pour sélectionner ou retirer un mot, Ctrl+Z pour annuler la dernière sélection.</li>
+<li>Une nouvelle validation fausse coûte une erreur ; si trois mots sur quatre sont bons, le jeu te le signale. Quatre combinaisons fausses différentes et la grille est perdue.</li>
+<li>Au clavier : Tab pour naviguer, Entrée pour sélectionner ou retirer un mot, Ctrl+Z (ou Cmd+Z) pour annuler la dernière sélection.</li>
 </ul></details>
 </main>
 </body>

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "elan-de-corde",
+  "title": "Élan de corde",
+  "category": "arcade",
+  "design_id": "pendule-impulsion-lacher-vol-ancrages",
+  "objective": "Prends de l’élan, lâche la corde et accroche les ancrages successifs pour atteindre la plateforme avant de manquer de coups.",
+  "rules": [
+    "Chaque commande avance d’un coup. L’impulsion modifie la vitesse du pendule, et la gravité le ramène vers la verticale.",
+    "Lâcher lance le personnage selon sa vitesse tangentielle. Accrocher est possible seulement à portée de l’ancrage suivant.",
+    "Utilise tous les ancrages et atterris sur la plateforme dorée. Si tu sors du parcours ou épuises tes coups, la mission est perdue."
+  ],
+  "controls": [
+    "Boutons ou flèches gauche et droite pour l’impulsion. Entrée ou Espace hors bouton actif pour avancer. R pour lâcher, A pour accrocher."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes originaux créés pour PlayBed, sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "f7798f8ef49e966ff3fbf8ae9eb50eb4d5ee309cb1d43741bb4156552acc6cd5",
+    "index.html": "81a0bcbe31820b752b6a4fe29a84aa1260e235640b742a8bf9d4f7045a5d2673",
+    "rules.js": "08cf9f87eb0e2ae18d5fe0e61fd391653f3b72c3b8928f23058a89cbf95adea1",
+    "style.css": "fca8887e866123511f6d82598dad2b1a387d5b4fb4e6fb3978493914504cac02"
+  }
+}

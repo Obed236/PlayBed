@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 19,
+  "candidate_count": 23,
   "candidates": [
     {
       "bytes": 17578,
@@ -12,6 +12,17 @@
       "slug": "balancier-acier",
       "status": "preflight-only",
       "title": "Balancier d'acier"
+    },
+    {
+      "bytes": 18364,
+      "category": "arcade",
+      "design_id": "propagation-front-vent-eau-batiments",
+      "origin": "original",
+      "package_sha256": "de6df3bccc1e6f6deda6364b422a259475a5d996a3c12bc9fc715461af7179b7",
+      "publication_allowed": false,
+      "slug": "brigade-des-braises",
+      "status": "preflight-only",
+      "title": "Brigade des braises"
     },
     {
       "bytes": 21936,
@@ -56,6 +67,17 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 23071,
+      "category": "arcade",
+      "design_id": "pendule-impulsion-lacher-vol-ancrages",
+      "origin": "original",
+      "package_sha256": "e2fb92331b9138b792ecc80f5e8c5c018125855d9165ca9d0f1151a325837196",
+      "publication_allowed": false,
+      "slug": "elan-de-corde",
+      "status": "preflight-only",
+      "title": "Élan de corde"
     },
     {
       "bytes": 23769,
@@ -113,6 +135,17 @@
       "title": "Jardins en terrasses"
     },
     {
+      "bytes": 15078,
+      "category": "strategie",
+      "design_id": "extraction-sans-remise-etai-unique",
+      "origin": "original",
+      "package_sha256": "bdf76f615480d70517a4370a5114666538ccb442fa407c05d6d5acb7917ab437",
+      "publication_allowed": false,
+      "slug": "la-veine-bleue",
+      "status": "preflight-only",
+      "title": "La Veine bleue"
+    },
+    {
       "bytes": 16143,
       "category": "arcade",
       "design_id": "peche-moulinet-frein-coups-de-queue",
@@ -124,11 +157,11 @@
       "title": "Ligne de brume"
     },
     {
-      "bytes": 14226,
+      "bytes": 17936,
       "category": "reflexion",
       "design_id": "epices-prix-prevision-bourse-objectif",
       "origin": "original",
-      "package_sha256": "3d7297240a80624438c71562e4a8377291dac1141e42769fe9fb4c2a2c108c5c",
+      "package_sha256": "bd8bab75c78f3a9b7875554fab7be04d64b2984f9d0ada7e25f83008fc535727",
       "publication_allowed": false,
       "slug": "marche-aux-epices",
       "status": "preflight-only",
@@ -179,22 +212,22 @@
       "title": "Prismes de minuit"
     },
     {
-      "bytes": 16306,
+      "bytes": 20045,
       "category": "logique",
       "design_id": "provinces-voisines-quotas-couleurs",
       "origin": "original",
-      "package_sha256": "28648f8178133fcc728eccc934d37f00d8237f1cf50752c6ed8de09f338025b9",
+      "package_sha256": "3641524c54a9d1d0e193cf88dd3f74480726d3dd837d74adcf569c60dc0fa2ac",
       "publication_allowed": false,
       "slug": "provinces-en-couleurs",
       "status": "preflight-only",
       "title": "Provinces en couleurs"
     },
     {
-      "bytes": 15069,
+      "bytes": 20685,
       "category": "lettres",
       "design_id": "seize-mots-quatre-themes-caches",
       "origin": "original",
-      "package_sha256": "1c9a6bed09b5d2cd59ac28e1c1bf2854a21ae88263ef3d83b2be883c81953934",
+      "package_sha256": "030601c4c17502ca94539d979fb256b89d254991bcb0d3e6acc76e69e8540854",
       "publication_allowed": false,
       "slug": "quatre-familles",
       "status": "preflight-only",
@@ -210,6 +243,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 12038,
+      "category": "logique",
+      "design_id": "vol-postal-courants-altitude",
+      "origin": "original",
+      "package_sha256": "b3d9632548523162e4006221e47f099a1fdf10785afa7233cb129c4d0ed567bf",
+      "publication_allowed": false,
+      "slug": "vents-de-cuivre",
+      "status": "preflight-only",
+      "title": "Vents de cuivre"
     }
   ],
   "new_published": 0

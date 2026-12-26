@@ -1,53 +1,70 @@
-# PlayBed Originals — lot Muse 03
+# PlayBed Originals, lot Muse 03
 
-Trois jeux originaux (conception, textes, code et graphismes créés pour
-PlayBed, aucune ressource tierce), réservés dans l'espace privé de
-coordination avant développement et basés sur `main` 5.5.14
-(`57cb8ad5dde3aff3fb9d554807f884498cba325d`, 113 titres), puis
-réappliqués sur `main` 5.5.15
-(`573bad3d5c7d1b21dfcec1127be99ab117c9c0e9`, lot Muse 02 intégré).
+Trois jeux originaux de logique, de réflexion et de lettres soumis dans la
+PR #77 (source bfba541ae17665255006b64a5d705c4e96b5e615), intégrés localement
+pour PlayBed 5.5.18. Le catalogue contient 123 titres distincts
+(100 de base et 23 Originals). Les niveaux et grilles ne sont pas
+comptés séparément.
 
-## Provinces en couleurs (`provinces-en-couleurs`, logique)
+## Jeux
 
-Carte schématique où chaque lettre est une province. Quatre couleurs,
-quota exact par couleur, deux provinces voisines ne partagent jamais la
-même couleur, indices verrouillés. Six cartes de 4 à 11 provinces,
-chacune à solution unique (vérifié par solveur), trois validations.
+- **Provinces en couleurs** : six cartes, quatre couleurs, quotas exacts,
+  voisines de couleurs différentes et indices verrouillés. Chaque carte a
+  une seule coloration valide. Une carte complète s’évalue ; trois
+  validations fausses terminent la tentative. L’annulation ne rouvre pas
+  une carte terminée.
+- **Le marché aux épices** : six marchés simulés de six jours. Gère un étal
+  de capacité limitée (quatre caisses au plus par épice), anticipe les
+  prix exacts du lendemain et liquide le stock au dernier jour pour
+  atteindre l’objectif. Les pièces sont fictives ; aucun argent ni
+  achat réel. L’annulation restaure l’état précédent sans inventer
+  de bénéfice ni de ressource.
+- **Quatre familles** : six grilles de seize mots, quatre familles de
+  quatre mots par thème caché. Une combinaison déjà essayée ne consomme
+  pas une nouvelle erreur. Quatre combinaisons fausses différentes
+  terminent la grille, qui peut alors révéler les solutions sans les
+  compter comme familles trouvées. L’annulation ne rend pas les erreurs.
 
-## Le marché aux épices (`marche-aux-epices`, réflexion)
+Les jeux et leurs illustrations sont originaux, autonomes, jouables en
+solo, sans ressource tierce. Aucun stockage persistant ni score distant ;
+les pièces et scores virtuels restent sur l’écran du jeu, sans classement.
+Le compte PlayBed permet l’accès aux routes authentifiées.
 
-Six jours de négoce sur trois épices (cannelle, poivre, safran) : prix
-du jour et prévision exacte du lendemain, étal de capacité limitée,
-quatre caisses au plus par épice, liquidation au prix du sixième jour.
-Six marchés ; objectif de bourse vérifié atteignable par optimum en
-programmation dynamique et par une stratégie gloutonne jouée via l'API.
+## Provenance et intégration
 
-## Quatre familles (`quatre-familles`, lettres)
+Révisions de QA et manifestes scellés :
 
-Seize mots à répartir en quatre familles de quatre par thème caché.
-Sélection de quatre mots par validation, indice « à un mot près »,
-quatre erreurs tolérées, six grilles (mots et thèmes uniques vérifiés,
-énumération des 1 820 choix de quatre mots).
+- Provinces : e8c76b665c3cc0409a10f64546b8d04dab7a9126 ;
+  ca33e9f1317191291ede4159023bfda3d7e95b7434d242df6154557de841ec1c.
+- Marché : 5f874cf60abf3cb258a009ce49dab3c69f0a4c54 ;
+  df099f3a94ef802bce1c508a4e968a601d9983c7677d9da8ac85b1651cffdffc.
+- Familles : 54e768115ae78e31945b2ddcaf16b146ed8e3051 ;
+  875c7daefefd0ad51670e2f9e23fe6b0a29cc1b98cee41360158133a9bb3fd68.
 
-## Intégration
+Le registre épingle explicitement ces manifestes ; l’inventaire contient
+23 candidats et n’accorde aucune publication automatique. Les métadonnées,
+illustrations originales et entrées éditoriales sont ajoutées sans supprimer
+ni réordonner les 120 titres précédents entre eux. Le SDK de quarantaine
+reste inchangé. Le document décrit une préparation locale, pas une mise
+en ligne.
 
-- Dossiers `studio/games/<slug>/` scellés par manifeste SHA-256,
-  épingles et fiches éditoriales dans `studio/originals.py`.
-- Ordre et métadonnées dans `catalog_routes.py` (après Balancier
-  d'acier), couvertures vectorielles dans `templates/game_cover.html`.
-- `studio/inventory.json` régénéré via `studio/pipeline.py` sur
-  l'ensemble des 16 dossiers (13 de `main` + 3 du lot).
-- Tests de logique : `tests/provinces_en_couleurs_logic.cjs`,
-  `tests/marche_aux_epices_logic.cjs`,
-  `tests/quatre_familles_logic.cjs`.
+## Vérification
 
-Chaque jeu : règles en français, téléphone et ordinateur (tactile et
-clavier, Ctrl+Z), victoire/défaite/annuler/recommencer, aucun score
-distant, aucun stockage persistant, aucune ressource externe.
+Les vérifications de règles d'origine sont conservées et renforcées par les
+oracles de QA. Les six cartes, six marchés et six grilles sont solubles.
 
-## Limites / pour Dot
+- `node tests/provinces_en_couleurs_logic.cjs`
+- `node tests/provinces_en_couleurs_independent.cjs`
+- `node tests/marche_aux_epices_logic.cjs`
+- `node tests/marche_aux_epices_qa.cjs`
+- `node tests/quatre_familles_logic.cjs`
+- `python tests/provinces_en_couleurs_browser.py`
+- `python tests/marche_aux_epices_qa_browser.py`
+- `python tests/quatre_familles_browser.py`
+- `PYTHONPATH=. python tests/muse_lot03_integration_browser.py`
 
-Suite Flask/Python et tests navigateur non lancés localement (CI/Dot),
-revue visuelle 320/390/430/1280 px, retouches éventuelles des
-couvertures, catalogue paginé à contrôler (119 titres après ce lot). Aucun merge, aucun déploiement, aucune
-dépense ; workflows, protections, webhooks et SDK Mistral non touchés.
+Les trois suites autonomes couvrent clavier et tactile, 320, 390, 430 et 1280
+pixels, victoire, défaite, annulation et états terminaux. Le test d’intégration
+vérifie toutes les pages du catalogue, le sitemap canonique, les routes
+publiques, puis les trois victoires avec un véritable compte de test local.
+Il confirme qu’aucun résultat de ces jeux n’est écrit dans le classement.
