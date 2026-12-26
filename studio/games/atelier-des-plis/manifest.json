@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "atelier-des-plis",
+  "title": "Atelier des plis",
+  "category": "logique",
+  "design_id": "papier-rabats-orthogonaux-perforations-superposees",
+  "objective": "Plie une feuille puis perfore ses couches pour reproduire exactement un motif une fois déplié.",
+  "rules": [
+    "Choisis un bord et une profondeur. Le rabat doit tenir sur la partie immobile de la feuille.",
+    "Chaque pli empile les couches. Une perforation traverse toutes les couches de la case choisie.",
+    "Après le premier trou, aucun nouveau pli n'est possible. Un trou en trop ou un budget épuisé sans motif exact termine la tentative.",
+    "Huit modèles sont disponibles de difficulté croissante. L'annulation et le redémarrage restent disponibles."
+  ],
+  "controls": [
+    "Choisis le bord et la profondeur puis Plier. Active Perforer et touche une case. Clavier : Tab, flèches sur la feuille, Entrée ou Espace, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception des modèles, règles, code et graphismes créés pour PlayBed sans dépendance, ressource ou contenu tiers."
+  },
+  "files": {
+    "game.js": "e04fee9b0d478a16c823af294be28cd371774da8141ca3c99eefefa8deb88174",
+    "index.html": "e59d032192a275cb58988561185659a3c2fba3af8b8da2c8f6c5f456b6a83866",
+    "rules.js": "ffa3a324572e90226f48acd276fca40adb28a84a43030e8099a32942a8ddd108",
+    "style.css": "660daa51de261d115a7652c851573505f77bf2b3ad9ded466923d8e243ceacbf"
+  }
+}

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#e8b577"/><stop offset="1" stop-color="#526858"/></linearGradient><linearGradient id="roof" x2="1" y2="1"><stop stop-color="#e1d7b5"/><stop offset="1" stop-color="#8d9f88"/></linearGradient></defs>
+ <rect width="320" height="180" rx="13" fill="url(#sky)"/>
+ <circle cx="251" cy="46" r="24" fill="#ffdf84"/><path d="M251 11v-8M286 46h13M251 81v13M216 46h-12M276 21l8-8M226 21l-8-8M276 71l8 8" stroke="#fff0ad" stroke-width="3" stroke-linecap="round"/>
+ <path d="M26 133 152 67l142 48-126 59Z" fill="#31473d" opacity=".55"/>
+ <g stroke="#58695a" stroke-width="2" stroke-linejoin="round">
+  <path d="M39 121 72 105l36 12-33 16Z" fill="url(#roof)"/><path d="M75 133v17l33-16v-17" fill="#648473"/><path d="M39 121v17l36 12v-17" fill="#475e51"/>
+  <path d="M83 100 116 84l36 12-33 16Z" fill="url(#roof)"/><path d="M119 112v17l33-16V96" fill="#648473"/><path d="M83 100v17l36 12v-17" fill="#475e51"/>
+  <path d="M127 79 160 63l36 12-33 16Z" fill="url(#roof)"/><path d="M163 91v17l33-16V75" fill="#648473"/><path d="M127 79v17l36 12V91" fill="#475e51"/>
+  <path d="M83 137 116 121l36 12-33 16Z" fill="url(#roof)"/><path d="M119 149v17l33-16v-17" fill="#648473"/><path d="M83 137v17l36 12v-17" fill="#475e51"/>
+  <path d="M127 116 160 100l36 12-33 16Z" fill="url(#roof)"/><path d="M163 128v17l33-16v-17" fill="#648473"/><path d="M127 116v17l36 12v-17" fill="#475e51"/>
+  <path d="M171 95 204 79l36 12-33 16Z" fill="url(#roof)"/><path d="M207 107v17l33-16V91" fill="#648473"/><path d="M171 95v17l36 12v-17" fill="#475e51"/>
+  <path d="M171 132 204 116l36 12-33 16Z" fill="#72887a"/><path d="M207 144v17l33-16v-17" fill="#648473"/><path d="M171 132v17l36 12v-17" fill="#475e51"/>
+ </g>
+ <path d="M88 102 111 91l27 9-24 11Z" fill="#267b70" stroke="#b0f3db" stroke-width="2"/>
+ <path d="M111 91v-16l27 9v16M88 102V86l23-11" fill="#285d55" stroke="#b0f3db" stroke-width="2"/>
+ <path d="M177 98 201 87l25 9-24 12Z" fill="#b96e33" stroke="#ffe0ac" stroke-width="2"/>
+ <path d="M177 98v-20l24-12 25 9v21l-24 12V87Z" fill="#955b2c" stroke="#ffe0ac" stroke-width="2"/>
+ <path d="M249 65 228 77M242 78l-12 7M192 116l-74 36" stroke="#ffe6a3" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6" opacity=".9"/>
+ <path d="M227 104 179 143l-28-10 48-27Z" fill="#203c35" opacity=".55"/>
+ <path d="M19 30h77" stroke="#fff0ad" stroke-width="3" stroke-linecap="round"/><path d="M19 39h48" stroke="#f8d994" stroke-width="3" stroke-linecap="round"/>
+</svg>

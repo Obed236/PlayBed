@@ -1,0 +1,15 @@
+# Atelier des plis
+
+Candidat local, non publié. Huit modèles sont des niveaux du même jeu, non des jeux supplémentaires. Les règles, modèles, typographie système et couverture vectorielle sont conçus pour PlayBed sans ressources tierces. Les quatre fichiers de runtime sont déclarés dans le manifeste scellé ; le SVG reste hors du paquet.
+
+## Mécanique
+
+La feuille est une grille entière de 4×4 ou 6×6. Un rabat est légal si sa profondeur est positive et au plus égale à la moitié de la dimension concernée. Les couches situées du côté mobile se réfléchissent sur le côté fixe ; la taille de l'ensemble diminue, mais chaque case d'origine appartient toujours à une et une seule pile. Une perforation retire visuellement toutes les couches d'une pile et montre le résultat déplié. Les plis cessent après la première perforation. On gagne si l'ensemble des trous est exactement le motif. Un trou en trop ou un budget épuisé déclenche une défaite réelle. L'annulation reconstitue la dernière géométrie ou les trous, même après la fin.
+
+Les huit motifs utilisent des rabats symétriques et asymétriques, deux orientations, des couches de tailles différentes et jusqu'à deux perforations. L'oracle indépendant représente une position par case d'origine (demi-entier de pliage et réflexion par distance à l'axe), plutôt qu'une pile par case actuelle. Il énumère 2 312 états de pliage, 2 304 plis, 47 310 perforations, 56 victoires et 46 050 défaites. Les huit budgets sont nécessaires et suffisants. Il teste conservation, immutabilité, duplicata, plis illégaux, états terminaux et annulation. Le jeu accepte tous les parcours gagnants, sans solution imposée.
+
+## Présentation et QA
+
+La grille active maximale de six colonnes utilise des cibles 44 px et des espaces de 2 px : largeur minimale 274 px ; à 320 px la zone intérieure calculée offre 278 px. Les deux petites cartes du modèle/résultat sont des images non interactives avec coordonnées accessibles. Le rabat et l'arrivée sont différenciés par hachure et bordure. Le chiffre de la pile indique ses couches. Clavier avec curseur tournant, flèches, Entrée/Espace et Ctrl+Z ; le DOM conserve ses boutons lors des actions. Test de continuité DOM exercé. Le test navigateur réel prépare 320/390/430/1280 px, 8 victoires, deux pertes réelles, clavier sans refocus, modèle/résultat, annulation et reset. L’appui et la victoire conservent les positions des cibles ; uniquement ombre/filtre pour le feedback, bordure de résultat d’épaisseur constante et bouton suivant sur une rangée séparée. Le test vérifie les rectangles pendant l’appui et avant/après les fins. Non exécuté localement faute de binaire Chromium et sans contournement du sandbox. La géométrie réelle et le tactile sur iPhone restent à confirmer.
+
+Préflight SDK statique réussi, aucune observation sur le profil HTML. La validation de paquet n'autorise pas de publication. Aucun score global, stockage local, requête réseau du jeu, ou dépendance externe. Le registre, le catalogue, les workflows et l'inventaire partagé ne sont pas modifiés dans ce commit candidat.

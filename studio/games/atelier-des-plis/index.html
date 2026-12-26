@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Atelier des plis | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header>
+  <small>PLAYBED ORIGINALS / LOGIQUE</small>
+  <h1>Atelier des plis</h1>
+  <p>Plie une feuille, perce ses couches et retrouve le motif.</p>
+</header>
+<section class="panel setup" aria-label="Configuration">
+  <label for="scenario">Modèle <select id="scenario"></select></label>
+  <div class="meters" aria-label="Actions restantes">
+    <div><span>Plis restants</span><strong id="folds"></strong></div>
+    <div><span>Trous restants</span><strong id="punches"></strong></div>
+  </div>
+</section>
+<section class="panel models" aria-label="Motif à reproduire et résultat déplié">
+  <div><h2>Modèle</h2><div class="model" id="target" role="img"></div></div>
+  <div><h2>Ton résultat déplié</h2><div class="model" id="outcome" role="img"></div></div>
+  <p id="matches" class="matches"></p>
+</section>
+<section class="panel work" aria-label="Feuille à plier">
+  <div class="work-head"><h2>Ta feuille</h2><span id="dimensions"></span></div>
+  <div class="sheet" id="board" role="group" aria-label="Cases de la feuille pliée"></div>
+  <p class="legend"><span class="fold-hint"><i class="swatch flap"></i> Rabat</span><span class="fold-hint"><i class="swatch receiving"></i> Arrivée</span><span><i class="swatch stack"></i> Épaisseurs</span></p>
+  <div class="fold-controls">
+    <label for="side">Bord à plier
+      <select id="side">
+        <option value="left">Gauche</option><option value="right">Droite</option>
+        <option value="top">Haut</option><option value="bottom">Bas</option>
+      </select>
+    </label>
+    <label for="depth">Profondeur <select id="depth"></select></label>
+    <button id="fold" type="button">Plier</button>
+    <button id="mode" type="button" aria-pressed="false">Perforer</button>
+  </div>
+</section>
+<section class="panel result" id="result" data-state="playing">
+  <h2 id="heading">Prépare tes plis</h2>
+  <p role="status" aria-live="polite" aria-atomic="true" id="info"></p>
+  <div class="actions">
+    <button id="undo" type="button" aria-disabled="true">Annuler</button>
+    <button id="reset" type="button">Recommencer</button>
+    <button id="next" type="button" hidden>Modèle suivant</button>
+  </div>
+</section>
+<details><summary>Règles et commandes</summary><ul>
+  <li>Choisis un bord et le nombre de rangées ou de colonnes à rabattre. Le rabat doit tenir sur la partie immobile.</li>
+  <li>Un pli empile les couches. Le chiffre d'une case indique le nombre de couches qu'elle contient.</li>
+  <li>Quand tu es prêt, sélectionne Perforer puis une case. Elle sera percée à travers toutes ses couches. Après le premier trou, aucun nouveau pli n'est possible.</li>
+  <li>Le résultat déplié doit reproduire exactement le modèle. Un trou en trop ou un budget de perforations épuisé sans succès termine la tentative.</li>
+  <li>Tu peux annuler un pli ou une perforation, même après une victoire ou une défaite. Clavier : Tab vers les commandes, flèches sur la feuille, Entrée ou Espace pour percer, Ctrl+Z pour annuler.</li>
+</ul></details>
+</main></body></html>
