@@ -9,6 +9,9 @@ from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'test.db'),SECRET_KEY='classics-browser',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from classics_games import register_classics_games
 if 'classics_game' not in app.view_functions: register_classics_games(app)
 

@@ -10,8 +10,8 @@ Sources officielles : [RGPD, art. 13-22](https://www.cnil.fr/fr/reglement-europe
 
 | Traitement | Données et finalité | Base envisagée | Destinataires et conservation |
 | --- | --- | --- | --- |
-| Compte facultatif, progression | Identifiant public, avatar, empreintes de mot de passe/secours, amitiés, invitations, scores | Service demandé et intérêt légitime de sécurité | Administrateur, profils/amis selon les fonctionnalités, Render ; nécessité du compte et de la progression, revoir les comptes inactifs |
-| Invité et session | Pseudo, identifiants techniques, protections CSRF, état du jeu | Service demandé, sécurité | Render ; 24 h par défaut côté serveur, sessions permanentes 8 h, nettoyage opportuniste |
+| Compte obligatoire pour jouer, progression | Identifiant public, avatar, empreintes de mot de passe/secours, amitiés, invitations, scores | Service demandé et intérêt légitime de sécurité | Administrateur, profils/amis selon les fonctionnalités, Render ; nécessité du compte et de la progression, revoir les comptes inactifs |
+| Session et ancienne identité invitée | Identifiants techniques, protections CSRF, état du jeu ; anciennes preuves de provenance des scores | Service demandé, sécurité | Render ; 24 h par défaut côté serveur, sessions permanentes 8 h, nettoyage opportuniste |
 | Salons | Membres, pseudos, identifiants, état de jeu, réponses | Mode de jeu demandé | Participants, serveur ; Party 2h, nombreux jeux 8h d'inactivité, Action ou Vérité 24h, Imposteur 18h |
 | Ludo texte et voix | 40 messages, pseudo/date, signalisation WebRTC | Communication volontaire dans le salon | Membres et réseau STUN/TURN si utilisé ; 30 min pour texte, signalisation éphémère, aucun enregistrement audio |
 | Défis | Solde, points virtuels, scores, identifiants | Service demandé et intégrité des résultats | Joueurs/serveur ; défis expirés après 72 heures ; résultats et solde aussi longtemps que nécessaires |
@@ -22,11 +22,11 @@ Sources officielles : [RGPD, art. 13-22](https://www.cnil.fr/fr/reglement-europe
 
 ## Correctifs de cette version
 
-- CGU révisées pour les comptes facultatifs, salons et voix, protection des mineurs, signalements, jeux gratuits et absence de mise réelle.
+- CGU révisées pour les comptes obligatoires, salons et voix, protection des mineurs, signalements, jeux gratuits et absence de mise réelle.
 - Politique révisée : responsable, données et finalités, bases, destinataires, transferts, durées ou critères, droits et réclamation CNIL.
 - Information au moment de créer un compte ou d'envoyer un message.
 - Désactivation du chargement GTM et de son iframe sans JavaScript en attendant un consentement adapté. Les mécanismes de jeux, de compte et de publicité déjà désactivée sont préservés.
-- Historique du support propriétaire par compte authentifié ou jeton d'une session invitée : aucun accès par simple pseudo. Les anciens messages sans preuve de propriété sont conservés pour l'administration, mais ne sont pas redistribués automatiquement. Pas de suppression de données existantes par la migration.
+- Historique du support propriétaire par compte authentifié ou jeton d'une session invitée : aucun accès par simple pseudo. Les anciens messages sans preuve de propriété sont conservés pour l'administration, mais ne sont pas redistribués automatiquement. Pas de suppression de données existantes par la migration. Les résultats d’anciens invités ne sont plus proposés aux profils ou classements publics, et ne sont transférés qu’après authentification avec preuve de la session d’origine.
 - Favicon ICO stable reprenant l'identité visuelle existante.
 
 ## Vérifications restant à faire pour une conformité durable

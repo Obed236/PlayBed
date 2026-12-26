@@ -8,6 +8,9 @@ os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "puzzle.db"), SECRET
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 
 
 def main():

@@ -1,11 +1,16 @@
 """Hub integration with actual game endpoints and native membership controls."""
 import unittest
 import test_playbed
+from legacy_identity_fixture import legacy_game_scenarios
 
 app = test_playbed.app.app
 
 
 class RoomHubTests(unittest.TestCase):
+    def setUp(self):
+        fixture = legacy_game_scenarios(app)
+        fixture.__enter__()
+        self.addCleanup(fixture.__exit__, None, None, None)
     def test_room_hub_native_create_join(self):
         host, guest = app.test_client(), app.test_client()
         host.environ_base['REMOTE_ADDR'] = '192.0.2.17'

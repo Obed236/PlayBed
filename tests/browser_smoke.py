@@ -213,15 +213,13 @@ def check_accounts(browser, base):
         page.set_default_timeout(6000)
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
                    else route.abort())
-        page.goto(base + "/")
-        page.locator("#pseudoInput").fill(name)
-        page.get_by_role("button", name="Jouer en invité").click()
+        page.request.post(base + "/pseudo", form={"pseudo": name})
         page.goto(base + "/compte")
         form = page.locator("form").filter(has=page.locator('input[value="register"]'))
         assert form.locator("[name=handle]").input_value() == name.lower()
         form.locator("[name=handle]").fill(name)
         form.locator("[name=password]").fill("browser-test-only")
-        form.locator("button").click()
+        form.get_by_role("button", name="Créer un compte", exact=True).click()
         page.locator('[name=avatar][value="3"]').check()
         page.get_by_role("button", name="Enregistrer", exact=True).click()
         assert page.url.endswith("/profil#compte")
@@ -547,6 +545,9 @@ if __name__ == "__main__":
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp) / "browser.db"), DATABASE_URL="",
                           SESSION_COOKIE_SECURE="0", SECRET_KEY="browser-tests-only")
         from wsgi import app
+        from legacy_identity_fixture import legacy_game_scenarios
+        _legacy_fixture = legacy_game_scenarios(app)
+        _legacy_fixture.__enter__()
         server = make_server("127.0.0.1", 0, app, threaded=True)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

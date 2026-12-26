@@ -90,7 +90,14 @@ def main():
                     else:
                         page.locator("footer [data-ad-privacy-link]").click()
                     assert page.evaluate("revocationRequests") == 1
+                page.goto(base+"/compte")
+                form=page.locator("form").filter(has=page.locator('input[value="register"]'))
+                form.locator("[name=handle]").fill(f"ads_test_{width}")
+                form.locator("[name=password]").fill("ads-test-only-password")
+                form.get_by_role("button",name="Créer un compte").click()
+                expect(page.locator("#recovery-code")).to_be_visible()
                 page.goto(base+"/ludo")
+                assert page.url.endswith("/ludo")
                 assert not page.locator("[data-ad-placement]").count()
                 assert not page.locator("[data-playbed-adsense]").count()
                 page.close()

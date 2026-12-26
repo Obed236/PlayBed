@@ -3,7 +3,7 @@
 {% block description %}Choisis ton jeu, crée un salon privé et partage ton code avec tes amis.{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/rooms-hub.css') }}"><script defer src="{{ url_for('static', filename='js/rooms-hub.js') }}"></script>{% endblock %}
 {% block content %}
-<main class="playbed-library rooms-hub" data-has-pseudo="{{ 'true' if pseudo else 'false' }}" data-pseudo-url="{{ url_for('set_pseudo') }}">
+<main class="playbed-library rooms-hub">
     <div class="library-welcome"><div><span class="library-kicker">SALONS PRIVÉS</span><h1>Jouez ensemble.</h1><p>Un seul endroit pour organiser toutes vos parties en ligne.</p></div><a class="library-outline" href="{{ url_for('games_catalog') }}">Tous les jeux →</a></div>
     <nav class="hub-shortcuts" aria-label="Accès rapide"><a href="#creer-salon">Créer un salon</a><a href="#rejoindre-salon">Rejoindre un salon ↓</a></nav>
     <div class="hub-workspace">

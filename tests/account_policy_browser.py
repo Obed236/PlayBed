@@ -1,0 +1,118 @@
+"""Real account-only flows, with no identity compatibility fixture."""
+import os
+from pathlib import Path
+import tempfile
+from threading import Thread
+from urllib.parse import parse_qs, urlsplit
+
+from playwright.sync_api import sync_playwright, expect
+from werkzeug.serving import make_server
+
+
+def check(browser, base):
+    password = "browser-only-password"
+    pages=[]
+    def device(width):
+        page=browser.new_page(viewport={"width":width,"height":844},reduced_motion="reduce")
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base+"/") else route.abort())
+        page.set_default_timeout(10000)
+        pages.append(page)
+        return page
+    def check_toggle(form, password_field, value):
+        field=form.locator(password_field)
+        button=form.locator('button[data-toggle-password="'+field.get_attribute("id")+'"]')
+        expect(field).to_have_attribute("type","password")
+        field.fill(value)
+        button.click()
+        expect(field).to_have_attribute("type","text")
+        expect(field).to_have_value(value)
+        expect(button).to_have_text("Masquer")
+        button.click()
+        expect(field).to_have_attribute("type","password")
+        expect(field).to_have_value(value)
+        expect(button).to_have_text("Afficher")
+    def register(page, name):
+        form=page.locator("form").filter(has=page.locator('input[value="register"]'))
+        form.locator("[name=handle]").fill(name)
+        check_toggle(form,"[name=password]",password)
+        form.get_by_role("button",name="Créer un compte").click()
+        expect(page.locator("#recovery-code")).to_be_visible()
+    def login(page,name):
+        form=page.locator("form").filter(has=page.locator('input[value="login"]'))
+        form.locator("[name=handle]").fill(name)
+        check_toggle(form,"[name=password]",password)
+        form.get_by_role("button",name="Se connecter").click()
+    try:
+        mobile=device(320)
+        mobile.goto(base+"/")
+        expect(mobile.get_by_text("Se connecter ou créer un compte").first).to_be_visible()
+        assert mobile.locator("#pseudoInput").count()==0
+        assert mobile.locator("body").get_by_text("Jouer en invité",exact=True).count()==0
+        mobile.goto(base+"/jeux")
+        expect(mobile.locator("[data-game-card]")).to_have_count(100)
+        mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
+        assert "/compte?next=" in mobile.url
+        destination=parse_qs(urlsplit(mobile.url).query)["next"][0]
+        assert destination.startswith("/"),destination
+        mobile.locator("#oubli summary").click()
+        recover=mobile.locator("#oubli form")
+        check_toggle(recover,"[name=password]","temporary-recover")
+        check_toggle(recover,"[name=confirm]","temporary-confirm")
+        mobile.locator("#oubli summary").click()
+        assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        register(mobile,"mobileplay")
+        mobile.get_by_role("link",name="Continuer vers mon jeu").click()
+        expect(mobile.locator("#aaCanvas")).to_be_visible()
+        assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # A party selection from the public catalog retains game and query.
+        visitor=device(390)
+        visitor.goto(base+"/jeux")
+        visitor.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
+        assert parse_qs(urlsplit(visitor.url).query)["next"][0].endswith("party_game=bingo")
+        login(visitor,"mobileplay")
+        expect(visitor.locator('form[data-create="party"] select[name="game"]')).to_have_value("bingo")
+        visitor.goto(base+"/profil")
+        rotate=visitor.locator('form[action="/compte/nouveau-code"]')
+        rotate.locator("..").locator("summary").click()
+        check_toggle(rotate,"#rotate-password",password)
+        assert visitor.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # A direct invitation retains the exact private room through signup.
+        mobile.goto(base+"/ludo")
+        online=mobile.locator('form').filter(has=mobile.locator('input[name=mode][value="online"]'))
+        online.get_by_role("button",name="Créer un salon").click()
+        room=mobile.url
+        guest=device(390)
+        guest.goto(room)
+        assert parse_qs(urlsplit(guest.url).query)["next"]==[urlsplit(room).path]
+        register(guest,"friendplay")
+        guest.get_by_role("link",name="Continuer vers mon jeu").click()
+        expect(guest.get_by_text("@friendplay",exact=False).first).to_be_visible()
+        guest.get_by_role("button",name="Rejoindre",exact=False).first.click()
+        expect(mobile.locator("strong").filter(has_text="@friendplay").first).to_be_visible(timeout=12000)
+        # Reopening an invitation while signed in does not need another login.
+        guest.reload()
+        assert guest.url==room
+        fresh=device(320)
+        fresh.goto(base+"/contact")
+        expect(fresh.locator("#support-category")).to_be_visible()
+        assert fresh.request.get(base+"/ludo/12345/state").status==401
+        assert fresh.request.post(base+"/api/strategy/puissance4",data={"action":"create","name":"@fake"}).status==401
+        print("Production account gate : public catalog/support, 320px signup, game return, room selection/invitation, authenticated join and API protection OK")
+    finally:
+        for page in pages:
+            page.context.close()
+
+
+if __name__=="__main__":
+    with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
+        os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp)/"account-policy.db"),DATABASE_URL="",
+                          SESSION_COOKIE_SECURE="0",SECRET_KEY="browser-policy-test-only")
+        from wsgi import app
+        server=make_server("127.0.0.1",0,app,threaded=True)
+        thread=Thread(target=server.serve_forever,daemon=True);thread.start()
+        try:
+            browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None)
+            check(browser, f"http://127.0.0.1:{server.server_port}")
+            browser.close()
+        finally:
+            server.shutdown();thread.join();server.server_close()

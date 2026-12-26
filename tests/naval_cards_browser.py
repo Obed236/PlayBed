@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'naval.db'),SECRET_KEY='test-naval',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from naval_cards import register_naval_cards
 if 'naval_cards_game' not in app.view_functions:register_naval_cards(app)
 server=make_server('127.0.0.1',0,app,threaded=True)

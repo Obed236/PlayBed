@@ -39,7 +39,7 @@
   refreshJoin();
   async function submit(event, form, game, adapter, isJoin) {
     const api = adapter.api;
-    if (!api && (game !== 'imposteur' || root.dataset.hasPseudo === 'true')) return;
+    if (!api) return;
     event.preventDefault();
     const button = form.querySelector('[type=submit]');
     if (button.disabled) return;
@@ -47,25 +47,24 @@
     showError('');
     try {
       const fields = new FormData(form);
-      if (api) {
         const body = isJoin ? {action:'join',code:String(fields.get('code')).trim().toUpperCase(),name:fields.get('name')} : {action:'create',mode:'online',name:fields.get('name')};
         if (!isJoin && fields.has('capacity')) body.capacity=Number(fields.get('capacity'));
         const response = await fetch(api,{method:'POST',headers:{'Content-Type':'application/json',[adapter.header]:adapter.token},body:JSON.stringify(body),cache:'no-store'});
         let result = {};
         try { result = await response.json(); } catch (_) {}
+        if (response.status === 401 && result.login_url) {
+          const login = new URL(result.login_url, location.origin);
+          if (login.origin === location.origin && login.pathname === '/compte') {
+            login.searchParams.set('next', location.pathname + location.search);
+            location.assign(login.href);
+            return;
+          }
+        }
         if (!response.ok) throw new Error(result.error || (response.status===404 ? 'Vérifie le code du salon.' : 'Impossible de rejoindre ou créer ce salon.'));
         const target = new URL(form.action, location.origin);
         target.searchParams.set(adapter.resume,'1');
         location.assign(target.href);
-      } else {
-        const name = String(fields.get('name')).trim();
-        if (name.length<2 || name.length>20 || !/^[A-Za-zÀ-ÿ0-9 _-]+$/.test(name)) throw new Error('Choisis un pseudo valide (2 à 20 caractères).');
-        const data = new URLSearchParams({pseudo:name});
-        const response = await fetch(root.dataset.pseudoUrl,{method:'POST',body:data,redirect:'manual'});
-        if (!response.ok && response.type !== 'opaqueredirect') throw new Error('Impossible de définir ce pseudo.');
-        root.dataset.hasPseudo='true';
-        HTMLFormElement.prototype.submit.call(form);
-      }
+
     } catch (e) { showError(e.message || 'Connexion momentanément indisponible.'); }
     finally {button.disabled=false;}
   }

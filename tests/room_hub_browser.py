@@ -16,11 +16,21 @@ def main():
         with sync_playwright() as p:
             browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox'])
             errors=[]
+            pair_no=0
             def pair():
+                nonlocal pair_no
+                pair_no+=1
                 pages=[browser.new_page(viewport={'width':w,'height':844}) for w in (320,390)]
-                for page in pages:
+                for index,page in enumerate(pages):
                     page.on('pageerror',lambda error: errors.append(str(error)))
                     page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+                    page.set_extra_http_headers({'X-Forwarded-For':f'198.51.100.{60+pair_no*2+index}'})
+                    page.goto(base+'/compte')
+                    mode='register' if pair_no==1 else 'login'
+                    form=page.locator('form').filter(has=page.locator(f'input[value="{mode}"]'))
+                    form.locator('[name=handle]').fill(('HubHost','HubGuest')[index])
+                    form.locator('[name=password]').fill('room-hub-test-only')
+                    form.get_by_role('button',name='Créer un compte' if mode=='register' else 'Se connecter',exact=True).click()
                 return pages
             a,b=pair()
             def renew():
@@ -31,14 +41,12 @@ def main():
                 assert a.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 a.locator(f'[data-pick="{game}"]').click()
                 form=a.locator(f'[data-create="{game}"]')
-                if game!='party': form.locator('[name=name]').fill('HubHost')
                 if game=='action-verite': form.locator('[name=age]').fill('22')
                 form.locator('button[type=submit]').click()
             def join(game,code):
                 b.goto(base+'/salles')
                 b.locator('#hub-join-game').select_option(game)
                 b.locator('#hub-code').fill(code)
-                b.locator('#hub-join [name=name]').fill('HubGuest')
                 if game=='action-verite': b.locator('#hub-join [name=age]').fill('22')
                 b.locator('#hub-join button[type=submit]').click()
             create('ludo'); expect(a.locator('#ludo-code')).to_be_visible();code=a.locator('#ludo-code').inner_text();join('ludo',code);expect(b.locator('#ludo-code')).to_have_text(code)
@@ -59,9 +67,9 @@ def main():
                     a,b=renew()
                     create(game);expect(a.locator('#nc-lobby-code')).to_be_visible();code=a.locator('#nc-lobby-code').inner_text();join(game,code)
                     if game=='bataille-navale':
-                        expect(b.locator('#nc-game')).to_be_visible();expect(a.locator('#nc-players')).to_contain_text('HubGuest')
+                        expect(b.locator('#nc-game')).to_be_visible();expect(a.locator('#nc-players')).to_contain_text('@hubguest')
                     else:
-                        expect(b.locator('#nc-lobby-code')).to_have_text(code);expect(a.locator('#nc-lobby-players')).to_contain_text('HubGuest')
+                        expect(b.locator('#nc-lobby-code')).to_have_text(code);expect(a.locator('#nc-lobby-players')).to_contain_text('@hubguest')
             assert not errors,errors
             browser.close()
     finally:

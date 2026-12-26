@@ -12,7 +12,7 @@
   {% if request.args.get('sent') == '1' %}
   <article class="content-card">
     <h2>Message envoyé</h2>
-    <p>Ton message a bien été transmis à l’administrateur de PlayBed. Tu peux suivre son état depuis ton compte ou, en invité, depuis la même session de navigation.</p>
+    <p>Ton message a bien été transmis à l’administrateur de PlayBed. Tu peux suivre son état depuis ton compte ou, sans compte, depuis la même session de navigation.</p>
   </article>
   {% elif request.args.get('sent') == 'too_fast' %}
   <article class="content-card">

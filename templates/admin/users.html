@@ -2,12 +2,12 @@
 {% from 'avatar.html' import face %}
 {% block title %}Joueurs et comptes{% endblock %}
 {% block content %}
-<div class="topbar"><div><p class="eyebrow">Communauté</p><h1>Joueurs et comptes</h1><p class="muted">Retrouve les comptes PlayBed, les pseudos invités ayant enregistré des scores et les pseudos bloqués. Un compte apparaît dès sa création, même sans partie.</p></div></div>
+<div class="topbar"><div><p class="eyebrow">Communauté</p><h1>Joueurs et comptes</h1><p class="muted">Chaque pseudo actif correspond à un compte PlayBed. Les anciens pseudos sans compte restent consultables dans l’historique, sans être attribués à un autre joueur.</p></div></div>
 <section class="panel">
   <form class="inline-form" method="get">
     <div class="field"><label for="q">Rechercher un pseudo</label><input id="q" name="q" value="{{ search }}" maxlength="60" placeholder="Ex. @obed"></div>
     <div class="field"><label for="user-kind">Afficher</label><select id="user-kind" name="type">
-      {% for value,label in [('all','Tous les joueurs'),('account','Comptes inscrits'),('guest','Pseudos invités'),('blocked','Pseudos bloqués')] %}
+      {% for value,label in [('all','Comptes et historique'),('account','Comptes inscrits'),('guest','Anciens pseudos (historique)'),('blocked','Pseudos bloqués')] %}
         <option value="{{ value }}" {% if kind == value %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select></div>
@@ -22,7 +22,7 @@
     {% set staff = admin_identity(user.pseudo) %}
     <tr>
       <td><div class="player-name">{% if user.account_handle %}{{ face(user.avatar,32) }}{% endif %}<div><strong>{{ user.pseudo }}</strong>{% if staff %}<br><span class="badge {{ 'warn' if staff.role == 'super_admin' else 'good' }}">{{ staff.label }}</span>{% endif %}</div></div></td>
-      <td><span class="badge {{ 'good' if user.account_handle else '' }}">{{ 'Compte' if user.account_handle else 'Invité' }}</span></td>
+      <td><span class="badge {{ 'good' if user.account_handle else '' }}">{{ 'Compte' if user.account_handle else 'Historique' }}</span></td>
       <td>{{ user.games_played }}</td><td>{{ user.total_points }}</td><td>{{ user.last_seen[:19].replace('T',' ') if user.last_seen else 'Aucune' }}</td>
       <td>{% if user.blocked %}<span class="badge bad">Bloqué</span>{% else %}<span class="badge good">Non bloqué</span>{% endif %}</td>
       <td><div class="actions"><a class="btn small primary" href="{{ url_for('admin_user_detail', pseudo=user.pseudo) }}">Fiche joueur</a>{% if admin_can('scores') %}<a class="btn small" href="{{ url_for('admin_scores', pseudo=user.pseudo) }}">Scores</a>{% endif %}</div></td>

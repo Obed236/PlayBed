@@ -18,12 +18,16 @@ import app
 import core
 from database import db_connection, init_db
 from engagement import leaderboard_for, rank_for
+from legacy_identity_fixture import legacy_game_scenarios
 
 app.app.testing = True
 
 
 class PlayBedTest(unittest.TestCase):
     def setUp(self):
+        fixture = legacy_game_scenarios(app.app)
+        fixture.__enter__()
+        self.addCleanup(fixture.__exit__, None, None, None)
         self.client = app.app.test_client()
 
     def player(self, name):
@@ -35,7 +39,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.5.5")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.6")
 
     def test_advertising_default_off_and_only_public_pages(self):
         publisher = b"ca-pub-8115913863262508"
@@ -186,19 +190,22 @@ class PlayBedTest(unittest.TestCase):
 
     def test_ranks_and_migrations(self):
         with db_connection() as conn:
-            for name, points in [("Alice", 50), ("Alice", 50), ("Zoe", 100), ("Bob", 100)]:
+            for name in ("@alice", "@zoe", "@bob"):
+                conn.execute("INSERT INTO player_accounts(handle,password_hash,avatar) VALUES (?,?,0) ON CONFLICT DO NOTHING",
+                             (name, "test-fixture-no-login"))
+            for name, points in [("@alice", 50), ("@alice", 50), ("@zoe", 100), ("@bob", 100)]:
                 conn.execute("INSERT INTO scores(pseudo, game, points, created_at) VALUES (?,?,?,?)",
                              (name, "pendu", points, datetime.now(timezone.utc).isoformat()))
         init_db()
         for period in ("general", "jour", "semaine", "mois"):
             rows, records = leaderboard_for(db_connection, app.GAMES, period)
-            names = [r["pseudo"] for r in rows if r["pseudo"] in ("Bob", "Zoe", "Alice")]
-            self.assertEqual(names, ["Bob", "Zoe", "Alice"])
+            names = [r["pseudo"] for r in rows if r["pseudo"] in ("@bob", "@zoe", "@alice")]
+            self.assertEqual(names, ["@bob", "@zoe", "@alice"])
             for index, row in enumerate(rows, 1):
                 self.assertEqual(rank_for(db_connection, row["pseudo"], period), index)
-            self.assertEqual(records["pendu"][0]["pseudo"], "Bob")
+            self.assertEqual(records["pendu"][0]["pseudo"], "@bob")
             self.assertLessEqual(len(records["pendu"]), 5)
-        self.assertEqual(self.client.get("/joueur/Alice").status_code, 200)
+        self.assertEqual(self.client.get("/joueur/@alice").status_code, 200)
 
     def test_security_and_assets(self):
         config = app.app.config

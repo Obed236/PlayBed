@@ -7,6 +7,9 @@ from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'tabletop.db'),SECRET_KEY='test-tabletop',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from tabletop_games import register_tabletop_games
 if 'tabletop_game' not in app.view_functions:register_tabletop_games(app)
 server=make_server('127.0.0.1',0,app,threaded=True)

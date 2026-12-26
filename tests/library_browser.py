@@ -10,6 +10,9 @@ from werkzeug.serving import make_server
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / 'library.db'), SECRET_KEY='library-test-only', SESSION_COOKIE_SECURE='0', DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 
 
 def main():

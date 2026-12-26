@@ -14,7 +14,7 @@
   <div class="account-link-grid">
     <div><p>Ton compte administrateur et ton compte joueur restent protégés par leurs propres identifiants. La liaison identifie ton pseudo joueur sur PlayBed, sans modifier tes droits.</p>
       <div class="account-link-status">
-      {% if admin_linked_pseudo %}<span class="badge {{ 'good' if admin_linked_pseudo.startswith('@') else 'warn' }}">{{ 'Lié à' if admin_linked_pseudo.startswith('@') else 'Ancienne liaison invitée :' }} {{ admin_linked_pseudo }}</span>{% else %}<span class="badge warn">Aucun compte joueur lié</span>{% endif %}
+      {% if admin_linked_pseudo %}<span class="badge {{ 'good' if admin_linked_pseudo.startswith('@') else 'warn' }}">{{ 'Lié à' if admin_linked_pseudo.startswith('@') else 'Ancienne liaison historique :' }} {{ admin_linked_pseudo }}</span>{% else %}<span class="badge warn">Aucun compte joueur lié</span>{% endif %}
       {% if current_player_pseudo %}<span class="badge">Compte joueur actif : {{ current_player_pseudo }}</span>{% endif %}
       </div>
     </div>
@@ -40,7 +40,7 @@
   <div class="section-heading"><h2>Gérer PlayBed</h2></div>
   <div class="admin-action-grid">
     {% for permission, endpoint, label, description in [
-      ('users','admin_users','Joueurs et comptes','Comptes inscrits, pseudos invités, statistiques et modération.'),
+      ('users','admin_users','Joueurs et comptes','Comptes inscrits, historiques archivés, statistiques et modération.'),
       ('games','admin_games','Jeux','Disponibilité, descriptions et catégories du catalogue.'),
       ('scores','admin_scores','Scores','Filtrer les résultats et examiner les scores suspects.'),
       ('questions','admin_questions','Quiz / Vrai-Faux','Modifier les questions et leurs réponses.'),

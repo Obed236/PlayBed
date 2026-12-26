@@ -6,12 +6,16 @@ import unittest
 from unittest.mock import patch
 
 import test_playbed
+from legacy_identity_fixture import legacy_game_scenarios
 
 application = test_playbed.app.app
 
 
 class LudoChatTests(unittest.TestCase):
     def setUp(self):
+        fixture = legacy_game_scenarios(application)
+        fixture.__enter__()
+        self.addCleanup(fixture.__exit__, None, None, None)
         self.host, self.guest, self.outsider = [application.test_client() for _ in range(3)]
         self.path = self.form(self.host, "create", mode="online", capacity=4, name="Camille").location
         self.code = self.path.rsplit("/", 1)[-1]

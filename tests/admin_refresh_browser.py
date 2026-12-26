@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 
 
@@ -18,6 +18,13 @@ def check_admin(browser, base):
     assert page.locator("h1").inner_text() == "PlayBed Admin"
     page.fill("#username", "adminbrowser")
     page.fill("#password", "private-test-admin-password")
+    toggle=page.locator('button[data-toggle-password="password"]')
+    expect(page.locator("#password")).to_have_attribute("type","password")
+    toggle.click()
+    expect(page.locator("#password")).to_have_attribute("type","text")
+    expect(page.locator("#password")).to_have_value("private-test-admin-password")
+    toggle.click()
+    expect(page.locator("#password")).to_have_attribute("type","password")
     page.get_by_role("button", name="Se connecter").click()
     page.wait_for_url(base + "/admin")
     assert page.locator("h1").inner_text() == "Tableau de bord"
@@ -42,6 +49,15 @@ def check_admin(browser, base):
             current=page.locator('.nav [aria-current="page"]')
             assert current.count()==1, (width,path)
             assert page.locator("#admin-menu").evaluate("(el)=>el.open") == (width>900), (width,path)
+    page.goto(base+"/admin/administrateurs")
+    add_field=page.locator("#new-admin-password")
+    add_toggle=page.locator('button[data-toggle-password="new-admin-password"]')
+    expect(add_field).to_have_value("")
+    add_field.fill("local-create-only")
+    add_toggle.click()
+    expect(add_field).to_have_attribute("type","text")
+    add_toggle.click()
+    expect(add_field).to_have_attribute("type","password")
     page.goto(base+"/admin/jeux")
     page.fill("#game-search", "Ludo")
     page.get_by_role("button", name="Filtrer").click()

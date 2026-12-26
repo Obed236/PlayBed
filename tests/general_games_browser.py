@@ -4,6 +4,9 @@ from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
 TEMP=tempfile.TemporaryDirectory();os.environ.update(PLAYBED_SQLITE_PATH=str(pathlib.Path(TEMP.name)/'general.db'),SECRET_KEY='general-test',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
+from legacy_identity_fixture import legacy_game_scenarios
+_legacy_fixture = legacy_game_scenarios(app)
+_legacy_fixture.__enter__()
 from general_games import register_general_games
 if 'general_game' not in app.view_functions:register_general_games(app)
 
