@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Trois oiseaux stylisés au-dessus des cimes et cadre photographique">
+<defs><linearGradient id="safari-sky" x2="0" y2="1"><stop stop-color="#f8a76a"/><stop offset="1" stop-color="#ffead0"/></linearGradient></defs>
+<rect width="320" height="180" rx="18" fill="url(#safari-sky)"/>
+<circle cx="65" cy="51" r="31" fill="#fff1c0"/>
+<path d="M0 119 43 70l40 53 53-64 61 74 53-72 70 66v53H0z" fill="#8fa88d"/>
+<path d="M0 147 30 110l34 42 32-52 34 52 38-41 27 44 31-50 47 49 26-44 21 24v46H0z" fill="#37695d"/>
+<g transform="translate(96 58)"><path d="M-5 0-35-9-24 13z" fill="#af403a"/><ellipse rx="23" ry="13" fill="#af403a"/><circle cx="17" cy="-8" r="11" fill="#af403a"/><path d="m26-11 13 4-13 4" fill="#59372e"/><path d="M6-3-15-22-17 1z" fill="#344653"/><circle cx="20" cy="-11" r="2.5" fill="#fff"/></g>
+<g transform="translate(230 97) scale(-1 1)"><path d="M-5 0-23-9-19 9z" fill="#206ba1"/><ellipse rx="20" ry="12" fill="#206ba1"/><circle cx="15" cy="-8" r="10" fill="#206ba1"/><path d="m23-12 11 4-11 4" fill="#59372e"/><path d="M5-3-8-20-15 0z" fill="#234457"/><circle cx="18" cy="-11" r="2.5" fill="#fff"/></g>
+<g transform="translate(158 99)"><path d="m-5 0-32-3 6 8-7 12z" fill="#76528e"/><ellipse rx="23" ry="15" fill="#76528e"/><circle cx="17" cy="-8" r="11" fill="#76528e"/><path d="M9-15l1-20 8 15 7-13-2 17" fill="#76528e"/><path d="m26-11 13 4-13 4" fill="#59372e"/><path d="M6-3-14-24-17 2z" fill="#35414f"/><circle cx="20" cy="-11" r="2.5" fill="#fff"/></g>
+<rect x="112" y="58" width="92" height="77" rx="3" fill="none" stroke="#193636" stroke-width="5"/><rect x="112" y="58" width="92" height="77" rx="3" fill="none" stroke="#fff6e3" stroke-width="2"/>
+<rect x="137" y="80" width="42" height="34" fill="none" stroke="#193636" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="158" cy="99" r="4" fill="#fff6e3"/><circle cx="158" cy="99" r="1.8" fill="#193636"/>
+<g fill="#193636"><circle cx="96" cy="78" r="9"/><circle cx="158" cy="121" r="9"/><circle cx="230" cy="118" r="9"/></g><g fill="#fff" font-family="system-ui,sans-serif" font-weight="700" font-size="12" text-anchor="middle"><text x="96" y="82">1</text><text x="158" y="125">3</text><text x="230" y="122">2</text></g>
+</svg>

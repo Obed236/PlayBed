@@ -1,0 +1,12 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<rect width="320" height="180" fill="#26352e"/>
+<path d="M0 29h320M0 65h320M0 101h320" stroke="#698174" opacity=".24" stroke-width="1.5"/>
+<rect x="12" y="13" width="296" height="30" rx="5" fill="#40554a" stroke="#749284" stroke-width="1.5"/>
+<g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#f3e7d2" font-size="12"><text x="62" y="32">PRÉPARER</text><text x="160" y="32">CUIRE</text><text x="258" y="32">DRESSER</text></g>
+<rect x="13" y="49" width="95" height="83" rx="7" fill="#40554a"/><rect x="113" y="49" width="94" height="83" rx="7" fill="#40554a"/><rect x="212" y="49" width="95" height="83" rx="7" fill="#40554a"/>
+<g transform="translate(60 88)"><rect x="-33" y="-25" width="66" height="50" rx="5" fill="#dfbc86" stroke="#fff1d2" stroke-width="2"/><path d="M-25-15h50m-50 13h50m-50 13h50" stroke="#876c48" stroke-width="4"/><path d="M-8-35v12H8v-12" stroke="#fff1d2" stroke-width="3" fill="none"/></g>
+<g transform="translate(160 89)"><rect x="-32" y="-29" width="64" height="57" rx="6" fill="#8a9592" stroke="#e4eee6" stroke-width="2"/><rect x="-24" y="-9" width="48" height="30" rx="4" fill="#4a534f"/><path d="M-9 13Q-18 2-4-7Q-5 1 1 5Q6-2 5-9Q18 2 10 13Z" fill="#efb164"/><circle cx="-19" cy="-19" r="4" fill="#f3b97a"/><circle cx="-7" cy="-19" r="4" fill="#f3b97a"/></g>
+<g transform="translate(260 92)"><ellipse rx="39" ry="23" fill="#f4e3bf" stroke="#c3a97b" stroke-width="2"/><ellipse rx="22" ry="12" fill="#be9d68"/><path d="M0-29V-6M-12-18h24" stroke="#f4dcaa" stroke-width="4" stroke-linecap="round"/></g>
+<g stroke="#f6c784" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M98 81h17m-6-5 6 5-6 5M198 81h17m-6-5 6 5-6 5"/></g>
+<g font-family="system-ui,sans-serif" font-size="12" font-weight="800" fill="#30281e"><rect x="14" y="139" width="91" height="31" rx="5" fill="#f3e7d2"/><circle cx="30" cy="154" r="9" fill="#d89e53"/><text x="45" y="158">01 / 05</text><rect x="115" y="139" width="90" height="31" rx="5" fill="#f3e7d2"/><circle cx="131" cy="154" r="9" fill="#3c82a0"/><text x="146" y="158">02 / 08</text><rect x="215" y="139" width="91" height="31" rx="5" fill="#f3e7d2"/><circle cx="231" cy="154" r="9" fill="#578e67"/><text x="246" y="158">03 / 09</text></g>
+</svg>

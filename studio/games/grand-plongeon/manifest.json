@@ -6,12 +6,13 @@
   "design_id": "concours-rotation-immersion-postures",
   "objective": "Trois sauts pour viser 240 points en solo ou battre un ami à tour de rôle.",
   "rules": [
-    "Le concours demande un demi-tour, un tour puis un tour et demi. Chaque saut dure 16 temps. La posture choisie reste active.",
-    "Allongé, tu tournes de 5° par temps. Carpé, tu ajoutes 25°. Groupé, tu ajoutes 45°. Allonge-toi pendant les deux derniers temps pour réussir ton entrée.",
-    "Chaque saut vaut 100 points moins 2 par degré d’écart et 20 par temps final non allongé. Minimum zéro. À deux, le meilleur cumul gagne."
+    "Le concours virtuel demande une rotation de 180°, 360° puis 540°. Chaque saut dure 16 temps. La posture choisie reste active.",
+    "Dans ce modèle fictif, allongé ajoute 5°, carpé 25° et groupé 45° par temps. Les deux derniers temps doivent être allongés pour éviter les pénalités.",
+    "Chaque saut vaut 100 points moins 2 par degré d’écart (rotation totale) et 20 par temps final non allongé. Minimum zéro. À deux, le meilleur cumul gagne.",
+    "Jeu fictif à rotations abstraites, sans valeur d’entraînement ni conseil pour un plongeon réel."
   ],
   "controls": [
-    "Lance le saut puis choisis la posture avec les boutons ou les touches 1 à 3. En pas à pas, chaque choix fait avancer un temps."
+    "Lance le saut puis choisis la posture avec les boutons ou les touches 1 à 3. En pas à pas, chaque choix avance un temps. Échap met en pause."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +20,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "cc7e6dd23f28ac16adef6bf81e1b5d488fd59c33505e6f6ef78d1d997a2c790c",
-    "index.html": "616ee17e51b97d1a5d48a43b3b9910a3ad4ea7e85870018b786741e6de7942fa",
+    "game.js": "3fbf0eeae0340a3865cad91258d7c7822a35c726b11085313adece25c6bd6926",
+    "index.html": "13440916953625604c00f40ad0e45a97c0f93936bf53944a29a90de40ae24917",
     "rules.js": "311f0bc1cd6367368d67e27836843a6fce3aa96e581460841944f82969ae4523",
-    "style.css": "c65d0ac59994cad9834c0c0ba1853b18f138408593debf859d7ff7b280a99710"
+    "style.css": "880a839ac06f749c05bd579faad37a3a432a3a1572b4859ffb7e812ed9ae4487"
   }
 }

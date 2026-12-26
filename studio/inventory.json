@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 31,
+  "candidate_count": 34,
   "candidates": [
     {
       "bytes": 28345,
@@ -80,6 +80,17 @@
       "title": "Courrier des îles"
     },
     {
+      "bytes": 22768,
+      "category": "logique",
+      "design_id": "commandes-chaines-postes-pulsations-echeances",
+      "origin": "original",
+      "package_sha256": "b2ecbbe822dd1627fde26dbfb7b16c15274c752cb2b6da593c3aa00ed91dfe4b",
+      "publication_allowed": false,
+      "slug": "cuisine-en-cadence",
+      "status": "preflight-only",
+      "title": "Cuisine en cadence"
+    },
+    {
       "bytes": 25985,
       "category": "sport",
       "design_id": "curling-glisse-balayage-collisions-maison",
@@ -146,11 +157,11 @@
       "title": "Garde des caps"
     },
     {
-      "bytes": 8737,
+      "bytes": 11171,
       "category": "sport",
       "design_id": "concours-rotation-immersion-postures",
       "origin": "original",
-      "package_sha256": "5ecd18b29f79935a99d1a321a5c2b6f87d9f68f1d004b0edf59b75ddf0e55afe",
+      "package_sha256": "70abf852a31126f3518e8f408b9f9080dabab2e9e83ab2ec79b4ef272307a082",
       "publication_allowed": false,
       "slug": "grand-plongeon",
       "status": "preflight-only",
@@ -199,6 +210,17 @@
       "slug": "marche-aux-epices",
       "status": "preflight-only",
       "title": "Le marché aux épices"
+    },
+    {
+      "bytes": 22016,
+      "category": "strategie",
+      "design_id": "mosaique-tri-carreaux-motifs-diagonaux",
+      "origin": "original",
+      "package_sha256": "ce92244dab95a5f2b6ab762e320983e8505ee302979e6a051d093a4779872ec4",
+      "publication_allowed": false,
+      "slug": "mosaiques-rivales",
+      "status": "preflight-only",
+      "title": "Mosaïques rivales"
     },
     {
       "bytes": 20859,
@@ -311,15 +333,26 @@
       "title": "Reflets polaires"
     },
     {
-      "bytes": 9090,
+      "bytes": 15849,
       "category": "arcade",
       "design_id": "ornithologie-cadrage-isole-vol",
       "origin": "original",
-      "package_sha256": "cd0e745140047c0cb42f47ea411d237b8f78e2cb34405382924910106ad0f599",
+      "package_sha256": "c56cde2d014d135441882a8a503612367e683bf7ffeaf6c8a3508fda1b3ad5b2",
       "publication_allowed": false,
       "slug": "safari-des-cimes",
       "status": "preflight-only",
       "title": "Safari des cimes"
+    },
+    {
+      "bytes": 21726,
+      "category": "arcade",
+      "design_id": "dunes-vitesse-impulsion-atterrissage-zones",
+      "origin": "original",
+      "package_sha256": "100d1f1280a004ed69211abe2c3fbb85a74c7764d266ea0b09fbf1f9417b8702",
+      "publication_allowed": false,
+      "slug": "skate-des-dunes",
+      "status": "preflight-only",
+      "title": "Skate des dunes"
     },
     {
       "bytes": 21830,

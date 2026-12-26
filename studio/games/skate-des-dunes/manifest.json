@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "skate-des-dunes",
+  "title": "Skate des dunes",
+  "category": "arcade",
+  "design_id": "dunes-vitesse-impulsion-atterrissage-zones",
+  "objective": "Traverse des dunes fictives, ajuste la vitesse et la trajectoire, valide toutes les zones d'atterrissage puis franchis l'arrivée au sol.",
+  "rules": [
+    "Chaque commande avance d'un coup. La vitesse varie de 1 à 3 colonnes par coup. Freiner et accélérer fonctionnent au sol et en l'air.",
+    "Deux hauteurs de saut. La vitesse verticale perd 2 par coup. Les rochers, creux et collisions font échouer le parcours.",
+    "Atterris en descendant sur chaque zone dorée. Un simple contact en montant ne compte pas. La vitesse 3 est trop élevée pour une réception sur une hauteur.",
+    "Rejoins l'arrivée au sol avant la limite de coups."
+  ],
+  "controls": [
+    "Boutons ou touches 1 à 5. Tab et Entrée. P met en pause ou reprend."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes originaux créés pour PlayBed sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "8822d768c76721fd2bcec8b575029833b8d388190d9c8b0d2f6094516501d681",
+    "index.html": "82705c4e0a23bdd8a852a20de58d89b7274b36628dcdc84e8ce67db6af3ff38b",
+    "rules.js": "5404810c038676cafe84d67d7a2f62078d6bd727285ce02299a658b4e3848801",
+    "style.css": "49666ad834f281724d7a7030ce9cf163d6b103c54e80a8d0553e2fba07de4132"
+  }
+}

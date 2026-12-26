@@ -11,15 +11,17 @@
 </head>
 <body>
 <main>
-<header><small>PlayBed Originals / arcade</small><h1>Safari des cimes</h1>Compose un album de six portraits d’oiseaux avec neuf photos. Quatre réussites suffisent pour gagner.</header>
+<header><small>PlayBed Originals / arcade</small><h1>Safari des cimes</h1>Compose un album fictif de six portraits avec neuf photos. Quatre réussites suffisent pour gagner.</header>
+<div class="modebar"><label for="mode">Séance <select id="mode"><option value="expedition" selected>Expédition</option><option value="balade">Balade</option></select></label><small>Sans caméra réelle</small></div>
 <section aria-label="Progression"><div>Portraits<strong id="val0"></strong></div><div>Photos<strong id="val1"></strong></div><div>Sujet<strong id="val2"></strong></div></section>
-<canvas width="840" height="360" tabindex="0" role="group" aria-label="Viseur, flèches pour cadrer et Entrée pour photographier"></canvas>
-<p id="score"></p><p id="legende"></p>
-<div role="status" id="etat"></div>
+<canvas id="view" width="840" height="360" tabindex="0" role="group" aria-label="Viseur, flèches pour cadrer et Entrée pour photographier" aria-describedby="legende"></canvas>
 <nav aria-label="Actions"><button id="b0">Photographier</button><button id="b1">Avancer</button><button id="b2">Recentrer</button></nav>
+<p id="score"></p><p id="legende"></p><div id="album" aria-label="Album de portraits"><figure><canvas id="portrait0" width="80" height="56" aria-hidden="true"></canvas><figcaption id="caption0">À venir</figcaption></figure><figure><canvas id="portrait1" width="80" height="56" aria-hidden="true"></canvas><figcaption id="caption1">À venir</figcaption></figure><figure><canvas id="portrait2" width="80" height="56" aria-hidden="true"></canvas><figcaption id="caption2">À venir</figcaption></figure><figure><canvas id="portrait3" width="80" height="56" aria-hidden="true"></canvas><figcaption id="caption3">À venir</figcaption></figure><figure><canvas id="portrait4" width="80" height="56" aria-hidden="true"></canvas><figcaption id="caption4">À venir</figcaption></figure><figure><canvas id="portrait5" width="80" height="56" aria-hidden="true"></canvas><figcaption id="caption5">À venir</figcaption></figure></div>
+<div role="status" id="etat"></div>
+
 <footer><button id="go">Commencer</button><label><input id="step" type="checkbox"> Pas à pas</label><button id="reset">Recommencer</button></footer>
 <details><summary>Règles et commandes</summary>
-<p>Le sujet demandé porte un numéro. Place le cadre sur lui et déclenche quand il est seul. Chaque réussite change le sujet.</p><p>Le centre de l’oiseau doit être à moins de 46 unités horizontalement et 36 verticalement du centre. Aucun autre centre ne doit entrer dans le cadre de 160 sur 112.</p><p>Un cliché raté consomme une photo. La partie se termine après six portraits, neuf clichés ou si quatre réussites deviennent impossibles.</p><p>Touche la scène pour cadrer ou utilise les flèches. Entrée sur le viseur prend la photo. En pas à pas, le bouton Avancer déplace les oiseaux.</p></details>
+<p>Le sujet demandé porte un numéro et possède une silhouette distincte. Place le cadre sur son point central et déclenche quand il est seul. Chaque réussite change le sujet.</p><p>Le centre de l’oiseau doit être à moins de 46 unités horizontalement et 36 verticalement du centre. Aucun autre centre ne doit entrer dans le cadre de 160 sur 112, bords compris. En Expédition, les oiseaux avancent après chaque cliché, même en pas à pas. Hors pas à pas, un cadrage juste et sans autre oiseau stabilise brièvement la scène (650 ms) : prends la photo avant la reprise. La visée ne se prolonge pas en retouchant.</p><p>Un cliché raté consomme une photo. La partie se termine après six portraits, neuf clichés ou si quatre réussites deviennent impossibles.</p><p>Touche la scène pour cadrer ou utilise les flèches. Entrée sur le viseur prend la photo. En pas à pas, le bouton Avancer déplace les oiseaux. Échap met en pause. Aucun accès à une caméra ou à un appareil réel.</p></details>
 </main>
 </body>
 </html>

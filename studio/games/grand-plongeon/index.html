@@ -11,15 +11,15 @@
 </head>
 <body>
 <main>
-<header><small>PlayBed Originals / sport</small><h1>Grand Plongeon</h1>Trois sauts pour viser 240 points en solo ou battre un ami à tour de rôle.</header>
+<header><small>PlayBed Originals / sport</small><h1>Grand Plongeon</h1><p>Trois sauts pour viser 240 points en solo ou battre un ami à tour de rôle.</p></header>
 <section aria-label="Progression"><div>Saut<strong id="val0"></strong></div><div>Cible<strong id="val1"></strong></div><div>Rotation<strong id="val2"></strong></div></section>
 <canvas width="840" height="360" aria-hidden="true"></canvas>
-<p id="score"></p><p id="legende"></p>
+<p id="score"></p><p id="legende"></p><p id="detail"></p>
 <div role="status" id="etat"></div>
-<nav aria-label="Actions"><button id="b0">Allongé +5°</button><button id="b1">Carpé +25°</button><button id="b2">Groupé +45°</button></nav>
-<footer><button id="go">Commencer</button><label><input id="step" type="checkbox"> Pas à pas</label><label><input id="duo" type="checkbox"> Deux joueurs</label><button id="reset">Recommencer</button></footer>
+<nav aria-label="Actions"><button id="b0" aria-keyshortcuts="1">Allongé +5°</button><button id="b1" aria-keyshortcuts="2">Carpé +25°</button><button id="b2" aria-keyshortcuts="3">Groupé +45°</button></nav>
+<footer><button id="go">Commencer</button><label><input id="step" type="checkbox"> Pas à pas</label><label><input id="duo" type="checkbox"> Duel local</label><button id="reset">Recommencer</button></footer>
 <details><summary>Règles et commandes</summary>
-<p>Le concours demande un demi-tour, un tour puis un tour et demi. Chaque saut dure 16 temps. La posture choisie reste active.</p><p>Allongé, tu tournes de 5° par temps. Carpé, tu ajoutes 25°. Groupé, tu ajoutes 45°. Allonge-toi pendant les deux derniers temps pour réussir ton entrée.</p><p>Chaque saut vaut 100 points moins 2 par degré d’écart et 20 par temps final non allongé. Minimum zéro. À deux, le meilleur cumul gagne.</p><p>Lance le saut puis choisis la posture avec les boutons ou les touches 1 à 3. En pas à pas, chaque choix fait avancer un temps.</p></details>
+<p>Le concours virtuel demande une rotation de 180°, 360° puis 540°. Chaque saut dure 16 temps. La posture choisie reste active.</p><p>Dans ce modèle fictif : allongé ajoute 5°, carpé 25° et groupé 45° par temps. Les deux derniers temps doivent être allongés pour éviter les pénalités.</p><p>Chaque saut vaut 100 points moins 2 par degré d’écart (rotation totale, sans tour supplémentaire) et 20 par temps final non allongé. Minimum zéro. En solo, vise au moins 240 points. À deux, le meilleur cumul gagne.</p><p>Lance le saut puis choisis la posture avec les boutons ou les touches 1 à 3. En pas à pas, chaque choix fait avancer un temps. Échap met en pause.</p><p>Jeu fictif à rotations abstraites, sans valeur d’entraînement ni conseil pour un plongeon réel.</p></details>
 </main>
 </body>
 </html>
