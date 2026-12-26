@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 4,
+  "candidate_count": 7,
   "candidates": [
     {
       "bytes": 25003,
@@ -25,6 +25,28 @@
       "title": "Forge des marées"
     },
     {
+      "bytes": 15960,
+      "category": "strategie",
+      "design_id": "influence-cotiere-reserves-symetriques",
+      "origin": "original",
+      "package_sha256": "3b570f1b530d23e6d551fcb4d59fb607df8e09d44bfe613dd2d67e6d719b8718",
+      "publication_allowed": false,
+      "slug": "garde-des-caps",
+      "status": "preflight-only",
+      "title": "Garde des caps"
+    },
+    {
+      "bytes": 18837,
+      "category": "reflexion",
+      "design_id": "fragment-charniere-double-definition",
+      "origin": "original",
+      "package_sha256": "2dc7c1e12acda80fc4253e33a663ca42b3e43357def2500d6b2fb93998985614",
+      "publication_allowed": false,
+      "slug": "mots-en-cascade",
+      "status": "preflight-only",
+      "title": "Mots en cascade"
+    },
+    {
       "bytes": 15128,
       "category": "arcade",
       "design_id": "passage-radial-anneaux-dephases",
@@ -34,6 +56,17 @@
       "slug": "orbite-fugace",
       "status": "preflight-only",
       "title": "Orbite fugace"
+    },
+    {
+      "bytes": 14438,
+      "category": "reflexion",
+      "design_id": "rayon-unique-cristaux-et-sortie",
+      "origin": "original",
+      "package_sha256": "275dba1253aaade95de60f9148eb3c4bdde98bf48eab7ba5f3a2d6f3d73d99c7",
+      "publication_allowed": false,
+      "slug": "prismes-de-minuit",
+      "status": "preflight-only",
+      "title": "Prismes de minuit"
     },
     {
       "bytes": 15293,

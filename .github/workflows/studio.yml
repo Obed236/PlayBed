@@ -27,6 +27,9 @@ jobs:
           node tests/courrier_des_iles_logic.cjs
           node tests/reflets_polaires_logic.cjs
           node tests/forge_des_marees_logic.cjs
+          node tests/garde_des_caps_logic.cjs
+          node tests/prismes_de_minuit_logic.cjs
+          node tests/mots_en_cascade_logic.cjs
       - name: Prepare local Chromium
         run: |
           pip install playwright
@@ -37,3 +40,6 @@ jobs:
           python tests/reflets_polaires_browser.py
           python tests/forge_des_marees_browser.py
           python tests/orbite_fugace_browser.py
+          python tests/garde_des_caps_browser.py
+          python tests/prismes_de_minuit_browser.py
+          python tests/mots_en_cascade_browser.py

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Garde des caps | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small>PlayBed Originals</small><h1>Garde des caps</h1><p>Prends le contrôle des cinq caps face au robot. Tu disposes de quatre pièces pour défendre toute la côte.</p></header>
+<div class="row"><select id="map" aria-label="Carte"><option>Le détroit</option><option>Les extrémités</option><option>Les jumelles</option></select><b id="turn"></b></div>
+<div class="scoreboard" id="score" aria-label="Score en points">
+<div class="score-card human"><span>Ton camp</span><strong id="human-score">0</strong></div>
+<div class="score-card neutral"><span>Neutres</span><strong id="neutral-score">15</strong></div>
+<div class="score-card rival"><span>Robot</span><strong id="robot-score">0</strong></div>
+</div>
+<section class="coast-panel" aria-label="Côte et contrôle des caps">
+<div class="caption"><span>Position du robot</span><span>Force adverse</span></div>
+<div id="coast" role="group" aria-label="Les cinq caps"></div>
+<div class="caption"><span>Ta position</span><span>Ta force</span></div>
+</section>
+<div class="reserve-label"><b>Ta réserve</b><span>Gauche · Centre · Droite</span></div>
+<div id="hand" role="group" aria-label="Réserve"></div>
+<div class="row"><button id="undo">Annuler</button><button id="reset">Repartir</button><button class="primary" id="again">Revanche</button></div>
+<p id="info" role="status" aria-live="polite"></p>
+<details><summary>Règles et commandes</summary><ul><li>Chaque camp peut poser une seule pièce par cap, y compris face à une pièce adverse.</li><li>Les trois chiffres indiquent la force envoyée à gauche, sur place et à droite. Au bord, la force qui sort de la côte est perdue.</li><li>La plus forte influence remporte la valeur du cap. Une égalité le laisse neutre. Après quatre tours, le meilleur total gagne.</li><li>Choisis une pièce puis un cap. Annuler retire le tour complet. Revanche alterne le premier joueur.</li></ul></details>
+</main>
+</body>
+</html>

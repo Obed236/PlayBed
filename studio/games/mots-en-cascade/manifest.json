@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "mots-en-cascade",
+  "title": "Mots en cascade",
+  "category": "reflexion",
+  "design_id": "fragment-charniere-double-definition",
+  "objective": "Trouve les lettres qui terminent le premier mot et commencent le second. Deux définitions te guident à chaque tour.",
+  "rules": [
+    "Une partie contient dix duos tirés sans remise. La quatrième erreur met fin à la partie.",
+    "Une erreur retire un essai et interrompt ta série. Une bonne réponse rapporte dix points, puis deux points de bonus par succès consécutif, jusqu’à huit de bonus.",
+    "Un indice révèle la première lettre et réduit la valeur de base à cinq points."
+  ],
+  "controls": [
+    "Choisis un fragment avec les boutons, les touches 1 à 4, ou avec Tab et Entrée. Passe ensuite au duo suivant."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "95f5d01ad7032e566f13cd10d51cad0b93b426c275aede64e67b598cd3f1ffef",
+    "index.html": "69ea743ab6b903a03e0355424823d0afbc388f6add58dec98b2c867da1def2ed",
+    "rules.js": "bf0938ce1e4e74b7ee497294c1cc330cc83622da5179a78cf715ee9bd2dd4262",
+    "style.css": "7825d58901974d83ba0ff7604c1d31711aea86f8949a52af83ea314e3f8c03ec"
+  }
+}
