@@ -78,6 +78,9 @@ if __name__ == "__main__":
                           PLAYBED_ADMIN_PASSWORD="private-test-admin-password",
                           PLAYBED_ADMIN_PASSWORD_HASH="")
         from wsgi import app
+        # The startup migration has completed; all subsequent login and
+        # admin actions must work without the legacy environment secret.
+        os.environ.pop("PLAYBED_ADMIN_PASSWORD")
         server = make_server("127.0.0.1", 0, app, threaded=True)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

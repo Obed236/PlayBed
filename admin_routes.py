@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 
 from flask import abort, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash
+from primary_admin_credentials import primary_configured, primary_credentials_valid
 
 
 def register_admin_routes(app, games, db_connection, current_pseudo, core_module=None):
@@ -57,27 +57,10 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
             conn.commit()
 
     def admin_configured():
-        username = os.environ.get("PLAYBED_ADMIN_USERNAME", "").strip()
-        password_hash = os.environ.get("PLAYBED_ADMIN_PASSWORD_HASH", "").strip()
-        password = os.environ.get("PLAYBED_ADMIN_PASSWORD", "")
-        return bool(username and (password_hash or password))
+        return primary_configured(db_connection)
 
     def credentials_valid(username, password):
-        expected_username = os.environ.get("PLAYBED_ADMIN_USERNAME", "").strip()
-        if not expected_username:
-            return False
-        if not hmac.compare_digest(username, expected_username):
-            return False
-
-        password_hash = os.environ.get("PLAYBED_ADMIN_PASSWORD_HASH", "").strip()
-        if password_hash:
-            try:
-                return check_password_hash(password_hash, password)
-            except (ValueError, TypeError):
-                return False
-
-        expected_password = os.environ.get("PLAYBED_ADMIN_PASSWORD", "")
-        return bool(expected_password) and hmac.compare_digest(password, expected_password)
+        return primary_credentials_valid(db_connection, username, password)
 
     def csrf_token():
         token = session.get("admin_csrf")
@@ -179,8 +162,7 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
             if not admin_configured():
                 error = (
                     "L’accès administrateur n’est pas encore configuré sur Render. "
-                    "Ajoute PLAYBED_ADMIN_USERNAME et PLAYBED_ADMIN_PASSWORD_HASH "
-                    "(ou PLAYBED_ADMIN_PASSWORD)."
+                    "Configure l’identifiant et le hachage du compte principal."
                 )
             elif credentials_valid(username, password):
                 session["playbed_admin"] = username
@@ -585,6 +567,6 @@ def register_admin_routes(app, games, db_connection, current_pseudo, core_module
                 "PlayBed est momentanément en maintenance. Reviens dans quelques instants.",
             ),
             configured=admin_configured(),
-            password_hash_configured=bool(os.environ.get("PLAYBED_ADMIN_PASSWORD_HASH", "").strip()),
+            password_hash_configured=admin_configured(),
             legacy_password_configured=bool(os.environ.get("PLAYBED_ADMIN_PASSWORD", "")),
         )

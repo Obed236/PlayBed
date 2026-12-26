@@ -22,6 +22,7 @@ from growth import register_growth, NON_SCORED_GAMES
 from support_routes import register_support_routes
 from admin_routes import register_admin_routes
 from admin_accounts import register_admin_accounts
+from primary_admin_credentials import initialize_primary_admin
 from admin_badges import register_admin_badges
 from admin_complete import register_admin_complete
 from admin_action_verite import register_admin_action_verite
@@ -54,6 +55,7 @@ from security import register_security
 from security_hardening import apply_security
 
 init_db()
+initialize_primary_admin(db_connection, app.logger)
 register_server_side_sessions(app, db_connection)
 app.register_blueprint(party)
 app.register_blueprint(social)

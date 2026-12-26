@@ -8,6 +8,7 @@ from functools import wraps
 
 from flask import abort, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
+from primary_admin_credentials import primary_configured, primary_credentials_valid
 
 
 ADMIN_PERMISSIONS = {
@@ -46,26 +47,10 @@ def register_admin_accounts(app, db_connection):
 
 
     def legacy_configured():
-        username = os.environ.get("PLAYBED_ADMIN_USERNAME", "").strip()
-        password_hash = os.environ.get("PLAYBED_ADMIN_PASSWORD_HASH", "").strip()
-        password = os.environ.get("PLAYBED_ADMIN_PASSWORD", "")
-        return bool(username and (password_hash or password))
+        return primary_configured(db_connection)
 
     def legacy_credentials_valid(identifier, password):
-        expected_username = os.environ.get("PLAYBED_ADMIN_USERNAME", "").strip()
-        if not expected_username or not hmac.compare_digest(identifier, expected_username):
-            return False
-
-        password_hash = os.environ.get("PLAYBED_ADMIN_PASSWORD_HASH", "").strip()
-        if password_hash:
-            try:
-                if check_password_hash(password_hash, password):
-                    return True
-            except (ValueError, TypeError):
-                pass
-
-        expected_password = os.environ.get("PLAYBED_ADMIN_PASSWORD", "")
-        return bool(expected_password) and hmac.compare_digest(password, expected_password)
+        return primary_credentials_valid(db_connection, identifier, password)
 
     def parse_permissions(raw):
         try:
