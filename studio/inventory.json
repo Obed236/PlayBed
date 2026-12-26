@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 44,
+  "candidate_count": 46,
   "candidates": [
     {
       "bytes": 28345,
@@ -111,6 +111,17 @@
       "slug": "curling-des-glaces",
       "status": "preflight-only",
       "title": "Curling des glaces"
+    },
+    {
+      "bytes": 29066,
+      "category": "lettres",
+      "design_id": "messages-bijectifs-banque-mots-commune",
+      "origin": "original",
+      "package_sha256": "e4c55235fc0609f813c9126ce06b3610b1d1ecc28aebe32848bf9a255e3ffa66",
+      "publication_allowed": false,
+      "slug": "depeches-codees",
+      "status": "preflight-only",
+      "title": "Les Dépêches codées"
     },
     {
       "bytes": 18113,
@@ -375,6 +386,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 20648,
+      "category": "arcade",
+      "design_id": "rosace-quatre-symboles-quarts-de-tour-vagues-anticipees",
+      "origin": "original",
+      "package_sha256": "38ffa60bfb0bd1405368235b618183661e7ce17959fc925f946c74c5a6d70f4e",
+      "publication_allowed": false,
+      "slug": "rosace-des-eclats",
+      "status": "preflight-only",
+      "title": "Rosace des éclats"
     },
     {
       "bytes": 15849,

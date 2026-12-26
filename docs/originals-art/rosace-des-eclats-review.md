@@ -1,0 +1,15 @@
+# Rosace des éclats
+
+Candidat PlayBed Originals autonome en quarantaine. Programmation, textes et couverture SVG originaux. Une seule mécanique, trois parcours et deux présentations, aucun jeu supplémentaire compté. Aucune ressource externe, aucune connexion, aucun stockage du joueur ni score distant. Aucun changement de registre, catalogue, version ou workflow.
+
+## Mécanique
+
+Une rosace à quatre réceptacles tourne au plus d'un quart de tour à gauche ou à droite, ou reste immobile, par vague. Le choix reste modifiable avant l'impact, il ne s'additionne pas. Une vague simple correctement alignée vaut 1 point, une double correctement alignée vaut 3 points. Une erreur fait perdre une vie sur trois, ne donne aucun point et réaligne la rosace sur la position attendue afin de préserver la solvabilité de la vague suivante. La partie est gagnée après la dernière vague avec au moins une vie, perdue lorsque la dernière vie disparaît. Les deux prochaines vagues affichent forme et direction. Les réceptacles, symboles et textes ne dépendent pas de la couleur seule.
+
+Trois parcours de 12, 16 et 20 vagues, contenant respectivement 3, 8 et 12 vagues doubles. Les cadences configurées sont 1400, 1100 et 900 ms ; il ne s'agit pas de mesures de réaction ou d'ergonomie sur téléphone. Le mode Pas à pas donne les mêmes choix sans limite de temps et affiche des points d'entraînement indicatifs, aucun record comparé ou conservé. Un nouveau parcours utilise une graine synthétique, sans donnée utilisateur. Le générateur mélange des quarts de tour valides, puis construit les éclats par une bijection de symboles. Après une erreur, le retour à l'orientation témoin conserve la solution de la suite.
+
+## Contrôles
+
+- Oracle indépendant par rotation explicite d'un tableau de quatre formes : 40 configurations d'arrivée simple/double, 96 graines sur chaque parcours, 4 608 vagues, 35 549 états distincts et 78 909 transitions, tous les choix à chaque état des parcours testés. 1 728 états gagnants et 10 590 perdants. Chaque parcours testé possède un témoin parfait et le score maximal 18, 32 ou 44 ; les erreurs ne rendent pas la suite impossible. Ce n'est pas une énumération des 2^32 graines possibles, la construction fournit le témoin pour chacune.
+- DOM modèle, horloge virtuelle avec le vrai script : délai exact configuré, pas de cumul de rotations, expiration tardive limitée à une vague, arrêt/retour de visibilité, reprise explicite, pas de score après fin, annulation de callback ancien, focus stable en pas à pas. Le modèle ne constitue pas un test de navigateur ou une mesure physique.
+- CSS phone-first : boutons, listes et résumé de règles min. 44 px, aucune opération de glisser obligatoire, formes et libellés lisibles, décoration animée coupée en mouvement réduit. Le test Chromium préparé vérifie tactile et clavier, parcours complet, réalignement, pause et retour, fin et reset, géométrie à 320/390/430/1280 px, stockage et requêtes. Le binaire Chromium local est incomplet, donc le test réel reste à exécuter dans la CI sécurisée sur l'arbre exact. Ne pas désactiver le sandbox.

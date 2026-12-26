@@ -163,6 +163,7 @@ jobs:
       - run: PYTHONPATH=. python tests/muse_lot06_integration_browser.py
       - run: PYTHONPATH=. python tests/board_duo_integration_browser.py
       - run: PYTHONPATH=. python tests/atelier_toits_integration_browser.py
+      - run: PYTHONPATH=. python tests/depeches_rosace_integration_browser.py
       - run: PYTHONPATH=. python tests/balancier_acier_integration_browser.py
       - run: PYTHONPATH=. python tests/game_motion_browser.py
       - run: PYTHONPATH=. python tests/game_outcome_browser.py

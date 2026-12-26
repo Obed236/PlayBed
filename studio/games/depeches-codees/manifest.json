@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "depeches-codees",
+  "title": "Les Dépêches codées",
+  "category": "lettres",
+  "design_id": "messages-bijectifs-banque-mots-commune",
+  "objective": "Déchiffre plusieurs messages avec le même alphabet secret et la banque de mots proposée.",
+  "rules": [
+    "Choisis un signe et la lettre qu'il représente. Ton choix s'applique à toutes les apparitions du signe.",
+    "Deux signes différents ne représentent jamais la même lettre. Tous les mots sont dans la banque, qui comprend aussi des leurres ; chaque lot a une solution unique.",
+    "Valide uniquement quand tous les signes sont remplis. Trois compositions complètes différentes mais incorrectes terminent le lot.",
+    "Un indice révèle une correspondance juste sur un signe encore vide, sans vérifier les autres choix.",
+    "Annuler restaure les choix sans rendre les essais ou indices dépensés. Huit lots de difficulté variable sont disponibles."
+  ],
+  "controls": [
+    "Touche un signe puis une lettre. Clavier : Tab, flèches dans les palettes, Entrée/Espace pour jouer ou touche alphabétique, Ctrl+Z ou Cmd+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception des huit banques et des messages, programmation et graphismes créés pour PlayBed sans corpus, API, ressource ou bibliothèque tierce. La substitution de lettres est une règle de puzzle traditionnelle."
+  },
+  "files": {
+    "game.js": "a5a564f51ece24af6ad4b1297b376c7c62bf71a1c4c2745d15a9aa584de1267f",
+    "index.html": "c3fe6533599fcb220cf5156392c1dc1740bbe3cca19c926b8e4abbec4f83bfec",
+    "rules.js": "124472627bf5289d7ac02028ad72161b96720c5aac62c01f84fa67f7f3d7e716",
+    "style.css": "23a3f45b4827331ef38dd182935f2a08aebb9fea2306ec755b2d9dd7c5dd30a2"
+  }
+}

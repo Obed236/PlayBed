@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Les Dépêches codées | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header>
+  <small>PLAYBED ORIGINALS / LETTRES</small>
+  <h1>Les Dépêches codées</h1>
+  <p>Un alphabet secret, plusieurs messages. Chaque signe garde la même lettre.</p>
+</header>
+<section class="panel setup" aria-label="Configuration">
+  <label for="scenario">Dépêches <select id="scenario"></select></label>
+  <div class="meters" aria-label="Progression">
+    <div><span>Signes</span><strong id="filled"></strong></div>
+    <div><span>Essais</span><strong id="attempts"></strong></div>
+  </div>
+</section>
+<section class="panel dispatch" aria-labelledby="dispatch-heading">
+  <h2 id="dispatch-heading">Messages à lire</h2>
+  <div id="messages"></div>
+  <p class="dispatch-note">En haut, les signes chiffrés. En bas, ta lecture.</p>
+</section>
+<section class="panel bank" aria-labelledby="bank-heading">
+  <h2 id="bank-heading">Banque de mots</h2>
+  <p>Tous les mots des messages sont ici, avec des leurres. Un mot peut revenir plusieurs fois.</p>
+  <div id="bank"></div>
+</section>
+<section class="panel work" aria-label="Table de déchiffrement">
+  <div class="work-head"><h2>1. Choisis un signe</h2><span id="selection"></span></div>
+  <div id="symbols" class="palette" role="group" aria-label="Signes chiffrés"></div>
+  <div class="legend"><span>Lettre donnée</span><span>Case vide</span><span>Lettre choisie</span></div>
+  <h2 class="letters-heading">2. Choisis sa lettre</h2>
+  <div id="letters" class="palette" role="group" aria-label="Lettres disponibles"></div>
+  <p class="letter-note">Une lettre ne peut servir qu'à un seul signe. Les lettres barrées sont prises.</p>
+  <div class="work-actions">
+    <button id="clear" type="button">Effacer le choix</button>
+    <button id="hint" type="button">Indice (1)</button>
+  </div>
+</section>
+<section id="result" class="panel result" data-state="playing">
+  <h2 id="heading">Déchiffre les messages</h2>
+  <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+  <button id="validate" type="button" aria-disabled="true">Valider tout</button>
+  <div class="actions">
+    <button id="undo" type="button" aria-disabled="true">Annuler</button>
+    <button id="reset" type="button">Recommencer</button>
+    <button id="next" type="button" hidden>Lot suivant</button>
+  </div>
+</section>
+<details><summary>Règles et commandes</summary><ul>
+  <li>Choisis un signe chiffré, puis la lettre qu'il représente. Ton choix apparaît partout où ce signe revient.</li>
+  <li>Deux signes différents ne peuvent pas représenter la même lettre. Tous les mots sont dans la banque ; chaque lot a une solution unique.</li>
+  <li>Quand tous les signes sont remplis, valide tes messages. Trois compositions complètes différentes mais incorrectes terminent le lot.</li>
+  <li>Un indice révèle et verrouille la lettre d’un signe encore vide. Si nécessaire, il libère la lettre d'un choix erroné. Annuler restaure les choix, mais ne rend ni essai ni indice. Après la fin, recommence ou passe au prochain lot.</li>
+  <li>Clavier : Tab vers les commandes, flèches dans les palettes, Entrée ou Espace pour choisir, Ctrl+Z ou Cmd+Z pour annuler. Les messages n'utilisent que les lettres A à Z.</li>
+</ul></details>
+</main></body></html>
