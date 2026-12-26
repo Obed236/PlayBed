@@ -25,6 +25,7 @@
             <label>Pseudo PlayBed<input name="handle" value="{{ suggested_handle }}" maxlength="19" autocomplete="username" pattern="@?[a-zA-Z0-9_]{3,18}" placeholder="@pseudo" required></label>
             <label>Mot de passe<input name="password" type="password" minlength="8" maxlength="128" autocomplete="{{ 'new' if mode=='register' else 'current' }}-password" required></label>
             {% if mode=='register' %}<p>3 à 18 lettres sans accent, chiffres ou _. Choisis un mot de passe de 8 caractères minimum. Un mot de passe plus long et unique est recommandé. Un code de secours sera affiché une seule fois.</p><p>Les scores récents associés à cette session invitée et au même pseudo peuvent être rattachés au compte. Les anciens scores sans preuve de session ne sont pas repris.</p><p>Les points de défi invités restent séparés du solde du compte.</p>{% endif %}
+            {% if mode=='register' %}<p>En créant ton compte, tu acceptes les <a class="text-link" href="{{ url_for('terms_page') }}">conditions d’utilisation</a>. Consulte aussi la <a class="text-link" href="{{ url_for('privacy_page') }}">politique de confidentialité</a>. Tu peux jouer en invité sans créer de compte.</p>{% endif %}
             <button>{{ title }}</button>
             {% if mode=='login' %}<a href="?oubli=1#oubli">Mot de passe oublié ?</a>{% endif %}
         </form>

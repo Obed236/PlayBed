@@ -544,6 +544,12 @@ def leaderboard():
     )
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return send_from_directory(BASE_DIR / "static" / "icons", "favicon.ico",
+                               mimetype="image/x-icon", max_age=3600)
+
+
 @app.route("/ads.txt")
 def ads_txt():
     return send_from_directory(BASE_DIR, "ads.txt", mimetype="text/plain")
@@ -563,7 +569,7 @@ def sitemap_xml():
 def health():
     return {
         "status": "ok",
-        "version": "5.5.2",
+        "version": "5.5.3",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

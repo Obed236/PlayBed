@@ -35,7 +35,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.5.2")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.3")
 
     def test_advertising_default_off_and_only_public_pages(self):
         publisher = b"ca-pub-8115913863262508"
@@ -78,6 +78,63 @@ class PlayBedTest(unittest.TestCase):
                         PLAYBED_ADSENSE_HOME_SLOT="invalid", PLAYBED_ADSENSE_CATALOG_SLOT=""):
             self.assertNotIn(marker, self.client.get("/").data)
             self.assertNotIn(marker, self.client.get("/jeux").data)
+
+    def test_privacy_disclosures_and_no_analytics_without_consent(self):
+        for path in ("/", "/jeux", "/ludo", "/contact", "/compte",
+                     "/mentions-legales", "/conditions-utilisation", "/politique-confidentialite"):
+            result=self.client.get(path)
+            self.assertEqual(result.status_code,200)
+            self.assertNotIn(b"googletagmanager.com/gtm.js",result.data)
+            self.assertNotIn(b"googletagmanager.com/ns.html",result.data)
+        privacy=self.client.get("/politique-confidentialite").text
+        for item in ("Responsable du traitement","Destinataires et transferts","Durées de conservation",
+                     "CNIL","portabilité","suppression de compte","publicités AdSense sont actuellement désactivées"):
+            self.assertIn(item,privacy)
+        contact=self.client.get("/contact")
+        self.assertIn('<option value="privacy">Données et compte</option>',contact.text)
+        self.assertIn("private",contact.headers["Cache-Control"])
+        with self.client.get("/favicon.ico") as icon:
+            self.assertEqual(icon.status_code,200)
+            self.assertEqual(icon.mimetype,"image/x-icon")
+            self.assertEqual(icon.data[:4],b"\x00\x00\x01\x00") # ICO signature
+            self.assertNotIn("Set-Cookie",icon.headers)
+        self.assertIn('href="/favicon.ico"',self.client.get("/").text)
+
+    def test_support_requests_never_exposed_by_matching_pseudo(self):
+        def send(client, msg, category="privacy"):
+            client.get("/contact")
+            with client.session_transaction() as state:
+                token=state["support_csrf"]
+            return client.post("/contact-administrateur",data=dict(csrf_token=token,category=category,
+                               game="",message=msg))
+        owner=self.player("ConfidentielTest")
+        outsider=self.player("ConfidentielTest")
+        self.assertEqual(send(owner,"Message privé de test propriétaire").status_code,302)
+        self.assertIn("Message privé de test propriétaire",owner.get("/contact").text)
+        self.assertNotIn("Message privé de test propriétaire",outsider.get("/contact").text)
+        with db_connection() as conn:
+            conn.execute("INSERT INTO admin_reports(id,reporter_pseudo,target_type,target_value,reason,status,created_at) VALUES (?,?,?,?,?,?,?)",
+                         ("legacy-privacy-test","ConfidentielTest","content","Ancien","Ancienne demande privée","open",datetime.now(timezone.utc).isoformat()))
+        self.assertNotIn("Ancienne demande privée",owner.get("/contact").text)
+        self.assertNotIn("Ancienne demande privée",outsider.get("/contact").text)
+        # A guest can follow a request without taking a public nickname.
+        anonymous=app.app.test_client()
+        self.assertEqual(send(anonymous,"Demande anonyme privée").status_code,302)
+        self.assertIn("Demande anonyme privée",anonymous.get("/contact").text)
+        self.assertNotIn("Demande anonyme privée",outsider.get("/contact").text)
+        # An authenticated account can access its own reports from another browser.
+        def access(client,mode):
+            client.get("/compte")
+            with client.session_transaction() as state:token=state["social_token"]
+            return client.post("/compte/acces",data=dict(token=token,mode=mode,handle="droits_priv_test",password="Test123456"),
+                               environ_overrides={"REMOTE_ADDR":"192.0.2.210"})
+        account=app.app.test_client()
+        self.assertEqual(access(account,"register").status_code,200)
+        self.assertEqual(send(account,"Demande liée au compte").status_code,302)
+        account_other=app.app.test_client()
+        self.assertEqual(access(account_other,"login").status_code,302)
+        self.assertIn("Demande liée au compte",account_other.get("/contact").text)
+        self.assertNotIn("Demande liée au compte",outsider.get("/contact").text)
 
     def test_readiness(self):
         with patch.object(core, "check_schema", side_effect=RuntimeError), self.assertLogs(app.app.logger, level="ERROR"):

@@ -2,10 +2,8 @@
   const FAVORITES_KEY = "playbed-favorites-v1";
   const RECENT_KEY = "playbed-recent-v1";
   const PLAYERS_KEY = "playbed-followed-players-v1";
-  const push = (event, data = {}) => {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event, ...data });
-  };
+  // Analytics disabled until a separate, valid opt-in configuration exists.
+  const push = () => {};
 
   const sessionLists = new Map();
   const readList = (key) => {
