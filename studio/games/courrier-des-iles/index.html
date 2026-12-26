@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Courrier des îles | PlayBed Originals</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="rules.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">PLAYBED ORIGINALS</p>
+      <h1>Courrier des îles</h1>
+      <p>Relie les îles et livre les trois colis avant leurs échéances. Ton bateau ne peut en transporter que deux à la fois.</p>
+    </header>
+    <section class="mission-bar" aria-label="Mission">
+      <label for="mission">Mission</label>
+      <select id="mission"></select>
+      <button id="restart" class="secondary" type="button">Recommencer</button>
+    </section>
+    <div class="game-layout">
+      <section class="panel board-panel" aria-label="Carte et déplacements">
+        <div class="metrics">
+          <div><span>Jour</span><strong id="day">0</strong></div>
+          <div><span>Temps restant</span><strong id="remaining">15</strong></div>
+          <div><span>Livraisons</span><strong id="deliveries">0/3</strong></div>
+        </div>
+        <div class="map" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="routes"></svg>
+          <div id="markers"></div>
+        </div>
+        <h2 id="position">Port Azur</h2>
+        <p>Choisis ta prochaine traversée :</p>
+        <div id="moves" class="moves"></div>
+        <p id="feedback" role="status" aria-live="polite"></p>
+        <button id="next" type="button" class="next" hidden>Mission suivante</button>
+      </section>
+      <aside class="panel cargo-panel" aria-labelledby="cargo-title">
+        <h2 id="cargo-title">Carnet de livraison</h2>
+        <p id="cargo-count"></p>
+        <ol id="cargo"></ol>
+        <details>
+          <summary>Règles du jeu</summary>
+          <p>Chaque traversée coûte le nombre de jours annoncé. Le bateau charge et décharge automatiquement à son arrivée, dans l’ordre du carnet. Livre tous les colis avant leur échéance. Une traversée impossible ne coûte pas de temps.</p>
+        </details>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

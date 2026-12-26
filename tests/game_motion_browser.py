@@ -55,15 +55,19 @@ def main():
             page.request.post(base+"/pseudo", form={"pseudo":"MotionGuestTest"})
             page.goto(base+"/jeux")
             entries=page.locator("[data-game-card]").evaluate_all("(els)=>els.map(e=>[e.dataset.gameSlug,e.dataset.gameStartUrl])")
-            assert len(entries)==100
+            assert len(entries)==101
             standalone=[(slug,url) for slug,url in entries if not slug.startswith("party-")]
             party=[(slug,url) for slug,url in entries if slug.startswith("party-")]
-            assert len(standalone)==74 and len(party)==26
+            assert len(standalone)==75 and len(party)==26
             for slug,url in standalone:
                 result=page.goto(urljoin(base,url),wait_until="domcontentloaded")
                 assert result.status==200,(slug,result.status)
                 assert "need_pseudo" not in page.url,(slug,page.url)
                 assert page.evaluate("Boolean(window.PlayBedMotion)"),slug
+                if slug == "courrier-des-iles":
+                    page.get_by_role("button", name="Dune · 2 jours", exact=True).click()
+                    expect(page.locator("#day")).to_have_text("2")
+                    expect(page.locator("#cargo-count")).to_have_text("2/2 colis à bord")
                 assert not errors,(slug,errors)
             # Verify the actual rendered path, not just animate() being called.
             page.goto(base+"/arcade/classics/echecs")
@@ -256,5 +260,5 @@ def main():
             page.context.close();browser.close()
     finally:
         server.shutdown();thread.join()
-    print("74 game entrypoints, real board motion, no selection replay, and reduced motion verified")
+    print("75 game entrypoints, real board motion, no selection replay, and reduced motion verified")
 if __name__=="__main__":main()

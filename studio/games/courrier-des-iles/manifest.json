@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "courrier-des-iles",
+  "title": "Courrier des îles",
+  "category": "strategie",
+  "design_id": "livraison-insulaire-capacite-echeances",
+  "objective": "Livrer trois colis entre les îles avant leurs échéances avec un bateau de capacité limitée.",
+  "rules": [
+    "Chaque traversée consomme un nombre de jours déterminé par la route.",
+    "Deux colis au maximum peuvent être transportés.",
+    "Les colis sont chargés et livrés automatiquement à l’escale, dans l’ordre du carnet."
+  ],
+  "controls": [
+    "Choisir une destination avec un bouton, au clavier ou au toucher.",
+    "Choisir une mission ou recommencer sans quitter le jeu."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Code et interface originaux créés pour le projet PlayBed, sans ressource externe."
+  },
+  "files": {
+    "game.js": "c8e75123dc0cb39a08609d85944fd310783a5ee125c1fb83772f9090edb1ee75",
+    "index.html": "c5ac7f53648991f5343f94e8fea3e5e70c382e54906ddf2fd23748d13012720e",
+    "rules.js": "e51fbb89abcfdf64adb1fceed1f4ae251a2d1f78b3917b8d57f4cda6b3211428",
+    "style.css": "7c7c66b0e599cf170d1e38bc0fccfb7a23a69f09e9bffc04e72cd9ee16ce5eb1"
+  }
+}

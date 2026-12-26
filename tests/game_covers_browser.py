@@ -20,7 +20,7 @@ def main():
                 page=browser.new_page(viewport={'width':390,'height':844})
                 errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
                 page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
-                page.goto(base+'/jeux');expect(page.locator('[data-game-card]')).to_have_count(100)
+                page.goto(base+'/jeux');expect(page.locator('[data-game-card]')).to_have_count(101)
                 expect(page.locator('.tile-new')).to_have_count(0)
                 values=page.evaluate('''async () => {
                     const records=[];
@@ -45,7 +45,7 @@ def main():
                 for width in (320,390,430,1280):
                     page.set_viewport_size({'width':width,'height':844})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
-                    for slug in ('mots-mystere','mots-meles','labyrinthe','tangram','tuyaux','rami','president','coeurs','whist','party-village'):
+                    for slug in ('courrier-des-iles','mots-mystere','mots-meles','labyrinthe','tangram','tuyaux','rami','president','coeurs','whist','party-village'):
                         card=page.locator(f'[data-game-slug="{slug}"]').first
                         cover=card.locator('.tile-cover'); art=cover.locator('svg.game-cover-art');
                         assert art.bounding_box()['width']>80,(width,slug)
@@ -54,6 +54,6 @@ def main():
                 browser.close()
         finally:
             server.shutdown();worker.join(timeout=3)
-    print('100 illustrations SVG rasterisées et différentes ; 320/390/430/1280 px sans débordement.')
+    print('101 illustrations SVG rasterisées et différentes ; 320/390/430/1280 px sans débordement.')
 
 if __name__=='__main__':main()
