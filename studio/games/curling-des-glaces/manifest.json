@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "curling-des-glaces",
+  "title": "Curling des glaces",
+  "category": "sport",
+  "design_id": "curling-glisse-balayage-collisions-maison",
+  "objective": "Dose la glisse, l'effet et le balayage pour placer tes pierres plus près du centre que celles de l'adversaire.",
+  "rules": [
+    "Quatre pierres par équipe et trois manches. Choisis la force, la visée, l'effet et le balayage. Le balayage prolonge la glisse et réduit la courbe. Les collisions déplacent les pierres.",
+    "La pierre lancée doit franchir entièrement la ligne de jeu, sauf contact. Une pierre touchant un bord latéral ou dépassant complètement la ligne arrière est retirée.",
+    "Seule l'équipe la plus proche du centre marque, un point par pierre dans la maison plus près que la meilleure adverse.",
+    "L'équipe qui ne marque pas a le dernier lancer suivant. Une manche blanche conserve l'ordre.",
+    "Gagne au total après trois manches, ou partage le match en cas d'égalité. Jouable contre le robot ou à deux sur le même appareil. Variante courte sans garde protégée."
+  ],
+  "controls": [
+    "Utilise les curseurs et menus au clavier ou au toucher, puis lance la pierre. Le balayage est réglé avant le lancer et ne dépend pas de ta rapidité. Échap met en pause."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "9a578b4071cb27df25b7e674bb33a8570d2a542be9a392ef0f152a247383429c",
+    "index.html": "efe58d84823280f9cc82f105076b98b5919f5f6d302fd8f9057324f2fc0709ed",
+    "rules.js": "91c9e61de847950d86fd85d3111677e6e534450e0b23e9add70dc25f00daa64d",
+    "style.css": "1887e2ccf755413823f9ed8c856368a3669a0bbe726f1fd8b861abfa647b950c"
+  }
+}

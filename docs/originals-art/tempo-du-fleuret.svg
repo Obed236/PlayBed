@@ -1,0 +1,24 @@
+<svg class="game-cover-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+<defs><linearGradient id="tempo-fond" x2="0" y2="1"><stop stop-color="#293548"/><stop offset="1" stop-color="#11141b"/></linearGradient><linearGradient id="tempo-piste" x2="0" y2="1"><stop stop-color="#555d6a"/><stop offset="1" stop-color="#242831"/></linearGradient></defs>
+<rect width="320" height="180" rx="18" fill="url(#tempo-fond)"/>
+<path d="M37 108h246l29 53H8z" fill="url(#tempo-piste)" stroke="#858992"/>
+<path d="M160 109v52m-86-52-15 52m187-52 15 52M25 137h270" stroke="#9ba0aa" stroke-dasharray="4 5" opacity=".6"/>
+<path d="M12 161h296" stroke="#f6c957" stroke-width="2"/>
+<g transform="translate(87 16)">
+<path d="m-4 96-28 25h-15m43-25 34 25h18" stroke="#d6aa46" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="m-14 56 24 0 9 35-26 13-14-14z" fill="#ecbe51" stroke="#fff1ba" stroke-width="2"/>
+<path d="m-2 64 30 12 23-5" stroke="#fff1ba" stroke-width="8" stroke-linecap="round" fill="none"/>
+<rect x="-14" y="30" width="25" height="29" rx="9" fill="#323742" stroke="#f3d37e" stroke-width="3"/><path d="M-8 36h13m-13 5h13m-13 5h13" stroke="#c8cbd0"/>
+<circle cx="51" cy="71" r="6" fill="#d0d5da"/><path d="m56 70 42-7" stroke="#f4f6fb" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g transform="translate(238 16) scale(-1 1)">
+<path d="m-4 96-28 25h-15m43-25 34 25h18" stroke="#89a8dd" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="m-14 56 24 0 9 35-26 13-14-14z" fill="#89a8dd" stroke="#e0e9fa" stroke-width="2"/>
+<path d="m-2 64 30 12 23-5" stroke="#e0e9fa" stroke-width="8" stroke-linecap="round" fill="none"/>
+<rect x="-14" y="30" width="25" height="29" rx="9" fill="#323742" stroke="#a5bbeb" stroke-width="3"/><path d="M-8 36h13m-13 5h13m-13 5h13" stroke="#c8cbd0"/>
+<circle cx="51" cy="71" r="6" fill="#d0d5da"/><path d="m56 70 38-15" stroke="#f4f6fb" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g fill="#f6cb64" opacity=".8"><path d="m160 65 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><circle cx="179" cy="60" r="2"/><circle cx="145" cy="90" r="2"/></g>
+<rect x="124" y="12" width="72" height="26" rx="8" fill="#10131a" stroke="#586071"/>
+<path d="M135 25h12m26 0h12" stroke="#ecbe51" stroke-width="4" stroke-linecap="round"/><circle cx="160" cy="25" r="3" fill="#a5bbeb"/>
+</svg>

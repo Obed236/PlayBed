@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 24,
+  "candidate_count": 26,
   "candidates": [
     {
       "bytes": 28345,
@@ -78,6 +78,17 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 25985,
+      "category": "sport",
+      "design_id": "curling-glisse-balayage-collisions-maison",
+      "origin": "original",
+      "package_sha256": "c304d0be986a31b61f64b532e4ce8deecbc0c4b83b46770482b2041ef30e514d",
+      "publication_allowed": false,
+      "slug": "curling-des-glaces",
+      "status": "preflight-only",
+      "title": "Curling des glaces"
     },
     {
       "bytes": 23071,
@@ -254,6 +265,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 21830,
+      "category": "sport",
+      "design_id": "escrime-distance-parade-feinte-initiative",
+      "origin": "original",
+      "package_sha256": "845c3eb5a629c806475125cdfe93ae7f05c6441c1259ce3c6a973cbc0eed2451",
+      "publication_allowed": false,
+      "slug": "tempo-du-fleuret",
+      "status": "preflight-only",
+      "title": "Tempo du fleuret"
     },
     {
       "bytes": 12038,

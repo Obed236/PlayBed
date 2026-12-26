@@ -1,0 +1,15 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<rect width="320" height="180" fill="#223f53"/>
+<path d="M56 0H264L316 180H4Z" fill="#b5d7e3" stroke="#719caf" stroke-width="2"/>
+<path d="M72 0H248L292 180H28Z" fill="#e9f6f7" stroke="#578499" stroke-width="2"/>
+<path d="M160 0V180M58 62H262" stroke="#84aebb" stroke-width="2"/>
+<ellipse cx="160" cy="62" rx="76" ry="48" fill="#4f81a6" stroke="#2b5b82" stroke-width="2"/>
+<ellipse cx="160" cy="62" rx="51" ry="32" fill="#f3faf9" stroke="#8baec1" stroke-width="2"/>
+<ellipse cx="160" cy="62" rx="26" ry="16" fill="#c85c62" stroke="#9e4251" stroke-width="2"/>
+<ellipse cx="160" cy="62" rx="7" ry="4.5" fill="#fff5ec" stroke="#ab5360"/>
+<g transform="translate(144 66)"><ellipse cy="4" rx="16" ry="10" fill="#284855" opacity=".7"/><ellipse rx="16" ry="11" fill="#d64c55" stroke="#913a41" stroke-width="2"/><path d="M-7-2H7" stroke="#fff1d2" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(198 88)"><ellipse cy="4" rx="16" ry="10" fill="#284855" opacity=".7"/><ellipse rx="16" ry="11" fill="#e8bc43" stroke="#977523" stroke-width="2"/><path d="M-7-2H7" stroke="#fff1d2" stroke-width="4" stroke-linecap="round"/></g>
+<path d="M107 163Q101 123 126 95" stroke="#538c9c" stroke-width="4" stroke-dasharray="6 6" fill="none" stroke-linecap="round"/><path d="M115 96 128 90 130 103" stroke="#538c9c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(109 154)"><ellipse cy="4" rx="18" ry="11" fill="#284855" opacity=".7"/><ellipse rx="18" ry="12" fill="#d64c55" stroke="#913a41" stroke-width="2"/><path d="M-8-2H8" stroke="#fff1d2" stroke-width="4" stroke-linecap="round"/></g>
+<path d="M233 134l27-19" stroke="#785c3f" stroke-width="5" stroke-linecap="round"/><path d="m225 137 14 9 10-7-14-10Z" fill="#e8bc43" stroke="#8c7138" stroke-width="2"/>
+</svg>
