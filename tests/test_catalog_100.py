@@ -1,5 +1,6 @@
 """The objective is 101 distinct selectable, implemented games, not aliases."""
 import unittest
+import re
 import test_playbed
 from legacy_identity_fixture import legacy_game_scenarios
 from catalog_routes import ARCHIVED_DRILLS, party_library
@@ -36,7 +37,13 @@ class Catalogue100Tests(unittest.TestCase):
         c=app.test_client()
         full=c.get('/jeux')
         self.assertEqual(full.status_code,200)
-        self.assertEqual(full.text.count('data-game-card'),101)
+        self.assertEqual(full.text.count('data-game-card'),36)
+        pages=[full]+[c.get('/jeux?page='+str(i)) for i in (2,3)]
+        cards=[slug for page in pages for slug in re.findall(r'data-game-card data-game-slug="([^"]+)"',page.text)]
+        with app.test_request_context():
+            expected=set(GAMES)-ARCHIVED_DRILLS | set(party_library())
+        self.assertEqual(len(cards),101)
+        self.assertEqual(set(cards),expected)
         mini=c.get('/jeux?collection=mini-defis')
         self.assertEqual(mini.status_code,200)
         self.assertEqual(mini.text.count('data-game-card'),6)

@@ -1,17 +1,42 @@
 {% extends "base.html" %}
-{% block title %}Tous les jeux | PlayBed{% endblock %}
+{% block title %}{{ "Mini-défis" if archive else "Tous les jeux" }}{% if page > 1 %} (page {{ page }}){% endif %} | PlayBed{% endblock %}
 {% block description %}Tous les jeux gratuits de PlayBed, en solo, en local et à plusieurs en ligne.{% endblock %}
+{% block robots %}{{ 'noindex,follow' if catalog_noindex else 'index,follow,max-image-preview:large' }}{% endblock %}
+{% block canonical_path %}{{ catalog_canonical }}{% endblock %}
 {% block head_extra %}{% include 'partials/advertising_head.html' %}{% endblock %}
 {% block content %}
 <main class="playbed-library library-catalog">
-    <div class="library-welcome"><div><span class="library-kicker">LA BIBLIOTHÈQUE · {{ catalog_order|length }} JEUX</span><h1>{{ "Mini-défis." if archive else "Tous les jeux." }}</h1><p>{{ "Les anciens défis rapides restent accessibles." if archive else "Trouve ton prochain jeu préféré." }}</p></div><a class="library-outline" href="{{ url_for('rooms_catalog') }}">Salons privés →</a></div>
-    <div class="library-filter" aria-label="Filtrer les jeux">
-        <div class="mode-filters" role="group" aria-label="Mode de jeu">
-            {% for mode, label in [('all','Tous'),('solo','Solo'),('local','Même écran'),('online','En ligne'),('groupe','À plusieurs')] %}<button type="button" data-mode-filter="{{ mode }}" aria-pressed="{{ 'true' if mode==request.args.get('mode','all') else 'false' }}">{{ label }}</button>{% endfor %}
+    <div class="library-welcome"><div><span class="library-kicker">LA BIBLIOTHÈQUE · {{ total }} JEUX</span><h1>{{ "Mini-défis." if archive else "Tous les jeux." }}</h1><p>{{ "Les anciens défis rapides restent accessibles." if archive else "Trouve ton prochain jeu préféré." }}</p></div><a class="library-outline" href="{{ url_for('rooms_catalog') }}">Salons privés →</a></div>
+    <form class="library-filter catalogue-filter" action="{{ url_for('games_catalog') }}" method="get" aria-label="Filtrer les jeux">
+        {% if archive %}<input type="hidden" name="collection" value="mini-defis">{% endif %}
+        <fieldset class="mode-filters"><legend>Mode de jeu</legend>
+            {% for value, label in [('all','Tous'),('solo','Solo'),('local','Même écran'),('online','En ligne'),('groupe','À plusieurs')] %}<label><input type="radio" name="mode" value="{{ value }}" {% if mode==value %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+        </fieldset>
+        <div class="library-search catalogue-search">
+            <label for="gameSearch">Rechercher un jeu<input id="gameSearch" name="q" type="search" value="{{ query }}" maxlength="80" placeholder="Nom du jeu"></label>
+            <label for="gameCategory">Catégorie<select name="category" id="gameCategory"><option value="all">Toutes les catégories</option>{% for tag in categories %}<option value="{{ tag }}" {% if category==tag %}selected{% endif %}>{{ tag }}</option>{% endfor %}</select></label>
+            <button type="submit" class="library-action">Rechercher</button>
         </div>
-        <div class="library-search"><input id="gameSearch" type="search" placeholder="Rechercher un jeu…" aria-label="Rechercher un jeu"><select id="gameCategory" aria-label="Filtrer par catégorie"><option value="all">Toutes les catégories</option>{% for tag in games.values()|map(attribute='tag')|unique|sort %}<option value="{{ tag }}" {% if request.args.get("category")==tag %}selected{% endif %}>{{ tag }}</option>{% endfor %}</select><label class="library-favorites"><input id="favoritesOnly" type="checkbox"> Mes favoris</label></div>
-    </div>
-    <section aria-label="Catalogue des jeux" class="library-section"><p id="gameFilterEmpty" class="filter-empty" role="status" hidden>Aucun jeu ne correspond à ta recherche.</p><div class="library-grid library-full-grid">{% for slug in catalog_order %}{% set game=games[slug] %}{% set catalog=true %}{% include 'game_tile.html' %}{% endfor %}</div></section>
+        <div class="catalogue-filter-actions"><a href="{{ url_for('games_catalog', collection='mini-defis' if archive else None) }}">Réinitialiser les filtres</a><button type="button" class="library-outline" id="favoritesOnly" aria-controls="catalogueFavorites" aria-expanded="false" hidden>Mes favoris</button></div>
+    </form>
+    <section aria-label="Mes favoris" id="catalogueFavorites" class="library-section" hidden>
+        <h2>Mes favoris</h2><div class="library-quick-list" id="favoriteGames" aria-live="polite"></div><p class="library-note">Les favoris sont conservés dans ce navigateur.</p>
+    </section>
+    <section aria-label="Catalogue des jeux" id="catalogueResults" class="library-section">
+        <p class="catalogue-result-count" role="status">{% if matches %}{{ (page-1)*page_size+1 }} à {{ [page*page_size,matches]|min }} sur {{ matches }} jeu{{ 'x' if matches != 1 else '' }}{% else %}Aucun jeu ne correspond à ta recherche.{% endif %}</p>
+        <div class="library-grid library-full-grid">{% for slug in catalog_order %}{% set game=games[slug] %}{% set catalog=true %}{% include 'game_tile.html' %}{% endfor %}</div>
+        {% if pages > 1 %}
+        <nav class="catalogue-pages" aria-label="Pagination">
+            {% if page > 1 %}<a href="{{ page_url(page-1) }}" rel="prev">Précédente</a>{% else %}<span aria-disabled="true">Précédente</span>{% endif %}
+            <div class="catalogue-page-numbers">
+            {% if page > 2 %}<a href="{{ page_url(1) }}" aria-label="Page 1">1</a>{% if page > 3 %}<span>…</span>{% endif %}{% endif %}
+            {% for number in range([1,page-1]|max,[pages,page+1]|min+1) %}{% if number == page %}<span aria-current="page" aria-label="Page {{ page }}">{{ page }}</span>{% else %}<a href="{{ page_url(number) }}" aria-label="Page {{ number }}">{{ number }}</a>{% endif %}{% endfor %}
+            {% if page < pages-1 %}{% if page < pages-2 %}<span>…</span>{% endif %}<a href="{{ page_url(pages) }}" aria-label="Page {{ pages }}">{{ pages }}</a>{% endif %}
+            </div>
+            {% if page < pages %}<a href="{{ page_url(page+1) }}" rel="next">Suivante</a>{% else %}<span aria-disabled="true">Suivante</span>{% endif %}
+        </nav>
+        {% endif %}
+    </section>
     {% if ads_slot %}{% include 'partials/advertising.html' %}{% endif %}
     <p class="library-note"><a class="library-outline" href="{{ url_for('games_catalog') if archive else url_for('games_catalog', collection='mini-defis') }}">{{ 'Revenir aux jeux principaux' if archive else 'Retrouver les anciens mini-défis' }} →</a></p>
     <p class="library-note">Les favoris et les jeux récents sont conservés dans ce navigateur.</p><p id="favoriteStorageNotice" class="library-note" role="status" hidden>Le stockage du navigateur est indisponible : tes favoris ne pourront pas être conservés.</p>

@@ -9,7 +9,7 @@ from .pipeline import validate_package
 
 SLUG = "courrier-des-iles"
 FOLDER = Path(__file__).resolve().parent / "games" / SLUG
-MANIFEST_HASH = "693fe3b6fad56ec02e06265ac2129a9ef8d7a7c3c5a3dfd8ed00070d8f1f72e1"
+MANIFEST_HASH = "94c63fcd0de1360a921201093f5166566434e42dd5c86d95523b83854a90644f"
 ASSETS = {"rules.js": "text/javascript", "game.js": "text/javascript", "style.css": "text/css"}
 
 
