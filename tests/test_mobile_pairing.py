@@ -1,7 +1,6 @@
 import hashlib
 import secrets
 import unittest
-from unittest.mock import patch
 import test_playbed
 
 app = test_playbed.app.app
@@ -64,8 +63,11 @@ class MobilePairingTests(unittest.TestCase):
             conn.execute('UPDATE player_accounts SET auth_version=auth_version+1 WHERE handle=?',(handle,))
         self.assertEqual(native.post('/api/mobile/pair/redeem',json={'verifier':v}).status_code,410)
         v,c=self.pairing(native)
-        with patch('mobile_pairing.time.time',return_value=10**11):
-            self.assertEqual(native.post('/api/mobile/pair/redeem',json={'verifier':v}).status_code,410)
+        # Expire only this pairing, not the globally shared time module
+        # (which would corrupt PostgreSQL's rate-limit integer timestamp).
+        with db() as conn:
+            conn.execute('UPDATE mobile_pairings SET expires_at=? WHERE challenge=?',(1,c))
+        self.assertEqual(native.post('/api/mobile/pair/redeem',json={'verifier':v}).status_code,410)
 
     def test_deletion_request_is_reauthenticated_and_deduplicated(self):
         web=self.client();handle=self.login(web)
