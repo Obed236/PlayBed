@@ -6,11 +6,12 @@
 {% block content %}
 <main class="party social"><section class="party-box">
 <h1>Supprimer mon compte</h1>
-{% if pending %}<p role="status">Ta demande a été transmise à l’administrateur. Ton compte n’est pas encore supprimé. Tu peux suivre la réponse dans le centre d’aide.</p><a href="{{ url_for('platform_contact') }}">Suivre ma demande</a>{% else %}
-<p>Tu peux demander la suppression de ton compte et des données qui lui sont associées, avec les éventuelles exceptions légalement justifiées. L’administrateur traitera la demande après vérification : ce formulaire ne supprime pas immédiatement les données.</p>
-<p>La suppression définitive pourra faire perdre ton profil, tes scores et tes relations. Les records enregistrés uniquement dans l’application s’effacent dans ses réglages.</p>
+{% if pending %}<p role="status">Une ancienne demande est en attente. Confirme à nouveau ton mot de passe pour exécuter définitivement la suppression.</p>{% endif %}
+<p>La suppression est immédiate et irréversible : ton profil, tes scores personnels, tes amis, tes messages au support et ton accès au compte disparaissent. Tes autres sessions sont déconnectées et tes parties en cours sont fermées.</p>
+<p>Les adversaires gardent leurs résultats anonymisés et récupèrent leurs mises pour les défis interrompus. Les statistiques agrégées anonymes et une trace minimale de sécurité peuvent être conservées. Ton pseudo ne pourra plus être réutilisé. Les anciens scores d’autres personnes, même portant un nom similaire, restent distincts.</p>
+<p>Si tu utilises l’application installée, efface également les données locales dans ses réglages ; un appareil hors connexion ne peut pas être effacé à distance et sa liaison locale expirera au plus tard après sept jours.</p>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post"><input type="hidden" name="token" value="{{ session.social_token }}">{{ password_field('delete-password','password','Mot de passe actuel') }}<label><input type="checkbox" name="confirm_delete" value="yes" required> Je demande la suppression définitive de mon compte.</label><button>Envoyer ma demande de suppression</button></form>{% endif %}
+<form method="post" class="account-delete-form"><input type="hidden" name="token" value="{{ session.social_token }}">{{ password_field('delete-password','password','Mot de passe actuel') }}<label class="account-delete-consent"><input type="checkbox" name="confirm_delete" value="yes" required> Je confirme la suppression définitive et irréversible de mon compte.</label><button class="account-delete-submit">Supprimer définitivement mon compte</button></form>
 <p><a href="{{ url_for('platform_profile') }}">Revenir à mon profil</a></p>
 </section></main>
 {% endblock %}

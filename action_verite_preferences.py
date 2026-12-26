@@ -219,10 +219,12 @@ def register_action_verite_preferences(app, db_connection, game_content):
             if kind not in {"action", "verite"}:
                 return response
             now = _now()
+            prompt=_pick_prompt(kind,level)
             with db_connection() as conn:
                 conn.execute(
-                    "UPDATE av_rooms SET current_prompt = ?, updated_at = ? WHERE code = ?",
-                    (_pick_prompt(kind, level), now, code),
+                    """UPDATE av_rooms SET current_prompt=?,updated_at=? WHERE code=? AND turn_index=?
+                    AND current_prompt=? AND NOT EXISTS (SELECT 1 FROM av_answers WHERE room_code=?)""",
+                    (prompt,now,code,room["turn_index"],room["current_prompt"],code),
                 )
                 conn.commit()
             return response

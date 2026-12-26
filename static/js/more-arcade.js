@@ -143,6 +143,7 @@
     const names=()=>[mode==='solo'?'Ordinateur':'Joueur 2',main.dataset.player||'Joueur 1'];
     function announce(text){find('maStatus').textContent=text;}
     function banner(title,message,label){
+        window.PlayBedMotion?.result(find('maTitle'));
         find('maTitle').textContent=title;find('maMessage').textContent=message;
         start.textContent=label;overlay.hidden=false;announce(title+'. '+message);
     }
@@ -183,7 +184,9 @@
         else{
             if(game.score>best){best=game.score;try{localStorage.setItem('playbed-blocs-best',String(best));}catch{}}
             banner('Partie terminée',game.score+' points, '+game.lines+' lignes.','Rejouer');
-        }update();draw();
+        }
+        if(isPong)window.PlayBedMotion?.duelResult(find('maTitle'),game.winner,1,mode,names(),-1);else window.PlayBedMotion?.result(find('maTitle'),'complete');
+        update();draw();
     }
     function rect(c,x,y,w,h,r,fill){c.fillStyle=fill;c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);c.fill();}
     function drawPong(){

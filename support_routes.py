@@ -232,11 +232,15 @@ def register_support_routes(app, db_connection, current_pseudo):
             if not conn.postgres:
                 conn.execute("BEGIN IMMEDIATE")
             report = conn.execute(
-                "SELECT id FROM admin_reports WHERE id = ?" + (" FOR UPDATE" if conn.postgres else ""),
+                "SELECT id,target_type,owner_key,status FROM admin_reports WHERE id = ?" + (" FOR UPDATE" if conn.postgres else ""),
                 (report_id,),
             ).fetchone()
             if not report:
                 abort(404)
+            if report["target_type"] == "account-deletion":
+                # A generic staff reply cannot execute or fake account erasure.
+                # Only the holder can run the irreversible reauthenticated flow.
+                return redirect(url_for("admin_reports", error="deletion_requires_owner"))
 
             conn.execute(
                 "UPDATE admin_reports SET status = ?, resolved_at = ? WHERE id = ?",

@@ -22,8 +22,8 @@ jobs:
       - run: pip install -r requirements.lock -r mobile/requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
       - working-directory: mobile
-        run: npm ci && npm run build && python test_web.py
-      - run: PYTHONPATH=. python tests/mobile_moderation_browser.py
+        run: npm ci && npm run build && node --test test_privacy.mjs test_room_links.mjs && python test_web.py && python test_room_links_browser.py
+      - run: PYTHONPATH=. python tests/mobile_moderation_browser.py && PYTHONPATH=. python tests/group_moderation_browser.py && PYTHONPATH=. python tests/account_deletion_browser.py
   android:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

@@ -7,6 +7,10 @@
     <a class="back-link" href="{{ url_for('home') }}#games">← Tous les jeux</a>
     <section class="play-card">
         <div class="play-title"><div class="game-icon big">{{ meta.emoji }}</div><div><span class="eyebrow">{{ meta.tag|upper }}</span><h1>{{ meta.name }}</h1><p>Joueur : <strong>{{ pseudo }}</strong></p></div></div>
+        {% if state.finished %}
+        {% set result_kind = ('win' if state.won else 'loss') if game == 'melange' else 'complete' %}
+        <div class="pb-game-result" data-outcome="{{ result_kind }}" role="status">{{ 'Tu as gagné !' if result_kind == 'win' else 'Tu as perdu' if result_kind == 'loss' else 'Partie terminée' }}</div>
+        {% endif %}
         <div class="message">{{ state.message }}</div>
 
         {% if game == 'calcul' %}

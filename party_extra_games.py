@@ -37,13 +37,9 @@ NEVER=["J'ai déjà chanté sous la douche.", "J'ai déjà oublié pourquoi j'é
 
 
 def text(value, limit=60):
-    if not isinstance(value,str) or len(value)>limit: return None
-    # The shared validator rejects control/format characters; long statements
-    # use the same rules without truncating the user's actual input.
-    import unicodedata
-    if any(unicodedata.category(c).startswith("C") for c in value): return None
-    result=" ".join(value.split())
-    return result if normalize(result) else None
+    from room_moderation import allowed_text
+    result=allowed_text(value,1,limit)
+    return result if result and normalize(result) else None
 
 
 def prepare_extra(room, now):

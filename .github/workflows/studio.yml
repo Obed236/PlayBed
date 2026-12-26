@@ -1,0 +1,32 @@
+name: PlayBed Studio preflight
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  studio-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Validate quarantined packages
+        run: |
+          python -m studio.pipeline > /tmp/playbed-inventory.json
+          diff -u studio/inventory.json /tmp/playbed-inventory.json
+          python -m unittest discover -s tests -p test_studio_pipeline.py -v
+      - name: Test first-party pilot rules
+        run: node tests/courrier_des_iles_logic.cjs
+      - name: Prepare local Chromium
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Test first-party pilot on mobile and desktop
+        run: python tests/courrier_des_iles_browser.py

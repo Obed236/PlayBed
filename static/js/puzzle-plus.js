@@ -126,7 +126,8 @@
  const svg=(tag,attrs={})=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
  function levels(labels){labels.forEach((label,i)=>level.add(new Option(label,String(i))));}
  function stats(a,v,b,w){$('plus-label-a').textContent=a;$('plus-a').textContent=v;$('plus-label-b').textContent=b;$('plus-b').textContent=w;}
- function show(title,detail){$('plus-result').textContent=title;$('plus-detail').textContent=detail;overlay.hidden=false;status.textContent=title;$('plus-next').focus();}
+ function show(title,detail){window.PlayBedMotion?.result($('plus-result'));
+    window.PlayBedMotion?.result($('plus-result'),'win');$('plus-result').textContent=title;$('plus-detail').textContent=detail;overlay.hidden=false;status.textContent=title;$('plus-next').focus();}
  function startOver(){overlay.hidden=true;status.textContent='';}
  function next(){if(level.selectedIndex<level.options.length-1)level.selectedIndex++;}
  $('plus-inspect').addEventListener('click',()=>{overlay.hidden=true;$('plus-reset').focus();});

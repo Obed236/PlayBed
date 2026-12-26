@@ -139,6 +139,8 @@ def _prompt(kind, adult_mode):
     return choice(pool)
 
 
+import room_moderation as moderation
+
 def register_action_verite(app, games, game_content, db_connection, current_pseudo):
     global _TABLE_READY
 
@@ -194,20 +196,25 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
             ).fetchone()
         return dict(row) if row else None
 
-    def touch_room(code, *, status=None, turn_index=None, kind_marker="__keep__", prompt_marker="__keep__"):
-        room = room_for(code)
-        if not room:
-            return
-        status = room["status"] if status is None else status
-        turn_index = room["turn_index"] if turn_index is None else turn_index
-        kind = room["current_kind"] if kind_marker == "__keep__" else kind_marker
-        prompt = room["current_prompt"] if prompt_marker == "__keep__" else prompt_marker
+    def touch_room(code, *, status=None, turn_index=None, kind_marker="__keep__", prompt_marker="__keep__", expected=None):
+        # Clear an answer only in the same authorized transaction that actually
+        # changes its turn. A rejected request may be redirected by recovery;
+        # after-request hooks cannot distinguish that from a successful move.
         with db_connection() as conn:
+            room=locked_class(conn,code)
+            if not room or (expected is not None and any(room[k]!=expected[k] for k in ("status","turn_index","current_kind","current_prompt"))):
+                return False
+            status = room["status"] if status is None else status
+            turn_index = room["turn_index"] if turn_index is None else turn_index
+            kind = room["current_kind"] if kind_marker == "__keep__" else kind_marker
+            prompt = room["current_prompt"] if prompt_marker == "__keep__" else prompt_marker
+            if (turn_index,kind,prompt)!=(room["turn_index"],room["current_kind"],room["current_prompt"]):
+                conn.execute("DELETE FROM av_answers WHERE room_code=?",(code,))
             conn.execute(
                 "UPDATE av_rooms SET status = ?, turn_index = ?, current_kind = ?, current_prompt = ?, updated_at = ? WHERE code = ?",
                 (status, turn_index, kind, prompt, _now(), code),
             )
-            conn.commit()
+        return True
 
     original_start = app.view_functions["start_game"]
 
@@ -317,6 +324,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
                     else:
                         creator_token = secrets.token_urlsafe(18)
                         now = _now()
+                        conn.execute("DELETE FROM av_answers WHERE room_code=?",(code,))
                         conn.execute(
                             "INSERT INTO av_rooms (code, creator_token, status, turn_index, current_kind, current_prompt, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                             (code, creator_token, "waiting", 0, None, None, now, now),
@@ -355,6 +363,8 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
                         error = "La partie a déjà commencé."
                     elif len(players) >= CAPACITY:
                         error = "Cette classe contient déjà 25 joueurs."
+                    elif any(moderation.blocked_pair(conn,name,player["name"]) for player in players):
+                        error = "Impossible de rejoindre cette classe."
                     elif name.casefold() in {player["name"].casefold() for player in players}:
                         error = "Ce pseudo est déjà utilisé dans cette classe."
                     else:
@@ -393,6 +403,10 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         adult_mode = bool(players) and all(bool(player["is_adult"]) for player in players)
         is_creator = member["player_token"] == room["creator_token"]
         is_current = bool(current_player and current_player["player_token"] == member["player_token"])
+        names=[p["name"] for p in players]
+        with db_connection() as conn:
+            safety,_=moderation.visible_players(conn,session.get("handle"),names)
+            moderation_version=moderation.version(conn,session.get("handle"),names)
         return render_template(
             "action_verite_room.html",
             pseudo=current_pseudo(),
@@ -403,6 +417,8 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
             adult_mode=adult_mode,
             is_creator=is_creator,
             is_current=is_current,
+            safety_players=safety, moderation_csrf=moderation.csrf_token(),
+            moderation_version=moderation_version,
         )
 
     @app.route("/action-verite/classe/<code>/demarrer", methods=["POST"])
@@ -453,8 +469,11 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         kind = request.form.get("kind")
         if kind not in {"action", "verite"}:
             abort(400)
+        if room["current_prompt"]:
+            abort(409)
         adult_mode = all(bool(player["is_adult"]) for player in players)
-        touch_room(code, kind_marker=kind, prompt_marker=_prompt(kind, adult_mode))
+        if not touch_room(code, kind_marker=kind, prompt_marker=_prompt(kind, adult_mode),expected=room):
+            abort(409)
         return redirect(url_for("av_room", code=code))
 
     @app.route("/action-verite/classe/<code>/suivant", methods=["POST"])
@@ -469,7 +488,8 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         if current["player_token"] != member["player_token"] and not is_creator:
             abort(403)
         next_index = (int(room["turn_index"]) + 1) % len(players)
-        touch_room(code, turn_index=next_index, kind_marker=None, prompt_marker=None)
+        if not touch_room(code, turn_index=next_index, kind_marker=None, prompt_marker=None,expected=room):
+            abort(409)
         return redirect(url_for("av_room", code=code))
 
     @app.route("/action-verite/classe/<code>/fermer", methods=["POST"])
@@ -479,7 +499,12 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         if not room or not member or member["player_token"] != room["creator_token"]:
             abort(403)
         with db_connection() as conn:
+            locked=locked_class(conn,code)
+            if not locked or locked["creator_token"]!=member["player_token"]:
+                abort(403)
             conn.execute("DELETE FROM party_rooms WHERE code=?", ("C"+code,))
+            conn.execute("DELETE FROM av_answers WHERE room_code=?",(code,))
+            conn.execute("DELETE FROM av_used_prompts WHERE room_code=?",(code,))
             conn.execute("DELETE FROM av_players WHERE room_code = ?", (code,))
             conn.execute("DELETE FROM av_rooms WHERE code = ?", (code,))
             conn.commit()
@@ -488,15 +513,57 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         session["av_memberships"] = value
         return redirect(url_for("av_home"))
 
+    @app.after_request
+    def private_av_room(response):
+        if request.endpoint in {"av_room","av_room_state","av_room_moderate","av_room_answer"}:
+            response.headers["Cache-Control"]="private, no-store"
+            response.headers["X-Robots-Tag"]="noindex"
+            response.headers["Referrer-Policy"]="no-referrer"
+        return response
+
+    @app.route("/action-verite/classe/<code>/moderation",methods=["POST"])
+    def av_room_moderate(code):
+        me=session.get("handle")
+        room=room_for(code)
+        member=player_for_session(code)
+        if not room or not member or member["name"]!=me:
+            abort(403)
+        moderation.require_csrf(request.form.get("token"))
+        operation=request.form.get("operation")
+        other=request.form.get("target")
+        event=request.form.get("content_id")
+        with db_connection() as conn:
+            current=locked_class(conn,code)
+            if not current or not conn.execute("SELECT 1 FROM av_players WHERE room_code=? AND name=?",(code,other)).fetchone():
+                abort(400)
+            reason=moderation.report_reason("Action ou Vérité","Comportement d’un joueur")
+            fingerprint="behavior"
+            if event:
+                if operation!="report" or len(event)>80 or moderation.blocked_pair(conn,me,other):
+                    abort(400)
+                evidence=conn.execute("SELECT player_name,response_text,created_at FROM av_answers WHERE room_code=?",(code,)).fetchone()
+                if not evidence or evidence["player_name"]!=other or evidence["created_at"]!=event or not evidence["response_text"]:
+                    abort(400)
+                reason=moderation.report_reason("Action ou Vérité","Réponse écrite",evidence["response_text"])
+                fingerprint="answer:"+event
+            moderation.action(conn,me,other,operation,"action-verite:"+code+":"+room["created_at"],fingerprint,reason)
+            if operation in {"block","unblock"}:
+                conn.execute("UPDATE av_rooms SET updated_at=? WHERE code=?",(_now(),code))
+        return redirect(url_for("av_room",code=code,safety="reported" if operation=="report" else "updated"))
+
     @app.route("/action-verite/classe/<code>/etat")
     def av_room_state(code):
         room = room_for(code)
         member = player_for_session(code)
         if not room or not member:
             return jsonify({"available": False}), 404
+        players=players_for(code)
+        with db_connection() as conn:
+            mask_version=moderation.version(conn,session.get("handle"),[p["name"] for p in players])
         return jsonify({
             "available": True,
             "status": room["status"],
+            "moderation_version": mask_version,
             "updated_at": room["updated_at"],
-            "players": len(players_for(code)),
+            "players": len(players),
         })

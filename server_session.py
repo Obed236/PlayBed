@@ -143,6 +143,22 @@ class DatabaseSessionInterface(SessionInterface):
 
         try:
             with self.db_connection() as conn:
+                # A request already running when another device deletes its
+                # account must not recreate a removed server session.
+                handle = session.get("handle")
+                if handle:
+                    if not conn.postgres:
+                        conn.execute("BEGIN IMMEDIATE")
+                    account = conn.execute(
+                        "SELECT auth_version FROM player_accounts WHERE handle=?" +
+                        (" FOR KEY SHARE" if conn.postgres else ""), (handle,)
+                    ).fetchone()
+                    if not account or account["auth_version"] != session.get("auth_version"):
+                        conn.execute("DELETE FROM web_sessions WHERE sid=?", (sid,))
+                        response.delete_cookie(cookie_name, domain=domain, path=path,
+                                               secure=secure, httponly=httponly, samesite=samesite)
+                        response.vary.add("Cookie")
+                        return
                 existing = conn.execute(
                     "SELECT sid FROM web_sessions WHERE sid = ?",
                     (sid,),

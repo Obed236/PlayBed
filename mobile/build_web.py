@@ -18,6 +18,19 @@ FAMILIES = {
     "word_logic_game", "card_classic_game", "sport_classic_game",
     "puzzle_plus_game", "general_game",
 }
+
+# Offline games are explicitly audited. New web games remain online until reviewed.
+OFFLINE_GAMES = {
+    '2048', 'air-hockey', 'anagrammes', 'anneaux', 'basket', 'belote', 'billard',
+    'blocs', 'bowling', 'casse-briques', 'code-secret', 'coeurs', 'course-auto', 'demineur',
+    'dominos', 'flechettes', 'freecell', 'futoshiki', 'grille-mots', 'hanoi', 'kakuro',
+    'labyrinthe', 'mahjong', 'match3', 'memoire-sequentielle', 'mini-golf', 'morpion', 'mots-croises',
+    'mots-meles', 'mots-mystere', 'nonogramme', 'penalty', 'pong', 'ponts', 'president',
+    'puzzle', 'pyramide', 'rami', 'runner', 'slalom', 'snake', 'sokoban',
+    'solitaire', 'spider', 'sudoku', 'tangram', 'taquin', 'tir-arc', 'tuyaux',
+    'whist', 'yams',
+}
+
 def build():
     with tempfile.TemporaryDirectory() as temp:
         os.environ.update(PLAYBED_SQLITE_PATH=str(Path(temp)/"build.db"), DATABASE_URL="", SECRET_KEY="mobile-build-only", SESSION_COOKIE_SECURE="0")
@@ -41,17 +54,20 @@ def build():
             library={**project.GAMES,**party}
             order=[s for s in CATALOG_ORDER if s in library and s not in ARCHIVED_DRILLS]
             order.extend(s for s in library if s not in order and s not in ARCHIVED_DRILLS)
-            assert len(order)==100, len(order)
+            assert len(order)==len(set(order)), "Duplicate catalogue identifiers"
+            assert order, "Empty mobile catalogue"
             games=[]
             for slug in order:
                 item=library[slug]
                 online_url="https://playbed.fr"+(item.get("play_url") or url_for("start_game",game=slug))
-                offline=item.get("arcade_endpoint") in FAMILIES
+                offline=slug in OFFLINE_GAMES and item.get("arcade_endpoint") in FAMILIES
                 games.append(dict(slug=slug,name=item["name"],tag=item["tag"],short=item.get("short",item["description"]),
                                   href=f"games/{slug}.html" if offline else online_url,online_url=online_url,
                                   offline=offline,online_mode="online" in item["modes"],
                                   cover=render_template("game_cover.html",slug=slug)))
             routes={g["slug"]:url_for(library[g["slug"]]["arcade_endpoint"],game=g["slug"]) for g in games if g["offline"]}
+            import json
+            (OUT/"catalogue.json").write_text(json.dumps({"games": [g["slug"] for g in games], "offline": sorted(routes)}, ensure_ascii=False), encoding="utf-8")
             (OUT/"index.html").write_text(render_template("index.html",games=games,offline_count=len(routes)),encoding="utf-8")
         def mobile_url(endpoint,**kw):
             if endpoint=="static":

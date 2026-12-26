@@ -59,7 +59,7 @@ def check(browser, base):
         expect(mobile.locator("tbody tr").filter(has_text="ArchiveMobile").locator("a")).to_have_count(0)
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         mobile.goto(base+"/jeux")
-        expect(mobile.locator("[data-game-card]")).to_have_count(100)
+        expect(mobile.locator("[data-game-card]")).to_have_count(101)
         mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
         assert "/compte?next=" in mobile.url
         destination=parse_qs(urlsplit(mobile.url).query)["next"][0]

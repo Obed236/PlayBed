@@ -51,7 +51,9 @@ class VersusManager:
         with self.db_connection() as conn:
             if not conn.postgres:
                 conn.execute("BEGIN IMMEDIATE")
-            lock = " FOR UPDATE" if conn.postgres else ""
+            # Shared account-authentication locks are compatible with
+            # NO KEY UPDATE, which still serializes first-time wallet setup.
+            lock = " FOR NO KEY UPDATE" if conn.postgres else ""
             owner = conn.execute("SELECT handle FROM player_accounts WHERE handle=?" + lock,
                                  (handle,)).fetchone()
             if not owner:
@@ -160,9 +162,14 @@ class VersusManager:
         now = _now()
 
         with self.db_connection() as conn:
-            current = conn.execute("SELECT * FROM versus_matches WHERE id = ?", (match_id,)).fetchone()
-            if not current or current["status"] != "playing":
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            current = conn.execute("SELECT * FROM versus_matches WHERE id = ?" +
+                                   (" FOR UPDATE" if conn.postgres else ""), (match_id,)).fetchone()
+            if not current or current["status"] != "playing" or current["creator_score"] is None or current["opponent_score"] is None:
                 return dict(current) if current else None
+            match = dict(current)
+            creator_score, opponent_score, stake = int(match["creator_score"]), int(match["opponent_score"]), int(match["stake"])
 
             if creator_score > opponent_score:
                 self._change_balance(conn, match["creator_token"], stake * 2)
@@ -184,9 +191,11 @@ class VersusManager:
     def cleanup_expired_matches(self):
         cutoff = (datetime.now(timezone.utc) - timedelta(hours=MATCH_TTL_HOURS)).isoformat()
         with self.db_connection() as conn:
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
             rows = conn.execute(
-                "SELECT * FROM versus_matches WHERE status IN ('waiting', 'playing') AND created_at < ?",
-                (cutoff,),
+                "SELECT * FROM versus_matches WHERE status IN ('waiting', 'playing') AND created_at < ? ORDER BY id" +
+                (" FOR UPDATE" if conn.postgres else ""), (cutoff,),
             ).fetchall()
             for raw in rows:
                 match = dict(raw)
@@ -251,10 +260,10 @@ class VersusManager:
         if match.get(score_field) is None:
             with self.db_connection() as conn:
                 conn.execute(
-                    "UPDATE versus_matches SET creator_score = ?, updated_at = ? WHERE id = ? AND creator_score IS NULL"
+                    "UPDATE versus_matches SET creator_score = ?, updated_at = ? WHERE id = ? AND creator_score IS NULL AND status='playing' AND creator_token=?"
                     if score_field == "creator_score" else
-                    "UPDATE versus_matches SET opponent_score = ?, updated_at = ? WHERE id = ? AND opponent_score IS NULL",
-                    (points, _now(), match_id),
+                    "UPDATE versus_matches SET opponent_score = ?, updated_at = ? WHERE id = ? AND opponent_score IS NULL AND status='playing' AND opponent_token=?",
+                    (points, _now(), match_id, token),
                 )
                 conn.commit()
         session.pop("versus_active_match", None)
@@ -411,7 +420,10 @@ class VersusManager:
 
             now = _now()
             with self.db_connection() as conn:
-                current = conn.execute("SELECT status FROM versus_matches WHERE id = ?", (match_id,)).fetchone()
+                if not conn.postgres:
+                    conn.execute("BEGIN IMMEDIATE")
+                current = conn.execute("SELECT status FROM versus_matches WHERE id = ?" +
+                                       (" FOR UPDATE" if conn.postgres else ""), (match_id,)).fetchone()
                 if not current or current["status"] != "waiting":
                     return redirect(url_for("versus_match", match_id=match_id))
                 if not self._change_balance(conn, wallet["player_token"], -stake):
@@ -459,11 +471,21 @@ class VersusManager:
             if match["creator_score"] is not None or match["opponent_score"] is not None:
                 return redirect(url_for("versus_match", match_id=match_id))
 
-            stake = int(match["stake"])
             with self.db_connection() as conn:
-                self._change_balance(conn, match["creator_token"], stake)
-                if match.get("opponent_token"):
-                    self._change_balance(conn, match["opponent_token"], stake)
+                if not conn.postgres:
+                    conn.execute("BEGIN IMMEDIATE")
+                row = conn.execute("SELECT * FROM versus_matches WHERE id = ?" +
+                                   (" FOR UPDATE" if conn.postgres else ""), (match_id,)).fetchone()
+                if not row:
+                    return redirect(url_for("versus_match", match_id=match_id))
+                current = dict(row)
+                if (not self.role_for(current, token) or current["status"] not in {"waiting", "playing"}
+                        or current["creator_score"] is not None or current["opponent_score"] is not None):
+                    return redirect(url_for("versus_match", match_id=match_id))
+                stake = int(current["stake"])
+                self._change_balance(conn, current["creator_token"], stake)
+                if current.get("opponent_token"):
+                    self._change_balance(conn, current["opponent_token"], stake)
                 conn.execute(
                     "UPDATE versus_matches SET status = 'cancelled', updated_at = ?, finished_at = ? WHERE id = ?",
                     (_now(), _now(), match_id),

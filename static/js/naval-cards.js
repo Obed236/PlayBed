@@ -23,6 +23,7 @@
   screen('nc-game');$('nc-game').dataset.phase=next.phase;
   $('nc-players').replaceChildren(...next.players.map((n,i)=>{const d=document.createElement('div');d.className='nc-player'+(next.turn===i&&next.phase==='play'?' active':'');const b=document.createElement('strong');b.textContent=n;d.append(b);const s=document.createElement('small');s.textContent=next.counts?next.counts[i]+' cartes · '+next.wins[i]+' victoire(s)':next.wins[i]+' victoire(s)';d.append(s);return d;}));
   $('nc-turn').textContent=next.phase==='end'?(next.winner===-1?'Match nul':next.players[next.winner]+' gagne !'):next.phase==='placement'?(next.ready[next.seat]?'En attente de l’autre flotte':'Prépare ta flotte'):('Tour de '+next.players[next.turn]+(next.last?' · '+next.players[next.last.seat]+' : '+next.last.result:''));
+  window.PlayBedMotion?.duelResult($('nc-turn'),next.phase==='end'?next.winner:null,next.seat,next.mode,next.players,-1);
   $('nc-rematch').hidden=next.phase!=='end'||next.seat!==0;
   if(naval)renderNaval(next);else renderCards(next);
  }
@@ -51,7 +52,7 @@
  root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{revealSeat=null;act({action:'create',mode:b.dataset.mode,name:$('nc-name')?.value,capacity:Number($('nc-cap')?.value||2)});});
  $('nc-join').onsubmit=e=>{e.preventDefault();act({action:'join',code:$('nc-code').value,name:$('nc-name')?.value});};
  $('nc-resume').onclick=async()=>{if(pending||!saved)return;pending=true;try{render(await api(null,saved));}catch(e){message(e.message);$('nc-resume').hidden=true;}finally{pending=false;}};
- $('nc-copy').onclick=async()=>{const u=new URL(location.pathname,location.origin);u.searchParams.set('join',state.code);try{await navigator.clipboard.writeText(u.href);$('nc-copy').textContent='Lien copié';}catch(_){message('Code : '+state.code);}};
+ $('nc-copy').onclick=async()=>{if(!state||state.mode!=='online'||!/^\d{5}$/.test(state.code))return;const u=new URL('/mobile/invitation/'+game+'/'+state.code,location.origin);try{await navigator.clipboard.writeText(u.href);$('nc-copy').textContent='Lien copié';}catch(_){message('Code : '+state.code);}};
  $('nc-start').onclick=()=>act({action:'start'});$('nc-rematch').onclick=()=>{revealSeat=null;act({action:'rematch'});};
  root.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(pending)return;state=null;revealSeat=null;screen('nc-menu');message('');});
  if(naval){$('nc-orient').onclick=()=>{vertical=!vertical;$('nc-orient').textContent=vertical?'Vertical':'Horizontal';};$('nc-shuffle').onclick=()=>act({action:'shuffle'});$('nc-ready').onclick=()=>act({action:'ready'});}

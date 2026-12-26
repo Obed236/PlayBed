@@ -1,7 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Salle {{ room.code }} - L’Imposteur - PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
 {% block description %}Partie multijoueur de L’Imposteur sur PlayBed.{% endblock %}
 {% block content %}
+{% macro safety_form(other,operation,label,kind='',content_id='') %}
+<form method="post" action="{{ url_for('im_moderate',code=room.code) }}" class="room-safety-form"{% if operation in ('block','report') %} data-csp-confirm="{{ 'Bloquer ce joueur ?' if operation=='block' else 'Envoyer le signalement à PlayBed ?' }}"{% endif %}>
+    <input type="hidden" name="token" value="{{ moderation_csrf }}"><input type="hidden" name="target" value="{{ other }}"><input type="hidden" name="operation" value="{{ operation }}">
+    {% if kind %}<input type="hidden" name="content_kind" value="{{ kind }}"><input type="hidden" name="content_id" value="{{ content_id }}">{% endif %}
+    <button class="secondary-button" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
 <style>
 .im-room-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:24px;align-items:start}
 .im-panel{background:var(--surface,rgba(255,255,255,.04));border:1px solid var(--border,rgba(255,255,255,.12));border-radius:22px;padding:22px}
@@ -21,6 +29,7 @@
 .im-vote-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .im-vote-grid button{width:100%}
 .im-status{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:rgba(127,127,127,.1);font-weight:700}
+ .room-safety-form{display:inline-flex;margin:5px 5px 0 0}.room-safety-form button{font-size:.8rem;padding:6px 9px}.room-safety-item{padding:9px 0;border-bottom:1px solid var(--border)}.room-safety-note{font-size:.85rem;line-height:1.45}.im-message,.im-clue{overflow-wrap:anywhere}
 @media(max-width:850px){.im-room-grid{grid-template-columns:1fr}.im-panel{padding:17px}}
 </style>
 <main>
@@ -36,6 +45,7 @@
         </p>
     </div>
 
+    {% if request.args.get('safety') %}<p role="status" class="message">{% if request.args.get('safety')=='invalid' %}Le texte est invalide ou contient des insultes, menaces ou coordonnées privées. Modifie-le.{% elif request.args.get('safety')=='rate' %}Tu envoies trop de messages. Attends quelques secondes.{% elif request.args.get('safety')=='reported' %}Signalement envoyé.{% else %}Préférence enregistrée.{% endif %}</p>{% endif %}
     <div class="im-room-grid">
         <div>
             {% if room.result_message %}<div class="message" style="margin-bottom:18px">{{ room.result_message }}</div>{% endif %}
@@ -81,10 +91,11 @@
                     <h2>Les indices</h2>
                     <p>{{ clues|length }}/{{ alive_players|length }} joueur(s) encore en jeu ont donné leur indice.</p>
                     <div class="im-clues">
-                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}</div>{% else %}<div class="muted">Aucun indice pour le moment.</div>{% endfor %}
+                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}{% if item.reportable %}<br>{{ safety_form(item.name,'report','Signaler cet indice','clue',item.clue_token) }}{% endif %}</div>{% else %}<div class="muted">Aucun indice pour le moment.</div>{% endfor %}
                     </div>
                     {% if member.alive and not member_clue %}
                     <form method="post" action="{{ url_for('im_clue', code=room.code) }}">
+                        <input type="hidden" name="safety_token" value="{{ moderation_csrf }}">
                         <label for="clue"><strong>Ton indice</strong></label>
                         <div class="pseudo-form" style="margin-top:8px">
                             <input id="clue" name="clue" minlength="2" maxlength="40" required placeholder="Un mot ou une courte idée">
@@ -100,7 +111,7 @@
                     <h2>Qui est l’imposteur ?</h2>
                     <p>{{ votes_cast }}/{{ alive_players|length }} vote(s) enregistré(s). Le résultat apparaît quand tout le monde a voté.</p>
                     <div class="im-clues">
-                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}</div>{% endfor %}
+                        {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}{% if item.reportable %}<br>{{ safety_form(item.name,'report','Signaler cet indice','clue',item.clue_token) }}{% endif %}</div>{% endfor %}
                     </div>
                     {% if member.alive and not member_voted %}
                     <form method="post" action="{{ url_for('im_vote', code=room.code) }}">
@@ -119,6 +130,8 @@
                 </section>
                 {% elif room.status == 'finished' %}
                 <section class="im-panel">
+                    {% if member and room.winner in ('citizens','impostors') %}{% set won = (member.role == 'impostor' and room.winner == 'impostors') or (member.role != 'impostor' and room.winner == 'citizens') %}
+                    <div class="pb-game-result" data-outcome="{{ 'win' if won else 'loss' }}" role="status">{{ 'Ton équipe a gagné !' if won else 'Ton équipe a perdu' }}</div>{% endif %}
                     {% if room.winner == 'citizens' %}<h2>Les citoyens gagnent !</h2><p>Tous les imposteurs ont été éliminés.</p>
                     {% else %}<h2>Les imposteurs gagnent !</h2><p>Ils sont devenus assez nombreux pour prendre le contrôle de la partie.</p>{% endif %}
                     <p>Le mot secret était <strong>{{ room.secret_word }}</strong> ({{ room.category }}).</p>
@@ -145,15 +158,20 @@
                     </div>
                     {% endfor %}
                 </div>
+                <details style="margin-top:14px"><summary>Sécurité du salon</summary>
+                    <p class="room-safety-note">Bloquer masque les textes et indices entre les comptes, sans modifier la partie. Le pseudo et les votes restent visibles. Tu peux aussi signaler un comportement.</p>
+                    {% for p in safety_players %}<div class="room-safety-item"><strong>{{ p.name }}</strong><br>{{ safety_form(p.name,'unblock' if p.blocked else 'block','Débloquer' if p.blocked else 'Bloquer') }}{{ safety_form(p.name,'report','Signaler le joueur') }}</div>{% endfor %}
+                </details>
             </section>
 
             <section class="im-panel" style="margin-top:20px">
                 <h2>Discussion</h2>
                 <div class="im-chat">
-                    {% for message in messages %}<div class="im-message"><strong>{{ message.name }}</strong>{{ message.message }}</div>{% else %}<div class="muted">Pas encore de message.</div>{% endfor %}
+                    {% for message in messages %}<div class="im-message"><strong>{{ message.name }}</strong>{{ message.message }}{% if message.name!=member.name and message.name.startswith('@') %}<br>{{ safety_form(message.name,'report','Signaler ce message','message',message.message_token) }}{% endif %}</div>{% else %}<div class="muted">Pas encore de message.</div>{% endfor %}
                 </div>
                 {% if room.status != 'finished' and (room.status == 'waiting' or member.alive) %}
                 <form method="post" action="{{ url_for('im_chat', code=room.code) }}">
+                    <input type="hidden" name="safety_token" value="{{ moderation_csrf }}">
                     <input name="message" maxlength="240" required placeholder="Écrire un message…" style="width:100%;margin-bottom:9px">
                     <button class="secondary-button" type="submit">Envoyer</button>
                 </form>
@@ -175,6 +193,7 @@
 <script>
 (() => {
     let lastUpdate = {{ room.updated_at|tojson }};
+    const moderationVersion = {{ moderation_version|tojson }};
     let busy = false;
     let timer, delay = 1800;
     const schedule = () => {
@@ -190,7 +209,7 @@
             const data = await response.json();
             delay = Math.min(5000, delay + 250);
             if (!data.available) return;
-            if (data.updated_at && data.updated_at !== lastUpdate) {
+            if ((data.updated_at && data.updated_at !== lastUpdate) || data.moderation_version !== moderationVersion) {
                 window.location.reload();
                 return;
             }

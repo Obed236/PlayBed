@@ -254,9 +254,47 @@
         extraControls.hidden=!extraControls.children.length;
         extraResults.hidden=!extraResults.children.length;
     }
+    const moderationPanel=byId("party-moderation");
+    let moderationSignature="";
+    function moderationButton(parent,label,operation,target,contentId=null){
+        const button=document.createElement("button");
+        button.type="button"; button.textContent=label;
+        button.onclick=()=>{
+            if(operation==="block"&&!window.confirm("Bloquer ce joueur et masquer ses contenus ?"))return;
+            if(operation==="report"&&!window.confirm("Envoyer ce signalement à l’administration de PlayBed ?"))return;
+            sync("moderate",null,null,{operation,target,content_id:contentId,csrf:root.dataset.moderationCsrf});
+        };
+        parent.append(button);
+    }
+    function renderModeration(view){
+        const participants=view.moderation||[], content=view.moderation_content||[];
+        moderationPanel.hidden=!participants.length;
+        const signature=JSON.stringify([participants,content]);
+        if(signature!==moderationSignature){
+            moderationSignature=signature;
+            const playerList=byId("party-moderation-players"), contentList=byId("party-moderation-content");
+            playerList.replaceChildren();contentList.replaceChildren();
+            participants.forEach(p=>{
+                const row=document.createElement("div");row.className="room-moderation-item";
+                const name=document.createElement("span");name.textContent=p.name;row.append(name);
+                moderationButton(row,p.blocked?"Débloquer":"Bloquer",p.blocked?"unblock":"block",p.name);
+                moderationButton(row,"Signaler le joueur","report",p.name);
+                playerList.append(row);
+            });
+            content.forEach(item=>{
+                const row=document.createElement("div");row.className="room-moderation-item";
+                const label=document.createElement("span");label.textContent=item.name+" · "+item.label+" : "+item.preview;row.append(label);
+                moderationButton(row,"Signaler le contenu","report",item.name,item.id);
+                contentList.append(row);
+            });
+        }
+        if(view.moderation_message)byId("party-moderation-status").textContent=view.moderation_message;
+    }
+
     let whoDraft={};
     function render(view) {
         current = view;
+        renderModeration(view);
         const {phase, players, mine, turn, rounds, options, game} = view;
         const lobby = phase === "lobby", vote = phase === "vote", end = phase === "end";
         byId("clock").textContent = vote && !view.hide_clock ? Math.ceil(view.left) + " s" : "";
@@ -316,11 +354,26 @@
         else if (vote) message = view.preview ? "Les choix vont apparaître." : host ? "À vos téléphones !" : !view.can_vote ? (view.drawing ? (view.can_draw ? "À toi de dessiner." : "En attente du dessin ou des réponses.") : "Tu es éliminé. Suis la fin de la partie.") :
             mine ? "Choix enregistré : " + options[mine - 1] : "À toi de jouer.";
         else if (end && (game==="jamais"||game==="telephone")) message="Fin de la partie. Rejouez quand vous voulez."
-        else if (end) {
+        else if (end && sorted.length) {
             const winners = sorted.filter(p => p.score === sorted[0].score);
             message = (winners.length > 1 ? "Ex æquo : " : "Victoire de ") + winners.map(p => p.name).join(", ");
         } else message = host ? "Les scores sont à jour." : "La prochaine manche se lance sur le grand écran.";
         if (byId("prompt").textContent !== message) byId("prompt").textContent = message;
+        let outcome=null,label=null;
+        if(end){
+            if(game==="jamais"||game==="telephone"||!sorted.length)outcome="complete";
+            else {
+                const winners=game==="village"?sorted.filter(p=>p.gain>0):sorted.filter(p=>p.score===sorted[0].score);
+                const me=sorted.find(p=>p.me);
+                if(game==="village"){
+                    outcome=me?(winners.includes(me)?"win":"loss"):"win";
+                    if(!me)label=view.prompt;
+                }else if(!me){outcome=winners.length>1?"draw":"win";label=message;}
+                else if(winners.includes(me)){outcome=winners.length>1?"draw":"win";if(winners.length>1)label="Tu es premier ex æquo !";}
+                else outcome="loss";
+            }
+        }
+        window.PlayBedMotion?.result(byId("prompt"),outcome,label);
         if (host || captain) {
             if (host) byId("invite").hidden = !lobby;
             next.hidden = vote;
@@ -375,14 +428,25 @@
                 delay = 0;
                 return;
             }
+            if (response.status===400&&["guess","bac","truth","who_ask","who_guess","chain_text","common"].includes(action)){
+                byId("problem").textContent="Texte invalide. Évite les insultes, menaces et coordonnées privées.";
+                return;
+            }
+            if (action==="moderate"&&response.status===429){
+                byId("party-moderation-status").textContent="Limite de signalements atteinte. Utilise le support si nécessaire.";
+                return;
+            }
             if (!response.ok && response.status !== 409) throw new Error();
             const view = await response.json();
             if (active !== request) return;
             render(view);
+            if(action==="moderate"&&response.status===409)byId("party-moderation-status").textContent="La manche a changé. Réessaie avec le contenu affiché.";
             if (["who_ask","who_guess"].includes(action) && response.ok) {delete whoDraft[action]; document.querySelectorAll("#party-extra-controls input").forEach(i=>i.value="");}
             if (action==="guess" && response.ok) {const input=groupFields.querySelector("input");if(input)input.value="";}
-            byId("problem").textContent = response.status===409 && ["guess","bac","bingo"].includes(action)
-                ? "Proposition déjà envoyée, manche terminée ou action non disponible." : "";
+            if (action || byId("problem").textContent.startsWith("Connexion")) {
+                byId("problem").textContent = response.status===409 && ["guess","bac","bingo"].includes(action)
+                    ? "Proposition déjà envoyée, manche terminée ou action non disponible." : "";
+            }
             if (view.phase === "vote") delay = 900;
             if (view.phase === "vote" && view.signal === false && !view.mine) {
                 delay = Math.max(100, Math.min(900, view.until_signal * 1000));

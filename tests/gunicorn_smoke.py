@@ -21,7 +21,7 @@ def main(entrypoint):
         target = Path(directory)
         for source in root.glob("*.py"):
             shutil.copy2(source, target / source.name)
-        for name in ("templates", "static", "data", "imposteur", "migrations"):
+        for name in ("templates", "static", "data", "imposteur", "studio", "migrations"):
             shutil.copytree(root / name, target / name)
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
@@ -55,6 +55,8 @@ def main(entrypoint):
                         if time.monotonic() >= deadline:
                             raise AssertionError("Gunicorn did not become ready within 30 seconds")
                         time.sleep(0.2)
+                with urlopen(base + "/jeux/courrier-des-iles", timeout=10) as response:
+                    assert "Courrier des îles" in response.read().decode("utf-8")
                 with urlopen(base + "/ready", timeout=10) as response:
                     assert response.status == 200 and json.load(response)["status"] == "ok"
                 with urlopen(base + "/", timeout=10) as response:

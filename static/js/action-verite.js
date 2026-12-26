@@ -35,6 +35,7 @@
   if (!room) return;
   const stateUrl = room.dataset.stateUrl;
   let version = room.dataset.roomVersion;
+  const moderationVersion = room.dataset.moderationVersion;
   let polling = false;
   let timer, delay = 2000;
   const schedule = () => {
@@ -54,7 +55,7 @@
       if (!response.ok) throw new Error(String(response.status));
       const data = await response.json();
       delay = Math.min(5000, delay + 250);
-      if (data.updated_at && data.updated_at !== version) {
+      if ((data.updated_at && data.updated_at !== version) || (moderationVersion && data.moderation_version !== moderationVersion)) {
         version = data.updated_at;
         window.location.reload();
       }

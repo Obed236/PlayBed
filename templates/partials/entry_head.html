@@ -13,105 +13,181 @@
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     pointer-events: none;
     opacity: 1;
-    transition: opacity .24s ease;
+    transition: opacity .27s ease, transform .27s ease;
 }
 html.pb-entry-open .pb-entry {
     display: grid;
-    /* Even if the rest of the document or JavaScript stalls, reveal the page. */
-    animation: pb-entry-failsafe 2.4s step-end forwards;
+    /* Reveal the page even if JavaScript stops after the opening starts. */
+    animation: pb-entry-failsafe 2.95s step-end forwards;
 }
-html.pb-entry-leaving .pb-entry { opacity: 0; }
+html.pb-entry-leaving .pb-entry { opacity: 0; transform: scale(1.015); }
 .pb-entry::before {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background-image:
-        radial-gradient(ellipse at 50% 45%, transparent 12%, #101013 78%),
-        linear-gradient(#ffffff08 1px, transparent 1px),
-        linear-gradient(90deg, #ffffff08 1px, transparent 1px);
-    background-size: auto, 40px 40px, 40px 40px;
+    z-index: -2;
+    background:
+        radial-gradient(ellipse at 50% 42%, #4b3b171f 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 45%, transparent 25%, #101013 82%),
+        linear-gradient(#ffffff09 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+    background-size: auto, auto, 40px 40px, 40px 40px;
     background-position: center;
 }
-.pb-entry-lockup {
+.pb-entry-stage {
+    position: relative;
     display: grid;
     justify-items: center;
-    gap: 20px;
-    padding: 18px;
+    align-content: center;
+    width: min(94vw, 600px);
+    min-height: min(74vh, 500px);
+    padding: 18px 12px;
     text-align: center;
 }
+.pb-entry-lockup {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: clamp(14px, 3.2vh, 23px);
+}
+.pb-entry-emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(128px, 37vw, 165px);
+    aspect-ratio: 1;
+}
+.pb-entry-emblem::before,
+.pb-entry-emblem::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 30%;
+    border: 1px solid #ffcf3935;
+    transform: rotate(45deg);
+    opacity: 0;
+    animation: pb-entry-outline 1.65s .22s cubic-bezier(.15,.80,.30,1) both;
+}
+.pb-entry-emblem::after {
+    inset: -11%;
+    border-color: #ffcf3918;
+    animation-delay: .34s;
+}
 .pb-entry-mark {
-    width: clamp(72px, 19vw, 94px);
+    position: relative;
+    width: 78%;
     height: auto;
     display: block;
     transform-origin: center;
-    filter: drop-shadow(0 12px 24px #0005);
-    animation: pb-entry-mark .42s cubic-bezier(.15,.80,.30,1) both;
+    filter: drop-shadow(0 13px 22px #0007);
+    animation: pb-entry-mark .76s cubic-bezier(.16,.84,.30,1) both;
+}
+.pb-entry-sheen {
+    animation: pb-entry-sheen 1.15s .72s ease-in-out both;
 }
 .pb-entry-wordmark {
-    font-size: clamp(2.4rem, 11vw, 4.1rem);
+    font-size: clamp(2.65rem, 12vw, 4.65rem);
     font-weight: 850;
     line-height: 1;
     letter-spacing: -.075em;
-    animation: pb-entry-type .42s .07s ease-out both;
+    animation: pb-entry-type .65s .34s cubic-bezier(.17,.8,.35,1) both;
 }
 .pb-entry-wordmark span { color: #ffcf39; }
+.pb-entry-tagline {
+    margin: -5px 0 0;
+    font-size: clamp(.67rem, 2.6vw, .82rem);
+    font-weight: 650;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    color: #c9c4b8;
+    animation: pb-entry-type .55s .65s ease-out both;
+}
 .pb-entry-track {
-    width: 90px;
+    width: clamp(104px, 33vw, 155px);
     height: 3px;
-    border-radius: 2px;
+    border-radius: 3px;
     overflow: hidden;
     background: #ffffff19;
     margin-top: 7px;
+    animation: pb-entry-type .35s .36s ease-out both;
 }
 .pb-entry-track::before {
     content: "";
     display: block;
-    width: 40%;
+    width: 100%;
     height: 100%;
     border-radius: inherit;
     background: #ffcf39;
-    animation: pb-entry-scan .9s ease-in-out infinite;
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: pb-entry-progress 1.85s .36s cubic-bezier(.24,.56,.27,1) both;
 }
-.pb-entry-footer {
+.pb-entry-tile {
     position: absolute;
-    bottom: max(24px, env(safe-area-inset-bottom));
-    left: 16px;
-    right: 16px;
-    text-align: center;
-    font-size: .73rem;
-    font-weight: 650;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: #919198;
+    z-index: -1;
+    width: clamp(32px, 9.5vw, 52px);
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1px solid #ffcf3938;
+    color: #ffcf397a;
+    background: #22211d;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    animation: pb-entry-tile 1.2s cubic-bezier(.18,.72,.28,1) both;
 }
+.pb-entry-tile svg { width: 64%; height: auto; }
+.pb-entry-tile-a { top: 8%; left: 12%; --pb-tilt: -13deg; --pb-rise: -24px; animation-delay: .08s; }
+.pb-entry-tile-b { top: 15%; right: 7%; --pb-tilt: 13deg; --pb-rise: -26px; animation-delay: .18s; }
+.pb-entry-tile-c { bottom: 11%; left: 8%; --pb-tilt: 12deg; --pb-rise: 28px; animation-delay: .24s; }
+.pb-entry-tile-d { bottom: 9%; right: 11%; --pb-tilt: -13deg; --pb-rise: 26px; animation-delay: .3s; }
 @keyframes pb-entry-mark {
-    from { transform: scale(.74) rotate(-8deg); opacity: 0; }
-    to { transform: scale(1) rotate(0); opacity: 1; }
+    from { transform: scale(.74); opacity: .25; }
+    72% { transform: scale(1.045); opacity: 1; }
+    to { transform: scale(1); opacity: 1; }
+}
+@keyframes pb-entry-outline {
+    0% { transform: rotate(22deg) scale(.43); opacity: 0; }
+    35% { opacity: .9; }
+    80%, 100% { transform: rotate(45deg) scale(1); opacity: .55; }
+}
+@keyframes pb-entry-sheen {
+    from { transform: translateX(-36px); opacity: 0; }
+    22% { opacity: .42; }
+    to { transform: translateX(52px); opacity: 0; }
 }
 @keyframes pb-entry-type {
-    from { transform: translateY(7px); opacity: 0; }
+    from { transform: translateY(9px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
 }
-@keyframes pb-entry-scan {
-    from { transform: translateX(-105%); }
-    to { transform: translateX(255%); }
+@keyframes pb-entry-progress {
+    from { transform: scaleX(0); }
+    30% { transform: scaleX(.24); }
+    70% { transform: scaleX(.7); }
+    to { transform: scaleX(1); }
+}
+@keyframes pb-entry-tile {
+    from { opacity: 0; transform: translateY(var(--pb-rise)) rotate(0) scale(.85); }
+    to { opacity: .8; transform: translateY(0) rotate(var(--pb-tilt)) scale(1); }
 }
 @keyframes pb-entry-failsafe { to { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
     html.pb-entry-open .pb-entry { display: none; }
 }
-@media (max-height: 290px) {
-    .pb-entry-lockup { gap: 9px; }
-    .pb-entry-mark { width: 58px; }
-    .pb-entry-footer { display: none; }
+@media (max-height: 430px) {
+    .pb-entry-stage { min-height: auto; }
+    .pb-entry-lockup { gap: 10px; }
+    .pb-entry-emblem { width: 86px; }
+    .pb-entry-wordmark { font-size: 2.5rem; }
+    .pb-entry-tile { opacity: 0; animation: none; }
+    .pb-entry-tagline { margin: 0; }
 }
 </style>
 <script>
 (() => {
     const root = document.documentElement;
-    // Opening only on a fresh entrance, not refresh, history, links within
-    // PlayBed, repeat visits within the tab, or reduced-motion settings.
+    // Show once on a fresh entrance, not refresh, history, internal links,
+    // repeat visits within the tab, or reduced-motion settings.
     try {
         const nav = performance.getEntriesByType('navigation')[0];
         const internal = document.referrer && new URL(document.referrer).origin === location.origin;
@@ -133,17 +209,18 @@ html.pb-entry-leaving .pb-entry { opacity: 0; }
         if (leaving) return;
         leaving = true;
         root.classList.add('pb-entry-leaving');
-        setTimeout(finish, 260);
+        setTimeout(finish, 280);
     };
-    // Only the local document matters, never images, ads, analytics or load().
+    // A finite 2.53s branded entrance on a ready page. Never wait for
+    // external images, tracking or ads, and keep a 2.95s upper bound.
     document.addEventListener('DOMContentLoaded', () => {
-        setTimeout(leave, Math.max(0, 620 - (performance.now() - started)));
+        setTimeout(leave, Math.max(0, 2250 - (performance.now() - started)));
     }, { once: true });
     // The animation is decorative and never traps or postpones interaction.
     for (const event of ['pointerdown', 'keydown', 'focusin']) {
         document.addEventListener(event, finish, { once: true, capture: true });
     }
     window.addEventListener('pagehide', finish, { once: true });
-    setTimeout(finish, 2400);
+    setTimeout(finish, 2950);
 })();
 </script>

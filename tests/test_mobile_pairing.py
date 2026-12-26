@@ -69,7 +69,7 @@ class MobilePairingTests(unittest.TestCase):
             conn.execute('UPDATE mobile_pairings SET expires_at=? WHERE challenge=?',(1,c))
         self.assertEqual(native.post('/api/mobile/pair/redeem',json={'verifier':v}).status_code,410)
 
-    def test_deletion_request_is_reauthenticated_and_deduplicated(self):
+    def test_deletion_is_reauthenticated_and_final(self):
         web=self.client();handle=self.login(web)
         self.assertEqual(web.get('/compte/supprimer').status_code,200)
         with web.session_transaction() as state:
@@ -79,14 +79,15 @@ class MobilePairingTests(unittest.TestCase):
         data['password']='test-password-123';data['confirm_delete']=''
         self.assertEqual(web.post('/compte/supprimer',data=data).status_code,400)
         data['confirm_delete']='yes'
-        for _ in range(2):
-            self.assertEqual(web.post('/compte/supprimer',data=data).status_code,303)
-        self.assertIn('Ton compte n’est pas encore supprimé',web.get('/compte/supprimer').text)
+        response=web.post('/compte/supprimer',data=data)
+        self.assertEqual(response.status_code,303)
+        self.assertIn('Ton compte a été supprimé',web.get(response.location).text)
         with db() as conn:
-            self.assertEqual(conn.execute("SELECT COUNT(*) AS n FROM admin_reports WHERE owner_key=? AND target_type='account-deletion'",('account:'+handle,)).fetchone()['n'],1)
-            self.assertIsNotNone(conn.execute('SELECT 1 FROM player_accounts WHERE handle=?',(handle,)).fetchone())
+            self.assertIsNone(conn.execute('SELECT 1 FROM player_accounts WHERE handle=?',(handle,)).fetchone())
+            self.assertEqual(conn.execute("SELECT COUNT(*) AS n FROM admin_reports WHERE owner_key=? AND target_type='account-deletion'",('account:'+handle,)).fetchone()['n'],0)
+        self.assertEqual(web.get('/profil').status_code,302)
         other=self.client();self.login(other)
-        self.assertNotIn('Ton compte n’est pas encore supprimé',other.get('/compte/supprimer').text)
+        self.assertEqual(other.get('/profil').status_code,200)
 
     def test_chat_block_and_report_are_account_bound(self):
         host,other=self.client(),self.client()

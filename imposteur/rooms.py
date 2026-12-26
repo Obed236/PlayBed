@@ -5,6 +5,8 @@ from random import choice, sample
 
 from flask import abort, jsonify, redirect, render_template, request, session, url_for
 
+import room_moderation as moderation
+
 
 IMPOSTEUR_GAME = {
     "imposteur": {
@@ -73,10 +75,7 @@ def _valid_code(value):
 
 
 def _clean_text(value, min_length=1, max_length=240):
-    value = " ".join((value or "").strip().split())
-    if not min_length <= len(value) <= max_length:
-        return None
-    return value
+    return moderation.allowed_text(value,min_length,max_length)
 
 
 def register_imposteur(app, games, game_content, db_connection, current_pseudo):
@@ -207,41 +206,39 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         return None
 
     def join_room(code):
-        room = room_for(code)
-        pseudo = current_pseudo()
-        if not room:
-            return None, "Cette salle n’existe plus."
+        pseudo=current_pseudo()
         if not pseudo:
-            return None, "Choisis d’abord un pseudo PlayBed."
-        if room["status"] != "waiting":
-            return None, "La partie a déjà commencé."
-        existing = member_for(code)
-        if existing:
-            return existing, None
-
-        players = players_for(code)
-        if len(players) >= int(room["max_players"]):
-            return None, "Cette salle est pleine."
-        if any(player["name"].casefold() == pseudo.casefold() for player in players):
-            return None, "Ce pseudo est déjà présent dans cette salle."
-
-        token = secrets.token_urlsafe(24)
+            return None,"Choisis d’abord un pseudo PlayBed."
+        token=secrets.token_urlsafe(24)
         with db_connection() as conn:
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            row=conn.execute("SELECT status,max_players FROM im_rooms WHERE code=?"+(" FOR UPDATE" if conn.postgres else ""),(code,)).fetchone()
+            if not row:
+                return None,"Cette salle n’existe plus."
+            players=conn.execute("SELECT player_token,name FROM im_players WHERE room_code=?",(code,)).fetchall()
+            existing=next((dict(p) for p in players if p["player_token"]==memberships().get(code)),None)
+            if existing:
+                return existing,None
+            if row["status"]!="waiting":
+                return None,"La partie a déjà commencé."
+            if len(players)>=int(row["max_players"]):
+                return None,"Cette salle est pleine."
+            if any(player["name"].casefold()==pseudo.casefold() for player in players):
+                return None,"Ce pseudo est déjà présent dans cette salle."
+            if any(moderation.blocked_pair(conn,pseudo,player["name"]) for player in players):
+                return None,"Impossible de rejoindre cette salle."
             conn.execute(
-                "INSERT INTO im_players "
-                "(player_token, room_code, name, role, alive, player_order, joined_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (token, code, pseudo, None, 1, len(players), _now()),
-            )
-            conn.commit()
-        remember_membership(code, token)
-        touch(code)
-        return member_for(code), None
+                "INSERT INTO im_players(player_token,room_code,name,role,alive,player_order,joined_at) VALUES (?,?,?,?,?,?,?)",
+                (token,code,pseudo,None,1,len(players),_now()))
+            conn.execute("UPDATE im_rooms SET updated_at=? WHERE code=?",(_now(),code))
+        remember_membership(code,token)
+        return member_for(code),None
 
     def clues_for(code, round_no):
         with db_connection() as conn:
             rows = conn.execute(
-                "SELECT c.player_token, c.clue, c.created_at, p.name "
+                "SELECT c.clue_token, c.player_token, c.clue, c.created_at, p.name "
                 "FROM im_clues c JOIN im_players p ON p.player_token = c.player_token "
                 "WHERE c.room_code = ? AND c.round_no = ? ORDER BY p.player_order ASC",
                 (code, round_no),
@@ -260,7 +257,7 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
     def messages_for(code):
         with db_connection() as conn:
             rows = conn.execute(
-                "SELECT name, message, created_at FROM im_messages "
+                "SELECT message_token, name, message, created_at FROM im_messages "
                 "WHERE room_code = ? ORDER BY created_at DESC LIMIT 40",
                 (code,),
             ).fetchall()
@@ -438,6 +435,14 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
             return redirect(url_for("im_home", error=error))
         return redirect(url_for("im_room", code=code))
 
+    @app.after_request
+    def private_im_room(response):
+        if request.endpoint in {"im_room","im_state","im_moderate","im_chat","im_clue"}:
+            response.headers["Cache-Control"]="private, no-store"
+            response.headers["X-Robots-Tag"]="noindex"
+            response.headers["Referrer-Policy"]="no-referrer"
+        return response
+
     @app.route("/imposteur/<code>")
     def im_room(code):
         code = _valid_code(code)
@@ -460,6 +465,13 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         member_voted = any(item["voter_token"] == member["player_token"] for item in votes)
         is_creator = member["player_token"] == room["creator_token"]
         alive_players = [player for player in players if bool(player["alive"])]
+        with db_connection() as conn:
+            names=[p["name"] for p in players]
+            old_senders=[row["name"] for row in conn.execute("SELECT DISTINCT name FROM im_messages WHERE room_code=?",(code,)).fetchall()]
+            safety,hidden=moderation.visible_players(conn,session.get("handle"),names)
+            moderation_version=moderation.version(conn,session.get("handle"),names+old_senders)
+        shown_clues=[dict(row,clue=(moderation.HIDDEN_TEXT if row["name"] in hidden or not moderation.allowed_text(row["clue"],2,40) else row["clue"]),reportable=row["name"] not in hidden and row["name"]!=member["name"] and moderation.account(row["name"])) for row in clues]
+        messages=[dict(row,message=row["message"] if moderation.allowed_text(row["message"],1,240) else moderation.HIDDEN_TEXT) for row in messages_for(code) if row["name"] not in hidden]
         return render_template(
             "imposteur_room.html",
             pseudo=current_pseudo(),
@@ -468,11 +480,13 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
             alive_players=alive_players,
             member=member,
             is_creator=is_creator,
-            clues=clues,
+            clues=shown_clues,
             votes_cast=len(votes),
             member_clue=member_clue,
             member_voted=member_voted,
-            messages=messages_for(code),
+            messages=messages,
+            safety_players=safety, moderation_csrf=moderation.csrf_token(),
+            moderation_version=moderation_version,
             reveal_word=room["secret_word"] if member["role"] == "citizen" else None,
         )
 
@@ -521,9 +535,10 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         if not room or not member or room["status"] != "playing" or not bool(member["alive"]):
             abort(403)
 
+        moderation.require_csrf(request.form.get("safety_token"))
         clue = _clean_text(request.form.get("clue"), 2, 40)
         if not clue:
-            return redirect(url_for("im_room", code=code))
+            return redirect(url_for("im_room", code=code, safety="invalid"))
         if room["secret_word"] and clue.casefold() == str(room["secret_word"]).casefold():
             return redirect(url_for("im_room", code=code))
 
@@ -591,9 +606,22 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         if room["status"] in {"playing", "voting"} and not bool(member["alive"]):
             abort(403)
 
+        moderation.require_csrf(request.form.get("safety_token"))
         message = _clean_text(request.form.get("message"), 1, 240)
+        if not message:
+            return redirect(url_for("im_room",code=code,safety="invalid"))
         if message:
             with db_connection() as conn:
+                if not conn.postgres:
+                    conn.execute("BEGIN IMMEDIATE")
+                locked=conn.execute("SELECT status FROM im_rooms WHERE code=?"+(" FOR UPDATE" if conn.postgres else ""),(code,)).fetchone()
+                live=conn.execute("SELECT name,alive FROM im_players WHERE room_code=? AND player_token=?",(code,member["player_token"])).fetchone()
+                if not locked or not live or live["name"]!=session.get("handle") or locked["status"]=="finished" or (locked["status"] in {"playing","voting"} and not live["alive"]):
+                    abort(403)
+                since=(datetime.now(timezone.utc)-timedelta(seconds=10)).isoformat()
+                if conn.execute("SELECT COUNT(*) AS n FROM im_messages WHERE room_code=? AND player_token=? AND created_at>=?",
+                                (code,member["player_token"],since)).fetchone()["n"]>=6:
+                    return redirect(url_for("im_room",code=code,safety="rate"))
                 conn.execute(
                     "INSERT INTO im_messages "
                     "(message_token, room_code, player_token, name, message, created_at) "
@@ -603,9 +631,52 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
                         member["name"], message, _now(),
                     ),
                 )
+                conn.execute("""DELETE FROM im_messages WHERE room_code=? AND message_token NOT IN
+                    (SELECT message_token FROM im_messages WHERE room_code=? ORDER BY created_at DESC LIMIT 60)""",(code,code))
                 conn.commit()
             touch(code)
         return redirect(url_for("im_room", code=code))
+
+    @app.route("/imposteur/<code>/moderation",methods=["POST"])
+    def im_moderate(code):
+        room=room_for(code)
+        member=member_for(code)
+        me=session.get("handle")
+        if not room or not member or member["name"]!=me:
+            abort(403)
+        moderation.require_csrf(request.form.get("token"))
+        operation=request.form.get("operation")
+        other=request.form.get("target")
+        kind=request.form.get("content_kind")
+        value=request.form.get("content_id","")
+        with db_connection() as conn:
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            target=conn.execute("SELECT 1 FROM im_players WHERE room_code=? AND name=?",(code,other)).fetchone()
+            reason=moderation.report_reason("L’Imposteur","Comportement d’un joueur")
+            event="behavior"
+            if kind:
+                if operation!="report" or kind not in {"message","clue"} or len(value)>80 or moderation.blocked_pair(conn,me,other):
+                    abort(400)
+                if kind=="message":
+                    evidence=conn.execute("""SELECT name,message AS text FROM
+                        (SELECT name,message,message_token FROM im_messages WHERE room_code=? ORDER BY created_at DESC LIMIT 40) AS recent
+                        WHERE message_token=?""",(code,value)).fetchone()
+                else:
+                    evidence=conn.execute("""SELECT p.name,c.clue AS text FROM im_clues c JOIN im_players p ON p.player_token=c.player_token
+                        WHERE c.room_code=? AND c.clue_token=? AND c.round_no=?""",
+                        (code,value,room["round_no"])).fetchone()
+                if not evidence or evidence["name"]!=other:
+                    abort(400)
+                target=True
+                reason=moderation.report_reason("L’Imposteur","Message écrit" if kind=="message" else "Indice",evidence["text"])
+                event=kind+":"+value
+            if not target:
+                abort(400)
+            moderation.action(conn,me,other,operation,"imposteur:"+code+":"+room["created_at"],event,reason)
+            if operation in {"block","unblock"}:
+                conn.execute("UPDATE im_rooms SET updated_at=? WHERE code=?",(_now(),code))
+        return redirect(url_for("im_room",code=code,safety="reported" if operation=="report" else "updated"))
 
     @app.route("/imposteur/<code>/rejouer", methods=["POST"])
     def im_replay(code):
@@ -689,8 +760,12 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         round_no = int(room["round_no"])
         players = players_for(code)
         alive = [player for player in players if bool(player["alive"])]
+        with db_connection() as conn:
+            old_senders=[row["name"] for row in conn.execute("SELECT DISTINCT name FROM im_messages WHERE room_code=?",(code,)).fetchall()]
+            mask_version=moderation.version(conn,session.get("handle"),[p["name"] for p in players]+old_senders)
         return jsonify({
             "available": True,
+            "moderation_version": mask_version,
             "status": room["status"],
             "round": round_no,
             "updated_at": room["updated_at"],

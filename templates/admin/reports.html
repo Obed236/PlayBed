@@ -3,7 +3,9 @@
 {% block content %}
 <div class="topbar"><div><p class="eyebrow">Support et modération</p><h1>Signalements et messages</h1><p class="muted">Traite les bugs, les suggestions, les signalements et les demandes de confidentialité. Seuls les comptes joueurs authentifiés ou les sessions invitées d’origine peuvent consulter leurs réponses.</p></div><span class="badge warn">{{ pending }} en attente</span></div>
 
-{% if request.args.get('error') == 'rejection_reason_required' %}
+{% if request.args.get('error') == 'deletion_requires_owner' %}
+<div class="notice warn" role="alert">La suppression ne peut être exécutée que par le titulaire, après confirmation de son mot de passe dans son compte.</div>
+{% elif request.args.get('error') == 'rejection_reason_required' %}
 <div class="notice warn" role="alert">Pour rejeter une demande, indique obligatoirement la cause du rejet.</div>
 {% endif %}
 
@@ -34,9 +36,15 @@
       {% if r.status == 'open' %}<span class="badge warn">En attente</span>{% elif r.status == 'resolved' %}<span class="badge good">Résolu</span>{% else %}<span class="badge">Rejeté</span>{% endif %}
       </header>
       {% if r.target_type == 'player' and admin_can('users') %}<a class="btn small" href="{{ url_for('admin_user_detail', pseudo=r.target_value) }}">Fiche du joueur signalé</a>{% endif %}
-      <p>{{ r.reason }}</p>
+      {% set drawing = moderation_drawing(r.reason) if r.target_type=='player' and r.id|length==64 else none %}
+      {% if drawing %}<p>Dessin signalé dans PlayBed Party. Copie enregistrée au moment du signalement.</p>
+      <svg viewBox="0 0 1000 1000" role="img" aria-label="Dessin signalé" style="width:min(100%,320px);background:#fff;border-radius:8px"><title>Dessin signalé</title>{% for line in drawing %}<polyline points="{{ line }}" fill="none" stroke="#18171b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"></polyline>{% endfor %}</svg>
+      {% else %}<p>{{ r.reason }}</p>{% endif %}
       {% if r.admin_message %}<div class="notice"><strong>Réponse actuelle :</strong> {{ r.admin_message }}</div>{% endif %}
       {% if r.resolved_at %}<span class="report-meta">Décision du {{ r.resolved_at[:19].replace('T',' ') }} UTC</span>{% endif %}
+      {% if r.target_type == 'account-deletion' %}
+      <p class="muted">{% if r.status == 'resolved' %}Demande exécutée après réauthentification du titulaire.{% else %}Le titulaire doit confirmer son mot de passe sur la page de suppression de compte pour exécuter cette demande. Ne pas traiter comme un signalement ordinaire.{% endif %}</p>
+      {% else %}
       <details{% if r.status == 'open' %} open{% endif %}>
         <summary>Traiter cette demande</summary>
         <form class="report-form" method="post" action="{{ url_for('admin_report_status') }}">
@@ -54,6 +62,7 @@
           </div>
         </form>
       </details>
+      {% endif %}
     </article>
   {% else %}<div class="empty">Aucune demande correspondant à tes filtres.</div>{% endfor %}
   </div>

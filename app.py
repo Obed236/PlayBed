@@ -33,6 +33,7 @@ from server_session import register_server_side_sessions
 from party import party
 from social import social
 from mobile_pairing import mobile
+from mobile_links import mobile_links
 from ludo_routes import ludo
 from strategy_games import STRATEGY_GAMES, STRATEGY_CONTENT, register_strategy_games
 from puzzle_games import PUZZLE_GAMES, PUZZLE_CONTENT, register_puzzle_games
@@ -52,6 +53,7 @@ from sport_classics import SPORT_CLASSICS_GAMES, SPORT_CLASSICS_CONTENT, registe
 from puzzle_plus import PUZZLE_PLUS_GAMES, PUZZLE_PLUS_CONTENT, register_puzzle_plus
 from abstract_games import ABSTRACT_GAMES, ABSTRACT_CONTENT, register_abstract_games
 from general_games import GENERAL_GAMES, GENERAL_CONTENT, register_general_games
+from studio.originals import ORIGINALS, ORIGINAL_CONTENT, register_originals
 from room_hub import register_rooms_hub
 from advertising import register_advertising
 from security import register_security
@@ -64,6 +66,7 @@ register_server_side_sessions(app, db_connection)
 app.register_blueprint(party)
 app.register_blueprint(social)
 app.register_blueprint(mobile)
+app.register_blueprint(mobile_links)
 app.register_blueprint(ludo)
 
 GAMES["ludo"] = dict(name="Ludo", emoji="13", tag="Groupe", description="Quatre pions, un dé et une course stratégique. Affronte des robots ou tes amis en ligne.")
@@ -94,6 +97,7 @@ for collection, content, endpoint in (
     (PUZZLE_PLUS_GAMES, PUZZLE_PLUS_CONTENT, "puzzle_plus_game"),
     (ABSTRACT_GAMES, ABSTRACT_CONTENT, "abstract_game"),
     (GENERAL_GAMES, GENERAL_CONTENT, "general_game"),
+    (ORIGINALS, ORIGINAL_CONTENT, "original_game"),
 ):
     for slug, meta in collection.items():
         GAMES[slug] = dict(meta, arcade_endpoint=endpoint, new_release=True, score_enabled=False)
@@ -125,6 +129,7 @@ register_sport_classics(app)
 register_puzzle_plus(app)
 register_abstract_games(app)
 register_general_games(app)
+register_originals(app)
 GAME_CONTENT.update(EXTRA_GAME_CONTENT)
 GAME_CONTENT.update(ACTION_GAME_CONTENT)
 GAME_CONTENT.update(IMPOSTEUR_GAME_CONTENT)
@@ -287,8 +292,8 @@ def apply_admin_runtime_controls():
 
             if pseudo:
                 blocked = bool(conn.execute(
-                    "SELECT pseudo FROM admin_blocked_pseudos WHERE LOWER(pseudo) = LOWER(?)",
-                    (pseudo,),
+                    "SELECT pseudo FROM admin_blocked_pseudos WHERE LOWER(pseudo) IN (LOWER(?),LOWER(?))",
+                    (pseudo, pseudo.removeprefix("@") if session.get("handle") else pseudo),
                 ).fetchone())
 
             if game_slug in GAMES:
@@ -301,7 +306,7 @@ def apply_admin_runtime_controls():
         if maintenance_enabled:
             return render_template("maintenance.html", message=maintenance_message), 503
 
-        if blocked:
+        if blocked and endpoint not in {"social.request_deletion", "platform_contact", "contact_administrator", "social.logout"}:
             if session.get("handle"):
                 session.clear()
             session.pop("pseudo", None)

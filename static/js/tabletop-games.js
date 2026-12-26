@@ -66,7 +66,8 @@ function render(){
  else if(kind==='rami'){const l=document.createElement('div');l.className='tt-board-label';l.textContent='Défausse visible · '+s.deck.length+' cartes au talon';board.append(l);if(s.discard.length)board.append(face(s.discard.at(-1)));}
  else {const l=document.createElement('div');l.className='tt-board-label';l.textContent=s.trick.length?'Combinaison à battre':'Nouveau pli';board.append(l,...s.trick.map(c=>face(c)));}
  $('tt-result').hidden=s.winner===null;
- if(s.winner!==null){$('tt-winner').textContent=s.winner.length?s.winner.map(name).join(' et ')+' gagne !'+(kind==='president'?' Classement : '+s.order.map(name).join(', '):''):'Match nul';$('tt-handoff').hidden=true;$('tt-hand-panel').hidden=true;return;}
+ if(s.winner!==null){const tied=s.winner.length>1,empty=!s.winner.length;const outcome=empty?'draw':s.mode==='solo'?(s.winner.includes(0)?(tied?'draw':'win'):'loss'):(tied?'draw':'win');const label=s.mode==='solo'&&tied&&s.winner.includes(0)?'Tu es premier ex æquo !':s.mode==='local'&&!empty?(tied?'Ex æquo : '+s.winner.map(name).join(' et '):'Victoire de '+name(s.winner[0])):null;window.PlayBedMotion?.result($('tt-winner'),outcome,label);$('tt-winner').textContent=s.winner.length?s.winner.map(name).join(' et ')+' gagne !'+(kind==='president'?' Classement : '+s.order.map(name).join(', '):''):'Match nul';$('tt-handoff').hidden=true;$('tt-hand-panel').hidden=true;return;}
+ window.PlayBedMotion?.result($('tt-winner'));
  const robot=s.mode==='solo'&&s.turn!==0, hidden=s.mode==='local'&&shown!==s.turn;
  $('tt-handoff').hidden=!hidden;$('tt-handoff-title').textContent='Passe le téléphone à '+name(s.turn);
  $('tt-hand-panel').hidden=hidden||robot;$('tt-hand').replaceChildren();$('tt-controls').replaceChildren();

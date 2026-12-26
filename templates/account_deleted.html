@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Compte supprimé | PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block content %}
+<main class="content-shell"><article class="content-card prose">
+<h1>Ton compte a été supprimé</h1>
+<p role="status">Ton compte joueur et tes données personnelles associées ont été retirés. Tu es déconnecté de tous tes appareils en ligne.</p>
+<p>Les sauvegardes techniques éventuelles disparaîtront selon leur cycle de conservation. Pour effacer les records et données stockés sur ton appareil, utilise les réglages de l’application ou du navigateur. Les appareils actuellement hors connexion ne peuvent pas être effacés à distance.</p>
+<a class="primary-button" href="{{ url_for('home') }}">Retour à PlayBed</a>
+</article></main>
+{% endblock %}

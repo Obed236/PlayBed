@@ -62,6 +62,14 @@ def confirm():
         if not row or row['expires_at']<=t or row['handle']:
             abort(410)
         if request.method == 'POST':
+            # Recheck the account while binding the mobile proof so an
+            # already-open confirmation cannot resurrect an erased identity.
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            account = conn.execute("SELECT auth_version FROM player_accounts WHERE handle=?" +
+                                   (" FOR KEY SHARE" if conn.postgres else ""), (handle,)).fetchone()
+            if not account or account["auth_version"] != session.get("auth_version"):
+                abort(403)
             token = session.get('mobile_pair_csrf', '')
             if not token or not secrets.compare_digest(token.encode(), request.form.get('token','').encode()):
                 abort(403)

@@ -3,6 +3,8 @@ from datetime import datetime, timedelta, timezone
 
 from flask import abort, redirect, request, session, url_for
 
+import room_moderation as moderation
+
 
 ANSWER_TTL_HOURS = 24
 MAX_RESPONSE_LENGTH = 500
@@ -58,7 +60,15 @@ def register_action_verite_answers(app, db_connection):
         code = ((request.view_args or {}).get("code") or "").strip()
         if not re.fullmatch(r"\d{4}", code) or not membership_token(code):
             return {"av_response": None}
-        return {"av_response": current_answer(code)}
+        answer=current_answer(code)
+        if answer:
+            me=session.get("handle")
+            with db_connection() as conn:
+                _,hidden=moderation.block_sets(conn,me)
+            answer["reportable"]=bool(answer["player_name"]!=me and answer["player_name"] not in hidden and moderation.account(answer["player_name"]) and answer["response_text"])
+            if answer["player_name"] in hidden or (answer["response_text"] and not moderation.allowed_text(answer["response_text"],1,MAX_RESPONSE_LENGTH)):
+                answer["response_text"]=moderation.HIDDEN_TEXT
+        return {"av_response":answer}
 
     @app.before_request
     def require_answer_before_next_turn():
@@ -89,6 +99,7 @@ def register_action_verite_answers(app, db_connection):
         if current["player_token"] != token:
             abort(403)
 
+        moderation.require_csrf(request.form.get("safety_token"))
         mode = (request.form.get("mode") or "answer").strip().lower()
         raw_text = (request.form.get("answer_text") or "").strip()
 
@@ -96,21 +107,27 @@ def register_action_verite_answers(app, db_connection):
             status = "passed"
             response_text = ""
         elif room["current_kind"] == "verite":
-            if not raw_text or len(raw_text) > MAX_RESPONSE_LENGTH:
-                return redirect(url_for("av_room", code=code))
+            response_text=moderation.allowed_text(raw_text,1,MAX_RESPONSE_LENGTH)
+            if not response_text:
+                return redirect(url_for("av_room",code=code,safety="invalid"))
             status = "answered"
-            response_text = raw_text
         elif room["current_kind"] == "action":
-            if len(raw_text) > MAX_RESPONSE_LENGTH:
-                return redirect(url_for("av_room", code=code))
+            response_text=moderation.allowed_text(raw_text,1,MAX_RESPONSE_LENGTH) if raw_text else ""
+            if response_text is None:
+                return redirect(url_for("av_room",code=code,safety="invalid"))
             status = "done"
-            response_text = raw_text
         else:
             abort(400)
 
         now = _now()
         with db_connection() as conn:
-            conn.execute("DELETE FROM av_answers WHERE room_code = ?", (code,))
+            if not conn.postgres:
+                conn.execute("BEGIN IMMEDIATE")
+            locked=conn.execute("SELECT status,turn_index,current_kind,current_prompt FROM av_rooms WHERE code=?"+(" FOR UPDATE" if conn.postgres else ""),(code,)).fetchone()
+            if not locked or any(locked[k]!=room[k] for k in ("status","turn_index","current_kind","current_prompt")):
+                return redirect(url_for("av_room",code=code))
+            if conn.execute("SELECT 1 FROM av_answers WHERE room_code=?",(code,)).fetchone():
+                return redirect(url_for("av_room",code=code))
             conn.execute(
                 """
                 INSERT INTO av_answers (
@@ -130,20 +147,3 @@ def register_action_verite_answers(app, db_connection):
             conn.execute("UPDATE av_rooms SET updated_at = ? WHERE code = ?", (now, code))
             conn.commit()
         return redirect(url_for("av_room", code=code))
-
-    @app.after_request
-    def clear_action_verite_answer(response):
-        if request.method != "POST" or response.status_code >= 400:
-            return response
-        match = re.fullmatch(
-            r"/action-verite/classe/(\d{4})/(choisir|suivant|fermer)",
-            request.path,
-        )
-        if not match:
-            return response
-        ensure_answers_table()
-        code = match.group(1)
-        with db_connection() as conn:
-            conn.execute("DELETE FROM av_answers WHERE room_code = ?", (code,))
-            conn.commit()
-        return response

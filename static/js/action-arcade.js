@@ -134,6 +134,7 @@
         if(launch) launch.disabled=phase!=='playing'||game.launched;
     }
     function banner(heading,description,label){
+        window.PlayBedMotion?.result(title);
         title.textContent=heading;message.textContent=description;start.textContent=label;
         turn.textContent=mode==='duel'?currentName():'Partie solo';
         overlay.hidden=false;announce(heading+'. '+description);
@@ -154,14 +155,14 @@
     function finish(){
         if(mode==='solo'){
             if(game.score>best){best=game.score;try{localStorage.setItem('playbed-action-best:'+kind,String(best));}catch{}}
-            phase='done';banner(game.won?'Terrain complété !':'Partie terminée',game.score+' points. Record : '+best+'.','Rejouer');
+            phase='done';banner(game.won?'Terrain complété !':'Partie terminée',game.score+' points. Record : '+best+'.','Rejouer');window.PlayBedMotion?.result(title,game.won?'win':'complete');
         }else{
             results[round]=game.score;
             if(round===0){phase='between';banner('Au deuxième joueur',results[0]+' points à battre.','Jouer la manche');}
             else {
                 phase='done';
                 const win=results[0]===results[1]?'Égalité':results[0]>results[1]?(main.dataset.player||'Joueur 1')+' gagne':'Joueur 2 gagne';
-                banner(win,results[0]+' à '+results[1]+' points.','Revanche');
+                banner(win,results[0]+' à '+results[1]+' points.','Revanche');window.PlayBedMotion?.duelResult(title,results[0]===results[1]?-1:results[0]>results[1]?0:1,0,'duel',[main.dataset.player||'Joueur 1','Joueur 2'],-1);
             }
         }
         update();draw();

@@ -55,11 +55,11 @@ def normalize(text):
 
 
 def clean_text(value):
-    if not isinstance(value, str) or len(value) > 60:
-        return None
-    if any(unicodedata.category(c).startswith("C") for c in value):
-        return None
-    return " ".join(value.split())
+    # Empty Petit Bac entries remain valid; other actions validate normalization.
+    if isinstance(value,str) and not value.strip() and len(value)<=60 and not any(unicodedata.category(c).startswith("C") for c in value):
+        return ""
+    from room_moderation import allowed_text
+    return allowed_text(value,1,60)
 
 
 def prepare_group(room, now):

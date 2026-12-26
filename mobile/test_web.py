@@ -1,5 +1,6 @@
 """Verify the bundled app without a Flask server or Internet."""
 import os
+import json
 import hashlib
 from functools import partial
 from pathlib import Path
@@ -12,6 +13,9 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
 def main():
+    catalogue=json.loads((root/"catalogue.json").read_text())
+    assert len(set(catalogue["games"]))==len(catalogue["games"])
+    assert set(catalogue["offline"])=={p.stem for p in (root/"games").glob("*.html")}
     server=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(root)))
     Thread(target=server.serve_forever,daemon=True).start()
     base=f"http://127.0.0.1:{server.server_port}"
@@ -26,9 +30,33 @@ def main():
                 if route.request.url.startswith(base+"/"): route.continue_()
                 else:external.append(route.request.url);route.abort()
             page.route("**/*",guard)
+            page.add_init_script("""window.pushPermissionRequests = 0;
+                if ('Notification' in window) Notification.requestPermission = () => {
+                    window.pushPermissionRequests++; return Promise.resolve('denied');
+                };""")
             page.goto(base+"/index.html")
-            expect(page.locator(".card")).to_have_count(100)
-            expect(page.locator('.card[data-offline="true"]')).to_have_count(51)
+            expect(page.locator(".card")).to_have_count(len(catalogue["games"]))
+            # Optional preferences need explicit local choices. Inactive push
+            # never asks OS/browser permissions or registers with a provider.
+            page.locator('#settings').click()
+            expect(page.locator('#push-service-status')).to_have_text('Service non disponible dans cette version')
+            for selector in ('#remember-recent','#notification-invites','#notification-turns'):
+                expect(page.locator(selector)).not_to_be_checked()
+            page.locator('#notification-invites').check()
+            page.locator('#notification-turns').check()
+            expect(page.locator('#privacy-save-status')).to_have_text('Préférence enregistrée sur cet appareil.')
+            assert page.evaluate('window.pushPermissionRequests') == 0
+            page.locator('#close-settings').click()
+            page.reload()
+            page.locator('#settings').click()
+            expect(page.locator('#notification-invites')).to_be_checked()
+            expect(page.locator('#notification-turns')).to_be_checked()
+            page.locator('#notification-invites').uncheck()
+            page.locator('#notification-turns').uncheck()
+            assert page.evaluate('window.pushPermissionRequests') == 0
+            page.locator('#close-settings-top').click()
+
+            expect(page.locator('.card[data-offline="true"]')).to_have_count(len(catalogue["offline"]))
             page.locator('.card[data-slug="2048"] .cover').click()
             expect(page.locator('#notice')).to_have_text('Associe ton compte pour jouer.')
             page.goto(base+'/games/2048.html')
@@ -62,7 +90,7 @@ def main():
             page.reload()
             expect(page.locator('#account-status')).to_contain_text('@mobiletest')
             page.locator('.filters [data-filter="offline"]').click()
-            expect(page.locator(".card:visible")).to_have_count(51)
+            expect(page.locator(".card:visible")).to_have_count(len(catalogue["offline"]))
             page.locator("#search").fill("2048")
             expect(page.locator(".card:visible")).to_have_count(1)
             page.locator('.card[data-slug="2048"] .favorite').click()
@@ -75,8 +103,20 @@ def main():
             page.locator("#puzzle-new").click()
             expect(page.locator('#puzzle-score')).to_have_text('0')
             page.locator(".puzzle-exit").click()
+            expect(page.locator('#recent')).to_be_hidden()
+            assert page.evaluate("localStorage.getItem('pb-mobile:recent')===null")
+            page.locator('#settings').click()
+            page.locator('#remember-recent').check()
+            page.locator('#close-settings').click()
+            page.locator('.card[data-slug="2048"] .cover').click()
+            page.locator(".puzzle-exit").click()
             expect(page.locator("#recent-games a").first).to_have_text("2048")
             page.locator("#settings").click()
+            page.locator('#remember-recent').uncheck()
+            assert page.evaluate("localStorage.getItem('pb-mobile:recent')===null")
+            expect(page.locator('#recent')).to_be_hidden()
+            assert page.evaluate("localStorage.getItem('pb-mobile:favorites')!==null")
+
             expect(page.locator("#settings-panel")).to_be_visible()
             page.locator("#haptics").uncheck();page.locator("#close-settings").click()
             page.reload();page.locator("#settings").click()
@@ -105,11 +145,17 @@ def main():
             page.locator('#forget-yes').click()
             expect(page.locator('#account-status')).to_contain_text('Associe ton compte')
             assert page.evaluate("localStorage.getItem('pb-mobile:account')===null")
+            assert page.evaluate("localStorage.getItem('pb-mobile:privacy:v1')===null")
+            page.locator('#settings').click()
+            for selector in ('#remember-recent','#notification-invites','#notification-turns'):
+                expect(page.locator(selector)).not_to_be_checked()
+            assert page.evaluate('window.pushPermissionRequests') == 0
+            page.locator('#close-settings').click()
             assert not errors,errors
             assert not external,external
             assert not failures,failures
             browser.close()
-        print("100 cartes, 51 jeux embarqués ouverts sans réseau externe ; recherche, favoris, retour, réglages, 2048, morpion et démineur testés.")
+        print(f"{len(catalogue['games'])} cartes, {len(catalogue['offline'])} jeux embarqués ouverts sans réseau externe ; recherche, favoris, retour, réglages, consentement local, absence de push, 2048, morpion et démineur testés.")
     finally:server.shutdown()
 
 if __name__=="__main__":main()
