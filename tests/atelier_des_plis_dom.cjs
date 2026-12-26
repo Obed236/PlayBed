@@ -79,4 +79,6 @@ const css=fs.readFileSync(require.resolve("../studio/games/atelier-des-plis/styl
 assert(!/translate[XYZ]?\(/.test(css),"feedback must not translate any interactive element");
 assert.match(css,/\.result\{border-width:2px\}/);
 assert.match(css,/#next\{grid-column:1\/-1/);
+assert.match(css,/grid-template-rows:auto minmax\(64px,auto\)/);
+assert.match(css,/\.fold-controls>button\{min-height:64px/);
 console.log("Atelier des plis DOM : focus continu, deux perforations au clavier, victoire/perte, Ctrl+Z, niveaux, reset OK.");

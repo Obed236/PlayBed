@@ -69,6 +69,13 @@ def exercise(browser, origin, width, height, levels):
         after=positions(locators)
         assert all(abs(a-b)<=.5 for aa,bb in zip(before,after) for a,b in zip(aa,bb)),(width,before,after)
     controls=[page.locator("#undo"),page.locator("#reset")]
+    # The mode changes from "Retour aux plis" to "Perforation" after
+    # the first hole. Reserve and verify its two-line mobile row as well
+    # as the notice and actions below it. A moving parent is not allowed.
+    fixed_before_result=[page.locator("#fold"),page.locator("#mode"),
+                         page.locator("#heading"),page.locator("#info")]
+    def punch_targets(index):
+        return [cell(index)]+fixed_before_result+controls
     def select(index):
         page.locator("#scenario").select_option(str(index))
         expect(page.locator("#result")).to_have_attribute("data-state","playing")
@@ -98,21 +105,24 @@ def exercise(browser, origin, width, height, levels):
         # Neither the cell nor the result controls may translate.
         select(0);fold("left",2);press(page.locator("#mode"))
         target=cell(2);target.scroll_into_view_if_needed()
-        before=positions([target]+controls)
+        targets=[target]+fixed_before_result+controls
+        before=positions(targets)
         rect=target.bounding_box()
         page.mouse.move(rect["x"]+rect["width"]/2,rect["y"]+rect["height"]/2)
         page.mouse.down()
         page.wait_for_timeout(145)
         assert target.evaluate("(e)=>getComputedStyle(e).transform")== "none"
-        stable([target]+controls,before)
+        stable(targets,before)
         page.mouse.up()
         expect(page.locator("#result")).to_have_attribute("data-state","won")
-        stable([target]+controls,before)
+        stable(targets,before)
         page.wait_for_timeout(300)
-        stable([target]+controls,before)
+        stable(targets,before)
     if width==320:
         # A wrong hole and an exhausted budget are two different true losses.
-        press(page.locator("#mode"));punch_at(0)
+        press(page.locator("#mode"))
+        targets=punch_targets(0);before=positions(targets)
+        punch_at(0);stable(targets,before)
         expect(page.locator("#result")).to_have_attribute("data-state","lost")
         expect(page.locator("#info")).to_contain_text("trou est en trop")
         press(page.locator("#undo"))
@@ -121,7 +131,10 @@ def exercise(browser, origin, width, height, levels):
         press(page.locator("#mode"))
         expect(page.locator("#board")).to_have_attribute("data-mode","fold")
         select(3)
-        press(page.locator("#mode"));punch_at(2);punch_at(3)
+        press(page.locator("#mode"))
+        for index in (2,3):
+            targets=punch_targets(index);before=positions(targets)
+            punch_at(index);stable(targets,before)
         expect(page.locator("#result")).to_have_attribute("data-state","lost")
         expect(page.locator("#info")).to_contain_text("budget de perforations")
         press(page.locator("#undo"))
@@ -135,7 +148,7 @@ def exercise(browser, origin, width, height, levels):
         expect(page.locator("#board")).to_have_attribute("data-mode","punch")
         assert page.evaluate("Boolean(document.activeElement.dataset.index)")
         for index in punches:
-            stable_targets=[cell(index)]+controls
+            stable_targets=punch_targets(index)
             before=positions(stable_targets)
             punch_at(index)
             stable(stable_targets,before)

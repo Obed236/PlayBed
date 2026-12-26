@@ -53,7 +53,8 @@ button:hover:not([aria-disabled=true]){border-color:var(--gold)}
 .swatch.flap{background:repeating-linear-gradient(135deg,#d7a776 0 3px,#e6c594 3px 6px);border:1px dashed #fff3cc}
 .swatch.receiving{border:2px solid #b7dfb0}
 .swatch.stack{box-shadow:0 2px 0 #9e7139}
-.fold-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:end}
+.fold-controls{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(64px,auto);gap:6px;align-items:end}
+.fold-controls>button{min-height:64px;line-height:1.35;align-self:stretch}
 #fold{background:#e5b878;color:#243434;border-color:#f3d09d}
 #mode[aria-pressed=true]{background:#b9dfa8;color:#233b3d;border-color:#b9dfa8}
 .result{border-width:2px}

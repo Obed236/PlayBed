@@ -57,7 +57,7 @@ APPROVED = {
     "expressions-en-scene": "5198af916e919864faa560d2553fadff15116b831872afd2b93dc55df4a90fdb",
     "solitaire-de-billes": "e6e466ab442e72d22b616433e46d3e78536b0f3012ba1e5a9e4506820b895ef9",
     "duel-des-passages": "d18af2d4bea5047f0d0e96824ef3d946c1d30ae4bab3d7b2e26dfef2ad2e2c44",
-    "atelier-des-plis": "cf2c7330cb8b89b1a14e9b4c143bc6f8de5b5c72023d3cd1a3cf332b5a76e2bc",
+    "atelier-des-plis": "8e29fb5045e0cc9ad2b1627729afb60085494ddf9127e986536da0eb80301b93",
     "toits-du-soleil": "f7042234c7b00b5217ddf2a0e84bb09c29517a66dafbda4706d66ab2f9299e91",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}

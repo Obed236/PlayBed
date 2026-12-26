@@ -14,11 +14,11 @@
       "title": "Aiguillages du soir"
     },
     {
-      "bytes": 23524,
+      "bytes": 23641,
       "category": "logique",
       "design_id": "papier-rabats-orthogonaux-perforations-superposees",
       "origin": "original",
-      "package_sha256": "3bbf32f013095beb8789e65f01ee67b897cdee15338b477b8993bb82f1158cee",
+      "package_sha256": "a359c63581879c195a66c98f8040edaa7ecea05a636aa174f467dbe809b39800",
       "publication_allowed": false,
       "slug": "atelier-des-plis",
       "status": "preflight-only",
