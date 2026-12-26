@@ -1,0 +1,61 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #e8f4f3;
+  background: #0c202a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 15% 0%, #1c4650 0%, transparent 55%); }
+main { max-width: 1050px; margin: auto; padding: 32px 20px; }
+header { max-width: 720px; margin-bottom: 24px; }
+.brand { font-size: .75rem; letter-spacing: .14em; color: #8dddc8; font-weight: 800; }
+h1 { margin: 5px 0 12px; font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.08; letter-spacing: -.05em; }
+h2 { font-size: 1.15rem; }
+p { color: #b6d2d3; line-height: 1.5; }
+.mission-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+select, button { font: inherit; min-height: 44px; padding: 10px 14px; border-radius: 9px; border: 1px solid #78c8b3; }
+select { background: #172f39; color: #e8f4f3; }
+button { color: #092e29; background: #94e5ca; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: .48; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #fff4ad; outline-offset: 3px; }
+button.secondary { background: #1b3842; color: #e8f4f3; }
+.game-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; }
+.panel { background: #112d38; border: 1px solid #335361; border-radius: 17px; padding: 18px; box-shadow: 0 14px 40px #03171c66; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.metrics div { background: #193b47; border-radius: 10px; padding: 10px; }
+.metrics span { display: block; font-size: .78rem; color: #b6d2d3; }
+.metrics strong { font-size: 1.5rem; }
+.map { position: relative; min-height: 250px; aspect-ratio: 1.75; overflow: hidden; border-radius: 13px; border: 1px solid #3b6571; background: radial-gradient(ellipse at center, #256677, #133a4b 75%); }
+.routes, #markers { position: absolute; inset: 0; width: 100%; height: 100%; }
+.routes line { stroke: #b0dbd9; stroke-width: .8; stroke-dasharray: 1.5 2; }
+.island { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; text-align: center; width: 23%; min-height: 47px; font-size: clamp(.7rem, 2.4vw, .86rem); padding: 5px 3px; border-radius: 45% 55% 40% 50%; background: #294d3f; color: #edf5e6; border: 2px solid #648a6f; box-shadow: 0 5px 0 #152e34; }
+.island.reachable { border-color: #9cdbc0; }
+.island.current { background: #c9efab; color: #203328; border-color: #f0ffdf; font-weight: 900; box-shadow: 0 0 0 4px #d4efad36, 0 5px 0 #152e34; }
+.moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+#feedback { min-height: 3rem; margin-bottom: 0; }
+#feedback[data-status="won"] { color: #b4f1c2; font-weight: 700; }
+#feedback[data-status="lost"] { color: #ffd1b6; }
+.cargo-panel h2 { margin-top: 0; }
+ol { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 10px; }
+li { display: grid; gap: 6px; background: #193b47; padding: 12px; border: 1px solid #395c65; border-radius: 12px; }
+li small, li span:not(.cargo-status) { color: #b6d2d3; }
+.cargo-status { justify-self: start; font-size: .8rem; padding: 4px 8px; border-radius: 5px; background: #284956; }
+.cargo-status.aboard { background: #f6d990; color: #382d14; }
+.cargo-status.delivered { background: #94e5ca; color: #15362c; }
+summary { cursor: pointer; font-weight: 700; min-height: 44px; display: list-item; padding: 10px 0; }
+[hidden] { display: none; }
+@media (max-width: 740px) { .game-layout { grid-template-columns: 1fr; } }
+@media (max-width: 400px) {
+  main { padding: 18px 10px; }
+  .panel { padding: 12px; }
+  .metrics { gap: 5px; }
+  .metrics div { padding: 8px; }
+  .map { min-height: 220px; }
+}
+
+.island[data-island="port"] { left: 14%; top: 48%; }
+.island[data-island="dune"] { left: 35%; top: 19%; }
+.island[data-island="jade"] { left: 35%; top: 79%; }
+.island[data-island="phare"] { left: 65%; top: 19%; }
+.island[data-island="brume"] { left: 65%; top: 79%; }
+.island[data-island="corail"] { left: 86%; top: 48%; }

@@ -1,0 +1,95 @@
+"""Browser checks for the original pilot, served only on a local test socket."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright
+
+GAME = Path(__file__).resolve().parents[1] / "studio" / "games" / "courrier-des-iles"
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+        super().do_GET()
+
+    def log_message(self, *_):
+        pass
+
+
+def check_page(browser, origin, width, height):
+    page = browser.new_page(viewport={"width": width, "height": height}, is_mobile=width < 700, has_touch=width < 700)
+    errors = []
+    requests = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("request", lambda req: requests.append(req.url))
+    page.goto(origin)
+    page.get_by_role("heading", name="Courrier des îles").wait_for()
+    assert page.locator("#day").inner_text() == "0"
+    assert page.locator("#cargo-count").inner_text() == "1/2 colis à bord"
+    assert page.locator("#moves button").count() == 2
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator("#moves button").first.bounding_box()["height"] >= 44
+    assert page.locator(".island.current").count() == 1
+    assert page.locator(".island.current").evaluate("(e) => getComputedStyle(e).left") != "auto"
+
+    # Keyboard can make a move; use the same validated itinerary on each viewport.
+    button = page.get_by_role("button", name="Dune · 2 jours", exact=True)
+    button.focus()
+    page.keyboard.press("Enter")
+    assert page.locator("#day").inner_text() == "2"
+    assert page.locator("#cargo-count").inner_text() == "2/2 colis à bord"
+    for label in ["Grand Phare · 3 jours", "Corail · 2 jours", "Brume · 2 jours",
+                  "Jade · 2 jours", "Port Azur · 3 jours"]:
+        page.get_by_role("button", name=label, exact=True).click()
+    assert page.locator("#deliveries").inner_text() == "3/3"
+    assert page.locator("#feedback").get_attribute("data-status") == "won"
+    assert page.locator("#day").inner_text() == "14"
+    assert page.locator("#moves button:not(:disabled)").count() == 0
+    page.get_by_role("button", name="Mission suivante").click()
+    assert page.locator("#mission").input_value() == "1"
+    assert page.locator("#day").inner_text() == "0"
+    page.locator("#mission").select_option("0")
+    for label in ["Jade · 3 jours", "Port Azur · 3 jours", "Jade · 3 jours"]:
+        page.get_by_role("button", name=label, exact=True).click()
+    assert page.locator("#feedback").get_attribute("data-status") == "lost"
+    page.get_by_role("button", name="Recommencer").click()
+    assert page.locator("#day").inner_text() == "0"
+    assert page.locator("#deliveries").inner_text() == "0/3"
+    assert page.locator("#feedback").get_attribute("data-status") == "playing"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert all(urlsplit(url).netloc == urlsplit(origin).netloc for url in requests), requests
+    assert not errors, errors
+    page.close()
+    print(f"Courrier des îles : {width} x {height}, victoire, défaite, clavier et relance OK")
+
+
+def main():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=GAME))
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        origin = f"http://127.0.0.1:{server.server_port}/"
+        with sync_playwright() as playwright:
+            executable = os.getenv("PLAYBED_CHROMIUM")
+            browser = playwright.chromium.launch(**({"executable_path": executable} if executable else {}))
+            try:
+                for width, height in [(320, 680), (390, 844), (1280, 900)]:
+                    check_page(browser, origin, width, height)
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+if __name__ == "__main__":
+    main()
