@@ -39,7 +39,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: pip install -r requirements.lock -r mobile/requirements-dev.txt
-      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
       - working-directory: mobile
         run: npm ci && npm run build && npx cap add android && python prepare_native.py && npx cap sync android
       - working-directory: mobile/android
