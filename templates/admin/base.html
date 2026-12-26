@@ -8,6 +8,8 @@
     <link rel="icon" href="/favicon.ico">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/password-visibility.css') }}">
+    <script defer src="{{ url_for('static', filename='js/password-visibility.js') }}"></script>
 </head>
 <body>
 {% if admin_session %}

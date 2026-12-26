@@ -1,4 +1,5 @@
 {% extends 'admin/base.html' %}
+{% from 'password_field.html' import password_field %}
 {% block title %}Administrateurs{% endblock %}
 {% block content %}
 <div class="topbar">
@@ -63,11 +64,7 @@
       <span class="help">8 caractères maximum. Aucune adresse e-mail n’est nécessaire.</span>
     </div>
     <div class="field">
-      <label for="new-admin-password">Mot de passe</label>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input id="new-admin-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required style="flex:1">
-        <button class="btn small" type="button" data-toggle-password="new-admin-password">Voir</button>
-      </div>
+      {{ password_field('new-admin-password','password','Mot de passe','new-password',8) }}
       <span class="help">8 caractères minimum, 128 maximum. Le mot de passe est enregistré uniquement sous forme hachée.</span>
     </div>
     <div class="field">
@@ -157,11 +154,7 @@
           </div>
 
           <div class="field">
-            <label for="password-{{ account.id }}">Nouveau mot de passe <span class="muted">(facultatif)</span></label>
-            <div style="display:flex;gap:8px;align-items:center">
-              <input id="password-{{ account.id }}" name="new_password" type="password" minlength="8" maxlength="128" autocomplete="new-password" placeholder="Laisser vide pour ne pas changer" style="flex:1">
-              <button class="btn small" type="button" data-toggle-password="password-{{ account.id }}">Voir</button>
-            </div>
+            {{ password_field('password-' ~ account.id,'new_password','Nouveau mot de passe (facultatif)','new-password',8,false,'Laisser vide pour ne pas changer') }}
             <span class="help">8 à 128 caractères si tu le remplaces. Le mot de passe actuel n’est jamais affiché.</span>
           </div>
 
@@ -181,15 +174,5 @@
   {% endif %}
 </section>
 
-<script>
-document.addEventListener('click', function (event) {
-  const button = event.target.closest('[data-toggle-password]');
-  if (!button) return;
-  const input = document.getElementById(button.dataset.togglePassword);
-  if (!input) return;
-  const show = input.type === 'password';
-  input.type = show ? 'text' : 'password';
-  button.textContent = show ? 'Masquer' : 'Voir';
-});
-</script>
+
 {% endblock %}

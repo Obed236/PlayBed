@@ -18,16 +18,29 @@ def check(browser, base):
         page.set_default_timeout(10000)
         pages.append(page)
         return page
+    def check_toggle(form, password_field, value):
+        field=form.locator(password_field)
+        button=form.locator('button[data-toggle-password="'+field.get_attribute("id")+'"]')
+        expect(field).to_have_attribute("type","password")
+        field.fill(value)
+        button.click()
+        expect(field).to_have_attribute("type","text")
+        expect(field).to_have_value(value)
+        expect(button).to_have_text("Masquer")
+        button.click()
+        expect(field).to_have_attribute("type","password")
+        expect(field).to_have_value(value)
+        expect(button).to_have_text("Afficher")
     def register(page, name):
         form=page.locator("form").filter(has=page.locator('input[value="register"]'))
         form.locator("[name=handle]").fill(name)
-        form.locator("[name=password]").fill(password)
+        check_toggle(form,"[name=password]",password)
         form.get_by_role("button",name="Créer un compte").click()
         expect(page.locator("#recovery-code")).to_be_visible()
     def login(page,name):
         form=page.locator("form").filter(has=page.locator('input[value="login"]'))
         form.locator("[name=handle]").fill(name)
-        form.locator("[name=password]").fill(password)
+        check_toggle(form,"[name=password]",password)
         form.get_by_role("button",name="Se connecter").click()
     try:
         mobile=device(320)
@@ -41,6 +54,12 @@ def check(browser, base):
         assert "/compte?next=" in mobile.url
         destination=parse_qs(urlsplit(mobile.url).query)["next"][0]
         assert destination.startswith("/"),destination
+        mobile.locator("#oubli summary").click()
+        recover=mobile.locator("#oubli form")
+        check_toggle(recover,"[name=password]","temporary-recover")
+        check_toggle(recover,"[name=confirm]","temporary-confirm")
+        mobile.locator("#oubli summary").click()
+        assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         register(mobile,"mobileplay")
         mobile.get_by_role("link",name="Continuer vers mon jeu").click()
         expect(mobile.locator("#aaCanvas")).to_be_visible()
@@ -52,6 +71,11 @@ def check(browser, base):
         assert parse_qs(urlsplit(visitor.url).query)["next"][0].endswith("party_game=bingo")
         login(visitor,"mobileplay")
         expect(visitor.locator('form[data-create="party"] select[name="game"]')).to_have_value("bingo")
+        visitor.goto(base+"/profil")
+        rotate=visitor.locator('form[action="/compte/nouveau-code"]')
+        rotate.locator("..").locator("summary").click()
+        check_toggle(rotate,"#rotate-password",password)
+        assert visitor.evaluate("document.documentElement.scrollWidth <= innerWidth")
         # A direct invitation retains the exact private room through signup.
         mobile.goto(base+"/ludo")
         online=mobile.locator('form').filter(has=mobile.locator('input[name=mode][value="online"]'))
