@@ -25,6 +25,7 @@
     <div><span>Record local</span><strong id="classic-best">--</strong></div>
     <div><span>Cases restantes</span><strong id="classic-count">--</strong></div>
   </div>
+  <button id="classic-block-toggle" class="classic-button sudoku-block-toggle" type="button" aria-expanded="false" aria-controls="classic-block-panel">Bloc agrandi</button>
   <section class="classic-boardwrap">
     <div id="classic-board" class="sudoku-board" role="group" aria-label="Grille de sudoku" aria-describedby="classic-sudoku-help"></div>
     <div hidden id="classic-overlay" class="classic-overlay">
@@ -32,6 +33,16 @@
       <button id="classic-restart" class="classic-primary" type="button">Nouvelle partie</button>
       <button id="classic-inspect" class="classic-button" type="button">Voir la grille</button>
     </div>
+  </section>
+  <section id="classic-block-panel" class="sudoku-block-panel" aria-labelledby="classic-block-title" hidden>
+    <div class="sudoku-block-header"><h2 id="classic-block-title">Bloc agrandi</h2><button id="classic-block-close" class="classic-button" type="button">Fermer</button></div>
+    <p id="classic-block-help">Choisis un des neuf blocs. Les flèches permettent de passer d'un bloc à l'autre. Utilise les chiffres sous le bloc pour jouer.</p>
+    <div class="sudoku-block-nav" role="group" aria-label="Choisir le bloc">
+      {% for n in range(9) %}<button type="button" class="classic-button" data-sudoku-block="{{ n }}" aria-pressed="false" aria-label="Bloc {{ n+1 }}, lignes {{ (n//3)*3+1 }} à {{ (n//3)*3+3 }}, colonnes {{ (n%3)*3+1 }} à {{ (n%3)*3+3 }}">{{ n+1 }}</button>{% endfor %}
+    </div>
+    <p id="classic-block-range" aria-live="polite"></p>
+    <div id="classic-block-grid" class="sudoku-block-grid" role="group" aria-label="Bloc du sudoku" aria-describedby="classic-block-help"></div>
+    <div class="classic-bar"><button id="classic-block-notes" class="classic-button" type="button" aria-pressed="false">Notes</button><button id="classic-block-undo" class="classic-button" type="button" disabled>Annuler</button></div>
   </section>
   <p class="sudoku-cell-detail"><strong id="classic-cell-coordinate"></strong><span id="classic-cell-notes"></span></p>
   <div class="classic-keypad" id="classic-keypad" aria-label="Chiffres du sudoku">

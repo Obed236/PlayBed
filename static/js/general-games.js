@@ -51,12 +51,62 @@ if(game==='mots-croises'){
  reset=()=>{outcome();ended=false;started=false;deadline=0;score=0;seen=new Set();path=[];say('');two.textContent='2:00';index++;if(gridMode){let bank=gridBanks[index%gridBanks.length];if(bank.length!==16)bank='CARTESINOUPELRAM';letters=[...bank];if(ri(2))letters.reverse();if(ri(2))letters=Array.from({length:16},(_,i)=>letters[(i%4)*4+Math.floor(i/4)]);}else letters=shuffle(racks[index%racks.length]);rack.replaceChildren(...letters.map((c,i)=>{const b=document.createElement('button');b.className='gg-letter';b.dataset.i=i;b.textContent=c;b.type='button';b.addEventListener('click',()=>select(i));return b;}));show();};
  $('gg-clear').onclick=()=>{path=[];say('');show();};$('gg-submit').onclick=submit;document.addEventListener('keydown',e=>{if(ended||e.target.matches('input,select,textarea'))return;if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();submit();return;}if(e.key==='Backspace'){e.preventDefault();path.pop();show();return;}if(/^[a-zA-Z]$/.test(e.key)){const i=letters.findIndex((c,i)=>c===norm(e.key)&&!path.includes(i)&&(!gridMode||!path.length||adjacent(path.at(-1),i)));if(i!==-1)select(i);}});setInterval(()=>{if(started&&!ended){const secs=Math.max(0,Math.ceil((deadline-Date.now())/1000));two.textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');if(!secs){ended=true;outcome('complete');say('Temps écoulé : '+seen.size+' mots et '+score+' points.');show();}}},250);
 }else if(game==='memoire-sequentielle'){
- $('gg-label1').textContent='Manches réussies';$('gg-label2').textContent='Record';let sequence=[],cursor=0,generation=0,phase='idle',best=0;try{best=Number(localStorage.getItem('gg-sequence-best')||0);}catch(_){}const pads=[...root.querySelectorAll('[data-color]')],wait=ms=>new Promise(r=>setTimeout(r,ms));
- function update(){one.textContent=Math.max(0,sequence.length-1);two.textContent=best;}
- async function play(){const token=++generation;phase='show';sequence.push(ri(4));cursor=0;update();$('gg-start').disabled=true;say('Observe la séquence.');await wait(400);for(const n of sequence){if(token!==generation)return;pads[n].classList.add('flash');await wait(Math.max(220,500-sequence.length*12));if(token!==generation)return;pads[n].classList.remove('flash');await wait(130);}if(token!==generation)return;phase='input';say('À toi.');}
- function hit(n){if(phase!=='input')return;pads[n].classList.add('flash');setTimeout(()=>pads[n].classList.remove('flash'),160);if(sequence[cursor]!==n){phase='idle';outcome('complete');say('Séquence incorrecte. '+(sequence.length-1)+' manches réussies.');$('gg-start').disabled=false;$('gg-start').textContent='Recommencer';return;}cursor++;if(cursor===sequence.length){phase='between';if(sequence.length>best){best=sequence.length;try{localStorage.setItem('gg-sequence-best',String(best));}catch(_){}}one.textContent=sequence.length;two.textContent=best;say('Bien joué !');const token=generation;setTimeout(()=>{if(token===generation)play();},550);}}
- pads.forEach((pad,i)=>pad.addEventListener('click',()=>hit(i)));document.addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key))hit(Number(e.key)-1);});
- reset=()=>{outcome();generation++;phase='idle';sequence=[];cursor=0;pads.forEach(p=>p.classList.remove('flash'));$('gg-start').disabled=false;$('gg-start').textContent='Commencer';say('');update();};$('gg-start').onclick=()=>{reset();play();};
+ $('gg-label1').textContent='Manches réussies';
+ let sequence=[],cursor=0,generation=0,phase='idle',best=0,training=false,focusAtInput=false;
+ try{best=Number(localStorage.getItem('gg-sequence-best')||0);}catch(_){}
+ const pads=[...root.querySelectorAll('[data-color]')],wait=ms=>new Promise(r=>setTimeout(r,ms)),
+       start=$('gg-start'),presentation=$('gg-presentation'),step=$('gg-sequence-step'),flashRevision=[0,0,0,0];
+ const announce=t=>{if(step.textContent!==t)step.textContent=t;};
+ function phaseTo(next){
+   phase=next;const playing=next!=='idle';start.disabled=playing;presentation.disabled=playing;
+   pads.forEach(p=>p.setAttribute('aria-disabled',String(next!=='input')));
+ }
+ function update(){one.textContent=Math.max(0,sequence.length-1);$('gg-label2').textContent=training?'Mode':'Record';two.textContent=training?'Entraînement':best;}
+ async function play(){
+   const token=++generation;phaseTo('show');sequence.push(ri(4));cursor=0;update();announce('');
+   pads.forEach(p=>p.classList.remove('flash'));say(training?'Mémorise les numéros annoncés.':'Observe la séquence.');
+   await wait(training?1200:400);
+   for(const [i,n] of sequence.entries()){
+     if(token!==generation)return;
+     pads[n].classList.add('flash');
+     if(training)announce('Numéro '+(n+1)+', étape '+(i+1)+' sur '+sequence.length);
+     await wait(training?1800:Math.max(220,500-sequence.length*12));
+     if(token!==generation)return;
+     pads[n].classList.remove('flash');await wait(training?300:130);
+   }
+   if(token!==generation)return;
+   announce('');phaseTo('input');
+   if(focusAtInput&&(document.activeElement===start||document.activeElement===document.body))pads[0].focus({preventScroll:true});
+   focusAtInput=false;say(training?'À toi. Reproduis les numéros.':'À toi.');
+ }
+ function hit(n){
+   if(phase!=='input')return;
+   const token=generation,revision=++flashRevision[n];pads[n].classList.add('flash');
+   setTimeout(()=>{if(token===generation&&revision===flashRevision[n])pads[n].classList.remove('flash');},160);
+   if(sequence[cursor]!==n){
+     phaseTo('idle');outcome('complete');say('Séquence incorrecte. '+(sequence.length-1)+' manches réussies.');
+     start.textContent='Recommencer';
+     if(pads.includes(document.activeElement)||document.activeElement===document.body)start.focus({preventScroll:true});return;
+   }
+   cursor++;
+   if(cursor===sequence.length){
+     phaseTo('between');
+     if(!training&&sequence.length>best){best=sequence.length;try{localStorage.setItem('gg-sequence-best',String(best));}catch(_){}}
+     one.textContent=sequence.length;if(!training)two.textContent=best;say('Bien joué !');
+     setTimeout(()=>{if(token===generation)play();},550);
+   }
+ }
+ pads.forEach((pad,i)=>pad.addEventListener('click',()=>hit(i)));
+ document.addEventListener('keydown',e=>{
+   if(!/^[1-4]$/.test(e.key)||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable=true]'))return;
+   if(phase==='input'){e.preventDefault();hit(Number(e.key)-1);}
+ });
+ reset=()=>{
+   outcome();generation++;phaseTo('idle');sequence=[];cursor=0;focusAtInput=false;training=presentation.value==='announced';
+   pads.forEach(p=>p.classList.remove('flash'));start.textContent='Commencer';say('');announce('');update();
+ };
+ presentation.addEventListener('change',()=>{if(phase==='idle')reset();});
+ start.onclick=()=>{if(phase!=='idle')return;reset();focusAtInput=true;play();};
 }else{
  const canvas=$('gg-canvas'),ctx=canvas.getContext('2d');const fire=$('gg-fire'),arch=game==='tir-arc';let score=0,shots=0,aim={x:210,y:210},wind=0,hits=[],toss=null,frame=0,last=0,impactOwner={};
  function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}

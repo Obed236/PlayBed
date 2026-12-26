@@ -42,7 +42,7 @@ class BoardDuoIntegration(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(games[slug]["name"], response.text)
                 self.assertIn(f'href="https://playbed.fr/jeux/{slug}"', response.text)
-                self.assertEqual(games[slug]["modes"], ["solo", "local"] if slug == "duel-des-passages" else ["solo"])
+                self.assertEqual(games[slug]["modes"], ["solo", "local", "groupe"] if slug == "duel-des-passages" else ["solo"])
                 self.assertFalse(games[slug]["score_enabled"])
                 self.assertIn(slug, NON_SCORED_GAMES)
                 for tail in ("", "game.js", "rules.js", "style.css"):

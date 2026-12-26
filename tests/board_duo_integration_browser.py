@@ -76,7 +76,7 @@ def main():
                         page.set_viewport_size({"width":390,"height":844})
                         geometry(page)
                         assert not GAMES[slug].get("score_enabled")
-                        assert GAMES[slug]["modes"] == (["solo","local"] if slug == "duel-des-passages" else ["solo"])
+                        assert GAMES[slug]["modes"] == (["solo","local", "groupe"] if slug == "duel-des-passages" else ["solo"])
                         assert page.request.get(base+f"/arcade/originals/{slug}/manifest.json").status == 404
                         page.set_viewport_size({"width":320,"height":844})
                     with db_connection() as conn:

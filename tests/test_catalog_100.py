@@ -60,6 +60,39 @@ class Catalogue100Tests(unittest.TestCase):
         for slug in GAMES:
             if slug!='action-verite': self.assertEqual(c.get('/jeux/'+slug).status_code,200,slug)
 
+    def test_multiplayer_filter_includes_every_local_or_online_game(self):
+        c=app.test_client()
+        local_originals={"curling-des-glaces", "mosaiques-rivales", "grand-plongeon", "duel-des-greniers", "duel-des-passages"}
+        with app.test_request_context():
+            entries={slug:meta for slug,meta in GAMES.items() if meta['curated']}
+            entries.update(party_library())
+        for slug in local_originals:
+            self.assertEqual(set(entries[slug]['modes']),{'solo','local','groupe'},slug)
+        for slug,meta in entries.items():
+            modes=set(meta['modes'])
+            self.assertEqual('groupe' in modes,bool(modes & {'local','online'}),slug)
+        def catalogue_set(mode):
+            expected={slug for slug,meta in entries.items() if mode in meta['modes']}
+            cards=[]
+            for i in range(1,(len(expected)+PAGE_SIZE-1)//PAGE_SIZE+1):
+                resp=c.get('/jeux',query_string={'mode':mode,'page':i})
+                self.assertEqual(resp.status_code,200)
+                cards.extend(re.findall(r'data-game-card data-game-slug="([^"]+)"',resp.text))
+            self.assertEqual(len(cards),len(set(cards)))
+            self.assertEqual(set(cards),expected)
+            return set(cards)
+        local,online,group=(catalogue_set(mode) for mode in ('local','online','groupe'))
+        self.assertEqual(group,local | online)
+        self.assertTrue(local_originals <= local & group)
+        self.assertFalse(local_originals & online)
+        for slug in local_originals:
+            for mode in ('solo','local','groupe','online'):
+                resp=c.get('/jeux',query_string={'mode':mode,'q':slug.replace('-', ' ')})
+                self.assertEqual(resp.status_code,200)
+                self.assertEqual(f'data-game-slug="{slug}"' in resp.text,mode!='online',(slug,mode))
+        self.assertNotIn('solitaire-de-billes',group)
+        self.assertIn('party-bingo',online & group)
+
     def test_registered_identity_and_idempotent_join(self):
         c=app.test_client(); c.environ_base['REMOTE_ADDR']='192.0.2.41'
         c.get('/compte')

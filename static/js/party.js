@@ -107,24 +107,59 @@
         button.type = "button"; button.textContent = text; button.onclick = callback;
         return button;
     }
-    function peerVoteButton(peer, label, callback) {
-        const button = actionButton((peer.mine ? "Retirer mon vote" : label) + " (" + peer.count + "/" + peer.needed + ")", callback);
-        button.setAttribute("aria-pressed", String(peer.mine));
+    function setText(node, value) { if (node.textContent !== value) node.textContent=value; }
+    function setAttr(node, name, value) { if (node.getAttribute(name) !== value) node.setAttribute(name,value); }
+    // Keep each adjudication control attached to its own round and answer.
+    // Changed vote totals update the existing button, rather than replacing
+    // it and losing keyboard focus (or leaving an outdated click handler).
+    function reviewNode(parent, key, tag) {
+        let node=Array.from(parent.children).find(el=>el.dataset.reviewKey===key);
+        if (!node) { node=document.createElement(tag); node.dataset.reviewKey=key; }
+        return node;
+    }
+    function reviewChildren(parent, nodes) {
+        nodes.forEach((node,i)=>{ if (parent.children[i]!==node) parent.insertBefore(node,parent.children[i]||null); });
+        for (const child of Array.from(parent.children)) if (!nodes.includes(child)) child.remove();
+    }
+    function reviewButton(row, label, callback, peer=null) {
+        const button=reviewNode(row,"action","button"); button.type="button";
+        setText(button,peer?(peer.mine?"Retirer mon vote":label)+" ("+peer.count+"/"+peer.needed+")":label);
+        if (peer) setAttr(button,"aria-pressed",String(peer.mine));
+        else button.removeAttribute("aria-pressed");
+        button.onclick=callback;
         return button;
     }
-    function appendPeerVote(row, peer, label, callback) {
-        if (!peer || peer.needed === null) return;
-        if (peer.can_vote) row.append(peerVoteButton(peer,label,callback));
-        else if (peer.count) {
-            const status=document.createElement("small");
-            status.textContent=label+" : "+peer.count+"/"+peer.needed;
-            row.append(status);
+    function peerControl(row,peer,label,callback) {
+        if (!peer || peer.needed===null) return null;
+        if (peer.can_vote) return reviewButton(row,label,callback,peer);
+        if (!peer.count) return null;
+        const status=reviewNode(row,"status","small");
+        setText(status,label+" : "+peer.count+"/"+peer.needed); return status;
+    }
+    let bingoTurn="", disqualifyKey="";
+    function announceBingo(view,turnKey,active) {
+        const number=byId("bingo-live-number"), available=byId("bingo-live-claim");
+        const playing=active&&view.group_game==="bingo";
+        if (bingoTurn!==(playing?turnKey:"")) {
+            bingoTurn=playing?turnKey:""; setText(number,""); setText(available,"");
         }
+        const latest=playing?view.bingo_draws?.at(-1):null;
+        setText(number,latest==null?"":"Dernier numéro : "+latest);
+        setText(available,playing&&view.bingo_claim?"Tu peux annoncer Bingo !":"");
     }
     function renderGroup(view) {
-        group.hidden = !view.group_game;
-        if (!view.group_game) return;
+        const focus=document.activeElement, disqualify=byId("party-group-disqualify");
+        const wasReview=groupReview.contains(focus)||focus===disqualify;
+        const previousDisqualify=disqualifyKey;
         const game = view.group_game, active = view.phase === "vote";
+        const turnKey=view.game+":"+view.match+":"+view.turn;
+        announceBingo(view,turnKey,active);
+        group.hidden = !game;
+        if (!game) {
+            reviewChildren(groupReview,[]); disqualifyKey="";
+            if (wasReview) focusAfterReview();
+            return;
+        }
         const draws = byId("bingo-draws"), card = byId("bingo-card"), claim = byId("bingo-claim");
         draws.hidden = game !== "bingo";
         card.hidden = game !== "bingo" || !view.bingo_card;
@@ -144,7 +179,6 @@
                 return span;
             }));
         }
-        const turnKey=view.game+":"+view.match+":"+view.turn;
         if (turnKey!==groupTurn) {
             groupTurn=turnKey; groupFields.replaceChildren();
             if (game==="petitbac" || game==="mimes" || game==="motinterdit") {
@@ -174,46 +208,54 @@
         finish.hidden=!(host&&active&&["mimes","motinterdit"].includes(game));
         finish.onclick=()=>sync("finish_group");
         groupReview.hidden=!(view.review||view.guess_review);
-        groupReview.replaceChildren();
+        const review=[];
         if (view.review) {
             for (const [categoryIndex, category] of view.review.entries()) {
-                const section=document.createElement("section"), h=document.createElement("h3");
-                h.textContent=category.category; section.append(h);
+                const section=reviewNode(groupReview,turnKey+":bac:"+categoryIndex,"section");
+                const h=reviewNode(section,"title","h3"); setText(h,category.category);
+                const entries=[h];
                 for(const entry of category.entries){
-                    const row=document.createElement("div"), text=document.createElement("span");
-                    text.textContent=entry.name+" : "+(entry.text||"Sans réponse")+" (+"+entry.gain+")";
-                    row.append(text);
-                    if(view.group_judge&&entry.eligible) row.append(actionButton(entry.rejected?"Rétablir":"Refuser",()=>sync("judge_bac",null,null,{seat:entry.seat,category:categoryIndex})));
-                    else {
-                        if (!entry.valid) row.classList.add("invalid");
-                        appendPeerVote(row,entry.peer,"Contester",()=>sync("judge_bac",null,null,{seat:entry.seat,category:categoryIndex,reject:!entry.peer.mine}));
-                    }
-                    section.append(row);
+                    const row=reviewNode(section,"seat:"+entry.seat,"div"), text=reviewNode(row,"text","span");
+                    setText(text,entry.name+" : "+(entry.text||"Sans réponse")+" (+"+entry.gain+")");
+                    row.classList.toggle("invalid",!entry.valid&&!(view.group_judge&&entry.eligible));
+                    const control=view.group_judge&&entry.eligible?
+                        reviewButton(row,entry.rejected?"Rétablir":"Refuser",()=>sync("judge_bac",null,null,{seat:entry.seat,category:categoryIndex})):
+                        peerControl(row,entry.peer,"Contester",()=>sync("judge_bac",null,null,{seat:entry.seat,category:categoryIndex,reject:!entry.peer.mine}));
+                    reviewChildren(row,control?[text,control]:[text]); entries.push(row);
                 }
-                groupReview.append(section);
+                reviewChildren(section,entries); review.push(section);
             }
         }
         if (view.guess_review) {
             for(const guess of view.guess_review){
-                const row=document.createElement("div"); row.textContent=guess.name+" : "+guess.text;
-                if(guess.approved) row.classList.add("approved");
-                if(view.group_judge) row.append(actionButton(guess.approved?"Refuser":"Valider",()=>sync("judge_guess",null,null,{index:guess.index})));
-                else appendPeerVote(row,guess.peer,"Valider",()=>sync("judge_guess",null,null,{index:guess.index,approve:!guess.peer.mine}));
-                groupReview.append(row);
+                const row=reviewNode(groupReview,turnKey+":guess:"+guess.index,"div"), text=reviewNode(row,"text","span");
+                setText(text,guess.name+" : "+guess.text); row.classList.toggle("approved",Boolean(guess.approved));
+                const control=view.group_judge?
+                    reviewButton(row,guess.approved?"Refuser":"Valider",()=>sync("judge_guess",null,null,{index:guess.index})):
+                    peerControl(row,guess.peer,"Valider",()=>sync("judge_guess",null,null,{index:guess.index,approve:!guess.peer.mine}));
+                reviewChildren(row,control?[text,control]:[text]); review.push(row);
             }
         }
-        const disqualify=byId("party-group-disqualify");
+        reviewChildren(groupReview,review);
         const peer=view.group_peer_disqualify;
         disqualify.hidden=!(view.guess_review&&view.group_judge) && !peer?.can_vote;
+        disqualifyKey=disqualify.hidden?"":turnKey+":"+(peer?.can_vote?peer.index:"host");
         if (peer?.can_vote) {
-            disqualify.textContent=(peer.mine?"Retirer mon vote":"Contester les points")+" ("+peer.count+"/"+peer.needed+")";
-            disqualify.setAttribute("aria-pressed",String(peer.mine));
+            setText(disqualify,(peer.mine?"Retirer mon vote":"Contester les points")+" ("+peer.count+"/"+peer.needed+")");
+            setAttr(disqualify,"aria-pressed",String(peer.mine));
             disqualify.onclick=()=>sync("disqualify",null,null,{index:peer.index,disqualify:!peer.mine});
         } else {
             disqualify.removeAttribute("aria-pressed");
-            disqualify.textContent=view.group_disqualified?"Rétablir les points de la manche":"Annuler les points de la manche";
+            setText(disqualify,view.group_disqualified?"Rétablir les points de la manche":"Annuler les points de la manche");
             disqualify.onclick=()=>sync("disqualify");
         }
+        if (wasReview && (focus===disqualify ? disqualify.hidden||previousDisqualify!==disqualifyKey : !groupReview.contains(focus)||groupReview.hidden)) focusAfterReview();
+    }
+    function focusAfterReview() {
+        // If a round expires while the player is focused on a removed vote,
+        // do not move them to a different person's answer by mistake.
+        const target=next&&!next.hidden&&!next.disabled?next:byId("prompt");
+        target.focus({preventScroll:true});
     }
 
     const extraForm=byId("party-extra-write"),extraFields=byId("party-extra-fields");

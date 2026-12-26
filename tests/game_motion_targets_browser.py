@@ -26,7 +26,7 @@ INSTRUMENT = """(() => {
     a.currentTime=0;a.play();
     window.targetMotion.push({selector:this.className?.baseVal||this.className,
       test:this.dataset?.motionTest||'',tag:this.localName,disabled:!!target.disabled,
-      base,samples,frames,label:target.getAttribute('aria-label')});
+      base,samples,frames,sector:!!target.closest('#brain-sector-board'),label:target.getAttribute('aria-label')});
     return a;
   };
 })()"""
@@ -222,7 +222,205 @@ def check_targets(browser,base):
 
         run("/arcade/casual/yams",yams,"yams-die")
         run("/arcade/classic-puzzle/sudoku",sudoku,"sudoku-cell")
+        if width<=452:
+            page.locator("#classic-new").click()
+            overview=page.locator("#classic-board")
+            toggle=page.locator("#classic-block-toggle")
+            panel=page.locator("#classic-block-panel")
+            block=page.locator("#classic-block-grid")
+            block_cells=block.locator(".sudoku-cell")
+            overview_width=overview.bounding_box()["width"]
+            c=overview.locator(".sudoku-cell:not(.is-given)").first
+            index=int(c.get_attribute("data-cell"))
+            c.focus()
+            tap_or_click(toggle)
+            expect(panel).to_be_visible()
+            expect(toggle).to_have_attribute("aria-expanded","true")
+            expect(overview).to_have_attribute("inert","")
+            expect(overview.locator(".sudoku-cell")).to_have_count(81)
+            expect(block.locator(f'[data-cell="{index}"]')).to_be_focused()
+            def verify_block():
+                assert abs(overview.bounding_box()["width"]-overview_width)<.01
+                expect(block_cells).to_have_count(9)
+                expect(block.locator('.sudoku-cell[tabindex="0"]')).to_have_count(1)
+                expect(overview.locator('.sudoku-cell[tabindex="0"]')).to_have_count(0)
+                for cell in block_cells.all():
+                    r=cell.bounding_box()
+                    assert min(r["width"],r["height"])>=44-.01,(width,r)
+                    i=int(cell.get_attribute("data-cell"))
+                    assert cell.get_attribute("aria-label")==overview.locator(f'[data-cell="{i}"]').get_attribute("aria-label")
+                assert_grid_fits("#classic-block-grid")
+            verify_block()
+            tap_or_click(page.locator("#classic-block-notes"))
+            expect(page.locator("#classic-notes")).to_have_attribute("aria-pressed","true")
+            block.locator(f'[data-cell="{index}"]').focus()
+            page.wait_for_timeout(350)
+            page.evaluate("window.targetMotion=[]")
+            page.keyboard.press("3")
+            page.wait_for_timeout(350)
+            records=[r for r in page.evaluate("window.targetMotion") if "sudoku-cell" in r["selector"] and min(r["base"][2:])>70]
+            assert records,(width,"no enlarged block feedback")
+            assert all(all(all(abs(a-b)<.12 for a,b in zip(sample,r["base"])) for sample in r["samples"]) for r in records),(width,records)
+            tap_or_click(page.locator('#classic-keypad [data-number="4"]'))
+            expect(c).to_have_attribute("aria-label",f"Ligne {index//9+1}, colonne {index%9+1}, notes : 3, 4")
+            b=block.locator(f'[data-cell="{index}"]')
+            expect(b).to_have_attribute("aria-label",c.get_attribute("aria-label"))
+            assert b.locator(".sudoku-notegrid").evaluate("""el=>{
+                const r=el.getBoundingClientRect();
+                return parseFloat(getComputedStyle(el).fontSize)>=14&&[...el.children].every(n=>{
+                    const t=n.getBoundingClientRect();return t.left>=r.left-.1&&t.right<=r.right+.1&&t.top>=r.top-.1&&t.bottom<=r.bottom+.1;
+                });
+            }""")
+            tap_or_click(page.locator("#classic-block-undo"))
+            expect(b).to_have_attribute("aria-label",f"Ligne {index//9+1}, colonne {index%9+1}, notes : 3")
+            tap_or_click(page.locator("#classic-block-undo"))
+            expect(b).to_have_attribute("aria-label",f"Ligne {index//9+1}, colonne {index%9+1}, vide")
+            tap_or_click(page.locator("#classic-block-notes"))
+            before=overview.locator(".sudoku-cell").evaluate_all("els=>els.map(e=>e.getAttribute('aria-label'))")
+            for sid in range(9):
+                tap_or_click(page.locator(f'[data-sudoku-block="{sid}"]'))
+                start=sid//3*27+(sid%3)*3
+                expect(block.locator(f'[data-cell="{start}"]')).to_be_focused()
+                expect(page.locator("#classic-block-range")).to_have_text(f"Lignes {sid//3*3+1} à {sid//3*3+3} · Colonnes {sid%3*3+1} à {sid%3*3+3}")
+                assert [int(e.get_attribute("data-cell")) for e in block_cells.all()]==[start+y*9+x for y in range(3) for x in range(3)]
+                verify_block()
+            tap_or_click(page.locator('[data-sudoku-block="0"]'))
+            block.locator('[data-cell="2"]').focus()
+            page.keyboard.press("ArrowRight")
+            expect(block.locator('[data-cell="3"]')).to_be_focused()
+            assert overview.locator(".sudoku-cell").evaluate_all("els=>els.map(e=>e.getAttribute('aria-label'))")==before
+            expect(page.locator("#classic-block-undo")).to_be_disabled()
+            tap_or_click(page.locator(f'[data-sudoku-block="{index//27*3+(index%9)//3}"]'))
+            tap_or_click(block.locator(f'[data-cell="{index}"]'))
+            count=int(page.locator("#classic-count").inner_text())
+            tap_or_click(page.locator('#classic-keypad [data-number="3"]'))
+            expect(c).to_have_text("3")
+            expect(page.locator("#classic-count")).to_have_text(str(count-1))
+            tap_or_click(page.locator(f'[data-sudoku-block="{(index//27*3+(index%9)//3+1)%9}"]'))
+            tap_or_click(page.locator("#classic-block-undo"))
+            expect(block.locator(f'[data-cell="{index}"]')).to_have_attribute("tabindex","0")
+            expect(c).to_have_text("")
+            expect(page.locator("#classic-count")).to_have_text(str(count))
+            page.keyboard.press("Escape")
+            expect(panel).not_to_be_visible()
+            expect(toggle).to_be_focused()
+            expect(c).to_have_attribute("tabindex","0")
+            expect(overview).not_to_have_attribute("inert","")
+            assert abs(overview.bounding_box()["width"]-overview_width)<.01
+            # Reopen at the restored selection. Closing explicitly works too.
+            tap_or_click(toggle)
+            expect(block.locator(f'[data-cell="{index}"]')).to_be_focused()
+            tap_or_click(page.locator("#classic-block-close"))
+            expect(panel).not_to_be_visible()
+            expect(toggle).to_be_focused()
+        else:
+            expect(page.locator("#classic-block-toggle")).not_to_be_visible()
+            expect(page.locator("#classic-block-panel")).not_to_be_visible()
+            expect(page.locator("#classic-board")).not_to_have_attribute("inert","")
         run("/arcade/brain/nonogramme",nonogram,"nono-cell")
+        if width in (320,390):
+            # Real touch targets, whole-board clue semantics, shared marks and
+            # keyboard navigation across the four sectors.
+            page.locator("#brain-level").select_option("0")
+            expect(page.locator("#brain-sector-toggle")).not_to_be_visible()
+            page.locator("#brain-level").select_option("7")
+            overview=page.locator("#brain-board")
+            toggle=page.locator("#brain-sector-toggle")
+            panel=page.locator("#brain-sector-panel")
+            sector=page.locator("#brain-sector-board")
+            sector_cells=sector.locator(".nono-cell")
+            overview_width=overview.bounding_box()["width"]
+            overview.locator('[data-cell="4"]').focus()
+            tap_or_click(toggle)
+            expect(panel).to_be_visible()
+            expect(toggle).to_have_attribute("aria-expanded","true")
+            expect(overview).to_have_attribute("inert","")
+            expect(overview.locator(".nono-cell")).to_have_count(100)
+            expect(sector_cells).to_have_count(25)
+            expect(sector.locator('[data-cell="4"]')).to_be_focused()
+            expect(sector.locator('[data-cell="4"]')).to_have_attribute("aria-describedby","nono-sector-clue-row-0 nono-sector-clue-col-4")
+            expect(page.locator("#nono-sector-clue-row-0")).to_have_text("Indices ligne 1 : 10")
+            def verify_sector():
+                assert abs(overview.bounding_box()["width"]-overview_width)<.01
+                for cell in sector_cells.all():
+                    r=cell.bounding_box()
+                    assert min(r["width"],r["height"])>=44-.01,(width,r)
+                assert_grid_fits("#brain-sector-board")
+                assert sector.evaluate("""el=>[...el.querySelectorAll('.nono-clue-row,.nono-clue-col')].every(c=>{
+                    const r=c.getBoundingClientRect();
+                    return [...c.querySelectorAll('[aria-hidden=true]')].every(n=>{
+                        const nr=n.getBoundingClientRect();
+                        return nr.left>=r.left-.1&&nr.right<=r.right+.1&&nr.top>=r.top-.1&&nr.bottom<=r.bottom+.1&&parseFloat(getComputedStyle(n).fontSize)>=13;
+                    });
+                })"""),width
+                assert sector.evaluate("""el=>[...el.querySelectorAll('.nono-clue-row,.nono-clue-col')].every(c=>{
+                    const description=c.querySelector('.sr-only');
+                    const full=document.getElementById(description.id.replace('nono-sector-clue-','nono-clue-'));
+                    return full&&description.textContent===full.textContent&&
+                      [...c.querySelectorAll('[aria-hidden=true]')].map(n=>n.textContent).join(',')===
+                      [...full.parentElement.querySelectorAll('[aria-hidden=true]')].map(n=>n.textContent).join(',');
+                })"""),width
+                expect(sector.locator('.nono-cell[tabindex="0"]')).to_have_count(1)
+                expect(overview.locator('.nono-cell[tabindex="0"]')).to_have_count(0)
+            verify_sector()
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(350)
+            sector_motion=[r for r in page.evaluate("window.targetMotion") if r["sector"]]
+            assert sector_motion,(width,"no sector feedback")
+            for record in sector_motion:
+                assert min(record["base"][2:])>=44-.01,(width,record)
+                assert all(all(abs(a-b)<.12 for a,b in zip(sample,record["base"])) for sample in record["samples"]),(width,record)
+            expect(overview.locator('[data-cell="4"]')).to_have_class("nono-cell is-group-right is-filled")
+            page.keyboard.press("ArrowRight")
+            expect(sector.locator('[data-cell="5"]')).to_be_focused()
+            expect(page.locator("#brain-sector-range")).to_have_text("Lignes 1 à 5 · Colonnes 6 à 10")
+            verify_sector()
+            expect(overview.locator('[data-cell="5"]')).to_have_class("nono-cell")
+            expect(overview.locator('[data-cell="4"]')).to_have_class("nono-cell is-group-right is-filled")
+            page.keyboard.press("x")
+            expect(overview.locator('[data-cell="5"]')).to_have_class("nono-cell is-cross")
+            tap_or_click(page.locator("#brain-sector-undo"))
+            expect(overview.locator('[data-cell="5"]')).to_have_class("nono-cell")
+            tap_or_click(page.locator("[data-nono-sector='2']"))
+            expect(sector.locator('[data-cell="50"]')).to_be_focused()
+            verify_sector()
+            tap_or_click(page.locator("[data-nono-sector='3']"))
+            expect(sector.locator('[data-cell="55"]')).to_be_focused()
+            verify_sector()
+            tap_or_click(page.locator("#brain-sector-mark"))
+            tap_or_click(sector.locator('[data-cell="55"]'))
+            expect(overview.locator('[data-cell="55"]')).to_have_class("nono-cell is-cross")
+            page.keyboard.press("Escape")
+            expect(panel).not_to_be_visible()
+            expect(toggle).to_be_focused()
+            expect(overview.locator('[data-cell="55"]')).to_have_attribute("tabindex","0")
+            expect(overview).not_to_have_attribute("inert","")
+            expect(page.locator("#brain-mark")).to_have_attribute("aria-pressed","true")
+            tap_or_click(page.locator("#brain-undo"))
+            expect(overview.locator('[data-cell="55"]')).to_have_class("nono-cell")
+            # Completing the same puzzle from both representations still uses
+            # the original victory condition and produces one normal result.
+            page.locator("#brain-level").select_option("6")
+            tap_or_click(toggle)
+            if width==320:
+                rows=["0000100000","0001110000","0011111000","0111111100","1111111110","0000100000","0000100000","0000100000","0001110000","0011111000"]
+                for sid in range(4):
+                    tap_or_click(page.locator(f"[data-nono-sector='{sid}']"))
+                    verify_sector()
+                    for y in range(sid//2*5,sid//2*5+5):
+                        for x in range(sid%2*5,sid%2*5+5):
+                            if rows[y][x]=="1":
+                                tap_or_click(sector.locator(f'[data-cell="{y*10+x}"]'))
+                expect(page.locator("#brain-overlay")).to_be_visible()
+                expect(panel).not_to_be_visible()
+                expect(page.locator("#brain-next")).to_be_focused()
+            else:
+                for sid in range(4):
+                    tap_or_click(page.locator(f"[data-nono-sector='{sid}']"))
+                    verify_sector()
+                page.locator("#brain-sector-close").click()
+                expect(panel).not_to_be_visible()
+                expect(toggle).to_be_focused()
         records=run("/arcade/puzzle-plus/tuyaux",pipes,"pipe-cell")
         assert any(r["tag"]=="svg" and any("rotate" in f for f in r["frames"]) for r in records),records
 

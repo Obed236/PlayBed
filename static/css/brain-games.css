@@ -8,3 +8,18 @@
 @media(max-width:375px){.brain-shell{padding-left:6px;padding-right:6px}.brain-button{padding:9px 7px}.brain-header h1{font-size:1.45rem}.mah-tile{border-radius:4px}}
 
 .soko-piece{z-index:2;pointer-events:none}
+
+/* The full grid keeps its existing footprint. At 320px, the 308px content
+   width leaves (308 - 10 - 5 - 65) / 5 = 45.6px per enlarged cell. */
+.nono-sector-toggle{width:100%;margin-bottom:9px}
+.nono-sector-panel[hidden],.nono-sector-toggle[hidden]{display:none}
+.nono-sector-panel{margin-top:16px;min-width:0}
+.nono-sector-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nono-sector-header h2{font-size:1.15rem;margin:0}
+#brain-sector-help,#brain-sector-range{margin:8px 0;color:var(--text);font-size:.875rem;line-height:1.4}
+.nono-sector-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.nono-sector-board{grid-template-columns:65px repeat(5,minmax(44px,1fr));grid-template-rows:auto repeat(5,auto);overflow:visible}
+.nono-sector-board .nono-clue-row,.nono-sector-board .nono-clue-col{font-size:.8125rem;line-height:1.15;gap:2px}
+.nono-sector-board .nono-clue-row{justify-content:center;flex-wrap:wrap;white-space:normal}
+.nono-sector-board .nono-clue-col{min-height:44px}
+.nono-sector-board .nono-cell{min-height:44px;min-width:44px}
