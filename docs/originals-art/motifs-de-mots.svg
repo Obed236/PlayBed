@@ -1,0 +1,45 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#352743"/>
+  <path d="M0 26H320M0 58H320M0 90H320M0 122H320M0 154H320M42 0V180M104 0V180M166 0V180M228 0V180M290 0V180" stroke="#483756" stroke-width="1"/>
+  <path d="M41 39V23Q41 13 54 13H207Q220 13 220 23V39" stroke="#f4d18a" stroke-width="3" stroke-linecap="round"/>
+  <g font-family="system-ui,sans-serif" text-anchor="middle" font-weight="850" stroke="#241a30" stroke-width="2.5">
+    <g transform="translate(17 43)">
+      <rect x="2" y="4" width="48" height="58" rx="8" fill="#241a30" opacity=".8"/>
+      <rect width="48" height="58" rx="8" fill="#e8c878"/>
+      <text x="24" y="38" fill="#352743" stroke="none" font-size="27">1</text>
+      <rect y="75" width="48" height="36" rx="6" fill="#e8c878" stroke="#76613e"/>
+      <text x="24" y="100" fill="#352743" stroke="none" font-size="21">T</text>
+    </g>
+    <g transform="translate(77 43)">
+      <rect x="2" y="4" width="48" height="58" rx="8" fill="#241a30" opacity=".8"/>
+      <rect width="48" height="58" rx="8" fill="#b3d3f4"/>
+      <text x="24" y="38" fill="#352743" stroke="none" font-size="27">2</text>
+      <rect y="75" width="48" height="36" rx="6" fill="#b3d3f4" stroke="#6584a1"/>
+      <text x="24" y="100" fill="#352743" stroke="none" font-size="21">A</text>
+    </g>
+    <g transform="translate(137 43)">
+      <rect x="2" y="4" width="48" height="58" rx="8" fill="#241a30" opacity=".8"/>
+      <rect width="48" height="58" rx="8" fill="#d8b4f2"/>
+      <text x="24" y="38" fill="#352743" stroke="none" font-size="27">3</text>
+      <rect y="75" width="48" height="36" rx="6" fill="#d8b4f2" stroke="#816297"/>
+      <text x="24" y="100" fill="#352743" stroke="none" font-size="21">R</text>
+    </g>
+    <g transform="translate(197 43)">
+      <rect x="2" y="4" width="48" height="58" rx="8" fill="#241a30" opacity=".8"/>
+      <rect width="48" height="58" rx="8" fill="#e8c878"/>
+      <text x="24" y="38" fill="#352743" stroke="none" font-size="27">1</text>
+      <rect y="75" width="48" height="36" rx="6" fill="#e8c878" stroke="#76613e"/>
+      <text x="24" y="100" fill="#352743" stroke="none" font-size="21">T</text>
+    </g>
+    <g transform="translate(257 43)">
+      <rect x="2" y="4" width="48" height="58" rx="8" fill="#241a30" opacity=".8"/>
+      <rect width="48" height="58" rx="8" fill="#a6e2cb"/>
+      <text x="24" y="38" fill="#352743" stroke="none" font-size="27">4</text>
+      <rect y="75" width="48" height="36" rx="6" fill="#a6e2cb" stroke="#648f7e"/>
+      <text x="24" y="100" fill="#352743" stroke="none" font-size="21">E</text>
+    </g>
+  </g>
+  <g stroke="#c7bad6" stroke-width="2" stroke-linecap="round">
+    <path d="M41 106v9M101 106v9M161 106v9M221 106v9M281 106v9"/>
+  </g>
+</svg>

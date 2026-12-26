@@ -11,14 +11,14 @@
 </head>
 <body>
 <main>
-<header><small class="eyebrow">PlayBed Originals</small><h1>Perles des abysses</h1><p>Descends palier par palier, ramasse les perles, et garde assez d'oxygène pour refaire surface.</p></header>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Perles des abysses</h1><p>Trouve le chemin le plus riche sans épuiser ta réserve. Une exploration fictive, pas un guide de plongée.</p></header>
 <div class="fieldboard">
   <div class="gamebar">
     <div><label class="eyebrow" for="level">Plongée</label><select id="level"></select></div>
     <div class="budget"><span class="eyebrow">Oxygène</span><strong id="left">22</strong></div>
   </div>
-  <p class="goal" id="goal"></p>
-  <p class="eyebrow bank-label" id="sea-label">La mer — touche une case du palier suivant pour descendre</p>
+  <p class="goal" id="goal"></p><div class="reserve" role="progressbar" aria-label="Réserve fictive" aria-valuemin="0"><span></span></div>
+  <p class="eyebrow bank-label" id="sea-label">Perles et coût de chaque case</p>
   <div class="sea" id="sea" role="group" aria-labelledby="sea-label"></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -29,10 +29,10 @@
 </div>
 <details><summary>Règles et commandes</summary><ul>
 <li>Tu pars de la surface, au centre. À chaque pas, descends d'un palier en restant dans ta colonne ou en glissant d'une colonne à gauche ou à droite.</li>
-<li>Chaque case rapporte ses perles (● suivi du nombre) et coûte 2 d'oxygène, plus la force du courant indiquée par les vagues (~, ~~ ou ~~~).</li>
+<li>Chaque case affiche le nombre de perles en haut et son coût total en bas : 2 unités de réserve, plus le courant.</li>
 <li>Remonter coûte 1 d'oxygène par palier descendu. La récolte ne compte que si tu refais surface avec au moins l'objectif de perles.</li>
-<li>Si tu ne peux ni descendre ni remonter, la plongée est perdue. Surveille donc ta réserve avant de viser les perles profondes.</li>
-<li>Au clavier : Tab pour naviguer, Entrée pour descendre sur une case, Ctrl+Z pour annuler le dernier pas.</li>
+<li>Si la réserve devient insuffisante pour la remontée, la partie est immédiatement perdue. Surveille donc ta réserve avant de viser les perles profondes.</li>
+<li>Au clavier : Tab et Entrée, ou 1 à 5 pour choisir la colonne suivante, R pour remonter, Ctrl+Z pour annuler le dernier pas. Les unités sont fictives.</li>
 </ul></details>
 </main>
 </body>

@@ -8,10 +8,10 @@
   "rules": [
     "À chaque pas, descends d'un palier en restant dans ta colonne ou en glissant d'une colonne à gauche ou à droite.",
     "Chaque case rapporte ses perles et coûte 2 d'oxygène, plus la force du courant.",
-    "Remonter coûte 1 d'oxygène par palier descendu. Si tu ne peux ni descendre ni remonter, la plongée est perdue."
+    "Remonter coûte 1 d'oxygène par palier descendu. Si la réserve fictive ne permet plus la remontée, la partie est immédiatement perdue."
   ],
   "controls": [
-    "Touche une case du palier suivant pour descendre, puis Remonter quand la récolte suffit. Ctrl+Z annule le dernier pas."
+    "Touche une case du palier suivant pour descendre, puis Remonter quand la récolte suffit. Touches 1 à 5, R pour remonter, Ctrl+Z pour annuler."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "3e86d62d37fa2db7d23ec916f6c32a0c5e340ce4532b0def0ea02e343d9af1bd",
-    "index.html": "3790a293df6616e21f980064ceec694cee8b4fa410146348b0348697f19d2c3d",
-    "rules.js": "a0cbc70848ced2a98c44a27a0a22fbc8e1c7897d2445db0819916fffb7b3bf3f",
-    "style.css": "b8c152c05cc9607c13de095fa46026272d90d1a76e3e6811b35d0100811c33e9"
+    "game.js": "8395007076b8d023e888dc114a2b5fa9c3f325ed262aaa19cc228534aabf8c49",
+    "index.html": "ad33c2a044d73aa53e37ef9579472bee1144481ac52b32c94702ff8ffd28df3f",
+    "rules.js": "0dbe1e52fed39ecbc3b1ecb6f8119c066807630bb9d22e753d950afccc277373",
+    "style.css": "60fe6ef6a0007e1b277568911ef4b43e5c8ec818fe834bbadde7c4e8dad9743c"
   }
 }

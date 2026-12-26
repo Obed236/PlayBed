@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "provinces-en-couleurs",
+  "title": "Provinces en couleurs",
+  "category": "logique",
+  "design_id": "provinces-voisines-quotas-couleurs",
+  "objective": "Colorie chaque province sans que deux voisines partagent la même couleur, en respectant le quota exact de chaque couleur.",
+  "rules": [
+    "Chaque lettre est une province, même si elle couvre plusieurs cases. Les provinces déjà coloriées sont des indices verrouillés.",
+    "Deux provinces qui se touchent ne peuvent pas avoir la même couleur, et chaque couleur doit être utilisée exactement le nombre de fois de son quota.",
+    "Valide la carte complète : trois validations fausses perdent la carte. Chaque carte n'a qu'une seule coloration valable. Après une victoire ou une défaite, recommence ou choisis la carte suivante."
+  ],
+  "controls": [
+    "Choisis une couleur ou la gomme, puis touche une province. Au clavier : 1 à 4 choisissent une couleur, 0 la gomme, Tab et Entrée sélectionnent une province. Ctrl+Z annule avant la fin."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "98b6ad82a8909b44a5984c60dcb6c086aa7ef3a80b83c18be43fe055870f4934",
+    "index.html": "ca8fc551a11571a2b783863d38381e575e97809cecfce3ad1db33a815cd877e8",
+    "rules.js": "3af9e6f9645995354f219a28bbb3330d82d00a0458eeecf0200c929b9f08d58a",
+    "style.css": "28948fc6cf051023194b2095cf0db7eecbfbcc5f427640b859514f771e62600e"
+  }
+}

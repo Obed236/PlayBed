@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Tempo du fleuret | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head>
+<body><main>
+<header><small>PLAYBED ORIGINALS / SPORT</small><h1>Tempo du fleuret</h1><p>Lis la distance, prends l'initiative et surprends ton adversaire. Un duel sportif de stratégie, avec des règles simplifiées et sans chronomètre.</p></header>
+<section class="arena" aria-label="Piste d'escrime">
+<div class="scoreboard"><div><span>TOI</span><strong id="score0">0</strong></div><div><span>ÉCHANGE</span><strong id="round">1 / 24</strong></div><div><span>ADVERSAIRE</span><strong id="score1">0</strong></div></div>
+<svg id="piste" viewBox="0 0 320 156" aria-hidden="true" data-distance="3">
+<defs><linearGradient id="mat" x2="0" y2="1"><stop stop-color="#42464e"/><stop offset="1" stop-color="#23262d"/></linearGradient></defs>
+<path d="M25 92h270l20 48H5z" fill="url(#mat)" stroke="#858992"/>
+<path d="M160 92v48M65 92l-9 48m199-48 9 48M30 116h260" stroke="#828894" stroke-dasharray="4 5" opacity=".55"/>
+<path d="M16 140h288" stroke="#f6c957" stroke-width="2"/><text x="19" y="18" fill="#ffdf78" font-weight="800" font-size="10">TOI</text><text x="301" y="18" fill="#bfd1fc" text-anchor="end" font-weight="800" font-size="10">ROBOT</text>
+<g id="fighter0" class="fighter f0"><g class="body">
+<path d="m-4 86-19 18-12 0m31-18 17 18 15 0" fill="none" stroke="#ecbe51" stroke-width="7" stroke-linecap="round"/>
+<path d="M-12 55h20l6 29-20 8-11-8z" fill="#ecbe51" stroke="#fff1ba" stroke-width="2"/>
+<path d="m-3 62 25 9 15-1" fill="none" stroke="#fff1ba" stroke-width="6" stroke-linecap="round"/>
+<rect x="-12" y="34" width="21" height="23" rx="8" fill="#373941" stroke="#f3d37e" stroke-width="3"/><path d="M-7 39h12m-12 4h12m-12 4h12" stroke="#c8cbd0"/>
+<circle cx="37" cy="70" r="5" fill="#d0d5da"/><path d="m42 70 28-4" stroke="#f1f3f5" stroke-width="2" stroke-linecap="round"/>
+</g></g>
+<g id="fighter1" class="fighter f1"><g class="body" transform="scale(-1 1)">
+<path d="m-4 86-19 18-12 0m31-18 17 18 15 0" fill="none" stroke="#89a8dd" stroke-width="7" stroke-linecap="round"/>
+<path d="M-12 55h20l6 29-20 8-11-8z" fill="#89a8dd" stroke="#e0e9fa" stroke-width="2"/>
+<path d="m-3 62 25 9 15-1" fill="none" stroke="#e0e9fa" stroke-width="6" stroke-linecap="round"/>
+<rect x="-12" y="34" width="21" height="23" rx="8" fill="#373941" stroke="#a5bbeb" stroke-width="3"/><path d="M-7 39h12m-12 4h12m-12 4h12" stroke="#c8cbd0"/>
+<circle cx="37" cy="70" r="5" fill="#d0d5da"/><path d="m42 70 28-4" stroke="#f1f3f5" stroke-width="2" stroke-linecap="round"/>
+</g></g>
+</svg>
+<div class="tactical"><div><strong id="distance">Distance : 3 / 4</strong><div id="distance-meter" class="distance-meter" data-distance="3" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i></div></div><strong id="priority" data-player="0">Initiative : toi</strong></div>
+<div class="recovery"><span id="human-rest">Toi : prêt</span><span id="opponent-rest">Adversaire prêt</span></div>
+<div class="last-actions" aria-label="Dernier échange"><div><small>TON CHOIX</small><strong id="human-last">En garde</strong></div><div><small>CHOIX DU ROBOT</small><strong id="robot-last">En garde</strong></div></div>
+<div class="actions-summary" id="moves">Choisis une action. Les choix seront révélés ensemble.</div>
+</section>
+<section class="commands" aria-label="Choix tactiques">
+<button id="avance" data-action="avance"><b>Avancer</b><small>1 · Réduire la distance</small></button>
+<button id="retrait" data-action="retrait"><b>Reculer</b><small>2 · Élargir la distance</small></button>
+<button id="fente" data-action="fente"><b>Fente</b><small>3 · Toucher à portée</small></button>
+<button id="parade" data-action="parade"><b>Parade</b><small>4 · Contrer la fente</small></button>
+<button id="feinte" data-action="feinte"><b>Feinte</b><small>5 · Déjouer la parade</small></button>
+</section>
+<section id="result" data-state="playing"><div><strong id="result-title">Choisis le prochain mouvement.</strong><p id="advice"></p></div><p id="info" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p><button id="restart">Nouvelle partie</button></section>
+<details><summary>Règles et commandes</summary><ul>
+<li>Première personne à 5 touches gagnantes. Sinon, le meilleur score après 24 échanges l'emporte. Égalité possible.</li>
+<li>Les deux choix sont simultanés : les mouvements modifient d'abord la distance, de 1 à 4. À distance 4, aucun recul supplémentaire n’est autorisé. Fente, parade et feinte ne touchent qu'à distance 1 ou 2.</li>
+<li>La fente marque sauf contre une parade, qui permet une riposte. La feinte marque contre une parade, mais perd contre une fente. Deux fentes simultanées : la personne qui a l'initiative marque.</li>
+<li>Sans touche, une feinte prend l'initiative devant une avance, puis un retrait ou une parade, puis une fente manquée. À choix de tempo égal, l'initiative alterne. Après trois échanges sans touche, la piste se resserre à distance 1. Après une touche, retour en garde à distance 3, initiative à l'autre personne.</li>
+<li>Une fente manquée demande un échange de récupération avant la prochaine fente. Le robot choisit sans connaître ton coup actuel.</li>
+<li>Touches 1 à 5 ou boutons. Également Tab et Entrée. Les points sont fictifs : ce jeu de stratégie ne suit pas le règlement officiel de l’escrime.</li>
+</ul></details>
+</main></body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Aiguillages du soir | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Aiguillages du soir</h1><p id="objective">Oriente chaque convoi vers sa destination avant le prochain créneau.</p></header>
+<section class="dock" aria-label="Plan des voies">
+<div class="level-bar"><label for="level">Scénario</label><select id="level"><option value="0">Premier créneau</option><option value="1">Croisement clair</option><option value="2">La gare des retours</option></select></div>
+<div class="stats" aria-label="Tableau de bord"><div><span class="eyebrow">Convois arrivés</span><strong id="arrivals">0 / 2</strong></div><div><span class="eyebrow">Créneau</span><strong id="tick">0 / 6</strong></div><div><span class="eyebrow">État</span><strong id="phase">Prêt</strong></div></div>
+<svg id="rail-map" viewBox="0 0 360 220" role="img" aria-labelledby="map-title map-desc">
+<title id="map-title">Plan ferroviaire, circulation de gauche à droite</title><desc id="map-desc"></desc>
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#62788a" stroke-opacity=".12"/></pattern></defs>
+<rect width="360" height="220" fill="#172536"/><rect width="360" height="220" fill="url(#grid)"/>
+<g id="tracks"></g><g id="stations"></g><g id="trains"></g><g id="incident"></g>
+</svg>
+<div class="legend"><span><i class="active-line"></i> Voie active</span><span><i class="inactive-line"></i> Autre voie</span><span><i class="arrival-ring"></i> Destination</span></div>
+<div id="switches" class="switches" role="group" aria-label="Aiguillages"></div>
+<p id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">Choisis les voies, puis démarre.</p>
+<div class="commands"><button type="button" id="start" class="primary">Démarrer</button><button type="button" id="advance" class="advance" disabled>Avancer</button><button type="button" id="reset" class="secondary">Recommencer</button><button type="button" id="next" class="primary" hidden>Scénario suivant</button></div>
+<label class="paced-control"><input type="checkbox" id="paced" aria-describedby="paced-note"><span>Cadence automatique<small id="paced-note">Facultatif, un créneau toutes les 1,5 seconde.</small></span></label>
+<h2 class="fleet-title">Convois</h2><div id="fleet" class="fleet" role="list" aria-label="Convois et destinations"></div>
+</section>
+<details><summary>Règles et commandes</summary><ul>
+<li>À chaque créneau, tous les convois avancent simultanément d'une gare. Les départs et destinations sont indiqués dans la liste.</li>
+<li>Choisis la voie active de chaque aiguillage avant d'avancer. Les lignes dorées indiquent les voies sélectionnées.</li>
+<li>Dans les deux derniers scénarios, le détour ajoute un créneau. Attention : envoyer un convoi par le détour puis le suivant par le chemin direct peut les faire converger au même instant.</li>
+<li>Une collision, une mauvaise destination ou la fin des créneaux provoque une défaite. Fais arriver tous les convois.</li>
+<li>Clavier : touches 1 à 4 pour basculer les aiguillages correspondants, G et D pour le premier et le dernier, Entrée hors bouton actif pour avancer, Échap pour mettre en pause. La cadence automatique est facultative.</li>
+</ul></details>
+</main>
+</body>
+</html>

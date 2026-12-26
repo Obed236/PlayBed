@@ -7,7 +7,7 @@
   // Six à sept participants à placer dans l'ordre du défilé. Les indices
   // parlent de position, d'antériorité et de voisinage ; chaque défilé
   // n'admet qu'un seul ordre valable (vérifié par énumération complète).
-  const levels = [
+  const levels = Object.freeze([
     { name: "Fanfare du matin",
       people: ["Alba", "Bruno", "Célia", "Dario", "Elsa", "Félix"],
       clues: [["pos", "Elsa", 0], ["adj", "Célia", "Elsa"],
@@ -43,7 +43,7 @@
               ["adj", "Dario", "Gina"], ["between", "Alba", "Bruno", "Elsa"],
               ["between", "Elsa", "Bruno", "Célia"],
               ["between", "Elsa", "Bruno", "Félix"]] }
-  ];
+  ].map(level=>Object.freeze({...level,people:Object.freeze(level.people),clues:Object.freeze(level.clues.map(Object.freeze))})));
   const ATTEMPTS = 3;
   function clueText(clue) {
     const [kind, a, b, c] = clue;
@@ -57,7 +57,7 @@
     return "";
   }
   function holds(clue, order) {
-    const pos = {};
+    const pos = Object.create(null);
     order.forEach((name, i) => { pos[name] = i; });
     const [kind, a, b, c] = clue;
     if (!(a in pos)) return false;
@@ -80,14 +80,14 @@
   }
   function place(state, person) {
     const level = levels[state.index];
-    if (state.status !== "playing" || !level.people.includes(person) ||
+    if (state.status !== "playing" || state.attempts <= 0 || !level.people.includes(person) ||
         state.order.includes(person))
       return { state, reason: "refused" };
     return { state: { ...state, order: [...state.order, person],
              history: [...state.history, state.order] }, reason: "placed" };
   }
   function remove(state, position) {
-    if (state.status !== "playing" || !Number.isInteger(position) ||
+    if (state.status !== "playing" || state.attempts <= 0 || !Number.isInteger(position) ||
         position < 0 || position >= state.order.length)
       return { state, reason: "refused" };
     return { state: { ...state,
@@ -95,9 +95,9 @@
              history: [...state.history, state.order] }, reason: "removed" };
   }
   function undo(state) {
-    if (!state.history.length) return state;
+    if (state.status !== "playing" || state.attempts <= 0 || !state.history.length) return state;
     return { ...state, order: state.history[state.history.length - 1],
-             history: state.history.slice(0, -1), status: "playing" };
+             history: state.history.slice(0, -1) };
   }
   function faults(state) {
     if (state.order.length !== levels[state.index].people.length) return [];
@@ -106,9 +106,12 @@
       .filter(i => i !== null);
   }
   function validate(state) {
-    if (state.status !== "playing") return { state, reason: "refused", faults: [] };
+    if (state.status !== "playing" || state.attempts <= 0) return { state, reason: "refused", faults: [] };
     if (state.order.length !== levels[state.index].people.length)
       return { state, reason: "incomplete", faults: [] };
+    const people=levels[state.index].people;
+    if(new Set(state.order).size!==people.length||!state.order.every(name=>people.includes(name)))
+      return {state,reason:"refused",faults:[]};
     const list = faults(state);
     if (!list.length)
       return { state: { ...state, status: "won" }, reason: "won", faults: [] };

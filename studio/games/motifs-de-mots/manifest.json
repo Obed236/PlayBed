@@ -8,10 +8,10 @@
   "rules": [
     "Même chiffre, même lettre ; chiffres différents, lettres différentes. Les accents ne comptent pas dans le motif.",
     "Parmi les six propositions, une seule répond à la fois à la définition et au motif.",
-    "Trois essais par manche. L'indice, sans pénalité, donne la première lettre et les répétitions."
+    "Trois essais par manche. L’indice, gratuit, donne la première lettre. Annuler retire un choix avant validation, sans rendre les essais dépensés."
   ],
   "controls": [
-    "Touche un mot pour le proposer. Ctrl+Z annule le dernier choix."
+    "Touche un mot puis Valider. Les touches 1 à 6 ou Tab et Entrée permettent de jouer au clavier ; Ctrl+Z ou Cmd+Z annule le choix."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "62f569bff0e01b6272b473e79b1adb8b9cee45710943d1da08e6cef19d8011be",
-    "index.html": "dc09664141654f73e5a12e55cbd92a4624a020e22bf9c54fb7a211969db82050",
-    "rules.js": "bf032fe39b246ce3214409c61e1ca4fc8bdb337645de04a0037a522230b1d27d",
-    "style.css": "e77278bbe54bc9c1836d191588e541ae0310991cf410604f298f86968619debf"
+    "game.js": "a0f60279063e8d17e7b6166d1ec0a0d4948f03ca9150de500c27efedbe4d752a",
+    "index.html": "154bfd13fdfebab8284012a8f93f0954669212ec82f4c0070473d0f88440ce76",
+    "rules.js": "bfcd70b23e1a6aa0fb41298b8c21295a1bbf05cd71186854cdc70d59efe47f96",
+    "style.css": "9c6f699ce2bdb2e6d6950ebd998ac31aa459cac9bee6952e4590d110779336b0"
   }
 }

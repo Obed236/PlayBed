@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "tempo-du-fleuret",
+  "title": "Tempo du fleuret",
+  "category": "sport",
+  "design_id": "escrime-distance-parade-feinte-initiative",
+  "objective": "Choisis ton mouvement simultanément au robot, contrôle la distance et marque cinq touches avant lui.",
+  "rules": [
+    "Avancer et reculer changent la distance. Le recul est bloqué à distance 4. Fente, parade et feinte ne touchent qu'à distance 1 ou 2.",
+    "La parade contre une fente, la feinte déjoue la parade, et la fente touche contre une feinte. Deux fentes sont départagées par l'initiative.",
+    "Sans touche, le tempo détermine l'initiative. Après trois échanges sans touche, la piste se resserre. Une fente manquée demande un échange de récupération.",
+    "Le premier à cinq touches gagne, ou le meilleur score après 24 échanges. Égalité possible."
+  ],
+  "controls": [
+    "Boutons ou touches 1 à 5, Tab et Entrée. Nouveau duel avec Nouvelle partie."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes originaux créés pour PlayBed. Aucune ressource tierce."
+  },
+  "files": {
+    "game.js": "9647d404ad9793835e7d959050ba223704ec3bf54dca742066ee7ab4afaf3ff3",
+    "index.html": "15bf10b11af879655f6b869d20ec00f30799cd872253cc6396eb3596023857fa",
+    "rules.js": "c7d3b07cbf0776e707302602ff09b9ec23e77ed36394f024b006c0e4c9e8c983",
+    "style.css": "af43ef2771c8ffd5e57083f84b61e856738d2e9796de5e2c3066ee67393996ec"
+  }
+}

@@ -1,7 +1,18 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 21,
+  "candidate_count": 29,
   "candidates": [
+    {
+      "bytes": 28345,
+      "category": "strategie",
+      "design_id": "aiguillages-creneaux-convois-destinataires",
+      "origin": "original",
+      "package_sha256": "d43ded029c6cb52b2995663205a895c623772fc3f744c937936ab6b432a6ce9e",
+      "publication_allowed": false,
+      "slug": "aiguillages-du-soir",
+      "status": "preflight-only",
+      "title": "Aiguillages du soir"
+    },
     {
       "bytes": 17578,
       "category": "arcade",
@@ -67,6 +78,17 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 25985,
+      "category": "sport",
+      "design_id": "curling-glisse-balayage-collisions-maison",
+      "origin": "original",
+      "package_sha256": "c304d0be986a31b61f64b532e4ce8deecbc0c4b83b46770482b2041ef30e514d",
+      "publication_allowed": false,
+      "slug": "curling-des-glaces",
+      "status": "preflight-only",
+      "title": "Curling des glaces"
     },
     {
       "bytes": 23071,
@@ -135,6 +157,17 @@
       "title": "Jardins en terrasses"
     },
     {
+      "bytes": 15078,
+      "category": "strategie",
+      "design_id": "extraction-sans-remise-etai-unique",
+      "origin": "original",
+      "package_sha256": "bdf76f615480d70517a4370a5114666538ccb442fa407c05d6d5acb7917ab437",
+      "publication_allowed": false,
+      "slug": "la-veine-bleue",
+      "status": "preflight-only",
+      "title": "La Veine bleue"
+    },
+    {
       "bytes": 16143,
       "category": "arcade",
       "design_id": "peche-moulinet-frein-coups-de-queue",
@@ -146,11 +179,22 @@
       "title": "Ligne de brume"
     },
     {
-      "bytes": 14097,
+      "bytes": 17936,
+      "category": "reflexion",
+      "design_id": "epices-prix-prevision-bourse-objectif",
+      "origin": "original",
+      "package_sha256": "bd8bab75c78f3a9b7875554fab7be04d64b2984f9d0ada7e25f83008fc535727",
+      "publication_allowed": false,
+      "slug": "marche-aux-epices",
+      "status": "preflight-only",
+      "title": "Le marché aux épices"
+    },
+    {
+      "bytes": 20859,
       "category": "lettres",
       "design_id": "definition-motif-repetitions-lettres",
       "origin": "original",
-      "package_sha256": "1fe61205d180002e75ef1b7fe875a7d29e34d42a6ef836fec33fe3745b33aaad",
+      "package_sha256": "c7322f469e513962068be32e867fb75b0ada18d5b69b02f6a2a91a18105c52d5",
       "publication_allowed": false,
       "slug": "motifs-de-mots",
       "status": "preflight-only",
@@ -179,11 +223,11 @@
       "title": "Orbite fugace"
     },
     {
-      "bytes": 16435,
+      "bytes": 19982,
       "category": "logique",
       "design_id": "cortege-indices-position-voisinage",
       "origin": "original",
-      "package_sha256": "dc67eaba6557e97014d8b2cbaa0ff0cf32e8561b7ec171313feb2d273e69156c",
+      "package_sha256": "c87920e990067dda579c432fdc8a1bb8397edbbea769dd68d61632079160dde6",
       "publication_allowed": false,
       "slug": "ordre-du-defile",
       "status": "preflight-only",
@@ -201,11 +245,11 @@
       "title": "Passerelle des lettres"
     },
     {
-      "bytes": 15253,
+      "bytes": 20143,
       "category": "reflexion",
       "design_id": "plongee-paliers-oxygene-perles",
       "origin": "original",
-      "package_sha256": "1c536e5ebd2c9a449749e65bac9684e4c0b3b2e13af3fd54cb3118121612bebb",
+      "package_sha256": "29935c5109f5f96cbcc1089c67d21135087d7dfff233c2145945616067e970bd",
       "publication_allowed": false,
       "slug": "perles-des-abysses",
       "status": "preflight-only",
@@ -223,6 +267,28 @@
       "title": "Prismes de minuit"
     },
     {
+      "bytes": 20045,
+      "category": "logique",
+      "design_id": "provinces-voisines-quotas-couleurs",
+      "origin": "original",
+      "package_sha256": "3641524c54a9d1d0e193cf88dd3f74480726d3dd837d74adcf569c60dc0fa2ac",
+      "publication_allowed": false,
+      "slug": "provinces-en-couleurs",
+      "status": "preflight-only",
+      "title": "Provinces en couleurs"
+    },
+    {
+      "bytes": 20685,
+      "category": "lettres",
+      "design_id": "seize-mots-quatre-themes-caches",
+      "origin": "original",
+      "package_sha256": "030601c4c17502ca94539d979fb256b89d254991bcb0d3e6acc76e69e8540854",
+      "publication_allowed": false,
+      "slug": "quatre-familles",
+      "status": "preflight-only",
+      "title": "Quatre familles"
+    },
+    {
       "bytes": 15293,
       "category": "logique",
       "design_id": "reflet-horizontal-abris-synchrones",
@@ -232,6 +298,28 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 21830,
+      "category": "sport",
+      "design_id": "escrime-distance-parade-feinte-initiative",
+      "origin": "original",
+      "package_sha256": "845c3eb5a629c806475125cdfe93ae7f05c6441c1259ce3c6a973cbc0eed2451",
+      "publication_allowed": false,
+      "slug": "tempo-du-fleuret",
+      "status": "preflight-only",
+      "title": "Tempo du fleuret"
+    },
+    {
+      "bytes": 12038,
+      "category": "logique",
+      "design_id": "vol-postal-courants-altitude",
+      "origin": "original",
+      "package_sha256": "b3d9632548523162e4006221e47f099a1fdf10785afa7233cb129c4d0ed567bf",
+      "publication_allowed": false,
+      "slug": "vents-de-cuivre",
+      "status": "preflight-only",
+      "title": "Vents de cuivre"
     }
   ],
   "new_published": 0

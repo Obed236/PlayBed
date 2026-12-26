@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Étal d'épices, trois bocaux et tableau de prix">
+<defs><linearGradient id="epices-bg" x2="0" y2="1"><stop stop-color="#55351e"/><stop offset="1" stop-color="#181514"/></linearGradient><linearGradient id="epices-gold"><stop stop-color="#f8d99a"/><stop offset="1" stop-color="#b97536"/></linearGradient></defs>
+<rect width="320" height="180" rx="18" fill="url(#epices-bg)"/>
+<path d="M25 67 51 24h218l26 43z" fill="#6a3726"/>
+<path d="M53 24h38L74 67H25zm79 0h38l-2 43h-48zm79 0h38l46 43h-48z" fill="#e1a56c"/>
+<path d="M26 68h268v9H26z" fill="#b37648"/>
+<rect x="44" y="77" width="232" height="79" rx="4" fill="#28211c"/>
+<path d="M44 151h232v12H44z" fill="#a96e39"/>
+<g stroke="#e5be80" stroke-width="2"><rect x="61" y="93" width="40" height="51" rx="7" fill="#935b32"/><rect x="110" y="93" width="40" height="51" rx="7" fill="#50544a"/><rect x="159" y="93" width="40" height="51" rx="7" fill="#9c4931"/></g>
+<g fill="url(#epices-gold)"><rect x="59" y="89" width="44" height="8" rx="3"/><rect x="108" y="89" width="44" height="8" rx="3"/><rect x="157" y="89" width="44" height="8" rx="3"/></g>
+<g stroke="#e0a274" stroke-linecap="round" stroke-width="3"><path d="m70 135 19-30m-10 33 12-24m-20 1 11-11"/></g>
+<g fill="#c6ba9b"><circle cx="121" cy="111" r="4"/><circle cx="136" cy="118" r="5"/><circle cx="123" cy="133" r="4"/><circle cx="139" cy="136" r="3"/></g>
+<g stroke="#f59b5e" stroke-width="2"><path d="m168 131 15-24m-10 30 18-21m-22-1 12 23m5-33-4 33"/></g>
+<rect x="214" y="89" width="52" height="59" rx="5" fill="#171716" stroke="#946c40"/>
+<path d="M223 136h34m-34-32v32" stroke="#a57e58" fill="none"/>
+<path d="m225 129 9-12 8 6 13-21" stroke="#f4c76d" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="255" cy="102" r="3" fill="#f4c76d"/>
+</svg>

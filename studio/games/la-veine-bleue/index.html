@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>La Veine bleue | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>La Veine bleue</h1><p>Explore trois galeries et rapporte 30 points virtuels de cristaux. Seuls les points remontés comptent.</p></header>
+<section class="fieldboard" aria-label="Expédition minière">
+<div class="stats" aria-label="Progression"><div><span class="eyebrow">Descente</span><strong id="val0"></strong></div><div><span class="eyebrow">À remonter</span><strong id="val1"></strong></div><div><span class="eyebrow">Score acquis</span><strong id="val2"></strong></div></div>
+<canvas id="gallery" width="840" height="360" aria-hidden="true"></canvas>
+<div class="bag" aria-label="Minerais présents dans la galerie">
+<div><i class="gem azure" aria-hidden="true"></i><strong id="azur"></strong><small>Azur · 2 pts</small></div>
+<div><i class="gem gold" aria-hidden="true"></i><strong id="pepite"></strong><small>Pépite · 4 pts</small></div>
+<div><i class="gem rock" aria-hidden="true"></i><strong id="roche"></strong><small>Roche · 0 pt</small></div>
+</div>
+<p id="legende" class="bag-info"></p>
+<div id="riskbox"><div><span class="eyebrow">État de la galerie</span><strong id="risk"></strong></div><strong id="probability"></strong></div>
+<p id="outil" class="tool-state"></p>
+<div class="commands" aria-label="Actions"><button type="button" class="primary" id="b0"><strong>Creuser</strong><small>1 · Extraire</small></button><button type="button" id="b1"><strong>Consolider</strong><small>2 · Étai unique</small></button><button type="button" id="b2"><strong>Remonter</strong><small>3 · Sauver les points</small></button></div>
+<div id="result" class="result"><p role="status" aria-live="polite" aria-atomic="true" id="etat"></p><p id="last" class="last"></p><button type="button" id="reset">Recommencer</button></div>
+</section>
+<details><summary>Règles et commandes</summary>
+<ul><li>Chaque descente commence avec six cristaux azur à 2 points, quatre pépites à 4 points et trois roches. Chaque extraction est uniforme, sans remise.</li><li>Une roche fissure la galerie. Une nouvelle roche dans une galerie fissurée fait perdre les points non remontés. Un seul étai par partie permet de consolider une fissure.</li><li>Remonte à tout moment après la première extraction pour conserver les points. La remontée est automatique quand tous les minerais ont été extraits.</li><li>Atteins 30 points en trois descentes maximum. Les points déjà remontés ne sont jamais perdus.</li><li>Utilise les boutons ou les touches 1, 2 et 3 pour creuser, consolider ou remonter.</li></ul>
+<p>Jeu de stratégie gratuit, uniquement avec des points virtuels : aucun pari, achat, argent ou récompense réelle.</p></details>
+</main>
+</body>
+</html>

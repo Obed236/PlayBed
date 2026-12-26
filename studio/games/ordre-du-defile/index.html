@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Ordre du défilé | PlayBed Originals</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="rules.js"></script>
@@ -18,11 +18,11 @@
     <div class="budget"><span class="eyebrow">Validations restantes</span><strong id="left">3</strong></div>
   </div>
   <p class="goal" id="goal"></p>
-  <p class="eyebrow bank-label" id="clues-label">Indices</p>
-  <ul class="clues" id="clues" aria-labelledby="clues-label"></ul>
+  <details class="clue-panel" id="cluePanel" open><summary id="clues-label">Indices du défilé</summary>
+  <ol class="clues" id="clues" aria-labelledby="clues-label"></ol></details>
   <p class="eyebrow bank-label" id="order-label">Le cortège, de la tête à la queue</p>
   <div class="order" id="order" role="group" aria-labelledby="order-label"></div>
-  <p class="eyebrow bank-label" id="bank-label">Participants en attente — touche un nom pour le placer à la suite</p>
+  <p class="eyebrow bank-label" id="bank-label">Participants en attente : touche un nom pour le placer à la suite</p>
   <div class="bank" id="bank" role="group" aria-labelledby="bank-label"></div>
   <div class="result" id="result" data-state="playing">
     <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
@@ -35,7 +35,7 @@
 <li>Chaque participant passe exactement une fois. Les indices parlent de position (« en position 3 »), d'antériorité (« passe avant »), de voisinage (« se suivent ») ou d'encadrement (« passe entre », pas forcément juste entre).</li>
 <li>Touche un nom en attente pour le placer à la suite du cortège. Touche un participant déjà placé pour le retirer et le remettre en attente.</li>
 <li>Chaque défilé n'a qu'un seul ordre valable. Quand le cortège est complet, valide : les indices non respectés sont signalés et une validation est consommée. Trois validations ratées et le défilé est perdu.</li>
-<li>Au clavier : Tab pour naviguer, Entrée pour placer ou retirer, Ctrl+Z pour annuler le dernier geste.</li>
+<li>Au clavier : Tab pour naviguer, Entrée pour placer ou retirer, Ctrl+Z pour annuler le dernier geste avant la fin.</li>
 </ul></details>
 </main>
 </body>

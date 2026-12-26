@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "marche-aux-epices",
+  "title": "Le marché aux épices",
+  "category": "reflexion",
+  "design_id": "epices-prix-prevision-bourse-objectif",
+  "objective": "Pendant six jours, achète et vends des caisses d'épices pour atteindre l'objectif de bourse à la fermeture.",
+  "rules": [
+    "Chaque jour, les prix de la cannelle, du poivre et du safran sont affichés avec le prix exact du lendemain.",
+    "Ton étal a une capacité limitée, quatre caisses au plus par épice, et ta bourse ne peut pas passer sous zéro.",
+    "À la fermeture du sixième jour, tout le stock est vendu au prix du jour : atteins l'objectif pour gagner."
+  ],
+  "controls": [
+    "Touche Acheter ou Vendre sous chaque épice, puis Jour suivant. Ctrl+Z annule la dernière action."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "36ec45a469d2bcb2c34a720ea7a2919f9453d42808c025d6a0f205176267dfbc",
+    "index.html": "eea99945293c623216e9fb57f0b1320fa53f77c1e8c3e78a835d2d414dc300ac",
+    "rules.js": "e6f9f1b3d45779b1ef7fd7fae5379d5245253d70dc591ff313752f896c77e95c",
+    "style.css": "6c233ba72a04c581cbcd83f9bfd824adf5510a614ae98cecb0f0f6b98e8f819c"
+  }
+}

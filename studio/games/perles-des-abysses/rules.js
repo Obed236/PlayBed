@@ -18,19 +18,19 @@
       [[2,1],[0,1],[0,1],[2,1],[3,0]], [[0,0],[0,0],[1,1],[0,0],[1,2]],
       [[0,1],[1,1],[0,0],[2,0],[2,1]], [[1,1],[1,0],[2,2],[3,1],[0,0]],
       [[2,0],[2,2],[4,1],[2,1],[0,1]], [[4,0],[1,1],[1,1],[4,2],[1,0]]] },
-    { name: "Courants croisés", oxygen: 25, target: 11, grid: [
+    { name: "Courants croisés", oxygen: 25, target: 13, grid: [
       [[2,0],[0,0],[0,1],[0,0],[0,1]], [[1,0],[2,1],[2,1],[0,0],[2,2]],
       [[2,2],[3,1],[1,0],[4,1],[3,1]], [[3,0],[1,0],[3,1],[0,1],[3,1]],
       [[4,1],[2,0],[1,0],[2,1],[4,0]], [[2,1],[1,2],[1,0],[0,0],[2,0]]] },
-    { name: "Faille sombre", oxygen: 26, target: 14, grid: [
+    { name: "Faille sombre", oxygen: 26, target: 15, grid: [
       [[2,1],[1,0],[2,0],[0,1],[1,0]], [[1,0],[3,0],[0,0],[0,0],[1,0]],
       [[3,1],[3,1],[3,0],[0,1],[0,0]], [[2,2],[0,1],[2,1],[3,1],[0,0]],
       [[2,1],[2,1],[4,1],[0,0],[3,2]], [[2,0],[2,0],[2,0],[4,1],[4,0]]] },
-    { name: "Jardin de nacre", oxygen: 27, target: 12, grid: [
+    { name: "Jardin de nacre", oxygen: 27, target: 14, grid: [
       [[0,0],[1,0],[2,1],[2,0],[3,0]], [[1,0],[1,0],[0,0],[0,0],[1,1]],
       [[2,2],[1,1],[2,2],[2,2],[2,0]], [[0,2],[1,0],[2,1],[3,0],[1,0]],
       [[1,1],[2,1],[1,2],[3,1],[3,1]], [[4,0],[3,1],[5,0],[1,2],[0,1]]] },
-    { name: "Profondeurs", oxygen: 28, target: 13, grid: [
+    { name: "Profondeurs", oxygen: 28, target: 16, grid: [
       [[1,0],[1,0],[1,1],[0,0],[1,1]], [[3,1],[1,1],[1,0],[2,1],[1,0]],
       [[3,2],[2,0],[1,1],[3,1],[2,2]], [[3,1],[2,0],[0,2],[1,2],[0,0]],
       [[0,0],[4,0],[0,2],[1,1],[4,1]], [[2,1],[3,1],[2,2],[2,2],[2,2]]] }
@@ -39,12 +39,12 @@
   function start(index = 0) {
     if (!Number.isInteger(index) || !levels[index]) throw new RangeError("Plongée inconnue");
     return { index, row: -1, col: START_COL, oxygen: levels[index].oxygen,
-             pearls: 0, path: [], history: [], status: "playing" };
+             pearls: 0, path: [], history: [], returned: false, status: "playing" };
   }
   function cellCost(level, row, col) { return BASE_COST + level.grid[row][col][1]; }
   function surfaceCost(state) { return state.row + 1; }
   function canSurface(state) {
-    return state.row >= 0 && state.oxygen >= surfaceCost(state);
+    return state.status === "playing" && state.row >= 0 && state.oxygen >= surfaceCost(state);
   }
   function moves(state) {
     const level = levels[state.index];
@@ -59,7 +59,7 @@
   }
   function snapshot(state) {
     return { row: state.row, col: state.col, oxygen: state.oxygen,
-             pearls: state.pearls, path: state.path };
+             pearls: state.pearls, path: state.path, returned: state.returned };
   }
   function dive(state, col) {
     const level = levels[state.index];
@@ -70,7 +70,7 @@
       pearls: state.pearls + level.grid[row][col][0],
       path: [...state.path, [row, col]],
       history: [...state.history, snapshot(state)] };
-    if (!canSurface(next) && !moves(next).length)
+    if (!canSurface(next))
       return { state: { ...next, status: "lost" }, reason: "stranded" };
     return { state: next, reason: "dived" };
   }
@@ -80,7 +80,7 @@
     const won = state.pearls >= levels[state.index].target;
     return { state: { ...state, oxygen: state.oxygen - surfaceCost(state),
              history: [...state.history, snapshot(state)],
-             status: won ? "won" : "lost" },
+             returned: true, status: won ? "won" : "lost" },
              reason: won ? "won" : "short" };
   }
   function undo(state) {
