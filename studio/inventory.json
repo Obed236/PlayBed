@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 32,
+  "candidate_count": 40,
   "candidates": [
     {
       "bytes": 28345,
@@ -102,6 +102,17 @@
       "title": "Curling des glaces"
     },
     {
+      "bytes": 18113,
+      "category": "reflexion",
+      "design_id": "draft-recoltes-paires-familles",
+      "origin": "original",
+      "package_sha256": "0e9e9f92f3e84235354fbf1176616c6f274bb5aed8729abd993ff4560f81614c",
+      "publication_allowed": false,
+      "slug": "duel-des-greniers",
+      "status": "preflight-only",
+      "title": "Duel des greniers"
+    },
+    {
       "bytes": 23071,
       "category": "arcade",
       "design_id": "pendule-impulsion-lacher-vol-ancrages",
@@ -122,6 +133,17 @@
       "slug": "engrenages-du-moulin",
       "status": "preflight-only",
       "title": "Engrenages du moulin"
+    },
+    {
+      "bytes": 15393,
+      "category": "lettres",
+      "design_id": "expressions-francaises-situation",
+      "origin": "original",
+      "package_sha256": "6b05e6a082e76fea3a28b82442448d4e75ab8923fea17b67b8fbb4d00bd56385",
+      "publication_allowed": false,
+      "slug": "expressions-en-scene",
+      "status": "preflight-only",
+      "title": "Expressions en scène"
     },
     {
       "bytes": 20799,
@@ -155,6 +177,17 @@
       "slug": "garde-des-caps",
       "status": "preflight-only",
       "title": "Garde des caps"
+    },
+    {
+      "bytes": 11171,
+      "category": "sport",
+      "design_id": "concours-rotation-immersion-postures",
+      "origin": "original",
+      "package_sha256": "70abf852a31126f3518e8f408b9f9080dabab2e9e83ab2ec79b4ef272307a082",
+      "publication_allowed": false,
+      "slug": "grand-plongeon",
+      "status": "preflight-only",
+      "title": "Grand Plongeon"
     },
     {
       "bytes": 24281,
@@ -322,6 +355,28 @@
       "title": "Reflets polaires"
     },
     {
+      "bytes": 15849,
+      "category": "arcade",
+      "design_id": "ornithologie-cadrage-isole-vol",
+      "origin": "original",
+      "package_sha256": "c56cde2d014d135441882a8a503612367e683bf7ffeaf6c8a3508fda1b3ad5b2",
+      "publication_allowed": false,
+      "slug": "safari-des-cimes",
+      "status": "preflight-only",
+      "title": "Safari des cimes"
+    },
+    {
+      "bytes": 13159,
+      "category": "logique",
+      "design_id": "lampes-ligne-colonne-inversion",
+      "origin": "original",
+      "package_sha256": "67b4101f41cc8fe528a520214f81176bc3fd4584f6956efd4bfa410088977bcb",
+      "publication_allowed": false,
+      "slug": "signaux-du-port",
+      "status": "preflight-only",
+      "title": "Signaux du port"
+    },
+    {
       "bytes": 21726,
       "category": "arcade",
       "design_id": "dunes-vitesse-impulsion-atterrissage-zones",
@@ -333,6 +388,17 @@
       "title": "Skate des dunes"
     },
     {
+      "bytes": 17245,
+      "category": "lettres",
+      "design_id": "definition-syllabes-ordre-leurres",
+      "origin": "original",
+      "package_sha256": "f56df43590bbf28beafe6ff43b0835de45b9645be1bc76bfd3adfc7fff23310e",
+      "publication_allowed": false,
+      "slug": "syllabes-en-file",
+      "status": "preflight-only",
+      "title": "Syllabes en file"
+    },
+    {
       "bytes": 21830,
       "category": "sport",
       "design_id": "escrime-distance-parade-feinte-initiative",
@@ -342,6 +408,28 @@
       "slug": "tempo-du-fleuret",
       "status": "preflight-only",
       "title": "Tempo du fleuret"
+    },
+    {
+      "bytes": 16857,
+      "category": "reflexion",
+      "design_id": "parcours-sauts-cavalier",
+      "origin": "original",
+      "package_sha256": "90045ef5d1c4f71038668b54c7a3c7e79d38e1fbf067e9854113803c803e6982",
+      "publication_allowed": false,
+      "slug": "tournee-du-cavalier",
+      "status": "preflight-only",
+      "title": "Tournée du cavalier"
+    },
+    {
+      "bytes": 17919,
+      "category": "logique",
+      "design_id": "immeubles-silhouettes-bords",
+      "origin": "original",
+      "package_sha256": "1f22c6a95f8b866fc153ae395f61e36ad9a2fde05ea2130d5496d8c2d23fc283",
+      "publication_allowed": false,
+      "slug": "tours-de-la-ville",
+      "status": "preflight-only",
+      "title": "Tours de la ville"
     },
     {
       "bytes": 12038,

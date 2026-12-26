@@ -3,7 +3,7 @@ from collections import Counter
 import secrets
 from class_games import EXTRA, prepare, challenge
 from party_social_games import SOCIAL, prepare_social, social_view
-from party_group_games import GROUP, prepare_group, group_reveal, group_view
+from party_group_games import GROUP, prepare_group, group_reveal, group_view, class_group_rule
 from party_extra_games import EXTRA_PARTY, prepare_extra, extra_reveal, extra_view
 
 GAMES = {
@@ -105,6 +105,8 @@ def begin(room, now):
 def snapshot(room, now, key):
     game = room.get("game", "solo")
     title, minimum, _, rule = ALL_GAMES[game]
+    if game in GROUP:
+        rule = class_group_rule(room, rule)
     votes, turn = room["votes"], room["turn"]
     keys = list(room["players"])
     rows = [dict(p, me=k == key, ready=k in votes) for k, p in room["players"].items()]

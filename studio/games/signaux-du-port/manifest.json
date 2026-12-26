@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "signaux-du-port",
+  "title": "Signaux du port",
+  "category": "logique",
+  "design_id": "lampes-ligne-colonne-inversion",
+  "objective": "Allume les seize lampes du port en touchant une lampe pour inverser sa ligne et sa colonne, sans dépasser le budget de touches.",
+  "rules": [
+    "Toucher une lampe inverse toutes les lampes de sa ligne et de sa colonne, elle comprise.",
+    "Le quai est gagné quand les seize lampes sont allumées dans le budget de touches.",
+    "Toucher deux fois la même lampe annule son effet mais dépense deux touches.",
+    "Annule une touche pour retrouver son état précédent et récupérer une touche du budget, même après une défaite."
+  ],
+  "controls": [
+    "Touche les lampes pour inverser lignes et colonnes. Au clavier : Tab ou flèches, Entrée ou Espace pour valider ; Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "210e4661a6479e7b459ab42820f7338f4debec118184a833fc4788a2e07f3526",
+    "index.html": "adba9a015cb424c19ca0dcd94f34ed294d1f5a76c7556799a58cc984b9e5d323",
+    "rules.js": "1e2e7843e2c92bd2c87202b9d4d2c2a514d92a2bc24ffcc516bab79472119fbd",
+    "style.css": "965fe01bb472717bf2cb0bd8d6da270ef3e851173ec94e0e30c5c0322c0942f5"
+  }
+}

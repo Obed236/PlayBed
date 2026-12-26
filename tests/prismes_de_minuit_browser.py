@@ -7,6 +7,7 @@ from pathlib import Path
 from threading import Thread
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 GAME=Path(__file__).resolve().parents[1]/"studio/games/prismes-de-minuit"
 SAMPLES=[["A4","D4"],["A3","C3","C6"],["B1","C3","C5","D5"],
          ["C1","C2","E2","E3","D6"],["E1","E3","A4","F4","A5","F5"],
@@ -93,8 +94,7 @@ def main():
     try:
         origin=f"http://127.0.0.1:{server.server_port}/"
         with sync_playwright() as pw:
-            executable=os.getenv("PLAYBED_CHROMIUM") or os.getenv("CHROMIUM_PATH")
-            browser=pw.chromium.launch(**({"executable_path":executable} if executable else {}),args=["--no-sandbox"])
+            browser=launch(pw)
             try:
                 for width,height in [(320,680),(390,844),(430,932),(1280,900)]:check(browser,origin,width,height,width==430)
             finally:browser.close()

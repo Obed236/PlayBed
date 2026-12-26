@@ -40,3 +40,20 @@ li{margin-block:.55em}
 .cell .num{position:absolute;top:1px;right:5px;font-size:.8rem;font-weight:800;color:var(--paper)}
 .cell.empty .num{color:var(--muted)}
 .cell.hinted{border-color:#ffd166}
+
+/* Keep both the largest board and the select inside narrow viewports.
+   Six 44px columns + five 2px gaps = 274px; 320 - 16 - 16 - 2 = 286px. */
+.gamebar>div{min-width:0}
+.gamebar select{max-width:100%;min-width:0}
+@media(max-width:480px){
+ .gamebar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .gamebar select{width:100%}
+ .budget{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
+ .budget strong{flex-shrink:0}
+}
+@media(max-width:350px){
+ main{padding:8px}
+ .fieldboard{padding:8px}
+ .controls{gap:6px}
+ .controls button{padding-inline:6px}
+}

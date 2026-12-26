@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "safari-des-cimes",
+  "title": "Safari des cimes",
+  "category": "arcade",
+  "design_id": "ornithologie-cadrage-isole-vol",
+  "objective": "Compose un album de six portraits d’oiseaux avec neuf photos. Quatre réussites suffisent pour gagner.",
+  "rules": [
+    "Le sujet demandé porte un numéro. Place le cadre sur lui et déclenche quand il est seul. Chaque réussite change le sujet.",
+    "Le centre de l’oiseau doit être à moins de 46 unités horizontalement et 36 verticalement du centre. Aucun autre centre ne doit entrer dans le cadre de 160 sur 112.",
+    "En Expédition, chaque cliché fait avancer les oiseaux. Un cliché raté consomme une photo. La partie se termine après six portraits, neuf clichés ou si quatre réussites deviennent impossibles.",
+    "Hors pas à pas, un cadrage juste et seul stabilise la scène pendant 650 ms, sans prolongation par retouches."
+  ],
+  "controls": [
+    "Touche la scène pour cadrer ou utilise les flèches. Entrée sur le viseur prend la photo. En pas à pas, le bouton Avancer déplace les oiseaux."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "de5fc1e0332f48258924758798092c72fc5e6d8e06f7884a3e26556a23d0f1d1",
+    "index.html": "6c3ab7335eb3511e0df08ba4a631696d3c0603d49177fc3113454859a0ecf9c3",
+    "rules.js": "095ed08c751ab709616a02d1c65c06df24f459446ebfb6465f8f03da409db77b",
+    "style.css": "356bcd6e7225cf65e39ce4011586ea08eb62fa129567f37de943fb7c5a209a5d"
+  }
+}

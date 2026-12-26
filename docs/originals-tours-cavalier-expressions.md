@@ -76,3 +76,26 @@ Suite Flask/Python, tests navigateur et revue visuelle
 (320/390/430/1280 px) laissés à Dot/CI. Aucun merge, aucun
 déploiement, aucune dépense ; workflows, SDK, protections et
 branche du lot 05 (#85) non touchés.
+
+## Intégration 5.5.27
+
+Base locale : 448d3b2, après les intégrations #83, #85, #88 et leurs
+correctifs de qualité. Les seuls éléments repris de Muse sont les trois
+paquets, leurs tests de règles originaux et la présente documentation.
+Les correctifs d'accessibilité du commit local cb98b3d ont remplacé les
+fichiers candidats exacts, sans importer d'ancien fichier partagé.
+
+Les boutons sont persistants durant chaque manche. Tours conserve le
+focus sur la case, Cavalier et Expressions orientent le focus vers la
+prochaine option légale ou vers une commande de fin. Les trois jeux
+distinguent les retours arrière et les changements de manche. Cavalier
+fait désormais la différence entre recherche épuisée et recherche
+interrompue au plafond de 200 000 nœuds, sans altérer l'API historique.
+
+Les couvertures vectorielles individuelles sont originales. Le catalogue
+compte 140 jeux distincts, dont 114 autonomes et 26 activités Party.
+Les trois nouveaux Originals sont uniquement jouables après connexion.
+Leur résultat ne génère ni score global ni stockage distant. La mesure
+visuelle en Chromium reste à effectuer via la CI : le dimensionnement
+CSS prévoit les cibles de 44 px à 320 et 390 px, mais ce chiffre n'est
+pas présenté comme une mesure effectuée sans navigateur fonctionnel.

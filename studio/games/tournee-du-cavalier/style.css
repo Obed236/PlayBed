@@ -41,3 +41,22 @@ li{margin-block:.55em}
 .cell.reachable{border-color:#a88b36}
 .cell.hinted{outline:3px solid #ffd166;outline-offset:-3px}
 .blocked{min-width:44px;min-height:48px;border-radius:8px;background:repeating-linear-gradient(45deg,#171106 0 6px,#2a2010 6px 12px)}
+
+/* Keep both the largest board and the select inside narrow viewports.
+   Six 44px columns + five 2px gaps = 274px; 320 - 16 - 16 - 2 = 286px. */
+.gamebar>div{min-width:0}
+.gamebar select{max-width:100%;min-width:0}
+@media(max-width:480px){
+ .gamebar{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .gamebar select{width:100%}
+ .budget{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
+ .budget strong{flex-shrink:0}
+}
+@media(max-width:350px){
+ main{padding:8px}
+ .fieldboard{padding:8px}
+ .controls{gap:6px}
+ .controls button{padding-inline:6px}
+}
+
+.cell.hinted:focus-visible{outline:3px solid #fff;outline-offset:1px;box-shadow:inset 0 0 0 3px #ffd166}

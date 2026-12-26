@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 GAME=Path(__file__).resolve().parents[1]/"studio/games/vents-de-cuivre"
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*_):pass
@@ -17,8 +18,7 @@ def main():
     t=Thread(target=server.serve_forever,daemon=True);t.start();base=f"http://127.0.0.1:{server.server_port}/"
     try:
         with sync_playwright() as pw:
-            executable=os.getenv("PLAYBED_CHROMIUM") or os.getenv("CHROMIUM_PATH")
-            b=pw.chromium.launch(**({"executable_path":executable} if executable else {}),args=["--no-sandbox"])
+            b=launch(pw)
             errors=[];blocked=[]
             for w,h in ((320,568),(390,844),(430,932),(1280,900)):
                 touch=w<500

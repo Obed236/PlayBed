@@ -49,17 +49,21 @@
   }
   // Recherche d'une tournée complète depuis l'état courant
   // (backtracking ordonné par Warnsdorff, borné). Renvoie le
-  // prochain saut d'une solution, ou null si aucune n'existe.
-  function hint(state) {
+  // prochain saut d'une solution et distingue l'arrêt au plafond
+  // d'une recherche exhaustive sans solution. hint() conserve son API historique.
+  const MAX_HINT_NODES = 200000;
+  function hintDetail(state, limit = MAX_HINT_NODES) {
+    if (!Number.isInteger(limit) || limit < 1 || limit > MAX_HINT_NODES)
+      throw new RangeError("Limite de recherche invalide");
     const level = levels[state.index];
-    if (state.status !== "playing") return null;
+    if (state.status !== "playing") return { status: "ended", move: null };
     const total = totalCells(level);
     const seen = new Set(state.path.map(([r, c]) => key(r, c)));
     const path = state.path.map(p => [...p]);
     let nodes = 0;
     function bt() {
       if (path.length === total) return true;
-      if (++nodes > 200000) return false;
+      if (++nodes > limit) return false;
       const [cr, cc] = path[path.length - 1];
       const cand = jumpsFrom(level, cr, cc, seen)
         .sort((a, b) => jumpsFrom(level, a[0], a[1], seen).length -
@@ -68,17 +72,19 @@
         seen.add(key(nr, nc)); path.push([nr, nc]);
         if (bt()) return true;
         path.pop(); seen.delete(key(nr, nc));
-        if (nodes > 200000) return false;
+        if (nodes > limit) return false;
       }
       return false;
     }
-    if (!bt()) return null;
+    if (!bt()) return { status: nodes > limit ? "cutoff" : "exhausted", move: null };
     const nextCell = path[state.path.length];
-    return nextCell ? { r: nextCell[0], c: nextCell[1] } : null;
+    return nextCell ? { status: "found", move: { r: nextCell[0], c: nextCell[1] } }
+      : { status: "ended", move: null };
   }
+  function hint(state) { return hintDetail(state).move; }
   function undo(state) {
     if (state.path.length <= 1) return state;
     return { ...state, path: state.path.slice(0, -1), status: "playing" };
   }
-  return { levels, JUMPS, totalCells, jumpsFrom, start, move, hint, undo };
+  return { levels, JUMPS, totalCells, jumpsFrom, start, move, hint, hintDetail, undo };
 });

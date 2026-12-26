@@ -143,7 +143,8 @@
     const cells=[];
     for(let i=0;i<81;i++){
       const b=document.createElement('button');b.type='button';b.className='sudoku-cell';
-      b.addEventListener('click',()=>{selected=i;render();});
+      b.addEventListener('focus',()=>{if(selected!==i){selected=i;render();}});
+      b.addEventListener('click',()=>{selected=i;render();b.focus({preventScroll:true});});
       b.addEventListener('keydown',e=>{
         const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9};
         if(!(e.key in offset))return;
@@ -163,6 +164,7 @@
         b.classList.toggle('is-match',Boolean(values[selected]&&value===values[selected]));
         b.classList.toggle('is-selected',i===selected);
         b.classList.toggle('is-conflict',conflicts(values,i));
+        b.tabIndex=i===selected?0:-1;
         b.setAttribute('aria-pressed',String(i===selected));
         b.setAttribute('aria-label','Ligne '+(Math.floor(i/9)+1)+', colonne '+(i%9+1)+', '+(value?String(value)+(givens[i]?' donné':''):notes[i].length?'notes : '+notes[i].join(', '):'vide'));
         if(value)b.textContent=value;
@@ -171,6 +173,8 @@
           DIGITS.forEach(d=>{const s=document.createElement('span');s.textContent=notes[i].includes(d)?d:'';n.append(s);});b.replaceChildren(n);
         }else b.textContent='';
       });
+      $('classic-cell-coordinate').textContent='Ligne '+(Math.floor(selected/9)+1)+', colonne '+(selected%9+1);
+      $('classic-cell-notes').textContent=values[selected]?(givens[selected]?'Donné : ':'Chiffre : ')+values[selected]:notes[selected].length?'Notes : '+notes[selected].join(', '):'Case vide';
       $('classic-count').textContent=values.filter(v=>!v).length;
       $('classic-best').textContent=best?fmt(best):'--';
       undo.disabled=complete||!history.length;
@@ -178,12 +182,13 @@
       $('classic-erase').disabled=complete;
     }
     function reset(){
+      const wasInGrid=board.contains(document.activeElement);
       const generated=sudoku($('classic-level').value);
       givens=generated.puzzle;answer=generated.solution;values=givens.slice();
       notes=Array.from({length:81},()=>[]);history=[];selected=values.indexOf(0);
       mode=false;complete=false;assisted=false;best=get(key());resetClock();
       overlay.hidden=true;$('classic-notes').setAttribute('aria-pressed','false');
-      status.textContent='Nouvelle grille.';render();
+      status.textContent='Nouvelle grille.';render();if(wasInGrid)cells[selected].focus({preventScroll:true});
     }
     function mark(){history.push({values:values.slice(),notes:notes.map(n=>n.slice()),selected});}
     function finish(){
@@ -214,8 +219,7 @@
     $('classic-erase').addEventListener('click',()=>input(0));
     $('classic-hint').addEventListener('click',()=>{
       if(complete)return;
-      if(givens[selected]||values[selected]===answer[selected])selected=values.findIndex((v,i)=>!givens[i]&&v!==answer[i]);
-      if(selected<0)return;
+      if(givens[selected]||values[selected]===answer[selected]){const next=values.findIndex((v,i)=>!givens[i]&&v!==answer[i]);if(next<0)return;selected=next;}
       assisted=true;input(answer[selected],true);status.textContent='Indice utilisé : le record ne sera pas modifié.';
     });
     undo.addEventListener('click',()=>{if(complete||!history.length)return;({values,notes,selected}=history.pop());render();status.textContent='Coup annulé.';});

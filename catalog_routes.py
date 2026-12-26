@@ -8,7 +8,7 @@ from flask import jsonify, redirect, render_template, request, url_for
 # The six short drills stay accessible via a secondary library without losing records.
 ARCHIVED_DRILLS = frozenset({'melange','vof','pom','calcul','suite','pair'})
 CATALOG_ORDER = (
-    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','col-azur','ligne-de-brume','jardins-en-terrasses','brume-et-boussole','passerelle-des-lettres','balancier-acier','engrenages-du-moulin','coffre-des-archivistes','fabrique-des-mots','brigade-des-braises','elan-de-corde','vents-de-cuivre','la-veine-bleue','provinces-en-couleurs','marche-aux-epices','quatre-familles','aiguillages-du-soir','curling-des-glaces','tempo-du-fleuret','ordre-du-defile','perles-des-abysses','motifs-de-mots','cuisine-en-cadence','skate-des-dunes','mosaiques-rivales','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
+    'ludo','courrier-des-iles','reflets-polaires','forge-des-marees','orbite-fugace','garde-des-caps','prismes-de-minuit','mots-en-cascade','col-azur','ligne-de-brume','jardins-en-terrasses','brume-et-boussole','passerelle-des-lettres','balancier-acier','engrenages-du-moulin','coffre-des-archivistes','fabrique-des-mots','brigade-des-braises','elan-de-corde','vents-de-cuivre','la-veine-bleue','provinces-en-couleurs','marche-aux-epices','quatre-familles','aiguillages-du-soir','curling-des-glaces','tempo-du-fleuret','ordre-du-defile','perles-des-abysses','motifs-de-mots','cuisine-en-cadence','skate-des-dunes','mosaiques-rivales','grand-plongeon','safari-des-cimes','signaux-du-port','duel-des-greniers','syllabes-en-file','tours-de-la-ville','tournee-du-cavalier','expressions-en-scene','echecs','bataille-navale','huit-americain','puissance4','dames','dominos','reversi','morpion','gomoku','awale','backgammon','moulin','go','hex','dames-chinoises','renard-poules','lignes-action','ataxx',
     'pong','air-hockey','basket','mini-golf','snake','blocs','casse-briques','runner','match3','bowling','flechettes','penalty','billard','course-auto','slalom','tir-arc','anneaux',
     'solitaire','freecell','spider','pyramide','rami','president','coeurs','whist','belote','yams','sudoku','2048','mahjong','demineur','sokoban','nonogramme','code-secret','taquin','mots-mystere','mots-meles','hanoi','labyrinthe','tangram','tuyaux','puzzle','futoshiki','kakuro','ponts','mots-croises','grille-mots','anagrammes','memoire-sequentielle',
     'imposteur','memory','quiz','pendu','chrono','action-verite','melange','vof','pom','calcul','suite','pair',
@@ -46,6 +46,14 @@ CATALOG_META = {
     'cuisine-en-cadence': ('solo', 'Solo', 'Organise trois postes et sers les commandes à temps.'),
     'skate-des-dunes': ('solo', 'Solo', 'Traverse les dunes, maîtrise tes sauts et valide les réceptions.'),
     'mosaiques-rivales': ('solo local', 'Solo · Duo local', 'Pose trois carreaux et complète des motifs sur une grille commune.'),
+    'grand-plongeon': ('solo local', 'Solo · Duo local', 'Trois rotations virtuelles à réussir, à ton rythme.'),
+    'safari-des-cimes': ('solo', 'Solo', 'Cadre les oiseaux dessinés et compose ton album virtuel.'),
+    'signaux-du-port': ('solo', 'Solo', 'Inverse lignes et colonnes pour allumer les seize lampes.'),
+    'duel-des-greniers': ('solo local', 'Solo · Duo local', 'Prends les meilleurs lots et forme des paires de récolte.'),
+    'syllabes-en-file': ('solo', 'Solo', 'Remets les syllabes dans l’ordre et évite les leurres.'),
+    'tours-de-la-ville': ('solo', 'Solo', 'Place les hauteurs selon les silhouettes visibles aux bords.'),
+    'tournee-du-cavalier': ('solo', 'Solo', 'Visite chaque case une seule fois par des sauts en L.'),
+    'expressions-en-scene': ('solo', 'Solo', 'Choisis le mot manquant dans huit expressions usuelles.'),
     'echecs': ('solo local online groupe', 'Solo · Duo · En ligne', 'Domine l’échiquier et mets le roi adverse mat.'),
     'dames': ('solo local online groupe', 'Solo · Duo · En ligne', 'Prises en chaîne et dames volantes sur 100 cases.'),
     'bataille-navale': ('solo online groupe', 'Solo · Duel en ligne', 'Cache ta flotte et découvre celle de ton rival.'),

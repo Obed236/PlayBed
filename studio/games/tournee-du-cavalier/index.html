@@ -16,14 +16,14 @@
 <div class="gamebar"><div><label class="eyebrow" for="level">Plateau</label><select id="level"></select></div>
 <div class="budget"><span class="eyebrow">Cases visitées</span><strong id="left"></strong></div></div>
 <p class="goal" id="goal"></p>
-<p class="eyebrow bank-label" id="grid-label">Le plateau — touche une case en L pour y sauter</p>
+<p class="eyebrow bank-label" id="grid-label">Le plateau : touche une case en L pour y sauter</p>
 <div class="board" id="grid" role="group" aria-labelledby="grid-label"></div>
 <div class="result" id="result" data-state="playing">
 <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
 <div class="controls"><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Plateau suivant</button></div>
 </div>
 </div>
-<details><summary>Règles et commandes</summary><ul><li>Le cavalier se déplace en L : deux cases horizontalement ou verticalement, puis une case perpendiculairement, dans n'importe quel sens.</li><li>Le but est de visiter toutes les cases accessibles du plateau exactement une fois, en partant de la case marquée du cavalier. Les cases barrées sont inaccessibles.</li><li>Touche une case en L non visitée pour sauter. Les cases déjà visitées portent leur numéro d'ordre. Au clavier : Tab pour naviguer, Entrée pour sauter, Ctrl+Z pour annuler le dernier saut.</li><li>Si aucun saut n'est possible avant d'avoir tout visité, la tournée est perdue : annule un saut pour tenter une autre route, ou recommence.</li><li>L'indice cherche un saut qui laisse une tournée complète possible depuis ta position ; s'il n'en existe plus, il te le dit. Chaque plateau admet au moins une tournée complète.</li></ul></details>
+<details><summary>Règles et commandes</summary><ul><li>Le cavalier se déplace en L : deux cases horizontalement ou verticalement, puis une case perpendiculairement, dans n'importe quel sens.</li><li>Le but est de visiter toutes les cases accessibles du plateau exactement une fois, en partant de la case marquée du cavalier. Les cases barrées sont inaccessibles.</li><li>Touche une case en L non visitée pour sauter. Les cases déjà visitées portent leur numéro d'ordre. Au clavier : Tab pour naviguer, Entrée pour sauter, Ctrl+Z pour annuler le dernier saut.</li><li>Si aucun saut n'est possible avant d'avoir tout visité, la tournée est perdue : annule un saut pour tenter une autre route, ou recommence.</li><li>L'indice cherche un saut qui laisse une tournée complète possible depuis ta position ; la recherche est bornée et peut s'arrêter sans avoir tranché l'existence d'une tournée. Chaque plateau admet au moins une tournée complète.</li></ul></details>
 </main>
 </body>
 </html>

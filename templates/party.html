@@ -6,7 +6,7 @@
 {% if role %}<script defer src="{{ url_for('static', filename='js/party.js') }}"></script>{% endif %}
 {% endblock %}
 {% block content %}
-<main class="party" data-role="{{ role }}" data-code="{{ code }}">
+<main class="party" data-role="{{ role }}" data-code="{{ code }}" data-classroom="{{ 'true' if classroom else 'false' }}">
     <div class="party-title">
         <a href="{{ url_for('party.home') }}">PlayBed Party</a>
         {% if role == "host" %}<button id="full" hidden>Plein écran</button>{% endif %}

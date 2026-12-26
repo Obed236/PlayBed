@@ -1,7 +1,12 @@
 import json
 import time
 from party import CAPACITY, page as party_page
-from party_games import GAMES as PARTY_GAMES
+from party_games import GAMES as CLASSIC_PARTY_GAMES
+from party_group_games import GROUP
+
+# Class mode includes only explicitly supported engines. The new group
+# games support the captain as a player and have classroom-specific review.
+PARTY_GAMES = {**CLASSIC_PARTY_GAMES, **GROUP}
 import re
 import secrets
 from datetime import datetime, timedelta, timezone

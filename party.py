@@ -1,7 +1,7 @@
 """Solo ou zéro, un écran commun et une manette par session."""
 from party_games import begin, snapshot, ALL_GAMES, PARTY_GAMES
 from party_social_games import valid_strokes, settle_social
-from party_group_games import group_action
+from party_group_games import group_action, group_review_remaining
 from party_extra_games import extra_action
 import json
 import secrets
@@ -192,7 +192,7 @@ def state(code):
                 challenge = room["challenge"]
                 challenge["times"][key] = now - challenge["start"] - challenge["signal"]
         elif action == "next" and role in ("host", "captain"):
-            if view["phase"] == "vote" or len(players) < view["minimum"]:
+            if view["phase"] == "vote" or len(players) < view["minimum"] or group_review_remaining(room, now) > 0:
                 return jsonify(view), 409
             # Le score de la manche reste calculé à la lecture jusqu'au tour suivant.
             replay = view["phase"] == "end"

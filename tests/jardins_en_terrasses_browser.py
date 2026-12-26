@@ -1,10 +1,10 @@
 """Actual standalone game, isolated HTTP and no external network."""
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import os
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
+from sandboxed_chromium import launch
 GAME=Path(__file__).resolve().parents[1]/"studio/games/jardins-en-terrasses"
 
 class Handler(SimpleHTTPRequestHandler):
@@ -15,7 +15,7 @@ def main():
     t=Thread(target=server.serve_forever,daemon=True);t.start();base=f"http://127.0.0.1:{server.server_port}/"
     try:
         with sync_playwright() as p:
-            b=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox"])
+            b=launch(p)
             errors=[]
             paths=["4r1 5r2 8r1 1r0 3r2 0r2 2r3 7r2 6r0","7r3 8r2 5r3 10r0 2r0 6r0 1r1 0r0 3r2 9r2 4r2 11r0","10r0 6r2 14r2 2r3 13r1 7r3 12r3 8r2 11r0 4r1 9r1 15r0 1r0 0r2 5r3 3r0","10r3 14r0 15r1 13r1 11r3 12r3 9r3 7r2 6r2 8r3 5r1 3r3 4r1 1r2 0r3 2r1"]
             for width,height in ((320,568),(390,844),(430,932),(1280,900)):
