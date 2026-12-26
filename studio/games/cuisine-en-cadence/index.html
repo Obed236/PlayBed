@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Cuisine en cadence | PlayBed Originals</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head>
+<body><main>
+<header><div><p class="brand">PlayBed Originals</p><h1>Cuisine en cadence</h1></div><div class="top"><button type="button" id="pause">Pause</button><button type="button" id="reset">Recommencer</button></div></header>
+<section class="setup"><label for="mission">Service</label><select id="mission"><option value="0">Petit service</option><option value="1">Coup de feu</option><option value="2">Service de gala</option></select><p id="description"></p></section>
+<div class="stats" aria-label="Progression"><div>Pulsation<strong id="tick"></strong></div><div>Servies<strong id="served"></strong></div><div>Postes mobilisés<strong id="busy"></strong></div></div>
+<section class="kitchen" aria-labelledby="kitchen-title"><div class="section-title"><h2 id="kitchen-title">La brigade</h2><span>3 postes</span></div><div id="stations"></div><button type="button" id="advance" class="advance">Avancer d'une pulsation</button></section>
+<section class="orders" aria-labelledby="orders-title"><div class="section-title"><h2 id="orders-title">Bon de commandes</h2><span id="soon"></span></div><div id="orders"></div></section>
+<button type="button" id="advanceBottom" class="advance">Avancer d'une pulsation</button>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+<section id="result" class="result" hidden><h2 id="resultTitle"></h2><p id="resultText"></p><button type="button" id="retry">Rejouer</button><button type="button" id="next">Service suivant</button></section>
+<details><summary>Règles et commandes</summary><p>Chaque commande fictive suit ses étapes de gauche à droite. Planifie une étape disponible par poste, puis avance d'une pulsation. Les trois postes travaillent simultanément. Une étape peut durer plusieurs pulsations. Une étape terminée libère son poste et la suivante devient disponible au prochain tour.</p><p>Les commandes arrivent aux pulsations indiquées. Termine toutes les commandes avant leur échéance, ou exactement à celle-ci. Une seule commande en retard fait perdre le service. Planifier une autre commande au même poste remplace son plan précédent. Tu peux modifier ou annuler un plan avant la pulsation, mais pas interrompre une étape en cours. Il n'y a pas de temps réel : les durées sont des unités abstraites de jeu, pas des indications de cuisson.</p><p>Au clavier : touches 1 à 6 pour planifier la commande correspondante, à nouveau pour retirer le plan. Tab et Entrée ou Espace activent les boutons. Échap met en pause.</p></details>
+</main></body></html>
