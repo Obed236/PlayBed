@@ -91,7 +91,7 @@ class PlayBedTest(unittest.TestCase):
                      "CNIL","portabilité","suppression de compte","publicités AdSense sont actuellement désactivées"):
             self.assertIn(item,privacy)
         contact=self.client.get("/contact")
-        self.assertIn("Données personnelles et suppression de compte",contact.text)
+        self.assertIn('<option value="privacy">Données et compte</option>',contact.text)
         self.assertIn("private",contact.headers["Cache-Control"])
         with self.client.get("/favicon.ico") as icon:
             self.assertEqual(icon.status_code,200)
