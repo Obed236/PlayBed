@@ -16,14 +16,14 @@
   {% endif %}
   <div class="brain-stats"><div><span id="brain-label-a"></span><strong id="brain-a"></strong></div><div><span id="brain-label-b"></span><strong id="brain-b"></strong></div></div>
   <div class="brain-boardwrap">
-    <div id="brain-board" aria-label="Plateau de {{ meta.name }}" class="brain-board {{ game }}-board"></div>
+    <div id="brain-board" {% if game == 'nonogramme' %}role="group" aria-describedby="brain-nonogram-help" {% endif %}aria-label="Plateau de {{ meta.name }}" class="brain-board {{ game }}-board"></div>
     <div id="brain-overlay" class="brain-overlay" hidden><strong id="brain-result"></strong><p id="brain-detail"></p><button id="brain-next" type="button" class="brain-primary">Continuer</button><button id="brain-inspect" type="button" class="brain-button">Voir le plateau</button></div>
   </div>
   {% if game == 'sokoban' %}
   <div class="brain-arrows" aria-label="Déplacements"><button data-move="left" aria-label="Gauche" type="button">←</button><button data-move="up" aria-label="Haut" type="button">↑</button><button data-move="down" aria-label="Bas" type="button">↓</button><button data-move="right" aria-label="Droite" type="button">→</button></div>
   <p class="brain-hint">Utilise les flèches ou glisse le doigt sur le plateau. Pousse les caisses sur les cibles rondes.</p>
   {% elif game == 'nonogramme' %}
-  <p class="brain-hint">Remplis les cases d’après les chiffres. Active Croix ou utilise le clic droit pour marquer une case vide.</p>
+  <p class="brain-hint" id="brain-nonogram-help">Remplis les cases d’après les chiffres. Active Croix, utilise le clic droit ou la touche X pour marquer une case vide. Déplace-toi avec les flèches du clavier.</p>
   {% else %}
   <p class="brain-hint">Sélectionne deux tuiles identiques libres. Les tuiles bloquées sont atténuées.</p>
   {% endif %}

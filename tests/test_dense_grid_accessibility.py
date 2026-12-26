@@ -1,0 +1,51 @@
+"""Authenticated entry-point contracts for dense-grid accessibility controls."""
+import unittest
+
+import test_playbed
+
+application = test_playbed.app.app
+
+
+class DenseGridAccessibilityTests(unittest.TestCase):
+    def test_authenticated_templates_and_assets(self):
+        client = application.test_client()
+        client.environ_base["REMOTE_ADDR"] = "192.0.2.231"
+        paths = {
+            "/arcade/classic-puzzle/sudoku": (
+                ('id="classic-cell-coordinate"', 'id="classic-cell-notes"', 'id="classic-keypad"', 'aria-describedby="classic-sudoku-help"'),
+                "/static/js/classic-puzzles.js", "classic-cell-notes",
+            ),
+            "/arcade/brain/nonogramme": (
+                ('id="brain-board"', 'id="brain-mark"', 'aria-describedby="brain-nonogram-help"', "touche X"),
+                "/static/js/brain-games.js", "aria-describedby",
+            ),
+            "/arcade/puzzle-plus/tuyaux": (
+                ('id="plus-board"', 'aria-describedby="plus-pipes-help"', "flèches du clavier"),
+                "/static/js/puzzle-plus.js", "moveFocus",
+            ),
+        }
+        for path in paths:
+            response = client.get(path)
+            self.assertEqual(response.status_code, 302)
+            self.assertTrue(response.location.startswith("/compte?next="))
+        self.assertEqual(client.get("/compte").status_code, 200)
+        with client.session_transaction() as state:
+            token = state["social_token"]
+        self.assertEqual(client.post("/compte/acces", data={
+            "handle": "densegridtest",
+            "password": "dense-grid-local-only",
+            "mode": "register",
+            "token": token,
+        }).status_code, 200)
+        for path, (markers, asset, script_marker) in paths.items():
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("strict-dynamic", response.headers["Content-Security-Policy"])
+                self.assertIn("object-src 'none'", response.headers["Content-Security-Policy"])
+                for marker in markers:
+                    self.assertIn(marker, response.text)
+                with client.get(asset) as static:
+                    self.assertEqual(static.status_code, 200)
+                    self.assertIn(script_marker, static.text)
+        self.assertNotIn('id="classic-cell-notes"', client.get("/arcade/classic-puzzle/solitaire").text)

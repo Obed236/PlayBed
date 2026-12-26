@@ -21,7 +21,7 @@
                     </select>
                     <button class="primary-button" {% if players|length < 2 %}disabled{% endif %}>Ouvrir le jeu</button>
                 </form>
-                {% else %}<p>Le créateur peut lancer un des 15 jeux de classe ou Action ou Vérité.</p>{% endif %}
+                {% else %}<p>Le créateur peut lancer un des {{ party_games|length }} jeux de classe ou Action ou Vérité.</p>{% endif %}
                 <span class="eyebrow">ACTION OU VÉRITÉ</span><h2>Choisis ton niveau avant de jouer</h2><p>Ton choix ne change pas celui des autres. Classique reste normal, Osé devient plus gênant et Très osé pose les questions les plus intimes.</p>
                 {% if member.is_adult %}<form method="post" action="{{ url_for('av_room_preference', code=room.code) }}" class="av-choice"><h3>Pour tes tours :</h3><button class="{{ 'primary-button' if av_member_level == 0 else 'secondary-button' }}" name="content_mode" value="classic" type="submit">Classique</button> <button class="{{ 'primary-button' if av_member_level == 1 else 'secondary-button' }}" name="content_mode" value="daring" type="submit">Osé</button> <button class="{{ 'primary-button' if av_member_level >= 2 else 'secondary-button' }}" name="content_mode" value="very_daring" type="submit">Très osé</button></form>{% else %}<div class="av-waiting">Tu as moins de 18 ans : tes tours restent en Classique.</div>{% endif %}
                 {% if not av_level_available %}<p class="av-note">Un mineur est présent : Osé et Très osé sont bloqués pour toute la classe.</p>{% endif %}
