@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Duel des passages | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body><main>
+<header>
+<p class="eyebrow">PLAYBED ORIGINALS / STRATÉGIE</p>
+<h1>Duel des passages</h1>
+<p>Traverse la place avant ton rival. Ferme un passage au bon moment, sans jamais condamner une sortie.</p>
+</header>
+<section class="arena" aria-label="Plateau de course">
+<div class="setup">
+<label>Terrain<select id="scenario"></select></label>
+<label>Mode<select id="mode"><option value="solo">Contre le robot</option><option value="local">Duel local</option></select></label>
+</div>
+<div class="scoreboard">
+<div class="runner-card runner-a" id="card0"><span id="name0">Toi</span><strong id="steps0">5</strong><small>pas minimum</small><span class="reserve" id="stock0">5 barrières</span></div>
+<div class="round-card"><span>TOUR</span><strong id="round">1</strong><small id="starter">Départ : toi</small></div>
+<div class="runner-card runner-b" id="card1"><span id="name1">Robot</span><strong id="steps1">5</strong><small>pas minimum</small><span class="reserve" id="stock1">5 barrières</span></div>
+</div>
+<p id="turn" class="turnline" role="status" aria-live="polite"></p>
+<div class="exit exit-a"><span class="mark a" aria-hidden="true">A</span> Sortie A</div>
+<div id="board" class="board" role="group" aria-label="Six lignes et six colonnes"></div>
+<div class="exit exit-b"><span class="mark b" aria-hidden="true">B</span> Sortie B</div>
+<div class="legend"><span><i class="line" aria-hidden="true"></i> Barrière</span><span><i class="dot" aria-hidden="true"></i> Pas possible</span></div>
+</section>
+<section class="controls" aria-label="Action du tour">
+<div class="action-select"><button id="move" type="button" aria-pressed="true">Avancer</button><button id="barrier" type="button" aria-pressed="false">Poser une barrière</button></div>
+<p id="guidance">Choisis une case marquée sur le plateau.</p>
+<div id="wallpanel" hidden>
+<p id="anchor">Choisis une case, puis le côté à fermer.</p>
+<div class="directions" aria-label="Côté de la case">
+<button data-dir="N" type="button">Nord</button><button data-dir="E" type="button">Est</button><button data-dir="S" type="button">Sud</button><button data-dir="O" type="button">Ouest</button>
+</div>
+<p id="preview" role="status" aria-live="polite" aria-atomic="true"></p>
+<button id="confirm" type="button" disabled>Confirmer la barrière</button>
+</div>
+</section>
+<section id="result" class="result" data-state="playing">
+<div><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><small id="record">Manches gagnées : A 0 / B 0 / Nuls 0</small></div>
+<button id="reset" type="button">Rejouer</button>
+</section>
+<details><summary>Règles et commandes</summary><ul>
+<li>Le coureur A part en bas et doit atteindre n'importe quelle case de la ligne du haut. Le coureur B fait le trajet inverse.</li>
+<li>À ton tour, avance d'une case dans l'une des quatre directions, sans traverser de barrière, ou utilise une de tes cinq barrières. Les coureurs peuvent partager une case et ne bloquent pas les déplacements.</li>
+<li>Une barrière ferme définitivement un seul passage entre deux cases voisines. Pose-la sur n'importe quel passage ouvert, mais elle doit laisser au moins un trajet possible vers la sortie de chaque coureur.</li>
+<li>Pour une barrière, choisis d'abord une case, puis son côté. Le jeu affiche les distances avant la confirmation.</li>
+<li>La manche se gagne après un nombre égal de tours. Si le premier à jouer atteint sa sortie, son rival bénéficie d'un dernier tour : s'il arrive aussi, la manche est nulle. Après 50 tours chacun sans arrivée, la manche est nulle. Le premier joueur alterne à chaque revanche.</li>
+<li>Clavier : Tab pour parcourir les commandes, flèches sur la grille, Entrée ou Espace pour exploiter la case, puis Tab pour choisir et confirmer une barrière.</li>
+</ul></details>
+</main></body></html>

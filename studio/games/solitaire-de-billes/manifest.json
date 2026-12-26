@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "solitaire-de-billes",
+  "title": "Solitaire de billes",
+  "category": "logique",
+  "design_id": "solitaire-billes-sauts-captures-orthogonales",
+  "objective": "Élimine les billes en sautant par-dessus leurs voisines. Termine avec une seule bille dans le trou central.",
+  "rules": [
+    "Choisis une bille, puis un trou vide situé exactement deux cases plus loin sur la même ligne ou colonne.",
+    "Une bille voisine doit occuper la case intermédiaire : elle est retirée après le saut.",
+    "Termine avec une seule bille au centre. Si aucun saut ne reste et que la condition n'est pas remplie, la partie est bloquée.",
+    "Deux plateaux courts permettent de s'entraîner avant le solitaire classique de 33 trous."
+  ],
+  "controls": [
+    "Touche une bille, puis une destination indiquée. Clavier : Tab vers le plateau, flèches pour naviguer, Entrée ou Espace pour jouer, Échap pour désélectionner, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Implémentation, graphismes et configurations d'entraînement créés pour PlayBed à partir des règles traditionnelles du solitaire de billes, sans dépendance ou ressource tierce."
+  },
+  "files": {
+    "game.js": "b002c3c0f4f749849eb1d026526ad75c356d02c0b1a09059309837f3b9049fbd",
+    "index.html": "c53a78dbc560079288a2e8d22ec42fba91f4a0d66935e80a5d02b748111b09af",
+    "rules.js": "3903aaeb1323758735a123a4e7b8eaa93ac675613865e8f296fe0c7d18c49fdf",
+    "style.css": "b5cd316764f3c7e71cc21eb49adb81ff9fbe395e63f4dd9dcd565353dbf3d1b7"
+  }
+}
