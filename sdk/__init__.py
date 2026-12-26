@@ -1,7 +1,8 @@
-"""PlayBed SDK — socle réutilisable pour les jeux originaux (v0.1).
+"""PlayBed SDK : socle réutilisable pour les jeux originaux (v0.2).
 
 Contenu : moteur JavaScript (sdk/engine.js, espace de noms PB) et générateur
-de squelettes (python -m sdk.scaffold). Voir sdk/README.md.
+de squelettes (python -m sdk.scaffold), et contrôle local facultatif
+(python -m sdk.verify_candidate). Voir sdk/README.md.
 """
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
