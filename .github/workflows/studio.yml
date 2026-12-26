@@ -22,11 +22,18 @@ jobs:
           python -m studio.pipeline > /tmp/playbed-inventory.json
           diff -u studio/inventory.json /tmp/playbed-inventory.json
           python -m unittest discover -s tests -p test_studio_pipeline.py -v
-      - name: Test first-party pilot rules
-        run: node tests/courrier_des_iles_logic.cjs
+      - name: Test reviewed first-party game rules
+        run: |
+          node tests/courrier_des_iles_logic.cjs
+          node tests/reflets_polaires_logic.cjs
+          node tests/forge_des_marees_logic.cjs
       - name: Prepare local Chromium
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
-      - name: Test first-party pilot on mobile and desktop
-        run: python tests/courrier_des_iles_browser.py
+      - name: Test reviewed first-party games on mobile and desktop
+        run: |
+          python tests/courrier_des_iles_browser.py
+          python tests/reflets_polaires_browser.py
+          python tests/forge_des_marees_browser.py
+          python tests/orbite_fugace_browser.py

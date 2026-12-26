@@ -31,3 +31,37 @@ class OriginalTests(unittest.TestCase):
             for path in (base + "manifest.json", "/arcade/originals/inconnu/"):
                 self.assertEqual(client.get(path).status_code, 404)
         self.assertFalse(test_playbed.app.GAMES[SLUG]["score_enabled"])
+
+    def test_exact_reviewed_registry_and_lazy_assets(self):
+        from studio.originals import APPROVED, MANIFESTS, ORIGINALS, ROOT, approved_manifest, verified_asset
+        from studio.pipeline import validate_package
+        app = test_playbed.app.app
+        client = app.test_client()
+        self.assertEqual(set(APPROVED), set(ORIGINALS))
+        self.assertEqual(set(APPROVED), set(MANIFESTS))
+        for slug, pin in APPROVED.items():
+            with self.subTest(slug=slug):
+                manifest=approved_manifest(slug,pin)
+                self.assertEqual(validate_package(ROOT/slug)["slug"],slug)
+                for name in manifest["files"]:
+                    self.assertTrue(verified_asset(slug,manifest,name))
+                self.assertEqual(client.get("/jeux/"+slug).status_code,200)
+                self.assertIn("/jeux/"+slug,client.get("/sitemap.xml").text)
+                base=f"/arcade/originals/{slug}/"
+                self.assertTrue(client.get(base).location.startswith("/compte"))
+                self.assertTrue(client.get(base+"game.js").location.startswith("/compte"))
+                with legacy_game_scenarios(app):
+                    # No candidate path, metadata, or unapproved assets ever run.
+                    result=client.get("/start/"+slug,follow_redirects=True)
+                    self.assertEqual(result.status_code,200)
+                    self.assertEqual(result.request.path,base)
+                    self.assertIn("game-motion.js",result.text)
+                    for asset in set(manifest["files"])-{"index.html"}:
+                        self.assertEqual(client.get(base+asset).status_code,200)
+                    for asset in ("manifest.json","../../app.py","index.html","unreviewed.js"):
+                        self.assertEqual(client.get(base+asset).status_code,404)
+                    with patch("studio.originals.verified_asset", side_effect=ValueError("changed file")):
+                        self.assertEqual(client.get(base+"game.js").status_code,404)
+        with legacy_game_scenarios(app):
+            self.assertEqual(client.get("/arcade/originals/unreviewed-game/").status_code,404)
+            self.assertEqual(client.get("/arcade/originals/unreviewed-game/game.js").status_code,404)

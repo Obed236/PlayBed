@@ -5,6 +5,7 @@ from xml.etree import ElementTree as ET
 from flask import render_template
 import test_playbed
 from catalog_routes import ARCHIVED_DRILLS, party_library
+from studio.originals import ORIGINALS
 
 
 class GameCoverTests(unittest.TestCase):
@@ -12,7 +13,7 @@ class GameCoverTests(unittest.TestCase):
         app=test_playbed.app.app
         with app.test_request_context('/jeux'):
             entries={**test_playbed.app.GAMES,**party_library()}
-            self.assertEqual(len([s for s in entries if s not in ARCHIVED_DRILLS]),101)
+            self.assertEqual(len([s for s in entries if s not in ARCHIVED_DRILLS]),100+len(ORIGINALS))
             seen={}
             for slug in entries:
                 with self.subTest(slug=slug):
@@ -26,7 +27,7 @@ class GameCoverTests(unittest.TestCase):
                     key=re.sub(r'\s+',' ',svg)
                     self.assertNotIn(key,seen,f'Duplicate art: {slug} and {seen.get(key)}')
                     seen[key]=slug
-            self.assertEqual(len(seen),107)
+            self.assertEqual(len(seen),106+len(ORIGINALS))
 
     def test_catalogue_cards_no_stale_new_badges(self):
         client=test_playbed.app.app.test_client()

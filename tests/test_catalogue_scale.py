@@ -5,6 +5,9 @@ from unittest.mock import patch
 
 import test_playbed
 from catalog_routes import PAGE_SIZE, catalogue_page, party_library
+from studio.originals import ORIGINALS
+TOTAL=100+len(ORIGINALS)
+LAST=(TOTAL+PAGE_SIZE-1)//PAGE_SIZE
 
 app = test_playbed.app.app
 games = test_playbed.app.GAMES
@@ -22,10 +25,10 @@ class CatalogueScaleTest(unittest.TestCase):
         client = app.test_client()
         first = client.get("/jeux")
         second = client.get("/jeux?page=2")
-        third = client.get("/jeux?page=3")
+        third = client.get(f"/jeux?page={LAST}")
         self.assertEqual(first.text.count("data-game-card"), PAGE_SIZE)
         self.assertEqual(second.text.count("data-game-card"), PAGE_SIZE)
-        self.assertEqual(third.text.count("data-game-card"), 29)
+        self.assertEqual(third.text.count("data-game-card"), TOTAL-(LAST-1)*PAGE_SIZE)
         self.assertIn('rel="canonical" href="https://playbed.fr/jeux?page=2"', second.text)
         self.assertIn('rel="next"', first.text)
         self.assertIn('rel="prev"', third.text)
@@ -36,7 +39,7 @@ class CatalogueScaleTest(unittest.TestCase):
         self.assertIn('content="noindex,follow"', result.text)
         self.assertIn('rel="canonical" href="https://playbed.fr/jeux"', result.text)
         self.assertEqual(client.get("/jeux?q=absent-xyz").text.count("data-game-card"), 0)
-        self.assertEqual(client.get("/jeux?page=999999999").headers["Location"], "/jeux?page=3")
+        self.assertEqual(client.get("/jeux?page=999999999").headers["Location"], f"/jeux?page={LAST}")
         self.assertEqual(client.get("/jeux?page="+"9"*500).text.count("data-game-card"), PAGE_SIZE)
 
     def test_scale_bound_and_discovery(self):
