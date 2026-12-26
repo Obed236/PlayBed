@@ -6,17 +6,27 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Forge des marées | PlayBed Originals</title>
 <link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
 <script defer src="game.js"></script>
 </head>
 <body>
 <main>
-<header><small>PlayBed Originals</small><h1>Forge des marées</h1><p>Distribue les lingots entre deux forges. Remplis chaque moule à la mesure près, sans gaspiller de métal.</p></header>
-<div class="row"><select id="level" aria-label="Choisir la commande"></select><b id="progress"></b></div>
-<ol id="belt" aria-label="Lingots et bonus de marée"></ol>
-<div class="foundry"><section id="lane0"><h2>Forge A</h2><meter aria-label="Remplissage A" min="0" max="1" value="0"></meter><b></b><p></p><button></button></section><section id="lane1"><h2>Forge B</h2><meter aria-label="Remplissage B" min="0" max="1" value="0"></meter><b></b><p></p><button></button></section></div>
-<div class="row"><button id="undo">Annuler</button><button id="reset">Recommencer</button><button class="primary" id="next" hidden>Suite</button></div>
-<p id="info" role="status" aria-live="polite"></p>
-<details><summary>Règles et commandes</summary><ul><li>Les lingots arrivent dans l’ordre affiché. La bordure claire indique le prochain lingot.</li><li>Le bonus de marée alterne entre A et B. Seule la forge indiquée reçoit une unité en plus.</li><li>Un moule plein est remplacé par le suivant. Un débordement ou un manque de métal fait échouer la commande.</li><li>Utilise A ou B au clavier ou touche la forge choisie. Annuler permet de revenir sur chaque décision.</li></ul></details>
+<header><small class="brand-label">PlayBed Originals</small><h1>Forge des marées</h1><p>Répartis les lingots et remplis exactement chaque moule.</p></header>
+<div class="command-strip">
+  <div class="command-field"><label for="level">Commande</label><select id="level"></select></div>
+  <div class="command-progress"><span>Lingots versés</span><strong id="progress"></strong><progress id="runProgress" aria-label="Lingots versés" value="0" max="1"></progress></div>
+</div>
+<section class="conveyor" aria-label="File des lingots">
+  <div class="belt-heading"><h2 id="currentOre">Lingot</h2><span id="currentTide"></span></div>
+  <ol id="belt" aria-label="Lingots et bonus de marée"></ol>
+</section>
+<div class="foundry">
+  <section id="lane0" class="forge" aria-labelledby="heading0"><div class="forge-heading"><h2 id="heading0">Forge A</h2><span class="mold-index"></span></div><div class="mold"><span class="mold-label">MOULE ACTIF</span><meter aria-label="Remplissage de la forge A" min="0" max="1" value="0"></meter><b class="mold-value"></b><span class="mold-remaining"></span></div><p class="mold-next"></p><button type="button" class="cast-button"></button></section>
+  <section id="lane1" class="forge" aria-labelledby="heading1"><div class="forge-heading"><h2 id="heading1">Forge B</h2><span class="mold-index"></span></div><div class="mold"><span class="mold-label">MOULE ACTIF</span><meter aria-label="Remplissage de la forge B" min="0" max="1" value="0"></meter><b class="mold-value"></b><span class="mold-remaining"></span></div><p class="mold-next"></p><button type="button" class="cast-button"></button></section>
+</div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Suite</button></div>
+<details><summary>Règles et commandes</summary><ul><li>Les lingots arrivent dans l’ordre affiché. La bordure claire indique le prochain lingot.</li><li>Le bonus de marée alterne entre A et B. Seule la forge indiquée reçoit une unité en plus.</li><li>Un moule plein est remplacé par le suivant. Chaque lingot doit être versé sans débordement.</li><li>Utilise A ou B au clavier ou touche la forge choisie. Annuler permet de revenir sur chaque décision.</li></ul></details>
 </main>
 </body>
 </html>

@@ -10,10 +10,17 @@
 </head>
 <body>
 <main>
-<header><small>PlayBed Originals</small><h1>Orbite fugace</h1><p>Pilote la navette vers le haut et traverse cinq anneaux mobiles sans épuiser tes boucliers.</p></header>
-<div class="row"><b id="sector"></b><span id="rings"></span><span id="shields"></span></div>
-<canvas id="sky" width="500" height="500" aria-label="Anneaux et navette. Le passage est indiqué sous le radar."></canvas>
-<div class="readout"><strong id="cue"></strong> <span id="degrees"></span></div>
+<header><small>PlayBed Originals</small><h1>Orbite fugace</h1><p>Pilote la navette vers le nord et traverse cinq anneaux mobiles dans chacun des trois secteurs.</p></header>
+<div class="flight-stats" aria-label="Progression du vol">
+<div><small>Secteur</small><b id="sector"></b><span id="sector-count"></span></div>
+<div><small>Trajectoire</small><b id="rings"></b><progress id="ring-progress" max="5" value="0" aria-label="Anneaux franchis"></progress></div>
+<div><small>Protection</small><b id="shields"></b><progress id="shield-progress" max="3" value="3" aria-label="Boucliers restants"></progress></div>
+</div>
+<section class="radar" id="radar" aria-label="Radar de navigation">
+<div class="radar-top"><span>CAP NORD</span><span id="flight-state"></span></div>
+<canvas id="sky" width="500" height="500" role="img" aria-label="Anneaux et navette. La brèche du cercle actif doit s’aligner sur le repère vertical en haut."></canvas>
+<div class="readout" id="readout" aria-live="off"><strong id="cue"></strong><span id="degrees"></span></div>
+</section>
 <div class="row commands"><button class="primary" id="action">Décoller</button><button id="step" hidden>Avancer</button><button id="pause">Pause</button></div>
 <div class="row"><label><input id="manual" type="checkbox"> Mode pas à pas</label><button id="reset">Recommencer</button></div>
 <p id="info" role="status" aria-live="polite"></p>

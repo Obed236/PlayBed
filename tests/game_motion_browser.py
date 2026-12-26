@@ -10,6 +10,9 @@ from werkzeug.serving import make_server
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "motion.db"), SECRET_KEY="motion-test", SESSION_COOKIE_SECURE="0", DATABASE_URL="")
 from app import app
+from studio.originals import ORIGINALS
+from catalog_routes import PAGE_SIZE
+TOTAL=100+len(ORIGINALS)
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
 _legacy_fixture.__enter__()
@@ -54,14 +57,14 @@ def main():
             # actual play screen instead of redirecting to the pseudo form.
             page.request.post(base+"/pseudo", form={"pseudo":"MotionGuestTest"})
             entries=[]
-            for number in (1,2,3):
+            for number in range(1,(TOTAL+PAGE_SIZE-1)//PAGE_SIZE+1):
                 page.goto(base+"/jeux?page="+str(number))
                 entries.extend(page.locator("[data-game-card]").evaluate_all("(els)=>els.map(e=>[e.dataset.gameSlug,e.dataset.gameStartUrl])"))
-            assert len({slug for slug,_ in entries})==101
-            assert len(entries)==101
+            assert len({slug for slug,_ in entries})==TOTAL
+            assert len(entries)==TOTAL
             standalone=[(slug,url) for slug,url in entries if not slug.startswith("party-")]
             party=[(slug,url) for slug,url in entries if slug.startswith("party-")]
-            assert len(standalone)==75 and len(party)==26
+            assert len(standalone)==74+len(ORIGINALS) and len(party)==26
             for slug,url in standalone:
                 result=page.goto(urljoin(base,url),wait_until="domcontentloaded")
                 assert result.status==200,(slug,result.status)
@@ -263,5 +266,5 @@ def main():
             page.context.close();browser.close()
     finally:
         server.shutdown();thread.join()
-    print("75 game entrypoints, real board motion, no selection replay, and reduced motion verified")
+    print(f"{74+len(ORIGINALS)} game entrypoints, real board motion, no selection replay, and reduced motion verified")
 if __name__=="__main__":main()

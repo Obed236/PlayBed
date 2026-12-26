@@ -4,7 +4,7 @@
   "title": "Orbite fugace",
   "category": "arcade",
   "design_id": "passage-radial-anneaux-dephases",
-  "objective": "Pilote la navette vers le haut et traverse cinq anneaux mobiles sans épuiser tes boucliers.",
+  "objective": "Pilote la navette vers le nord et traverse cinq anneaux mobiles dans chacun des trois secteurs.",
   "rules": [
     "La pointe marque le passage à viser. Traverse quand le trait vertical passe dans la brèche du cercle coloré.",
     "Une collision coûte un bouclier et décale l’anneau. Chaque secteur redonne trois boucliers.",
@@ -20,8 +20,8 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "ae5f161f791754049e15b1420f4b1cddfebffb79c306babd69423ca4427d48df",
-    "index.html": "896d71ed97f947780501668b4eb669d5fdcb04ecbe8119897281cc3cd7c32fe2",
-    "style.css": "037d59b005ab81c462ce627d8f6357d531ce793bd836bcdb0b7aae7966aec820"
+    "game.js": "923f1fa66918befa1c0ce7738fad18010a5763533a499f5f431c388d05688706",
+    "index.html": "a5b9e1f816b5367d99b616b10f1fee322c30f571f3809d451982d8178550e6ea",
+    "style.css": "311e3c7ede22c95755fb1b6a836ff7ebb5d0f2ba8e5ccfe6a4f646eab9518791"
   }
 }

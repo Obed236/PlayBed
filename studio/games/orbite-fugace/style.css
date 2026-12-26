@@ -26,3 +26,46 @@ canvas { display:block; width:min(100%,46vh,460px); height:auto; margin:auto; ba
 label { display:flex; align-items:center; min-height:44px; cursor:pointer }
 input { accent-color:var(--accent); width:20px; height:20px; margin-right:8px }
 #sector { color:var(--accent); letter-spacing:.04em }
+/* A compact flight console, with the radar as the visual centrepiece. */
+:root { --accent:#f4d36a; --muted:#a9bad1; --panel:#151e30; }
+body { background:radial-gradient(ellipse at 50% 0%,#26323c 0%,#0d1220 70%); }
+main { width:min(100%,620px); }
+header p { font-size:.94rem; line-height:1.4; margin:9px 0 15px; }
+.flight-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:10px 0; font-variant-numeric:tabular-nums; }
+.flight-stats > div { background:#151e30; border:1px solid #344057; border-radius:12px; padding:9px 7px; display:grid; gap:4px; min-width:0; }
+.flight-stats small { color:#b5c3d8; font-size:.66rem; letter-spacing:.07em; }
+.flight-stats b { font-size:clamp(.76rem,3vw,.98rem); white-space:nowrap; }
+#sector-count { font-size:.72rem; color:#b5c3d8; }
+progress { appearance:none; width:100%; height:5px; background:#344057; border:0; border-radius:5px; overflow:hidden; }
+progress::-webkit-progress-bar { background:#344057; }
+progress::-webkit-progress-value { background:var(--accent); }
+progress::-moz-progress-bar { background:var(--accent); }
+#shield-progress::-webkit-progress-value { background:#9aeee3; }
+#shield-progress::-moz-progress-bar { background:#9aeee3; }
+.radar { border:1px solid #35465e; border-radius:20px; position:relative; padding:10px; background:radial-gradient(circle at 50% 43%,#223754 0%,#101b2c 60%,#111827 100%); box-shadow:inset 0 0 28px #080f1c; }
+.radar-top { display:flex; justify-content:space-between; color:#b5c3d8; letter-spacing:.1em; font-weight:650; font-size:.65rem; }
+.radar canvas { width:min(100%,min(43vh,440px)); background:transparent; }
+.readout { min-height:46px; }
+#cue { display:inline-block; padding:4px 12px; background:#263248; border-radius:20px; color:#e4ebfa; font-size:.91rem; }
+.radar[data-open="true"] #cue { background:#143a3c; color:#bdf6dd; }
+#degrees { font-size:.78rem; min-height:18px; }
+.radar[data-feedback="hit"] { border-color:#ff9cba; }
+.radar[data-feedback="pass"] { border-color:#9aeee3; }
+.commands { margin-block:10px 4px; }
+#action { border-radius:14px; font-size:1.1rem; box-shadow:0 4px 0 #846825; }
+#action:active:enabled { box-shadow:0 1px 0 #846825; transform:translateY(3px); }
+#info { margin:4px 0 8px; min-height:2.6em; color:#d5e0f5; font-size:.88rem; }
+@media (max-width:380px) { main { padding:10px; } .flight-stats > div { padding:8px 5px; } .radar { padding:8px; } .radar canvas { width:min(100%,43vh); } }
+@media (prefers-reduced-motion:no-preference) { .radar { transition:border-color .15s ease; } progress { transition:opacity .15s; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none!important; transition:none!important; } }
+@media (max-height:650px) and (max-width:500px) {
+  main { padding-block:8px; }
+  header h1 { font-size:1.55rem; }
+  header p { margin:5px 0 7px; font-size:.84rem; }
+  .flight-stats { margin-block:6px; }
+  .flight-stats > div { padding-block:5px; }
+  .radar { padding:7px; }
+  .radar canvas { width:min(100%,42vh); }
+  .readout { min-height:36px; }
+  #degrees:empty { min-height:0; }
+}

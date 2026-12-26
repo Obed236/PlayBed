@@ -1,190 +1,94 @@
 "use strict";
-const levels = [
-  {
-    "walls": [
-      2,
-      12,
-      20,
-      21,
-      22,
-      24
-    ],
-    "start": [
-      11,
-      13
-    ],
-    "goal": [
-      17,
-      18
-    ],
-    "limit": 7
-  },
-  {
-    "walls": [
-      3,
-      6,
-      8,
-      15,
-      22,
-      24
-    ],
-    "start": [
-      21,
-      19
-    ],
-    "goal": [
-      5,
-      14
-    ],
-    "limit": 9
-  },
-  {
-    "walls": [
-      9,
-      12,
-      13,
-      16,
-      20,
-      24
-    ],
-    "start": [
-      23,
-      5
-    ],
-    "goal": [
-      14,
-      8
-    ],
-    "limit": 11
-  },
-  {
-    "walls": [
-      4,
-      6,
-      9,
-      15,
-      19,
-      24
-    ],
-    "start": [
-      14,
-      0
-    ],
-    "goal": [
-      8,
-      18
-    ],
-    "limit": 13
-  },
-  {
-    "walls": [
-      2,
-      6,
-      7,
-      9,
-      19,
-      24
-    ],
-    "start": [
-      15,
-      20
-    ],
-    "goal": [
-      23,
-      16
-    ],
-    "limit": 15
-  },
-  {
-    "walls": [
-      0,
-      3,
-      9,
-      13,
-      23,
-      24
-    ],
-    "start": [
-      17,
-      10
-    ],
-    "goal": [
-      8,
-      12
-    ],
-    "limit": 17
-  }
-];
+const api = window.Reflets;
 const el = id => document.getElementById(id);
-let level, positions, historyStack;
-const directions = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]};
-const win = () => positions.every((square,i) => square === level.goal[i]);
-function step(square, dx, dy) {
-  const x = square%5 + dx, y = Math.floor(square/5) + dy;
-  if (x<0 || y<0 || x>=5 || y>=5 || level.walls.includes(5*y+x)) return square;
-  return 5*y+x;
-}
-function move(key) {
-  if (win() || historyStack.length >= level.limit) return;
-  const [dx,dy] = directions[key];
-  const [a,b] = positions;
-  const x = step(a,dx,dy), y = step(b,-dx,dy);
-  if (x===y || (x===b && y===a)) return draw("Collision. Ce mouvement ne coûte rien.");
-  if (x===a && y===b) return draw("Les deux explorateurs sont bloqués.");
-  historyStack.push(positions);
-  positions = [x,y];
-  draw();
-}
-function draw(message) {
-  const remaining = level.limit-historyStack.length;
-  el("count").textContent = remaining+" coups restants";
-  el("grid").replaceChildren();
-  for (let n=0;n<25;n++) {
-    const cell = document.createElement("div");
-    const goal = level.goal.indexOf(n), token = positions.indexOf(n);
-    const label = ["A","B"];
-    cell.className = level.walls.includes(n) ? "ice" : "snow";
-    if (goal>=0) {
-      const target = document.createElement("span");
-      target.textContent = label[goal];
-      target.className = "goal t"+goal;
+const letters=["A","B"];
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const grid = el("grid");
+const cells = Array.from({length:25},()=>{
+  const cell=document.createElement("div");
+  cell.setAttribute("role","img");
+  grid.append(cell);
+  return cell;
+});
+const pieces=letters.map((letter,index)=>{
+  const piece=document.createElement("strong");
+  piece.textContent=letter;
+  piece.className="explorer t"+index;
+  piece.setAttribute("aria-hidden","true");
+  return piece;
+});
+const moves=[...document.querySelectorAll("[data-dir]")];
+let state=api.start();
+const coords=square=>"ligne "+(1+Math.floor(square/5))+", colonne "+(1+square%5);
+function draw(message="",animate=false) {
+  const level=api.levels[state.index];
+  const remaining=level.limit-state.history.length;
+  const oldRects=pieces.map(piece=>piece.isConnected?piece.getBoundingClientRect():null);
+  for(const piece of pieces)piece.getAnimations().forEach(animation=>animation.cancel());
+  el("count").textContent=remaining;
+  for(let n=0;n<25;n++){
+    const cell=cells[n],goal=level.goal.indexOf(n), token=state.positions.indexOf(n);
+    cell.className=level.walls.includes(n)?"ice":"snow";
+    cell.replaceChildren();
+    if(goal>=0){
+      const target=document.createElement("span");
+      target.textContent=letters[goal];
+      target.className="goal t"+goal;
+      target.setAttribute("aria-hidden","true");
       cell.append(target);
     }
-    if (token>=0) {
-      const piece = document.createElement("strong");
-      piece.textContent = label[token];
-      piece.className = "t"+token;
-      cell.append(piece);
-    }
-    cell.setAttribute("role","img");
-    cell.setAttribute("aria-label",["Ligne "+(1+Math.floor(n/5))+", colonne "+(1+n%5),
-      level.walls.includes(n) ? "glace" : "passage", goal>=0 ? "abri "+label[goal] : "",
-      token>=0 ? "explorateur "+label[token] : ""].filter(Boolean).join(", "));
-    el("grid").append(cell);
+    if(token>=0)cell.append(pieces[token]);
+    cell.classList.toggle("arrived",goal>=0&&goal===token);
+    cell.setAttribute("aria-label",[coords(n),level.walls.includes(n)?"glace":"passage",
+      goal>=0?"abri "+letters[goal]:"",token>=0?"explorateur "+letters[token]:""].filter(Boolean).join(", "));
   }
-  el("undo").disabled = !historyStack.length;
-  el("next").hidden = !win() || level===levels.at(-1);
-  el("info").textContent = win() ? (level===levels.at(-1) ? "Dernière traversée réussie !" :
-    "Les deux explorateurs sont à l’abri en "+historyStack.length+" coups.") :
-    !remaining ? "Plus de coups. Annule le dernier ou recommence." :
-    message || "A suit tes flèches. B inverse la gauche et la droite.";
+  if(animate&&!reduced.matches){
+    pieces.forEach((piece,i)=>{
+      const before=oldRects[i], after=piece.getBoundingClientRect();
+      if(before&&(before.x!==after.x||before.y!==after.y))
+        piece.animate([{transform:"translate("+(before.x-after.x)+"px,"+(before.y-after.y)+"px)"},
+          {transform:"translate(0,0)"}],{duration:190,easing:"cubic-bezier(.2,.8,.2,1)"});
+    });
+  }
+  const done=state.status!=="playing";
+  for(const button of moves)button.disabled=done;
+  el("undo").disabled=!state.history.length;
+  el("next").hidden=state.status!=="won"||state.index===api.levels.length-1;
+  el("result").dataset.state=state.status;
+  const positions=" A : "+coords(state.positions[0])+". B : "+coords(state.positions[1])+".";
+  el("info").textContent=state.status==="won"?
+    (state.index===api.levels.length-1?"Dernière traversée réussie !":"Mission réussie !")+
+      " Les deux explorateurs sont à l’abri en "+state.history.length+" coups.":
+    state.status==="lost"?"Mission perdue. Plus de coups. Annule ou recommence."+positions:
+    (message||"A suit tes flèches. B inverse la gauche et la droite.")+positions+" "+remaining+" coups restants.";
 }
-function reset() {
-  level = levels[el("level").selectedIndex];
-  positions = [...level.start];
-  historyStack = [];
+function act(key){
+  const next=api.move(state,key);
+  if(next.reason==="unavailable")return;
+  state=next.state;
+  const message=next.reason==="collision"?"Collision évitée. Aucun coup utilisé.":
+    next.reason==="blocked"?"Les deux explorateurs sont bloqués. Aucun coup utilisé.":"";
+  draw(message,next.reason==="moved");
+  if(state.status!=="playing"){
+    const fallback=state.status==="won"&&!el("next").hidden?el("next"):el("undo");
+    fallback.focus();
+  }
+}
+function reset(index=state.index){
+  state=api.start(index);
+  el("level").value=String(index);
   draw();
 }
-levels.forEach((_,i)=>el("level").add(new Option("Banquise "+(i+1),i)));
-el("level").onchange = reset;
-el("reset").onclick = reset;
-el("undo").onclick = () => { if (historyStack.length) positions = historyStack.pop(); draw(); };
-el("next").onclick = () => { el("level").selectedIndex++; reset(); el("level").focus(); };
-document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>move(b.dataset.dir));
+api.levels.forEach((_,i)=>el("level").add(new Option("Banquise "+(i+1),i)));
+el("level").addEventListener("change",()=>reset(Number(el("level").value)));
+el("reset").addEventListener("click",()=>reset());
+el("undo").addEventListener("click",()=>{state=api.undo(state);draw("Dernier coup annulé.",true);if(el("undo").disabled)el("reset").focus();});
+el("next").addEventListener("click",()=>{if(state.status==="won"&&state.index<api.levels.length-1){reset(state.index+1);el("level").focus();}});
+moves.forEach(b=>b.addEventListener("click",()=>act(b.dataset.dir)));
 document.addEventListener("keydown",event=>{
-  if (!Object.hasOwn(directions,event.key) || event.target.tagName==="SELECT" ||
-      event.ctrlKey || event.metaKey || event.altKey) return;
+  if(!Object.hasOwn(api.directions,event.key) || event.target.closest("select,input,textarea,[contenteditable]") ||
+     event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
   event.preventDefault();
-  if (!event.repeat) move(event.key);
+  if(!event.repeat)act(event.key);
 });
 reset();
