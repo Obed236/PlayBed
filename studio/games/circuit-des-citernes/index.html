@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Circuit des citernes | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header>
+  <small>PLAYBED ORIGINALS / LOGIQUE</small>
+  <h1>Circuit des citernes</h1>
+  <p>Fais circuler l'eau, puis inverse les vannes. Retrouve les niveaux exacts.</p>
+</header>
+<section class="panel setup" aria-label="Configuration">
+  <label for="scenario">Circuit <select id="scenario"></select></label>
+  <div class="meters" aria-label="Progression">
+    <div><span>Coups restants</span><strong id="remaining"></strong></div>
+    <div><span>Eau totale</span><strong id="water"></strong></div>
+  </div>
+</section>
+<section class="panel tanks-panel" aria-labelledby="tanks-heading">
+  <div class="section-head"><h2 id="tanks-heading">Citernes</h2><span id="matches"></span></div>
+  <div id="tanks" class="tanks"></div>
+  <p class="legend"><span>Barres pleines : eau</span><span>Trait pointillé : objectif</span></p>
+</section>
+<section class="panel valves-panel" aria-labelledby="valves-heading">
+  <div class="section-head"><h2 id="valves-heading">Vannes</h2><span>Le sens s'inverse après ouverture</span></div>
+  <p class="valve-note">La quantité indiquée tient compte du débit, de l'eau et de la place disponible.</p>
+  <div id="valves" class="valves" role="group" aria-label="Commandes de vannes"></div>
+</section>
+<section id="result" class="panel result" data-state="playing">
+  <h2 id="heading">Équilibre le circuit</h2>
+  <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="actions">
+    <button id="undo" type="button" aria-disabled="true">Annuler</button>
+    <button id="reset" type="button">Recommencer</button>
+    <button id="next" type="button" hidden>Circuit suivant</button>
+  </div>
+</section>
+<details><summary>Règles et commandes</summary><ul>
+  <li>Chaque citerne indique son niveau actuel, sa capacité maximale et le nombre de litres à atteindre.</li>
+  <li>Choisis une vanne dans le sens affiché. Elle transfère le plus possible sans dépasser son débit, l'eau présente et la place libre.</li>
+  <li>Après chaque transfert réussi, cette vanne change de sens. Les vannes bloquées ne dépensent pas de coup.</li>
+  <li>Tu gagnes si toutes les citernes atteignent exactement leur objectif avant la fin des coups. Sinon, le circuit est perdu. L'eau totale ne change jamais.</li>
+  <li>Annule un transfert ou recommence, même après la fin. Clavier : Tab vers les vannes, flèches pour naviguer, Entrée ou Espace pour ouvrir, Ctrl+Z ou Cmd+Z pour annuler.</li>
+</ul></details>
+</main></body></html>

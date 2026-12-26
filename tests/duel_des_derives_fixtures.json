@@ -1,0 +1,13 @@
+{
+  "local": [
+    {"status":"won","starter":0,"path":"EENNEEENNOSOOONO","scores":[2,0],"round":8},
+    {"status":"draw","starter":0,"path":"ENONOSESSESEEENN","scores":[2,2],"round":8},
+    {"status":"lost","starter":0,"path":"EEESSSSONOSSEENE","scores":[1,4],"round":8},
+    {"status":"draw","starter":0,"path":"NNNNNOSESSESSS","scores":[4,4],"round":7}
+  ],
+  "solo": [
+    {"status":"lost","starter":0,"path":"ESEENSSN","scores":[0,3],"round":8},
+    {"status":"draw","starter":0,"path":"EOOONNNE","scores":[2,2],"round":8},
+    {"status":"won","starter":1,"path":"ONONONEE","scores":[2,1],"round":8}
+  ]
+}

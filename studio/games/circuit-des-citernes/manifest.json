@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "circuit-des-citernes",
+  "title": "Circuit des citernes",
+  "category": "logique",
+  "design_id": "reservoirs-conservatifs-vannes-reversibles-debit-limite",
+  "objective": "Fais circuler l'eau entre les citernes en inversant les vannes pour atteindre exactement les volumes cibles.",
+  "rules": [
+    "Chaque citerne possède un volume actuel, une capacité maximale et un objectif. Toute l'eau est conservée.",
+    "Une vanne transfère le plus possible dans son sens actuel, sans dépasser le débit maximal, l'eau disponible ni la place libre.",
+    "Après un transfert réussi, seule la vanne utilisée inverse son sens. Les vannes bloquées ne dépensent pas de coup.",
+    "Atteins tous les objectifs dans le budget de coups. Annule un transfert ou recommence, même après victoire ou défaite. Huit circuits sont disponibles."
+  ],
+  "controls": [
+    "Touche une vanne pour ouvrir dans le sens affiché. Clavier : Tab, flèches entre les vannes, Entrée/Espace pour ouvrir, Ctrl+Z ou Cmd+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception des huit réseaux de citernes, des vannes réversibles, règles, code et graphismes créés pour PlayBed sans bibliothèque, ressource ou contenu tiers."
+  },
+  "files": {
+    "game.js": "49b87965d7123b2d6e80e93f2e47fcb264bcc9c895789b126fefafb35eca9b08",
+    "index.html": "d66966ccfaadbbdb89f69c286e7f3f9423db2ed2e7c94dba7179a54556f903c5",
+    "rules.js": "919c7bf3bf855f998d57d0a805e1bda83210190d90073b0c62342fc4e15d5777",
+    "style.css": "a0c9c74748408ad46770cbc4c563fa5b2d9ac1596c76148de6d617ec94f2edc3"
+  }
+}

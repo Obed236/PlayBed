@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="game-cover-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+<defs><linearGradient id="cit-bg" x2="1" y2="1"><stop stop-color="#375e60"/><stop offset="1" stop-color="#14282e"/></linearGradient><linearGradient id="cit-water" x2="0" y2="1"><stop stop-color="#99e0e0"/><stop offset="1" stop-color="#529dab"/></linearGradient><linearGradient id="cit-metal" x2="1" y2="1"><stop stop-color="#c1d6cb"/><stop offset="1" stop-color="#607f80"/></linearGradient></defs>
+<rect width="320" height="180" rx="18" fill="url(#cit-bg)"/>
+<path d="M25 29h270M25 151h270" stroke="#71908f" opacity=".3" stroke-width="1"/>
+<g fill="none" stroke="#93b9b8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M105 42h110"/><path d="M66 70v38"/><path d="M254 70v38"/><path d="M105 137h110"/></g>
+<g fill="#e1b876" stroke="#293e43" stroke-width="2"><circle cx="160" cy="42" r="13"/><circle cx="66" cy="89" r="11"/><circle cx="254" cy="89" r="11"/><circle cx="160" cy="137" r="13"/></g>
+<g fill="none" stroke="#293e43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M153 42h14m-5-5 5 5-5 5"/><path d="M66 95V83m-4 4 4-4 4 4"/><path d="M254 83v12m-4-4 4 4 4-4"/><path d="M167 137h-14m5-5-5 5 5 5"/></g>
+<g stroke="url(#cit-metal)" stroke-width="2.5" fill="#192d34">
+<rect x="28" y="12" width="76" height="60" rx="9"/><rect x="216" y="12" width="76" height="60" rx="9"/>
+<rect x="28" y="107" width="76" height="60" rx="9"/><rect x="216" y="107" width="76" height="60" rx="9"/>
+</g>
+<g fill="url(#cit-water)"><rect x="34" y="39" width="64" height="27" rx="3"/><rect x="222" y="27" width="64" height="39" rx="3"/><rect x="34" y="148" width="64" height="13" rx="3"/><rect x="222" y="122" width="64" height="39" rx="3"/></g>
+<g stroke="#ffdc91" stroke-width="1.8" stroke-dasharray="4 3"><path d="M34 30h64M222 42h64M34 134h64M222 146h64"/></g>
+<g fill="#eff3dc" font-family="system-ui,sans-serif" font-weight="850" font-size="12"><text x="39" y="31">A</text><text x="227" y="25">B</text><text x="39" y="126">C</text><text x="227" y="120">D</text></g>
+</svg>

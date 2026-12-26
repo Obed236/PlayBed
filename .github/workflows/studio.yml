@@ -85,6 +85,10 @@ jobs:
           node tests/depeches_codees_dom.cjs
           node tests/rosace_des_eclats_logic.cjs
           node tests/rosace_des_eclats_dom.cjs
+          node tests/circuit_des_citernes_logic.cjs
+          node tests/circuit_des_citernes_dom.cjs
+          node tests/duel_des_derives_logic.cjs
+          node tests/duel_des_derives_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -141,5 +145,7 @@ jobs:
           python tests/toits_du_soleil_browser.py
           python tests/depeches_codees_browser.py
           python tests/rosace_des_eclats_browser.py
+          python tests/circuit_des_citernes_browser.py
+          python tests/duel_des_derives_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py
