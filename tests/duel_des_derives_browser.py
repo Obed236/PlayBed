@@ -48,11 +48,25 @@ def check(browser, origin, width, height):
         return page.evaluate("""() => Object.fromEntries(['wind-N','wind-E','wind-S','wind-O','reset','mode','board'].map(id=>{
             const r=document.getElementById(id).getBoundingClientRect();return [id,[r.x+scrollX,r.y+scrollY,r.width,r.height]];
         }))""")
+    def wind_geometry():
+        # Every wind reserves four lines even for a short gain label. At 320
+        # px the longer prohibited-wind reason previously wrapped and grew
+        # one row by 4.46875 px; verify equal rows and a fully readable label.
+        heights = page.evaluate("""() => [...document.querySelectorAll('.winds button')].map(button=>{
+            const small=button.querySelector('small'),style=getComputedStyle(small),r=small.getBoundingClientRect();
+            return {button:button.getBoundingClientRect().height,small:r.height,line:parseFloat(style.lineHeight),
+                    scroll:small.scrollHeight,client:small.clientHeight,reason:button.dataset.reason};
+        })""")
+        assert len(heights)==4
+        assert all(abs(h['button']-heights[0]['button'])<.25 for h in heights), (width,heights)
+        assert all(h['button']>=90-.01 and h['small']>=4*h['line']-.1 and h['scroll']<=h['client']+1 for h in heights), (width,heights)
     def stable(before):
         after=positions()
         for name, rect in before.items():
             assert all(abs(a-b)<.25 for a,b in zip(rect,after[name])), (width,name,rect,after[name])
+        wind_geometry()
     def layout():
+        wind_geometry()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
         for locator in page.locator("button:visible,select:visible,summary:visible").all():
             box=locator.bounding_box()

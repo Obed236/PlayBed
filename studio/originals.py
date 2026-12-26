@@ -62,7 +62,7 @@ APPROVED = {
     "depeches-codees": "39246eb373457cb5a1d37e6929a2534b5c3b07699849fee9e035151594fc8a42",
     "rosace-des-eclats": "ee31e3d8dc7140a54f7914182a39e0903ad1b6c9e16237f9c2b6429cbe39a8e1",
     "circuit-des-citernes": "56e03aa0eaa38147dd5c9661e574a3d2fc04827ab85ad3fc3587319141226543",
-    "duel-des-derives": "3d1aeea272b20d9eb9fcf77c58ecefc418aca561163f8f8c59a203c3a1d9f81b",
+    "duel-des-derives": "9df30b5668417d0767e91f8c57b5f88a63cff6e7b8a3b9e3e2e145d9b898e39d",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
