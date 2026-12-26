@@ -54,6 +54,8 @@ APPROVED = {
     "tours-de-la-ville": "435be5f2f428918f1520ec61ac4621d57e64519f207b09c39b214b959980b938",
     "tournee-du-cavalier": "12fa82a0b0383796021c382f4e9dd27713e5b5f5d029af5052c75354eb69296f",
     "expressions-en-scene": "5198af916e919864faa560d2553fadff15116b831872afd2b93dc55df4a90fdb",
+    "solitaire-de-billes": "e6e466ab442e72d22b616433e46d3e78536b0f3012ba1e5a9e4506820b895ef9",
+    "duel-des-passages": "d18af2d4bea5047f0d0e96824ef3d946c1d30ae4bab3d7b2e26dfef2ad2e2c44",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -100,6 +102,8 @@ EDITORIAL = {
     "tours-de-la-ville": dict(headline="Une ville, six grilles et des silhouettes.", scoring="Place chaque hauteur une fois par ligne et colonne et respecte les indices des bords. Trois validations ratées terminent la grille ; indice gratuit et annulation possible. Les résultats restent sur cet écran.", tips=["Un indice de 1 impose l’immeuble le plus haut du côté observé.", "Commence par les lignes ou colonnes dont les contraintes sont les plus fortes."], skills="Déduction, logique spatiale et anticipation."),
     "tournee-du-cavalier": dict(headline="Un cavalier, toutes les cases.", scoring="Visite chaque case accessible une seule fois par un saut en L. Le blocage met fin à la tentative ; l’annulation permet de reprendre. La recherche d’indice est bornée et peut s’arrêter sans trancher. Les résultats restent sur cet écran.", tips=["Observe le nombre de sorties encore possibles après chaque saut.", "Garde les cases les plus isolées accessibles avant de poursuivre."], skills="Planification, logique spatiale et anticipation."),
     "expressions-en-scene": dict(headline="Une situation, le mot juste.", scoring="Retrouve le mot manquant dans huit expressions usuelles. Trois erreurs terminent une manche ; indice et annulation possibles. Les résultats restent sur cet écran.", tips=["Lis toute la situation avant de choisir.", "Utilise l’indice sur le sens de l’expression si tu hésites."], skills="Vocabulaire, observation et compréhension."),
+    "solitaire-de-billes": dict(headline="Une seule bille au centre.", scoring="Saute par-dessus une bille pour la retirer. Termine avec une seule bille au centre ; tout blocage sans atteindre le but est une défaite. Deux plateaux courts et un classique de 33 trous ; annulation possible. Les résultats restent sur cet écran.", tips=["Réserve un chemin jusqu’au centre.", "Essaie les plateaux courts avant la croix classique."], skills="Logique spatiale et anticipation."),
+    "duel-des-passages": dict(headline="Deux coureurs, une course de passages.", scoring="Atteins la ligne opposée ou ferme un passage sans supprimer le dernier trajet de ton rival. Les deux joueurs ont le même nombre de tours ; égalité si les deux arrivent, ou après 50 tours chacun sans arrivée. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Compare ton trajet à celui de ton rival.", "Garde tes barrières pour les passages les plus utiles."], skills="Stratégie, recherche de chemins et anticipation."),
 }
 
 

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Solitaire de billes | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header>
+  <small>PLAYBED ORIGINALS / LOGIQUE</small>
+  <h1>Solitaire de billes</h1>
+  <p>Un saut, une bille en moins. Trouve le chemin vers le centre.</p>
+</header>
+<section class="panel setup" aria-label="Configuration du plateau">
+  <label for="scenario">Plateau <select id="scenario"></select></label>
+  <div class="scoreboard" aria-label="Progression">
+    <div><span>Billes restantes</span><strong id="remaining"></strong></div>
+    <div><span>Sauts réalisés</span><strong id="moves"></strong></div>
+  </div>
+  <progress class="progress" id="progress" value="0" max="1" aria-hidden="true"></progress>
+</section>
+<section class="board-zone" aria-label="Solitaire">
+  <div class="board" id="board" role="group" aria-label="Plateau de solitaire"></div>
+  <div class="legend">
+    <span><i class="legend-peg"></i>Bille</span><span><i class="legend-destination"></i>Destination</span><span><i class="legend-goal"></i>Centre</span>
+  </div>
+</section>
+<section id="result" class="panel result" data-state="playing">
+  <h2 id="heading">À toi de jouer</h2>
+  <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+  <div class="controls">
+    <button type="button" id="undo" aria-disabled="true">Annuler</button>
+    <button type="button" id="reset">Recommencer</button>
+    <button type="button" id="next" hidden>Plateau suivant</button>
+  </div>
+</section>
+<details><summary>Règles et commandes</summary>
+  <ul>
+    <li>Sélectionne une bille, puis saute horizontalement ou verticalement par-dessus une bille voisine, vers le trou vide juste après. La bille sautée disparaît.</li>
+    <li>Les destinations valides sont entourées de pointillés. Il n'y a pas de saut diagonal.</li>
+    <li>La partie est gagnée lorsqu'une unique bille occupe le trou central marqué d'un cercle. S'il ne reste aucun saut et que cette condition n'est pas remplie, le plateau est bloqué.</li>
+    <li>Le bouton Annuler permet de revenir en arrière, même après un blocage. Trois configurations sont disponibles, des deux plateaux d'entraînement au plateau classique de 33 trous.</li>
+    <li>Clavier : Tab pour entrer sur le plateau, flèches pour se déplacer entre les trous, Entrée ou Espace pour sélectionner et sauter. Échap désélectionne ; Ctrl+Z annule un saut.</li>
+  </ul>
+</details>
+</main></body></html>

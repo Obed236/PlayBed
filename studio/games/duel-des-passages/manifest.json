@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "duel-des-passages",
+  "title": "Duel des passages",
+  "category": "strategie",
+  "design_id": "course-duelle-sorties-passages-fermeture",
+  "objective": "Atteins la ligne de sortie opposée avant ton rival en alternant déplacements et fermetures de passages.",
+  "rules": [
+    "Chaque coureur vise n'importe quelle case de sa ligne de sortie opposée.",
+    "À chaque tour, avance d'une case voisine par un passage ouvert ou pose une des cinq barrières.",
+    "Une barrière ferme un seul passage et doit préserver au moins un trajet vers la sortie de chaque coureur. Les coureurs peuvent partager une case.",
+    "Les deux coureurs ont le même nombre de tours : dernière réponse possible, puis égalité si les deux arrivent. Après 50 tours chacun sans arrivée, la manche est nulle."
+  ],
+  "controls": [
+    "Touche une case marquée pour avancer. Pour une barrière, choisis une case, un côté puis confirme.",
+    "Clavier : Tab, flèches sur le plateau, Entrée ou Espace pour choisir une case. Les commandes de barrière sont des boutons."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, programmation et graphismes originaux créés pour PlayBed sans ressource ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "be1f91c356496c46f301a904bde74930da075e4f52341394546a3d5578642f53",
+    "index.html": "6bfb266f96f25796cd1c31ac740357a66e5d4777098326d2a045441e53957540",
+    "rules.js": "599f650492bb3487ab6e7ee5188f3cc889a45ebfebf84079cdaf3b21effa9c6b",
+    "style.css": "308be87b11bc5c9bc56ad0072620b543e67a9439d187339961257508fe4ac394"
+  }
+}

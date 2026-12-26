@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 40,
+  "candidate_count": 42,
   "candidates": [
     {
       "bytes": 28345,
@@ -111,6 +111,17 @@
       "slug": "duel-des-greniers",
       "status": "preflight-only",
       "title": "Duel des greniers"
+    },
+    {
+      "bytes": 28523,
+      "category": "strategie",
+      "design_id": "course-duelle-sorties-passages-fermeture",
+      "origin": "original",
+      "package_sha256": "ee01e7761a66e28ae4a339a7d3e9e6d5b0013cf1bf7678aabe1c80357326b49d",
+      "publication_allowed": false,
+      "slug": "duel-des-passages",
+      "status": "preflight-only",
+      "title": "Duel des passages"
     },
     {
       "bytes": 23071,
@@ -386,6 +397,17 @@
       "slug": "skate-des-dunes",
       "status": "preflight-only",
       "title": "Skate des dunes"
+    },
+    {
+      "bytes": 19395,
+      "category": "logique",
+      "design_id": "solitaire-billes-sauts-captures-orthogonales",
+      "origin": "original",
+      "package_sha256": "b270a943c6633a8f19bfa890fabc4355a07c4a4d3b583bdcc5ca10254f4390d6",
+      "publication_allowed": false,
+      "slug": "solitaire-de-billes",
+      "status": "preflight-only",
+      "title": "Solitaire de billes"
     },
     {
       "bytes": 17245,
