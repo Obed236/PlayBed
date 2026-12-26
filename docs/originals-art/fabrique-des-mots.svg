@@ -1,0 +1,31 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#263849"/>
+  <path d="M0 26H320M0 57H320M0 88H320M0 119H320M0 150H320M30 0V180M90 0V180M150 0V180M210 0V180M270 0V180" stroke="#384c5d" stroke-width="1"/>
+  <rect x="20" y="52" width="280" height="83" rx="12" fill="#16222e" stroke="#566f83" stroke-width="2"/>
+  <path d="M28 140H292L282 160H38Z" fill="#182532" stroke="#526778" stroke-width="2"/>
+  <g stroke="#192630" stroke-width="2.5" stroke-linejoin="round">
+    <g transform="translate(30 62)">
+      <path d="M0 0H63V22Q78 12 78 30Q78 48 63 38V59H0Z" fill="#111c24" transform="translate(2 5)"/>
+      <path d="M0 0H63V22Q78 12 78 30Q78 48 63 38V59H0Z" fill="#ffcf75"/>
+      <path d="M8 7H56" stroke="#ffedba" stroke-width="2" stroke-linecap="round"/>
+      <text x="31" y="39" font-family="system-ui,sans-serif" font-size="27" font-weight="850" fill="#302615" stroke="none" text-anchor="middle">re</text>
+    </g>
+    <g transform="translate(95 62)">
+      <path d="M0 0H118V22Q133 12 133 30Q133 48 118 38V59H0V38Q15 48 15 30Q15 12 0 22Z" fill="#111c24" transform="translate(2 5)"/>
+      <path d="M0 0H118V22Q133 12 133 30Q133 48 118 38V59H0V38Q15 48 15 30Q15 12 0 22Z" fill="#b3d3f4"/>
+      <path d="M12 7H110" stroke="#edf6ff" stroke-width="2" stroke-linecap="round"/>
+      <text x="64" y="39" font-family="system-ui,sans-serif" font-size="24" font-weight="850" fill="#203849" stroke="none" text-anchor="middle">constru</text>
+    </g>
+    <g transform="translate(215 62)">
+      <path d="M0 0H75V59H0V38Q15 48 15 30Q15 12 0 22Z" fill="#111c24" transform="translate(2 5)"/>
+      <path d="M0 0H75V59H0V38Q15 48 15 30Q15 12 0 22Z" fill="#a6e2cb"/>
+      <path d="M12 7H66" stroke="#e0fff0" stroke-width="2" stroke-linecap="round"/>
+      <text x="43" y="39" font-family="system-ui,sans-serif" font-size="25" font-weight="850" fill="#234439" stroke="none" text-anchor="middle">ire</text>
+    </g>
+  </g>
+  <g stroke="#d3e2ef" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M36 40h45m-10-6 10 6-10 6M279 40h-45m10-6-10 6 10 6"/>
+  </g>
+  <path d="M104 149h110" stroke="#ffcf75" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="47" cy="149" r="4" fill="#7994aa"/><circle cx="273" cy="149" r="4" fill="#7994aa"/>
+</svg>

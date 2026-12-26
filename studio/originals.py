@@ -27,6 +27,9 @@ APPROVED = {
     "brume-et-boussole": "02cb8f8c16cedc23143269b09fd8472368f41c8c1a57aee3dbacc0af2ec4eae9",
     "balancier-acier": "a00918ecd16275f0807595e304a7c647b6c25d11592cc93051739ae1676ac7d3",
     "passerelle-des-lettres": "b45c13c1c9c9db2f7afd7296fb0138aadaebce7b0fc397792357798ce0305c63",
+    "engrenages-du-moulin": "cf8db30955ab1b5231bf2c75c87980d28ad5bf1579527d3fdf9d0ff269098459",
+    "coffre-des-archivistes": "91d29efba062149fcacf61c7801c3214651d19a9f1b47b1464596769c9c24c3a",
+    "fabrique-des-mots": "6014417357f58e7afe5f56d86fbbf1397b3aaf842653c1c69ca7bc08a1dcba22",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -46,6 +49,9 @@ EDITORIAL = {
     "brume-et-boussole": dict(headline="Dix nuits, trois jauges, un cap.", scoring="Arrive au port après dix nuits sans laisser une jauge sortir de ses limites. Les résultats restent sur cet écran.", tips=["Regarde la jauge la plus fragile avant chaque décision.", "Un choix excellent ce soir peut coûter la traversée demain."], skills="Réflexion et gestion d’équilibres."),
     "balancier-acier": dict(headline="Une poutre, des charges, un équilibre.", scoring="Franchis tous les contrôles sans basculer ni dépasser la limite de secousses. Les résultats restent sur cet écran.", tips=["Compare inclinaison et rotation prévues avant de choisir.", "Anticipe la prochaine charge et la position du contrepoids."], skills="Précision, anticipation et équilibre."),
     "passerelle-des-lettres": dict(headline="Un mot, une lettre, un pas.", scoring="Relie les deux mots dans la limite de pas. Les résultats restent sur cet écran.", tips=["Cherche les mots qui partagent déjà presque toutes leurs lettres.", "L’indice propose un mot qui garde un chemin vers l’arrivée dans le budget restant."], skills="Vocabulaire et déduction."),
+    "engrenages-du-moulin": dict(headline="Six niveaux, un stock exact de roues.", scoring="Place les roues sans dépasser les limites des axes. Après trois lancements ratés, recommence le niveau. Les résultats restent sur cet écran.", tips=["Une petite roue tourne vite : réserve-la aux axes qui acceptent 36 tours/min.", "Commence par les axes à place ou vitesse limitée."], skills="Logique, rapports et planification."),
+    "coffre-des-archivistes": dict(headline="Cinq voix, un seul mensonge.", scoring="Résous les six affaires en désignant le coupable et le menteur. Trois accusations incorrectes distinctes terminent une affaire. Les résultats restent sur cet écran.", tips=["Essaie chaque menteur possible et vérifie quelles déclarations deviennent fausses.", "Le coupable peut aussi être le menteur."], skills="Déduction et logique des propositions."),
+    "fabrique-des-mots": dict(headline="Trois pièces, un mot juste.", scoring="Fabrique les huit mots des définitions. Trois mots faux distincts terminent la tentative. Les résultats restent sur cet écran.", tips=["Cherche d’abord la racine : elle porte le sens principal.", "L’indice pose une pièce juste sans retirer de tentative."], skills="Vocabulaire et morphologie."),
 }
 
 
