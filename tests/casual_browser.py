@@ -3,6 +3,7 @@ from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'casual.db'),SECRET_KEY='test-casual',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
@@ -14,7 +15,7 @@ Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 try:
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox'])
+        browser=launch(p)
         for width in (320,390):
             page=browser.new_page(viewport={'width':width,'height':844});errors=[]
             page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())

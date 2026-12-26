@@ -48,3 +48,10 @@ td{overflow-wrap:anywhere}
 .admin-game-list summary{cursor:pointer;color:var(--accent);font-weight:650;margin-bottom:8px}
 .admin-game-list .grid-2{grid-template-columns:minmax(0,1fr)}
 @media(max-width:850px){.admin-game-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Catalogue only: usable native filters and controls on small screens. */
+.admin-catalogue :is(.card, .game-card, .section-heading > div) {min-width:0;overflow-wrap:anywhere}
+.admin-catalogue .card small {display:block;color:var(--muted);margin-top:5px}
+.admin-catalogue :is(.btn, .field input, .field select, .admin-game-list summary) {min-height:44px}
+.admin-catalogue .admin-game-list summary {padding-block:10px}
+.admin-catalogue [data-game-section="party"] > .btn {margin-bottom:14px}

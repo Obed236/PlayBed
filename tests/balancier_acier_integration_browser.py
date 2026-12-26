@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 def main():
     with tempfile.TemporaryDirectory() as folder:
@@ -21,7 +22,7 @@ def main():
         slug="balancier-acier";route=base+"/arcade/originals/"+slug+"/"
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox"])
+                browser=launch(p)
                 page=browser.new_page(viewport={"width":390,"height":844},has_touch=True,reduced_motion="reduce")
                 errors=[]
                 page.on("pageerror",lambda e:errors.append(str(e)))
@@ -40,15 +41,26 @@ def main():
                 detail=page.goto(base+"/jeux/"+slug)
                 assert detail.status==200 and "Balancier d'acier" in page.title()
                 assert page.locator('link[rel="canonical"]').get_attribute("href")=="https://playbed.fr/jeux/"+slug
-                for tail in ("","game.js","rules.js","style.css"):
+                for tail in ("game.js","rules.js","style.css"):
                     r=page.request.get(route+tail,max_redirects=0)
                     assert r.status==302 and r.headers["location"].startswith("/compte")
+                # A real page GET now creates a verified guest, unlike asset requests.
+                guest_context=browser.new_context()
+                try:
+                    guest_page=guest_context.request.get(route,max_redirects=0)
+                    assert guest_page.status==200 and "no-store" in guest_page.headers["cache-control"]
+                    assert guest_context.request.get(route+"game.js",max_redirects=0).status==200
+                finally:
+                    guest_context.close()
                 page.goto(base+"/jeux?q=balancier")
                 card=page.locator('[data-game-slug="'+slug+'"]')
                 expect(card).to_have_count(1)
                 expect(card.locator(".game-cover-art #balancier-cover-steel")).to_have_count(1)
-                card.locator(".tile-cover").tap()
-                page.wait_for_url(lambda url:"/compte?next=" in url)
+                # Choose account explicitly; the same catalogue link is now guest-playable.
+                destination=card.locator(".tile-cover").get_attribute("href")
+                assert destination=="/start/"+slug
+                page.goto(base+"/compte?next="+destination)
+                page.wait_for_url(lambda url: "/compte?next=" in url)
                 register=page.locator("form").filter(has=page.locator('input[value="register"]'))
                 register.locator("[name=handle]").fill("balancierbrowserqa")
                 register.locator("[name=password]").fill("test-only-password-123")
@@ -73,5 +85,5 @@ def main():
                 assert not errors,errors
                 browser.close()
         finally:server.shutdown();worker.join()
-    print(f"{expected} catalogue titles, canonical sitemap, Balancier cover and real account-gated victory/CSP verified.")
+    print(f"{expected} catalogue titles, canonical sitemap, Balancier cover and real authenticated victory/CSP verified.")
 if __name__=="__main__":main()

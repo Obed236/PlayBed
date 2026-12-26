@@ -146,6 +146,7 @@ jobs:
       - run: PYTHONPATH=. python tests/pwa_cache_privacy_browser.py
       - run: PYTHONPATH=. python tests/account_policy_browser.py
       - run: PYTHONPATH=. python tests/admin_refresh_browser.py
+      - run: PYTHONPATH=. python tests/guest_ux_browser.py
       - run: PYTHONPATH=. python tests/library_browser.py
       - run: PYTHONPATH=. python tests/game_covers_browser.py
       - run: PYTHONPATH=. python tests/muse_originals_integration_browser.py

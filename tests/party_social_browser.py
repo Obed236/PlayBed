@@ -5,6 +5,7 @@ import tempfile
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 
 def check_party_social(browser, base):
@@ -69,6 +70,6 @@ if __name__=="__main__":
         _legacy_fixture.__enter__()
         server=make_server("127.0.0.1",0,app,threaded=True)
         Thread(target=server.serve_forever,daemon=True).start()
-        browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        browser=launch(pw)
         try: check_party_social(browser,f"http://127.0.0.1:{server.server_port}")
         finally: browser.close();server.shutdown()

@@ -1,4 +1,4 @@
-"""Exact release integration for three reviewed, account-gated Originals."""
+"""Release integration for pinned Originals, guest and account access."""
 from hashlib import sha256
 import re
 import unittest
@@ -44,10 +44,44 @@ class MuseLot06Integration(unittest.TestCase):
                 self.assertEqual(games[slug]["modes"], ["solo"])
                 self.assertFalse(games[slug]["score_enabled"])
                 self.assertIn(slug, NON_SCORED_GAMES)
-                for tail in ("", "game.js", "rules.js", "style.css"):
-                    r = client.get(f"/arcade/originals/{slug}/" + tail)
+                base = f"/arcade/originals/{slug}/"
+                # Asset GETs alone must not create guest proofs or disclose the
+                # reviewed package to a client that never entered a game.
+                for name in ("game.js", "rules.js", "style.css"):
+                    r = client.get(base + name)
                     self.assertEqual(r.status_code, 302)
                     self.assertTrue(r.location.startswith("/compte"))
+                with client.session_transaction() as state:
+                    self.assertNotIn("guest_token", state)
+                    self.assertNotIn("handle", state)
+                guest = application.test_client()
+                guest.environ_base["REMOTE_ADDR"] = "198.51.100.221"
+                with guest:
+                    page = guest.get(base)
+                    self.assertEqual(page.status_code, 200)
+                    self.assertIn(games[slug]["name"], page.text)
+                    self.assertIn("no-store", page.headers["Cache-Control"])
+                    self.assertIn("nonce-", page.headers["Content-Security-Policy"])
+                    from guest_identity import current_guest
+                    proof = current_guest()
+                    self.assertIsNotNone(proof)
+                    self.assertNotIn(proof["id"], page.text)
+                with guest.session_transaction() as state:
+                    self.assertIn("guest_token", state)
+                    self.assertNotIn("handle", state)
+                    raw = state["guest_token"]
+                self.assertNotIn(raw, page.text)
+                for name in ("game.js", "rules.js", "style.css"):
+                    r = guest.get(base + name)
+                    self.assertEqual(r.status_code, 200)
+                    self.assertEqual(sha256(r.data).hexdigest(), MANIFESTS[slug]["files"][name])
+                for name in ("manifest.json", "index.html", "unknown.js"):
+                    self.assertEqual(guest.get(base + name).status_code, 404)
+                denied = guest.get("/defi/creer/" + slug)
+                self.assertEqual(denied.status_code, 302)
+                self.assertTrue(denied.location.startswith("/compte"))
+                with db_connection() as conn:
+                    self.assertEqual(conn.execute("SELECT COUNT(*) AS n FROM guest_scores WHERE guest_id=?", (proof["id"],)).fetchone()["n"], 0)
 
     def test_real_authenticated_entrypoints_and_pinned_assets(self):
         client = application.test_client()

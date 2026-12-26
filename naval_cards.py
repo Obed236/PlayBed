@@ -5,6 +5,7 @@ import hmac
 import json
 import time
 from flask import abort, jsonify, render_template, request, session
+import identity_policy
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from strategy_games import identity, load, save, rate_limit, clean_name, LIFETIME
@@ -158,9 +159,11 @@ def register_naval_cards(app):
             abort(404)
         if request.method=="GET":
             key=identity()
+            code=request.args.get("code","")
+            if identity_policy.guest_online_request(code=code): return identity_policy.account_required()
             with db_connection() as conn:
-                room=load(conn,request.args.get("code",""))
-                if not room or room["game"]!=game: abort(404)
+                room=load(conn,code)
+                if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
                 return jsonify(state_for(room,key,request.args["code"]))
         token=session.get("naval_token","")
         if not token or not hmac.compare_digest(token.encode(),request.headers.get("X-Naval-Token","").encode()): abort(403)
@@ -168,6 +171,7 @@ def register_naval_cards(app):
         data=request.get_json(silent=True)
         if not isinstance(data,dict): abort(400)
         action=data.get("action"); code=data.get("code","")
+        if identity_policy.guest_online_request(action,data.get("mode"),code): return identity_policy.account_required()
         name=session.get("handle") or clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur"
         if action=="create":
             mode=data.get("mode"); naval=game=="bataille-navale"
@@ -201,7 +205,7 @@ def register_naval_cards(app):
             if limited_id or limited_ip: return jsonify(error="Trop de tentatives."),429
         with db_connection() as conn:
             room=load(conn,code,True)
-            if not room or room["game"]!=game: abort(404)
+            if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
             seat=member(room,key)
             if action=="join":
                 if room["mode"]!="online": abort(404)

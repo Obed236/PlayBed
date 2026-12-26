@@ -17,9 +17,10 @@
     <div class="strategy-modes">
       <button type="button" class="strategy-mode" data-mode="solo"><strong>Solo</strong><span>Affronte le robot</span></button>
       <button type="button" class="strategy-mode" data-mode="local"><strong>À deux</strong><span>Sur le même écran</span></button>
-      <button type="button" class="strategy-mode" data-mode="online"><strong>Créer un salon</strong><span>Inviter un ami en ligne</span></button>
+      <button type="button" class="strategy-mode" data-mode="online"{% if verified_guest %} hidden disabled{% endif %}><strong>Créer un salon</strong><span>Inviter un ami en ligne</span></button>
     </div>
-    <form class="strategy-join"><label for="strategy-code">Rejoindre un salon privé</label><div><input id="strategy-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" autocomplete="off"><button type="submit">Rejoindre</button></div></form>
+    <form class="strategy-join"{% if verified_guest %} hidden inert{% endif %}><label for="strategy-code">Rejoindre un salon privé</label><div><input id="strategy-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" autocomplete="off"><button type="submit">Rejoindre</button></div></form>
+{% if verified_guest %}<p class="guest-online-note">Tu joues en invité. Un compte est nécessaire pour créer ou rejoindre un salon en ligne. <a class="guest-action" href="{{ url_for('social.account', next=request.path) }}">Se connecter ou créer un compte</a></p>{% endif %}
     <button class="strategy-resume" type="button" hidden>Reprendre la partie</button>
     <details><summary>Comment jouer</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
   </section>

@@ -1,4 +1,6 @@
 from random import choice
+import secrets
+from guest_identity import submit_result
 
 from flask import redirect, render_template, request, session, url_for
 
@@ -49,6 +51,7 @@ def register_variable_chrono(app, games, game_content, save_score, current_pseud
         session[LAST_TARGET_SESSION_KEY] = target
         return {
             "game": "chrono",
+            "result_id": secrets.token_hex(16),
             "target": target,
             "started_at": extra_games_module.time.time(),
             "finished": False,
@@ -82,7 +85,7 @@ def register_variable_chrono(app, games, game_content, save_score, current_pseud
                 f"soit {state['difference']:.2f}s d’écart."
             )
             if not state["saved"]:
-                save_score("chrono", state["points"])
+                submit_result(save_score, "chrono", state["points"], state)
                 state["saved"] = True
 
         session["extra_chrono"] = state

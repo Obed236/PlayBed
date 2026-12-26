@@ -6,6 +6,7 @@ import secrets
 import time
 
 from flask import abort, jsonify, render_template, request, session
+import identity_policy
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from strategy_games import rate_limit
@@ -109,9 +110,10 @@ def register_classics_games(app):
             # Don't allocate a session for unknown pollers.
             if not session.get('handle') and not session.get('classics_identity'): abort(404)
             key=identity(); code=request.args.get('code','')
+            if identity_policy.guest_online_request(code=code): return identity_policy.account_required()
             with db_connection() as conn:
                 room=load(conn,code)
-                if not room or room['game']!=game: abort(404)
+                if not room or room['game']!=game or not identity_policy.guest_room_allowed(room): abort(404)
                 return jsonify(public_state(room,key,code))
         expected=session.get('classics_token',''); supplied=request.headers.get('X-Classics-Token','')
         if not expected or not hmac.compare_digest(expected.encode(),supplied.encode()): abort(403)
@@ -120,6 +122,7 @@ def register_classics_games(app):
         if not isinstance(data,dict): abort(400)
         action=data.get('action'); code=data.get('code','')
         if not isinstance(action,str): abort(400)
+        if identity_policy.guest_online_request(action,data.get('mode'),code): return identity_policy.account_required()
         player=session.get('handle') or name(current_pseudo()) or name(data.get('name')) or 'Joueur'
         if action in ('create','join'):
             if limited(key,'join'): return jsonify(error='Trop de tentatives. Réessaie dans une minute.'),429
@@ -153,7 +156,7 @@ def register_classics_games(app):
         if limited(key,'move'): return jsonify(error='Trop de coups. Réessaie dans une minute.'),429
         with db_connection() as conn:
             room=load(conn,code,True)
-            if not room or room['game']!=game: abort(404)
+            if not room or room['game']!=game or not identity_policy.guest_room_allowed(room): abort(404)
             seat=member(room,key)
             if seat is None: abort(404)
             if type(data.get('revision')) is not int or data['revision']!=room['revision']:

@@ -1,4 +1,4 @@
-"""Real account-only flows, with no identity compatibility fixture."""
+"""Real guest entry and account-only flows, with no identity compatibility fixture."""
 import os
 from pathlib import Path
 import tempfile
@@ -48,7 +48,7 @@ def check(browser, base):
         mobile.goto(base+"/")
         expect(mobile.get_by_text("Se connecter ou créer un compte").first).to_be_visible()
         assert mobile.locator("#pseudoInput").count()==0
-        assert mobile.locator("body").get_by_text("Jouer en invité",exact=True).count()==0
+        expect(mobile.get_by_text("Joue sans compte.",exact=True)).to_be_visible()
         # Legacy scores remain visible and ranked without providing a guest profile.
         from datetime import datetime, timezone
         from database import db_connection
@@ -61,18 +61,33 @@ def check(browser, base):
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         mobile.goto(base+"/jeux")
         expect(mobile.locator("[data-game-card]")).to_have_count(36)
+        # A fresh abandoned online-only login does not create identity or recents.
+        mobile.goto(base+"/jeux?q=bingo")
+        mobile.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
+        assert parse_qs(urlsplit(mobile.url).query)["next"][0].endswith("party_game=bingo")
+        assert mobile.evaluate("localStorage.getItem('playbed-recent-v1')") is None
+        mobile.goto(base+"/")
+        expect(mobile.locator("#recentSection")).to_be_hidden()
         # The catalogue has multiple pages; find Snake through the public search.
         mobile.goto(base+"/jeux?q=snake")
-        mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
-        assert "/compte?next=" in mobile.url
-        assert mobile.evaluate("localStorage.getItem('playbed-recent-v1')") is None
-        mobile.goto(base+"/")  # Abandon this first login attempt.
-        expect(mobile.locator("#recentSection")).to_be_hidden()
-        mobile.goto(base+"/jeux?q=snake")
-        mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover').click()
-        assert "/compte?next=" in mobile.url
-        destination=parse_qs(urlsplit(mobile.url).query)["next"][0]
-        assert destination.startswith("/"),destination
+        snake=mobile.locator('[data-game-card][data-game-slug="snake"] .tile-cover')
+        destination=snake.get_attribute("href")
+        assert destination=="/start/snake"
+        snake.click()
+        expect(mobile.locator("#aaCanvas")).to_be_visible()
+        mobile.wait_for_function("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('snake')")
+        # An abandoned account prompt for an online-only title must not invent a recent game.
+        mobile.goto(base+"/jeux?q=bingo")
+        mobile.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
+        assert parse_qs(urlsplit(mobile.url).query)["next"][0].endswith("party_game=bingo")
+        assert mobile.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['snake']
+        mobile.goto(base+"/")
+        expect(mobile.locator("#recentGames")).to_contain_text("Snake")
+        expect(mobile.locator("#recentGames")).not_to_contain_text("Bingo")
+        expect(mobile.get_by_role("link",name="Créer mon compte",exact=True).first).to_be_visible()
+        # Explicit account signup with an exact real game destination.
+        mobile.goto(base+"/compte?next="+destination)
+        assert parse_qs(urlsplit(mobile.url).query)["next"]==[destination]
         mobile.locator("#oubli summary").click()
         recover=mobile.locator("#oubli form")
         check_toggle(recover,"[name=password]","temporary-recover")
@@ -80,7 +95,7 @@ def check(browser, base):
         mobile.locator("#oubli summary").click()
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         register(mobile,"mobileplay")
-        assert mobile.evaluate("localStorage.getItem('playbed-recent-v1')") is None
+        assert mobile.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['snake']
         mobile.get_by_role("link",name="Continuer vers mon jeu").click()
         expect(mobile.locator("#aaCanvas")).to_be_visible()
         assert mobile.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['snake']

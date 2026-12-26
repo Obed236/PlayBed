@@ -1,4 +1,4 @@
-"""Actual account-gated routes, keyboard/touch play and release isolation."""
+"""Actual authenticated routes, keyboard/touch play and release isolation."""
 import os
 from pathlib import Path
 import tempfile
@@ -40,7 +40,10 @@ def main():
                     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
                     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base+"/") else r.abort())
                     page.goto(base+"/jeux?q=billes")
-                    page.locator('[data-game-slug="solitaire-de-billes"] .tile-cover').tap()
+                    # Choose account explicitly; the same catalogue link is now guest-playable.
+                    destination=page.locator('[data-game-slug="solitaire-de-billes"] .tile-cover').get_attribute("href")
+                    assert destination=="/start/solitaire-de-billes"
+                    page.goto(base+"/compte?next="+destination)
                     page.wait_for_url(lambda url: "/compte?next=" in url)
                     form = page.locator("form").filter(has=page.locator('input[value="register"]'))
                     form.locator("[name=handle]").fill("boardduobrowserqa")

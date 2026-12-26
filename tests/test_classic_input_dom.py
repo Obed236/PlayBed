@@ -12,7 +12,13 @@ class ClassicInputDomTests(unittest.TestCase):
         import test_playbed
         client=test_playbed.app.app.test_client()
         client.environ_base['REMOTE_ADDR']='192.0.2.239'
-        self.assertEqual(client.get('/arcade/2048').status_code,302)
+        guest=client.get('/arcade/2048')
+        self.assertEqual(guest.status_code,200)
+        self.assertIn('no-store',guest.headers['Cache-Control'])
+        self.assertIn('role="grid" tabindex="0" aria-label="Grille de 2048" aria-describedby="puzzle-2048-help"',guest.text)
+        self.assertIn('sélectionne la grille avec Tab',guest.text)
+        with client.session_transaction() as state:
+            self.assertIn('guest_token',state);self.assertNotIn('handle',state)
         self.assertEqual(client.get('/compte').status_code,200)
         with client.session_transaction() as state:token=state['social_token']
         self.assertEqual(client.post('/compte/acces',data=dict(token=token,mode='register',handle='classicinputqa',password='Local-fictitious-classic-only')).status_code,200)

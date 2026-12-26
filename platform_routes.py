@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
-from flask import redirect, url_for, render_template
+from flask import redirect, url_for, render_template, session
+import guest_identity
 import os
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
@@ -210,8 +211,14 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
         targets = {"pendu": 900, "pom": 800, "vof": 700, "quiz": 700, "memory": 900}
         challenge = {"date": today.strftime("%d/%m/%Y"), "game": slug, "name": games[slug]["name"], "emoji": games[slug]["emoji"], "target": targets[slug], "completed": False}
         if pseudo:
+            guest = guest_identity.current_guest()
             with db_connection() as conn:
-                rows = conn.execute("SELECT points, created_at FROM scores WHERE pseudo = ? AND game = ? ORDER BY created_at DESC LIMIT 100", (pseudo, slug)).fetchall()
+                if guest:
+                    rows = conn.execute("SELECT points, created_at FROM guest_scores WHERE guest_id=? AND game=? ORDER BY created_at DESC LIMIT 100", (guest["id"], slug)).fetchall()
+                elif guest_identity.TOKEN_KEY not in session:
+                    rows = conn.execute("SELECT points, created_at FROM scores WHERE pseudo = ? AND game = ? ORDER BY created_at DESC LIMIT 100", (pseudo, slug)).fetchall()
+                else:
+                    rows = []
             for row in rows:
                 try:
                     stamp = datetime.fromisoformat(row["created_at"])
@@ -263,6 +270,28 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
     def platform_profile():
         pseudo = current_pseudo()
         if not pseudo:
+            return redirect(url_for("social.account"))
+        guest = guest_identity.current_guest()
+        if guest:
+            # Never aggregate an invited player's history by their public-looking
+            # alias: two guests may use the same name, and legacy rows stay public.
+            from social import account_context
+            account_context()  # supplies the existing CSRF token for guest alias forms
+            with db_connection() as conn:
+                stats = dict(conn.execute("""SELECT COUNT(*) AS games_played,
+                    COALESCE(SUM(points),0) AS total_points, COALESCE(MAX(points),0) AS best_score,
+                    COUNT(DISTINCT game) AS distinct_games FROM guest_scores WHERE guest_id=?""",
+                    (guest["id"],)).fetchone())
+                by_game = {row["game"]: dict(row) for row in conn.execute("""
+                    SELECT game,COUNT(*) AS games_played,MAX(points) AS best_points,SUM(points) AS total_points
+                    FROM guest_scores WHERE guest_id=? GROUP BY game ORDER BY total_points DESC""",
+                    (guest["id"],)).fetchall() if row["game"] in games}
+                recent = [dict(row) for row in conn.execute("""SELECT game,points,created_at
+                    FROM guest_scores WHERE guest_id=? ORDER BY created_at DESC LIMIT 12""",
+                    (guest["id"],)).fetchall() if row["game"] in games]
+            return render_template("guest_profile.html", guest={"pseudo":guest["pseudo"]},
+                                   pseudo=pseudo, stats=stats, by_game=by_game, recent=recent, games=games)
+        if guest_identity.TOKEN_KEY in session:
             return redirect(url_for("social.account"))
         with db_connection() as conn:
             stats_row = conn.execute("""

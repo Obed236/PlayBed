@@ -9,6 +9,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from core import current_pseudo, GAMES
 from identity_policy import safe_return
+import guest_identity
 from database import db_connection
 from party import load, role_of
 
@@ -63,15 +64,28 @@ def account_context():
                         code = ""
     if "social_token" not in session:
         session["social_token"] = secrets.token_urlsafe(24)
-    guest = session.get("pseudo", "") if not me else ""
+    legacy_guest = session.get("pseudo", "") if not me else ""
+    active_guest = guest_identity.current_guest() if not me else None
+    guest = {"pseudo": active_guest["pseudo"]} if active_guest else None
+    guest_unavailable = bool(not me and guest_identity.TOKEN_KEY in session and not guest)
+    guest_restartable = guest_unavailable and guest_identity.restartable_guest()
     requested = request.form.get("handle") if request.method == "POST" else request.args.get("pseudo")
-    candidate = (requested or guest).strip().lower().removeprefix("@")
+    # An external query string must not replace the alias of a verified guest.
+    if guest and request.method != "POST":
+        requested = None
+    candidate = (requested or (guest["pseudo"] if guest else legacy_guest)).strip().lower().removeprefix("@")
     suggested = candidate if not me and re.fullmatch(r"[a-z0-9_]{3,18}", candidate) else ""
     selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
     requested_return = request.form.get("next") if request.method == "POST" else request.args.get("next")
     return dict(me=me, friends=friends, invites=invites, avatars=AVATARS,
                 code=code, suggested_handle=suggested, selected_game=selected if selected in GAMES else "",
-                next_url=safe_return(requested_return), legacy_name=guest or "")
+                next_url=safe_return(requested_return), legacy_name=legacy_guest or "", guest=guest,
+                guest_unavailable=guest_unavailable, guest_restartable=guest_restartable)
+
+
+@social.app_context_processor
+def verified_guest_context():
+    return {"verified_guest": bool(guest_identity.current_guest())}
 
 
 @social.app_context_processor
@@ -97,6 +111,27 @@ def account():
             return redirect(target)
         return redirect(url_for("platform_profile", _anchor="compte", **params))
     return account_page()
+
+
+@social.post("/invite")
+def guest_alias():
+    if session.get("handle"):
+        return back()
+    alias = request.form.get("pseudo", "").strip()
+    restart = request.form.get("restart_guest") == "1"
+    try:
+        guest = guest_identity.ensure_guest(None if restart else alias or None, explicit=True, restart=restart)
+        if not guest:
+            return account_page("Ta session invitée n’est plus disponible. Connecte-toi ou quitte cette session pour recommencer.", 409)
+        if not restart and alias and alias.lower() != guest["pseudo"]:
+            guest_identity.rename_guest(alias)
+    except guest_identity.GuestError as exc:
+        return account_page(str(exc), 409 if restart else 400)
+    target = safe_return(request.form.get("next"))
+    selected = request.form.get("jeu")
+    if target:
+        return redirect(target)
+    return redirect(url_for("start_game", game=selected) if selected in GAMES else url_for("platform_profile"))
 
 
 def back():
@@ -177,7 +212,14 @@ def access():
         return account_page("Vérifie ton identifiant et choisis un mot de passe de 8 à 128 caractères.", 400)
     handle = "@" + name
     signup = request.form.get("mode") == "register"
+    has_guest_proof = guest_identity.TOKEN_KEY in session
+    active_guest = guest_identity.current_guest() if has_guest_proof else None
+    if not signup and active_guest and request.form.get("guest_login_confirm") != "1":
+        return account_page("La progression invitée ne sera pas transférée à un compte existant. Confirme ce choix ou crée un compte pour la conserver.", 400)
     with db_connection() as conn:
+        claim = guest_identity.lock_guest_for_claim(conn) if signup and has_guest_proof else None
+        if signup and has_guest_proof and not claim:
+            return account_page("Cette session invitée n’est plus disponible. Connecte-toi ou quitte-la avant de créer un autre compte.", 409)
         if conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo) IN (?,?)",
                         (handle, name)).fetchone():
             abort(403)
@@ -193,19 +235,24 @@ def access():
             failed = not row or not check_password_hash(row["password_hash"], password)
             avatar = row["avatar"] if row else 0
         if not failed:
-            # Only scores created in this browser session, under this exact
-            # guest nickname, can be transferred. A matching name is not proof
-            # of ownership of older scores or another player's session.
-            guest = session.get("pseudo")
-            owner = session.get("guest_progress")
-            if owner and guest and guest.lower() == name:
-                conn.execute("""UPDATE scores SET pseudo=?, guest_owner=NULL
-                    WHERE guest_owner=? AND pseudo=?""", (handle, owner, guest))
+            if claim:
+                # The verified active guest row is locked before account insert.
+                # A different available account name is allowed; names are not
+                # used as proof. Claim and score movement share this transaction.
+                guest_identity.claim_guest_scores(conn, claim, handle)
+            elif not has_guest_proof:
+                # Preserve the pre-upgrade migration contract for old sessions,
+                # but never interpret a new guest alias as historical ownership.
+                guest = session.get("pseudo")
+                owner = session.get("guest_progress")
+                if owner and guest and guest.lower() == name:
+                    conn.execute("""UPDATE scores SET pseudo=?, guest_owner=NULL
+                        WHERE guest_owner=? AND pseudo=?""", (handle, owner, guest))
             conn.execute("DELETE FROM web_sessions WHERE sid=?", (session.sid,))
     if failed:
         return account_page("Identifiant déjà pris." if signup else "Identifiant ou mot de passe incorrect.", 400)
     session.clear()
-    session.sid = secrets.token_urlsafe(32)
+    session.rotate_id()
     session.update(handle=handle, pseudo=handle, avatar=avatar,
                    auth_version=1 if signup else row["auth_version"])
     if signup:

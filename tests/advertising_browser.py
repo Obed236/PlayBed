@@ -6,6 +6,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 TEMP = tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "ads.db"),
@@ -40,7 +41,7 @@ def main():
     base = f"http://127.0.0.1:{server.server_port}"
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
+            browser = launch(p)
             for width in (320, 390, 1440):
                 page = browser.new_page(viewport={"width":width,"height":844}, reduced_motion="reduce")
                 def handle(route):

@@ -1,4 +1,4 @@
-"""Actual account-gated main application and catalogue, not a standalone copy."""
+"""Actual authenticated main application and catalogue, not a standalone copy."""
 import os
 from pathlib import Path
 import tempfile
@@ -50,12 +50,23 @@ def main():
                     assert detail.status==200
                     assert title in page.title()
                     assert page.locator('link[rel="canonical"]').get_attribute("href")=="https://playbed.fr/jeux/"+slug
-                    for tail in ("","game.js","rules.js","style.css"):
+                    for tail in ("game.js","rules.js","style.css"):
                         r=page.request.get(base+"/arcade/originals/"+slug+"/"+tail,max_redirects=0)
                         assert r.status==302 and r.headers["location"].startswith("/compte"),(slug,tail,r.status)
+                    # A real page GET now creates a verified guest, unlike asset requests.
+                    guest_context=browser.new_context()
+                    try:
+                        guest_page=guest_context.request.get(base+"/arcade/originals/"+slug+"/",max_redirects=0)
+                        assert guest_page.status==200 and "no-store" in guest_page.headers["cache-control"]
+                        assert guest_context.request.get(base+"/arcade/originals/"+slug+"/"+"game.js",max_redirects=0).status==200
+                    finally:
+                        guest_context.close()
                 # Reuse a real authenticated player session, no test bypass.
                 page.goto(base+"/jeux?q=curling")
-                page.locator('[data-game-slug="curling-des-glaces"] .tile-cover').tap()
+                # Choose account explicitly; the same catalogue link is now guest-playable.
+                destination=page.locator('[data-game-slug="curling-des-glaces"] .tile-cover').get_attribute("href")
+                assert destination=="/start/curling-des-glaces"
+                page.goto(base+"/compte?next="+destination)
                 page.wait_for_url(lambda url: "/compte?next=" in url)
                 register=page.locator("form").filter(has=page.locator('input[value="register"]'))
                 register.locator("[name=handle]").fill("next11browserqa")
@@ -135,6 +146,6 @@ def main():
                 assert page.request.get(base+"/arcade/originals/not-approved/").status==404
                 browser.close()
         finally:server.shutdown();worker.join()
-    print(f"{expected} catalogue titles, canonical sitemap, two sports, actual account-gated wins, losses, draw and CSP assets verified.")
+    print(f"{expected} catalogue titles, canonical sitemap, two sports, actual authenticated wins, losses, draw and CSP assets verified.")
 
 if __name__=="__main__":main()

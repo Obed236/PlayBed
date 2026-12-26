@@ -180,7 +180,8 @@ def register_originals(app):
             abort(404)
         motion = url_for("static", filename="js/game-motion.js")
         scripts = f'<script defer src="{motion}"></script>'
-        if session.get("handle"):
+        from guest_identity import guest_pseudo
+        if session.get("handle") or guest_pseudo():
             recents = url_for("static", filename="js/recent-games.js")
             scripts += f'<script defer src="{recents}" data-recent-game="{escape(game, quote=True)}"></script>'
         html = html.replace("</head>", scripts + "</head>")

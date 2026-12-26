@@ -262,7 +262,12 @@ def check_accounts(browser, base):
         page.set_default_timeout(6000)
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
                    else route.abort())
-        page.request.post(base + "/pseudo", form={"pseudo": name})
+        # Use the real CSRF-protected guest alias route rather than the
+        # historical name-only fixture for this account conversion scenario.
+        page.goto(base + "/compte")
+        token=page.locator('input[name="token"]').first.input_value()
+        guest=page.request.post(base + "/compte/invite", form={"pseudo":name,"token":token})
+        assert guest.status == 200
         page.goto(base + "/compte")
         form = page.locator("form").filter(has=page.locator('input[value="register"]'))
         assert form.locator("[name=handle]").input_value() == name.lower()

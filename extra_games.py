@@ -1,4 +1,6 @@
 import time
+import secrets
+from guest_identity import submit_result
 from random import choice, randint, sample
 
 from flask import redirect, render_template, request, session, url_for
@@ -143,6 +145,7 @@ def _new_calcul_state():
         questions.append({"label": f"{a} {operation} {b}", "answer": answer})
     return {
         "game": "calcul",
+        "result_id": secrets.token_hex(16),
         "questions": questions,
         "index": 0,
         "correct": 0,
@@ -167,6 +170,7 @@ def _new_melange_state(load_words):
     word = choice(eligible or load_words()).lower()
     return {
         "game": "melange",
+        "result_id": secrets.token_hex(16),
         "word": word,
         "scrambled": _scramble(word).upper(),
         "attempts": 0,
@@ -186,6 +190,7 @@ def _new_suite_state():
         questions.append({"label": " · ".join(str(value) for value in values) + " · ?", "answer": start + step * 4})
     return {
         "game": "suite",
+        "result_id": secrets.token_hex(16),
         "questions": questions,
         "index": 0,
         "correct": 0,
@@ -200,6 +205,7 @@ def _new_pair_state():
     numbers = [randint(10, 999) for _ in range(15)]
     return {
         "game": "pair",
+        "result_id": secrets.token_hex(16),
         "numbers": numbers,
         "index": 0,
         "correct": 0,
@@ -213,6 +219,7 @@ def _new_pair_state():
 def _new_chrono_state():
     return {
         "game": "chrono",
+        "result_id": secrets.token_hex(16),
         "started_at": time.time(),
         "finished": False,
         "saved": False,
@@ -225,7 +232,7 @@ def _finish_accuracy_game(state, save_score, game, correct, total, elapsed, spee
     state["elapsed"] = elapsed
     state["points"] = correct * 100 + max(0, speed_pool - elapsed * speed_cost)
     if not state["saved"]:
-        save_score(game, state["points"])
+        submit_result(save_score, game, state["points"], state)
         state["saved"] = True
     state["message"] = f"Terminé : {correct}/{total} en {elapsed}s."
 
@@ -320,7 +327,7 @@ def register_extra_games(app, games, current_pseudo, save_score, load_words):
             else:
                 state["message"] = f"Ce n’est pas le bon mot. Il te reste {5 - state['attempts']} essai(s)."
             if state["finished"] and not state["saved"]:
-                save_score("melange", state["points"])
+                submit_result(save_score, "melange", state["points"], state)
                 state["saved"] = True
         session["extra_melange"] = state
         return render_template("extra_game.html", game="melange", meta=games["melange"], state=state, current_question=None, pseudo=current_pseudo())
@@ -372,7 +379,7 @@ def register_extra_games(app, games, current_pseudo, save_score, load_words):
                     state["elapsed"] = elapsed
                     state["points"] = state["correct"] * 80 + max(0, 300 - elapsed * 2)
                     if not state["saved"]:
-                        save_score("pair", state["points"])
+                        submit_result(save_score, "pair", state["points"], state)
                         state["saved"] = True
                     state["message"] = f"Terminé : {state['correct']}/15 en {elapsed}s."
         session["extra_pair"] = state
@@ -393,7 +400,7 @@ def register_extra_games(app, games, current_pseudo, save_score, load_words):
             state["finished"] = True
             state["message"] = f"Tu as arrêté à {state['elapsed']:.2f}s, soit {state['difference']:.2f}s d’écart."
             if not state["saved"]:
-                save_score("chrono", state["points"])
+                submit_result(save_score, "chrono", state["points"], state)
                 state["saved"] = True
         session["extra_chrono"] = state
         return render_template("extra_game.html", game="chrono", meta=games["chrono"], state=state, current_question=None, pseudo=current_pseudo())

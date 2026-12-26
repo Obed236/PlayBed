@@ -17,9 +17,10 @@
     <div class="classics-modes">
       <button type="button" data-mode="solo"><strong>Solo</strong><small>Face au robot</small></button>
       <button type="button" data-mode="local"><strong>À deux</strong><small>Sur le même écran</small></button>
-      <button type="button" data-mode="online"><strong>Créer un salon</strong><small>Jouer avec un ami à distance</small></button>
+      <button type="button" data-mode="online"{% if verified_guest %} hidden disabled{% endif %}><strong>Créer un salon</strong><small>Jouer avec un ami à distance</small></button>
     </div>
-    <form class="classics-join"><label for="classics-code">Code du salon</label><div><input id="classics-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" autocomplete="off"><button type="submit">Rejoindre</button></div></form>
+    <form class="classics-join"{% if verified_guest %} hidden inert{% endif %}><label for="classics-code">Code du salon</label><div><input id="classics-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" autocomplete="off"><button type="submit">Rejoindre</button></div></form>
+{% if verified_guest %}<p class="guest-online-note">Tu joues en invité. Un compte est nécessaire pour créer ou rejoindre un salon en ligne. <a class="guest-action" href="{{ url_for('social.account', next=request.path) }}">Se connecter ou créer un compte</a></p>{% endif %}
     <button class="classics-resume" type="button" hidden>Reprendre la partie</button>
     <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
 </section>

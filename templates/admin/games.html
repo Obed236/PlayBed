@@ -1,35 +1,46 @@
 {% extends 'admin/base.html' %}
 {% block title %}Jeux{% endblock %}
 {% block content %}
-<div class="topbar"><div><p class="eyebrow">Catalogue</p><h1>Jeux</h1><p class="muted">Gère la disponibilité et la présentation des jeux sur PlayBed.</p></div><a class="btn" href="{{ url_for('games_catalog') }}" target="_blank" rel="noopener">Voir le catalogue ↗</a></div>
-<div class="cards">
-  <div class="card"><span class="muted">Jeux intégrés</span><strong>{{ catalog_total }}</strong></div>
-  <div class="card"><span class="muted">Disponibles</span><strong>{{ enabled_count }}</strong></div>
-  <div class="card"><span class="muted">Désactivés</span><strong>{{ catalog_total-enabled_count }}</strong></div>
+<div class="admin-catalogue">
+<div class="topbar"><div><p class="eyebrow">Catalogue</p><h1>Jeux</h1><p class="muted">Consulte le catalogue public et gère les fiches des jeux autonomes et des mini-défis.</p></div><a class="btn" href="{{ url_for('games_catalog') }}" target="_blank" rel="noopener">Voir le catalogue ↗</a></div>
+<div class="cards" aria-label="Périmètre du catalogue">
+  <div class="card"><span class="muted">Titres du catalogue public</span><strong id="public-game-total">{{ public_total }}</strong><small>{{ autonomous_total }} autonomes et {{ party_total }} Party</small></div>
+  <div class="card"><span class="muted">Mini-défis hors catalogue principal</span><strong id="mini-game-total">{{ mini_total }}</strong><small>Accessibles dans leur rubrique dédiée</small></div>
+  <div class="card"><span class="muted">Fiches administrables</span><strong id="managed-game-total">{{ managed_total }}</strong><small>{{ autonomous_total }} autonomes et {{ mini_total }} mini-défis</small></div>
+  <div class="card"><span class="muted">Réglages de disponibilité</span><strong id="enabled-game-total">{{ enabled_count }}</strong><small>Actifs ; <span id="disabled-game-total">{{ managed_total-enabled_count }}</span> désactivés (hors Party)</small></div>
 </div>
-<section class="panel">
-  <form class="inline-form" method="get">
+<section class="panel" aria-label="Filtres du catalogue">
+  <form class="inline-form" id="admin-game-filter" method="get">
     <div class="field"><label for="game-search">Rechercher un jeu</label><input id="game-search" name="q" value="{{ search }}" maxlength="60" placeholder="Nom du jeu"></div>
-    <div class="field"><label for="game-status">Disponibilité</label><select id="game-status" name="status">
-      {% for value,label in [('all','Tous'),('enabled','Disponibles'),('disabled','Désactivés')] %}<option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    <div class="field"><label for="game-scope">Collection</label><select id="game-scope" name="scope">
+      {% for value,label in [('all','Toutes'),('autonomous','Jeux autonomes'),('mini','Mini-défis'),('party','PlayBed Party')] %}<option value="{{ value }}"{% if scope == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="field"><label for="game-status">Réglage de disponibilité</label><select id="game-status" name="status" aria-describedby="game-status-help">
+      {% for value,label in [('all','Tous'),('enabled','Actifs'),('disabled','Désactivés')] %}<option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select></div>
     <div class="field"><label for="game-category">Catégorie</label><select id="game-category" name="category"><option value="">Toutes</option>
     {% for label in categories %}<option value="{{ label }}"{% if category == label %} selected{% endif %}>{{ label }}</option>{% endfor %}
     </select></div>
-    <button class="btn primary" type="submit">Filtrer</button>{% if search or category or status_filter != 'all' %}<a class="btn" href="{{ url_for('admin_games') }}">Effacer</a>{% endif %}
+    <button class="btn primary" type="submit">Filtrer</button>{% if search or category or status_filter != 'all' or scope != 'all' %}<a class="btn" href="{{ url_for('admin_games') }}">Effacer</a>{% endif %}
   </form>
+  <p class="help" id="game-status-help">Les réglages concernent uniquement les fiches administrables. Pour voir les jeux Party, sélectionne « Tous ».</p>
 </section>
-<section class="panel">
-<div class="section-heading"><h2>{{ total }} jeu{{ 'x' if total != 1 else '' }}</h2></div>
+<p class="muted" id="game-result-count">{{ total }} jeu{{ 'x' if total != 1 else '' }} correspondant{{ 's' if total != 1 else '' }} aux filtres.</p>
+{% for section in sections %}
+<section class="panel" aria-labelledby="game-section-{{ section.key }}" data-game-section="{{ section.key }}">
+<div class="section-heading"><h2 id="game-section-{{ section.key }}">{{ section.label }}</h2><span class="badge">{{ section.count }} / {{ section.total }}</span></div>
+{% if section.key == 'mini' %}<p class="muted">Ces jeux ont leur propre rubrique, en dehors du catalogue principal.</p>{% endif %}
+{% if not section.managed %}<p class="muted">Ces titres sont consultables ici en lecture seule. La disponibilité et la fiche de chaque jeu Party ne se règlent pas depuis cette interface.</p><a class="btn" href="{{ url_for('games_catalog', category='Soirée') }}" target="_blank" rel="noopener">Voir la catégorie Soirée ↗</a>{% endif %}
 <div class="admin-game-list">
-{% for slug, meta in games.items() %}{% set row = stats.get(slug) %}
-<article class="game-card">
-  <div class="section-heading"><div><h3>{{ meta.get('name', slug) }}</h3><div class="muted">{{ meta.get('tag','Jeu') }} · {{ row.plays if row else 0 }} partie(s) avec score · {{ row.total_points if row and row.total_points is not none else 0 }} points</div></div><span class="badge {{ 'good' if statuses[slug] else 'bad' }}">{{ 'Disponible' if statuses[slug] else 'Désactivé' }}</span></div>
+{% for slug, meta in section.entries.items() %}{% set row = stats.get(slug) %}
+<article class="game-card" data-admin-game="{{ slug }}">
+  {% if section.managed %}
+  <div class="section-heading"><div><h3>{{ meta.get('name', slug) }}</h3><div class="muted">{{ meta.get('tag','Jeu') }}{% if slug in non_scored %} · Pas de score global actuel{% endif %} · {{ row.plays if row else 0 }} partie(s) avec score enregistré · {{ row.total_points if row and row.total_points is not none else 0 }} points</div></div><span class="badge {{ 'good' if statuses[slug] else 'bad' }}">{{ 'Réglage actif' if statuses[slug] else 'Désactivé' }}</span></div>
   <details><summary>Modifier la fiche du jeu</summary>
     <form method="post" action="{{ url_for('admin_game_edit') }}">
       <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}">
-      <div class="grid-2"><div class="field"><label for="name-{{ slug }}">Nom</label><input id="name-{{ slug }}" name="name" value="{{ meta.get('name',slug) }}" maxlength="80" required></div><div class="field"><label for="tag-{{ slug }}">Catégorie</label><input id="tag-{{ slug }}" name="tag" value="{{ meta.get('tag','Jeu') }}" maxlength="40" required></div></div>
-      <div class="field"><label for="desc-{{ slug }}">Description</label><textarea id="desc-{{ slug }}" name="description" maxlength="600" required>{{ meta.get('description','') }}</textarea></div>
+      <div class="grid-2"><div class="field"><label for="name-{{ slug }}">Nom du catalogue</label><input id="name-{{ slug }}" name="name" value="{{ meta.get('name',slug) }}" maxlength="80" required></div><div class="field"><label for="tag-{{ slug }}">Catégorie du catalogue</label><input id="tag-{{ slug }}" name="tag" value="{{ meta.get('tag','Jeu') }}" maxlength="40" required></div></div>
+      <div class="field"><label for="desc-{{ slug }}">Description de la fiche</label><textarea id="desc-{{ slug }}" name="description" maxlength="600" required aria-describedby="desc-help-{{ slug }}">{{ meta.get('description','') }}</textarea><small id="desc-help-{{ slug }}" class="muted">Enregistrée dans la fiche. Son affichage public dépend du jeu ; le résumé du catalogue et les règles originales ne sont pas modifiés.</small></div>
       <button class="btn primary" type="submit">Enregistrer la fiche</button>
     </form>
     <form method="post" action="{{ url_for('admin_game_reset') }}" data-csp-confirm="Réinitialiser la fiche originale de ce jeu ?" style="margin-top:8px"><input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}"><button class="btn" type="submit">Réinitialiser la fiche</button></form>
@@ -37,7 +48,13 @@
   <form method="post" action="{{ url_for('admin_game_status') }}"{% if statuses[slug] %} data-csp-confirm="Désactiver ce jeu pour les joueurs ?"{% endif %} style="margin-top:10px">
     <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}"><input type="hidden" name="game" value="{{ slug }}"><input type="hidden" name="enabled" value="{{ '0' if statuses[slug] else '1' }}"><button class="btn small {{ 'danger' if statuses[slug] else 'good' }}" type="submit">{{ 'Désactiver' if statuses[slug] else 'Activer' }}</button>
   </form>
+  {% else %}
+  <div class="section-heading"><div><h3>{{ meta.name }}</h3><div class="muted">{{ meta.tag }} · {{ meta.mode_label }}</div></div><span class="badge">Lecture seule</span></div>
+  <p>{{ meta.description }}</p><p class="muted">Pas de classement global pour ce mode.</p>
+  {% endif %}
 </article>
 {% else %}<div class="empty">Aucun jeu correspondant à tes filtres.</div>{% endfor %}
 </div></section>
+{% endfor %}
+</div>
 {% endblock %}

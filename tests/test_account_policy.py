@@ -36,7 +36,9 @@ class AccountPolicyTests(unittest.TestCase):
                      "/conditions-utilisation", "/mentions-legales", "/ready", "/health",
                      "/compte"):
             self.assertEqual(client.get(path).status_code, 200, path)
-        self.assertNotIn("Jouer en invité", client.get("/").text)
+        with client.session_transaction() as state:
+            self.assertNotIn("guest_token", state)
+            self.assertNotIn("handle", state)
         self.assertIn("Un compte gratuit", client.get("/compte").text)
         # The public support page still works in a browser with no login.
         self.assertIn("Type de demande", client.get("/contact").text)
@@ -44,10 +46,10 @@ class AccountPolicyTests(unittest.TestCase):
 
     def test_all_registered_player_routes_guard_default(self):
         client = self.player()
-        # Simulate a pre-upgrade session: old names and game tokens are not
-        # authentication, and must not unlock ANY of the newly guarded routes.
+        # Simulate an invalid, stale proof with old names and game tokens.
+        # No guard may authenticate it or silently mint a replacement guest.
         with client.session_transaction() as state:
-            state.update(pseudo="@madeup", guest_progress="old-proof",
+            state.update(pseudo="@madeup", guest_progress="old-proof", guest_token="invalid-fixture-proof",
                          strategy_token="old", naval_token="old", ludo_token="old")
         before = None
         with db_connection() as conn:
@@ -80,20 +82,36 @@ class AccountPolicyTests(unittest.TestCase):
         with db_connection() as conn:
             self.assertEqual(conn.execute("SELECT COUNT(*) AS n FROM ludo_rooms").fetchone()["n"], before)
         self.assertEqual(client.get("/profil").status_code, 302)
+        with client.session_transaction() as state:
+            self.assertEqual(state.get("guest_token"), "invalid-fixture-proof")
+            self.assertNotIn("handle", state)
 
     def test_old_pseudo_form_never_creates_active_guest_identity(self):
-        owner, other = self.player(), self.player()
+        owner = self.player()
         self.assertEqual(self.auth(owner,"strictowner").status_code,200)
         for value in ("StrictOwner", "NotRegistered", "@strictowner"):
+            other = self.player()
             response = other.post("/pseudo",data={"pseudo":value,"jeu":"ludo"})
             self.assertEqual(response.status_code,302)
             self.assertIn("/compte?",response.location)
-            self.assertNotIn("Jouer en invité",other.get(response.location).text)
+            self.assertEqual(other.get(response.location).status_code,200)
             with other.session_transaction() as state:
                 self.assertNotIn("handle",state)
                 self.assertNotIn("pseudo",state)
-            self.assertEqual(other.get("/start/ludo").status_code,302)
-        self.assertEqual(self.auth(other,"strictowner","login").status_code,302)
+                self.assertNotIn("guest_token",state)
+            # Only a deliberate playable GET creates the server-approved
+            # guest, which cannot claim the submitted alias or the account.
+            with other:
+                self.assertEqual(other.get("/start/ludo",follow_redirects=True).status_code,200)
+                from guest_identity import current_guest
+                guest = current_guest()
+                self.assertIsNotNone(guest)
+                self.assertNotEqual(guest["pseudo"].casefold().removeprefix("@"), value.casefold().removeprefix("@"))
+            with other.session_transaction() as state:
+                self.assertNotIn("handle",state)
+                self.assertIn("guest_token",state)
+        self.assertEqual(self.auth(other,"strictowner","login").status_code,400)
+        self.assertEqual(self.auth(other,"strictowner","login",guest_login_confirm="1").status_code,302)
         self.assertEqual(other.get("/profil").status_code,200)
 
     def test_authentication_returns_to_game_and_real_room_invitation(self):

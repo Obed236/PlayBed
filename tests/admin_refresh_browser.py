@@ -6,6 +6,7 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 
 
 def check_admin(browser, base):
@@ -64,6 +65,32 @@ def check_admin(browser, base):
     assert page.locator(".admin-game-list article").count() == 1
     page.locator(".admin-game-list details summary").click()
     assert page.locator("#name-ludo").is_visible()
+    # Native keyboard filters and read-only Party section at phone widths.
+    from party_games import PARTY_GAMES
+    for width in (320,390):
+        page.set_viewport_size({"width":width,"height":844})
+        page.goto(base+"/admin/jeux")
+        page.locator("#game-search").focus()
+        for selector in ("#game-scope","#game-status","#game-category","#admin-game-filter button[type=submit]"):
+            page.keyboard.press("Tab")
+            expect(page.locator(selector)).to_be_focused()
+        page.select_option("#game-scope","party")
+        page.locator("#admin-game-filter button[type=submit]").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator('[data-game-section="party"] article')).to_have_count(len(PARTY_GAMES))
+        expect(page.locator('[data-game-section="party"] form, [data-game-section="party"] button')).to_have_count(0)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"),width
+        for control in page.locator("#admin-game-filter input,#admin-game-filter select,#admin-game-filter button,#admin-game-filter a").all():
+            rect=control.bounding_box()
+            assert rect and min(rect["width"],rect["height"])>=44,(width,rect)
+        page.select_option("#game-status","enabled")
+        page.get_by_role("button",name="Filtrer").click()
+        expect(page.locator('[data-game-section="party"] article')).to_have_count(0)
+        page.select_option("#game-status","all")
+        page.fill("#game-search","Bingo")
+        page.get_by_role("button",name="Filtrer").click()
+        expect(page.locator('[data-admin-game="party-bingo"]')).to_be_visible()
+        expect(page.locator(".admin-game-list article")).to_have_count(1)
     page.goto(base+"/admin/questions")
     page.fill("#question-search", "zzzinexistant")
     page.select_option("#question-game", "quiz")
@@ -78,6 +105,10 @@ def check_admin(browser, base):
     page.select_option("#report-status", "open")
     page.get_by_role("button", name="Filtrer").click()
     assert "Aucune demande correspondant à tes filtres" in page.locator("main").inner_text()
+    # The preceding phone-width walkthrough intentionally leaves the mobile menu closed.
+    if not page.locator("#admin-menu").evaluate("(el) => el.open"):
+        page.locator("#admin-menu summary").click()
+    expect(page.get_by_role("button", name="Se déconnecter")).to_be_visible()
     page.get_by_role("button", name="Se déconnecter").click()
     page.wait_for_url(base+"/admin/login")
     assert page.locator("h1").inner_text() == "PlayBed Admin"
@@ -101,7 +132,7 @@ if __name__ == "__main__":
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
-            browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            browser = launch(pw)
             check_admin(browser, f"http://127.0.0.1:{server.server_port}")
         finally:
             server.shutdown()

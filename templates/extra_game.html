@@ -46,7 +46,8 @@
         {% endif %}
 
         {% if state.finished and state.points is defined %}<div class="points-earned" data-game-complete="{{ game }}" data-game-score="{{ state.points }}">+ {{ state.points }} points </div>{% endif %}
-        <div class="play-actions"><a class="secondary-button" href="{{ url_for('restart_game', game=game) }}" data-game-start="{{ game }}" data-source="restart">↻ Nouvelle partie</a><a class="secondary-button" href="{{ url_for('growth_create_challenge', game=game) }}">Créer un défi</a><a class="secondary-button" href="{{ url_for('leaderboard') }}">Classement</a><a class="secondary-button" href="{{ url_for('home') }}#games">Changer de jeu</a></div>
+        {% if verified_guest and (state.finished) %}<section class="guest-postgame guest-access{% if not state.finished %} guest-postgame-memory{% endif %}" aria-label="Conserver mes résultats"><h2>Garde tes résultats.</h2><p>Tu peux créer un compte depuis cette session pour y rattacher tes scores enregistrés et vérifiables.</p><div class="guest-actions"><a class="guest-action" href="{{ url_for('social.account', next=url_for('start_game', game=game)) }}">Créer mon compte</a><a class="guest-action" href="{{ url_for('platform_profile') }}">Mon profil invité</a></div></section>{% endif %}
+        <div class="play-actions"><a class="secondary-button" href="{{ url_for('restart_game', game=game) }}" data-game-start="{{ game }}" data-source="restart">↻ Nouvelle partie</a>{% if verified_guest %}<a class="secondary-button guest-action" href="{{ url_for('social.account', next=url_for('growth_create_challenge', game=game)) }}">Créer un défi (compte requis)</a>{% else %}<a class="secondary-button" href="{{ url_for('growth_create_challenge', game=game) }}">Créer un défi</a>{% endif %}<a class="secondary-button" href="{{ url_for('leaderboard') }}">Classement</a><a class="secondary-button" href="{{ url_for('home') }}#games">Changer de jeu</a></div>
     </section>
 </main>
 {% endblock %}

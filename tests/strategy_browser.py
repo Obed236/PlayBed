@@ -10,13 +10,14 @@ _legacy_fixture.__enter__()
 from strategy_games import register_strategy_games
 if 'strategy_game' not in app.view_functions: register_strategy_games(app)
 from werkzeug.serving import make_server
+from sandboxed_chromium import launch
 from threading import Thread
 from playwright.sync_api import sync_playwright
 server=make_server('127.0.0.1',5097,app,threaded=True)
 Thread(target=server.serve_forever,daemon=True).start()
 try:
  with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox'])
+    browser=launch(p)
     a=browser.new_context(viewport={'width':375,'height':812},is_mobile=True,has_touch=True).new_page()
     b=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True).new_page()
     errors=[]

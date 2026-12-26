@@ -281,7 +281,7 @@ def register_admin_accounts(app, db_connection):
         if old_sid:
             with db_connection() as conn:
                 conn.execute("DELETE FROM web_sessions WHERE sid = ?", (old_sid,))
-            session.sid = secrets.token_urlsafe(32)
+            session.rotate_id()
 
     def multi_admin_login():
         if session.get("playbed_admin"):
@@ -348,6 +348,9 @@ def register_admin_accounts(app, db_connection):
             return redirect(url_for("admin_login"))
         verify_csrf()
         log_action("logout", "Déconnexion de l'interface administrateur")
+        # Rotate even when a player account remains in the session. A late
+        # response with the old admin fields must not restore those privileges.
+        rotate_admin_session_id()
         clear_admin_session()
         session.permanent = False
         return redirect(url_for("admin_login"))
