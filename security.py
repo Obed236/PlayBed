@@ -6,9 +6,11 @@ import time
 from urllib.parse import urlsplit
 
 from flask import abort, g, jsonify, request, session, url_for
+from werkzeug.exceptions import SecurityError
 
 
 UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+SUPPORT_WRITE_ENDPOINTS = frozenset({"contact_administrator", "public_report"})
 
 _SCRIPT_OR_STYLE_TAG = re.compile(
     r"<(?P<tag>script|style)\b(?![^>]*\bnonce\s*=)(?P<attrs>[^>]*)>",
@@ -69,31 +71,25 @@ def register_security(app, db_connection):
         now = int(time.time())
         key = bucket_key(label)
         with db_connection() as conn:
+            # A single atomic upsert serializes competing requests for the
+            # same bucket in SQLite and PostgreSQL, including across workers.
+            cutoff = now - window_seconds
             row = conn.execute(
-                "SELECT window_start, hits FROM security_rate_limits WHERE bucket_key = ?",
-                (key,),
+                """INSERT INTO security_rate_limits (bucket_key, window_start, hits)
+                   VALUES (?, ?, 1)
+                   ON CONFLICT (bucket_key) DO UPDATE SET
+                       window_start = CASE
+                           WHEN security_rate_limits.window_start <= ? THEN excluded.window_start
+                           ELSE security_rate_limits.window_start END,
+                       hits = CASE
+                           WHEN security_rate_limits.window_start <= ? THEN 1
+                           WHEN security_rate_limits.hits >= ? THEN security_rate_limits.hits
+                           ELSE security_rate_limits.hits + 1 END
+                   RETURNING window_start, hits""",
+                (key, now, cutoff, cutoff, limit + 1),
             ).fetchone()
-
-            if not row or now - int(row["window_start"]) >= window_seconds:
-                if row:
-                    conn.execute(
-                        "UPDATE security_rate_limits SET window_start = ?, hits = 1 WHERE bucket_key = ?",
-                        (now, key),
-                    )
-                else:
-                    conn.execute(
-                        "INSERT INTO security_rate_limits (bucket_key, window_start, hits) VALUES (?, ?, 1)",
-                        (key, now),
-                    )
-                hits = 1
-                window_start = now
-            else:
-                hits = int(row["hits"]) + 1
-                window_start = int(row["window_start"])
-                conn.execute(
-                    "UPDATE security_rate_limits SET hits = ? WHERE bucket_key = ?",
-                    (hits, key),
-                )
+            hits = int(row["hits"])
+            window_start = int(row["window_start"])
 
             if now % 97 == 0:
                 conn.execute(
@@ -116,6 +112,7 @@ def register_security(app, db_connection):
                 mimetype="text/plain",
             )
         response.headers["Retry-After"] = str(retry_after)
+        response.headers["Cache-Control"] = "private, no-store"
         return response
 
     def same_origin_request():
@@ -138,10 +135,26 @@ def register_security(app, db_connection):
 
     @app.before_request
     def enforce_security_policy():
+        # Flask has already refused an untrusted host during routing. Do not
+        # inspect request.host or try to build a URL for that invalid request.
+        if isinstance(request.routing_exception, SecurityError):
+            return app.response_class("Requête invalide.", status=400, mimetype="text/plain")
         if request.method in UNSAFE_METHODS and not same_origin_request():
             abort(403)
 
+        support_write = request.method == "POST" and request.endpoint in SUPPORT_WRITE_ENDPOINTS
         try:
+            if support_write:
+                # The session-based cooldown remains in place. These independent
+                # shared IP buckets also cover new browsers and both report forms.
+                for label, limit, window in (
+                    ("support-write-minute", 5, 60),
+                    ("support-write-hour", 20, 3600),
+                ):
+                    limited, retry_after = hit_rate_limit(label, limit, window)
+                    if limited:
+                        return reject_rate_limit(retry_after)
+
             if request.path.startswith("/compte/") and request.method == "POST":
                 auth = request.path in {"/compte/acces", "/compte/recuperer", "/compte/nouveau-code"}
                 limited, retry_after = hit_rate_limit("account" if auth else "friends", 15 if auth else 90, 60)
@@ -198,6 +211,14 @@ def register_security(app, db_connection):
                     return reject_rate_limit(retry_after)
         except Exception:
             app.logger.exception("Rate limiting temporairement indisponible")
+            if support_write:
+                response = app.response_class(
+                    "Support momentanément indisponible. Réessaie dans quelques instants.",
+                    status=503, mimetype="text/plain",
+                )
+                response.headers["Retry-After"] = "60"
+                response.headers["Cache-Control"] = "private, no-store"
+                return response
             if request.endpoint in {"ludo.chat","ludo.join","ludo.room"} or (request.path.startswith("/compte/") and request.method == "POST"):
                 abort(503)
             if request.path == "/admin/login" and request.method == "POST":
@@ -214,7 +235,13 @@ def register_security(app, db_connection):
         is_admin = request.path.startswith("/admin")
         nonce = getattr(g, "csp_nonce", secrets.token_urlsafe(18))
 
-        response = _nonce_html_response(response, nonce)
+        if isinstance(request.routing_exception, SecurityError):
+            # There is no URL adapter for a rejected Host. Avoid URL generation
+            # and never reflect the untrusted hostname in the error body.
+            response = app.response_class("Requête invalide.", status=400, mimetype="text/plain")
+            response.headers["Cache-Control"] = "private, no-store"
+        else:
+            response = _nonce_html_response(response, nonce)
 
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer" if request.blueprint == "ludo" else "strict-origin-when-cross-origin"
