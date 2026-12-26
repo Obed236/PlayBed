@@ -12,7 +12,7 @@
   {% if request.args.get('sent') == '1' %}
   <article class="content-card">
     <h2>Message envoyé</h2>
-    <p>Ton message a bien été transmis à l’administrateur de PlayBed. Tu peux suivre son état sur cette page avec le même pseudo.</p>
+    <p>Ton message a bien été transmis à l’administrateur de PlayBed. Tu peux suivre son état depuis ton compte ou, en invité, depuis la même session de navigation.</p>
   </article>
   {% elif request.args.get('sent') == 'too_fast' %}
   <article class="content-card">
@@ -34,8 +34,8 @@
     </article>
     <article class="content-card support-card">
       <span class="support-icon">03</span>
-      <h2>Poser une question</h2>
-      <p>Pour toute question générale sur PlayBed, utilise le formulaire ci-dessous. Le message reste dans le système PlayBed.</p>
+      <h2>Droits et sécurité</h2>
+      <p>Demande l’accès, la rectification ou la suppression de tes données, ou signale un comportement ou un contenu problématique.</p>
     </article>
   </section>
 
@@ -51,6 +51,8 @@
           <option value="bug">Signaler un bug</option>
           <option value="suggestion">Proposer une amélioration</option>
           <option value="question">Poser une question</option>
+          <option value="privacy">Données et compte</option>
+          <option value="report">Sécurité ou contenu illicite</option>
           <option value="other">Autre demande</option>
         </select>
       </p>
@@ -65,11 +67,12 @@
         <textarea id="support-message" name="message" rows="7" minlength="5" maxlength="1000" required placeholder="Explique le problème, ta question ou ton idée…"></textarea>
       </p>
 
+      <p class="muted">Ton message et les données de suivi sont accessibles à l’administrateur. Pour une demande de droits, indique un moyen de contact si tu souhaites une réponse hors de cette session. Ne communique jamais ton mot de passe, ton code de secours ou une pièce d’identité sans nécessité. <a class="text-link" href="{{ url_for('privacy_page') }}">Confidentialité et droits</a>.</p>
       <button class="primary-button" type="submit">Envoyer à l’administrateur</button>
     </form>
   </article>
 
-  {% if pseudo %}
+  {% if support_has_owner %}
   <article class="content-card prose">
     <h2>Mes demandes</h2>
     {% if support_requests %}
@@ -96,13 +99,13 @@
       </div>
       {% endfor %}
     {% else %}
-      <p class="muted">Aucune demande envoyée avec ce pseudo pour le moment.</p>
+      <p class="muted">Aucune demande accessible depuis cette session ou ce compte pour le moment. Les anciennes demandes sans preuve de propriété restent accessibles uniquement à l’administrateur.</p>
     {% endif %}
   </article>
   {% else %}
   <article class="content-card prose">
     <h2>Suivre mes demandes</h2>
-    <p>Choisis d’abord un pseudo sur PlayBed. Les demandes envoyées avec ce pseudo pourront ensuite être suivies ici.</p>
+    <p>Tu peux écrire sans compte. Pour retrouver tes demandes, utilise ton compte ou conserve cette session. Un pseudo public ne suffit pas pour accéder à un historique privé.</p>
   </article>
   {% endif %}
 

@@ -1,10 +1,23 @@
 import hmac
+import os
 import secrets
 import time
 from datetime import datetime, timezone
 from functools import wraps
 
-from flask import abort, redirect, render_template, request, session, url_for
+from flask import abort, redirect, render_template, request, session, url_for, make_response
+
+
+def support_owner_key(create=False):
+    """A public nickname is not a credential. Never adopt legacy reports by name."""
+    handle = session.get("handle")
+    if handle:
+        return "account:" + handle
+    value = session.get("support_owner")
+    if not value and create:
+        value = secrets.token_urlsafe(24)
+        session["support_owner"] = value
+    return "guest:" + value if value else None
 
 
 def register_support_routes(app, db_connection, current_pseudo):
@@ -72,6 +85,8 @@ def register_support_routes(app, db_connection, current_pseudo):
             "suggestion": "Suggestion",
             "question": "Question",
             "other": "Autre demande",
+            "privacy": "Données personnelles",
+            "report": "Sécurité ou contenu illicite",
         }
         if category not in labels or len(message) < 5 or len(message) > 1000:
             abort(400)
@@ -89,8 +104,8 @@ def register_support_routes(app, db_connection, current_pseudo):
         with db_connection() as conn:
             conn.execute(
                 "INSERT INTO admin_reports "
-                "(id, reporter_pseudo, target_type, target_value, reason, status, created_at, resolved_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "(id, reporter_pseudo, target_type, target_value, reason, status, created_at, resolved_at, owner_key) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     secrets.token_hex(16),
                     reporter,
@@ -100,6 +115,7 @@ def register_support_routes(app, db_connection, current_pseudo):
                     "open",
                     now_iso(),
                     None,
+                    support_owner_key(create=True),
                 ),
             )
             conn.commit()
@@ -110,7 +126,8 @@ def register_support_routes(app, db_connection, current_pseudo):
     def support_center_view():
         pseudo = current_pseudo()
         support_requests = []
-        if pseudo:
+        owner = support_owner_key()
+        if owner:
             try:
                 with db_connection() as conn:
                     support_requests = conn.execute(
@@ -119,19 +136,25 @@ def register_support_routes(app, db_connection, current_pseudo):
                                r.created_at, r.resolved_at, d.admin_message
                         FROM admin_reports r
                         LEFT JOIN admin_report_decisions d ON d.report_id = r.id
-                        WHERE LOWER(r.reporter_pseudo) = LOWER(?)
+                        WHERE r.owner_key = ?
                         ORDER BY r.created_at DESC
                         LIMIT 20
                         """,
-                        (pseudo,),
+                        (owner,),
                     ).fetchall()
             except Exception:
                 app.logger.exception("Impossible de charger l'historique du support")
-        return render_template(
+        response = make_response(render_template(
             "contact.html",
             pseudo=pseudo,
             support_requests=support_requests,
-        )
+            support_has_owner=bool(owner),
+            contact_email=os.environ.get("CONTACT_EMAIL", "").strip(),
+        ))
+        response.headers["Cache-Control"] = "private, no-store"
+        if owner or pseudo:
+            response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        return response
 
     # platform_contact existe déjà quand ce module est enregistré.
     if "platform_contact" in app.view_functions:

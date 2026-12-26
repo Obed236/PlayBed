@@ -62,7 +62,7 @@ class DatabaseSessionInterface(SessionInterface):
         return signer.sign(sid.encode("utf-8")).decode("utf-8")
 
     def open_session(self, app, request):
-        if request.path.startswith("/static/") or request.path in {"/health", "/ready"}:
+        if request.path.startswith("/static/") or request.path in {"/health", "/ready", "/favicon.ico"}:
             return None
         cookie_name = self.get_cookie_name(app)
         sid = self._decode_sid(app, request.cookies.get(cookie_name))

@@ -4,6 +4,7 @@ import time
 from datetime import datetime, timezone
 from functools import wraps
 
+from support_routes import support_owner_key
 from flask import abort, redirect, render_template, request, session, url_for
 
 
@@ -594,9 +595,9 @@ def register_admin_complete(app, games, db_connection, current_pseudo, core_modu
             return redirect(request.referrer or url_for("home"))
         with db_connection() as conn:
             conn.execute(
-                "INSERT INTO admin_reports (id, reporter_pseudo, target_type, target_value, reason, status, created_at, resolved_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (secrets.token_hex(16), reporter, target_type, target_value, reason, "open", now_iso(), None),
+                "INSERT INTO admin_reports (id, reporter_pseudo, target_type, target_value, reason, status, created_at, resolved_at, owner_key) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (secrets.token_hex(16), reporter, target_type, target_value, reason, "open", now_iso(), None, support_owner_key(create=True)),
             )
             conn.commit()
         session["last_public_report"] = time.time()
