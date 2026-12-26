@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Brume et boussole | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Brume et boussole</h1><p>Dix nuits de traversée. Garde les voiles, les vivres et le moral entre 1 et 9 pour atteindre le port.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Traversée</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Nuit</span><strong id="night">1 / 10</strong></div>
+  </div>
+  <div class="voyage-strip"><svg viewBox="0 0 56 56" aria-hidden="true" focusable="false"><circle cx="28" cy="28" r="24" fill="#192d3b" stroke="#6b8d9f" stroke-width="2"/><circle cx="28" cy="28" r="19" fill="none" stroke="#39586c" stroke-dasharray="2 4"/><path d="M37 9 23 25 19 47 33 31Z" fill="#eac36a" stroke="#f8e0a4" stroke-width="1"/><path d="m23 25 10 6-14 16Z" fill="#536e85"/><circle cx="28" cy="28" r="3" fill="#1c2a38"/></svg><div><span class="eyebrow">Journal de bord</span><div id="progress" class="progress" aria-hidden="true"></div></div></div>
+  <div id="gauges" aria-label="Jauges du bateau"></div>
+  <p class="safe-range">Zone sûre : 1 à 9. À 0 ou 10, la traversée s’arrête.</p>
+  <section class="card" aria-labelledby="event">
+    <p id="event"></p>
+    <div id="choices" class="choices">
+      <button type="button" id="choice0"></button>
+      <button type="button" id="choice1"></button>
+    </div>
+  </section>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Traversée suivante</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Chaque nuit, choisis l’une des deux décisions. Leurs effets sur les voiles, les vivres et le moral sont affichés avant de choisir.</li>
+<li>Une jauge à 0 ou moins, ou à 10 ou plus, fait perdre la traversée.</li>
+<li>Tiens les trois jauges entre 1 et 9 pendant dix nuits pour arriver au port. Si ta route devient impossible à sauver, reviens à une décision précédente.</li>
+<li>Annuler revient sur la dernière décision, même après un naufrage.</li>
+<li>Au clavier : 1 ou 2 pour choisir, Ctrl+Z (Cmd+Z sur Mac) pour annuler.</li>
+</ul></details>
+</main>
+</body>
+</html>

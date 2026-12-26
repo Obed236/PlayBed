@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "brume-et-boussole",
+  "title": "Brume et boussole",
+  "category": "reflexion",
+  "design_id": "jauges-dilemmes-dix-nuits",
+  "objective": "Tiens les voiles, les vivres et le moral en équilibre pendant dix nuits de traversée dans la brume.",
+  "rules": [
+    "Chaque nuit, choisis l’une des deux décisions. Leurs effets sur les trois jauges sont affichés.",
+    "Une jauge à 0 ou à 10 met fin à la traversée.",
+    "Tiens les trois jauges entre 1 et 9 pendant dix nuits pour arriver au port."
+  ],
+  "controls": [
+    "Touche une décision, ou appuie sur 1 ou 2 au clavier. Annuler revient sur la dernière décision."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "949c8d3da2ecd1c0066c97015655c1a907e01fce58ed64f6a0d99cc78333d7aa",
+    "index.html": "f62526b532bb1ca2a9e2ef69ec6981879b393cb825de0e3ed12998f8e641817a",
+    "rules.js": "00a23b9d6027192f4968bf42c69e47c560ea82dcf059c9eca2d0a7f4f151ea9a",
+    "style.css": "eb2d69d3ed637f456bb98ce0ded5b06febe4abd6b0928eb588fbc49a44b153e5"
+  }
+}

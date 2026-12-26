@@ -1,0 +1,28 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#192b3e"/>
+  <path d="M0 49Q57 30 120 52T240 46T320 45V180H0Z" fill="#263e55"/>
+  <path d="M0 79Q48 62 100 79T200 77T320 70V180H0Z" fill="#2c4d63"/>
+  <path d="M0 128Q45 111 91 127T182 126T273 122T320 123V180H0Z" fill="#173747"/>
+  <g transform="translate(101 84)">
+    <path d="M0-51v71" stroke="#f2d38a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-6-44v60h-34Z" fill="#d2e8eb" stroke="#4f6c82" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M6-39v48h33Z" fill="#f3dfb2" stroke="#8fa4a8" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-48 18h93l-14 18h-57Z" fill="#855346" stroke="#172c3c" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M-41 21h78" stroke="#c7a375" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(225 72) rotate(15)">
+    <circle r="48" fill="#101c29" stroke="#8ba9ba" stroke-width="2.5"/>
+    <circle r="39" fill="#1e3346" stroke="#4c697c" stroke-width="1.7" stroke-dasharray="3 5"/>
+    <path d="M0-42v9M0 33v9M-42 0h9M33 0h9" stroke="#a8cfdb" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M12-32-7-7-12 32 7 7Z" fill="#eac36a" stroke="#f8e0a4" stroke-width="1.4"/>
+    <path d="m-7-7 14 14-19 25Z" fill="#6c8b9b"/>
+    <circle r="4" fill="#1b3144" stroke="#f8e0a4" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(171 134)">
+    <rect width="112" height="7" rx="3.5" fill="#44566b"/><rect width="76" height="7" rx="3.5" fill="#8fd0e8"/>
+    <rect y="11" width="112" height="7" rx="3.5" fill="#44566b"/><rect y="11" width="45" height="7" rx="3.5" fill="#f2d38a"/>
+    <rect y="22" width="112" height="7" rx="3.5" fill="#44566b"/><rect y="22" width="88" height="7" rx="3.5" fill="#8dd2a5"/>
+  </g>
+  <g stroke="#83a9bd" stroke-width="2.5" stroke-linecap="round" opacity=".75"><path d="M24 128h50m15 17h36m-54 15h45m-99-9h35"/></g>
+  <g fill="#eac36a"><circle cx="27" cy="24" r="2"/><circle cx="57" cy="31" r="1.5"/><circle cx="278" cy="25" r="2.2"/></g>
+</svg>

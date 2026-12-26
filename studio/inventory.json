@@ -1,7 +1,18 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 9,
+  "candidate_count": 12,
   "candidates": [
+    {
+      "bytes": 21936,
+      "category": "reflexion",
+      "design_id": "jauges-dilemmes-dix-nuits",
+      "origin": "original",
+      "package_sha256": "67993ca96db42a888957ac39b363591d289e3884c3a61becae1cb3a25fe96903",
+      "publication_allowed": false,
+      "slug": "brume-et-boussole",
+      "status": "preflight-only",
+      "title": "Brume et boussole"
+    },
     {
       "bytes": 16297,
       "category": "sport",
@@ -47,6 +58,17 @@
       "title": "Garde des caps"
     },
     {
+      "bytes": 24281,
+      "category": "logique",
+      "design_id": "tuiles-bords-assortis-file-imposee",
+      "origin": "original",
+      "package_sha256": "a03f58346f13e629008bdc78a3d474ff7f4f91ca4751e879e461e6b1978c4957",
+      "publication_allowed": false,
+      "slug": "jardins-en-terrasses",
+      "status": "preflight-only",
+      "title": "Jardins en terrasses"
+    },
+    {
       "bytes": 16143,
       "category": "arcade",
       "design_id": "peche-moulinet-frein-coups-de-queue",
@@ -78,6 +100,17 @@
       "slug": "orbite-fugace",
       "status": "preflight-only",
       "title": "Orbite fugace"
+    },
+    {
+      "bytes": 19835,
+      "category": "lettres",
+      "design_id": "chaine-mots-une-lettre-reserve",
+      "origin": "original",
+      "package_sha256": "a24d11e8138edaf7ffdb8981e22687a763b266fc86edaa89078b844271f7098f",
+      "publication_allowed": false,
+      "slug": "passerelle-des-lettres",
+      "status": "preflight-only",
+      "title": "Passerelle des lettres"
     },
     {
       "bytes": 14438,

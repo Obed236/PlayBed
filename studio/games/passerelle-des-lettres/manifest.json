@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "passerelle-des-lettres",
+  "title": "Passerelle des lettres",
+  "category": "lettres",
+  "design_id": "chaine-mots-une-lettre-reserve",
+  "objective": "Relie le mot de départ au mot d’arrivée en changeant une seule lettre à chaque pas.",
+  "rules": [
+    "Chaque mot ajouté doit différer du mot actuel par exactement une lettre.",
+    "Chaque mot de la réserve ne peut servir qu’une fois, et certains sont des impasses.",
+    "Atteins le mot d’arrivée dans le nombre de pas autorisé. Une impasse termine la tentative, mais Annuler permet de revenir en arrière."
+  ],
+  "controls": [
+    "Touche un mot, ou utilise les touches 1 à 6 ou Tab et Entrée. Indice surligne un chemin possible. Annuler retire le dernier pas."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "2cc60bef02c9a2e0319d6f4809a4c4f2b4a3a3eebf7d52f15bdd24e3eab364b9",
+    "index.html": "60a4818a85c8d54c359e2870a7a5d52bab0f2635a1a4ee46848e15f23c725bf0",
+    "rules.js": "060b82ac29611fe18815d1f3a8f27cd8983cebf6da84ced3e17e53edbd949beb",
+    "style.css": "885fbfab26dd2010d0366053558a7c8f4b7c75866e4951e9e1a7f71f82ae7188"
+  }
+}
