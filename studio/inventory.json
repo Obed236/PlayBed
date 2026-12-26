@@ -1,7 +1,18 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 12,
+  "candidate_count": 13,
   "candidates": [
+    {
+      "bytes": 17578,
+      "category": "arcade",
+      "design_id": "poutre-fret-oscillation-controle",
+      "origin": "original",
+      "package_sha256": "2eef59053396a01152285cc0c69468de001a17eb536720549b84434a0bfd21e4",
+      "publication_allowed": false,
+      "slug": "balancier-acier",
+      "status": "preflight-only",
+      "title": "Balancier d'acier"
+    },
     {
       "bytes": 21936,
       "category": "reflexion",

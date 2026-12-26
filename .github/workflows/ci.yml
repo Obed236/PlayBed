@@ -148,6 +148,7 @@ jobs:
       - run: PYTHONPATH=. python tests/library_browser.py
       - run: PYTHONPATH=. python tests/game_covers_browser.py
       - run: PYTHONPATH=. python tests/muse_originals_integration_browser.py
+      - run: PYTHONPATH=. python tests/balancier_acier_integration_browser.py
       - run: PYTHONPATH=. python tests/game_motion_browser.py
       - run: PYTHONPATH=. python tests/game_outcome_browser.py
       - run: PYTHONPATH=. python tests/advertising_browser.py
