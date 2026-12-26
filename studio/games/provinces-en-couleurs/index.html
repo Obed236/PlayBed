@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Provinces en couleurs | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Provinces en couleurs</h1><p>Colorie chaque province : deux voisines ne partagent jamais la même couleur, et chaque couleur a son quota exact.</p></header>
+<div class="fieldboard">
+  <div class="gamebar">
+    <div><label class="eyebrow" for="level">Carte</label><select id="level"></select></div>
+    <div class="budget"><span class="eyebrow">Validations restantes</span><strong id="left">3</strong></div>
+  </div>
+  <p class="goal" id="goal"></p>
+  <p class="eyebrow bank-label" id="palette-label">Couleur : choisis, puis touche une province</p>
+  <div id="palette" role="group" aria-labelledby="palette-label"></div>
+  <svg class="map" id="map" aria-hidden="true"></svg>
+  <p class="eyebrow bank-label" id="regions-label">Provinces (commande clavier ou tactile)</p>
+  <div id="regions" role="group" aria-labelledby="regions-label"></div>
+  <div class="result" id="result" data-state="playing">
+    <p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+    <ul id="faults" aria-label="Erreurs de la dernière validation"></ul>
+    <div class="controls">
+      <button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="validate">Valider la carte</button><button type="button" class="primary" id="next" hidden>Carte suivante</button>
+    </div>
+  </div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Chaque lettre est une province, même si elle couvre plusieurs cases. Les provinces déjà coloriées sont des indices : elles ne changent pas.</li>
+<li>Deux provinces qui se touchent ne peuvent pas avoir la même couleur. Chaque couleur doit être utilisée exactement le nombre de fois indiqué dans son quota.</li>
+<li>Choisis une couleur (ou la gomme), puis touche une province pour la colorier. Chaque carte n'a qu'une seule coloration valable.</li>
+<li>Quand la carte est complète, valide : une erreur coûte une validation. Trois validations ratées et la carte est perdue.</li>
+<li>Au clavier : 1 à 4 choisissent une couleur, 0 la gomme, Tab et Entrée permettent de sélectionner une province. Ctrl+Z annule le dernier coloriage avant la fin. Après trois erreurs, recommence.</li>
+</ul></details>
+</main>
+</body>
+</html>

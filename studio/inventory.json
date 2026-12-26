@@ -1,7 +1,40 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 12,
+  "candidate_count": 24,
   "candidates": [
+    {
+      "bytes": 28345,
+      "category": "strategie",
+      "design_id": "aiguillages-creneaux-convois-destinataires",
+      "origin": "original",
+      "package_sha256": "d43ded029c6cb52b2995663205a895c623772fc3f744c937936ab6b432a6ce9e",
+      "publication_allowed": false,
+      "slug": "aiguillages-du-soir",
+      "status": "preflight-only",
+      "title": "Aiguillages du soir"
+    },
+    {
+      "bytes": 17578,
+      "category": "arcade",
+      "design_id": "poutre-fret-oscillation-controle",
+      "origin": "original",
+      "package_sha256": "2eef59053396a01152285cc0c69468de001a17eb536720549b84434a0bfd21e4",
+      "publication_allowed": false,
+      "slug": "balancier-acier",
+      "status": "preflight-only",
+      "title": "Balancier d'acier"
+    },
+    {
+      "bytes": 18364,
+      "category": "arcade",
+      "design_id": "propagation-front-vent-eau-batiments",
+      "origin": "original",
+      "package_sha256": "de6df3bccc1e6f6deda6364b422a259475a5d996a3c12bc9fc715461af7179b7",
+      "publication_allowed": false,
+      "slug": "brigade-des-braises",
+      "status": "preflight-only",
+      "title": "Brigade des braises"
+    },
     {
       "bytes": 21936,
       "category": "reflexion",
@@ -12,6 +45,17 @@
       "slug": "brume-et-boussole",
       "status": "preflight-only",
       "title": "Brume et boussole"
+    },
+    {
+      "bytes": 19613,
+      "category": "reflexion",
+      "design_id": "archivistes-un-menteur-solution-unique",
+      "origin": "original",
+      "package_sha256": "90e2cabb09dfcade7de43ac4b6a672b5065c6f21a9ff3398f0acb7e686ea5d2a",
+      "publication_allowed": false,
+      "slug": "coffre-des-archivistes",
+      "status": "preflight-only",
+      "title": "Le coffre des archivistes"
     },
     {
       "bytes": 16297,
@@ -34,6 +78,39 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 23071,
+      "category": "arcade",
+      "design_id": "pendule-impulsion-lacher-vol-ancrages",
+      "origin": "original",
+      "package_sha256": "e2fb92331b9138b792ecc80f5e8c5c018125855d9165ca9d0f1151a325837196",
+      "publication_allowed": false,
+      "slug": "elan-de-corde",
+      "status": "preflight-only",
+      "title": "Élan de corde"
+    },
+    {
+      "bytes": 23769,
+      "category": "logique",
+      "design_id": "engrenages-vitesse-place-stock-exact",
+      "origin": "original",
+      "package_sha256": "4a5d88071ef351afbcef11db2830e10f9091055c498d35dfe82c9b2eef284c30",
+      "publication_allowed": false,
+      "slug": "engrenages-du-moulin",
+      "status": "preflight-only",
+      "title": "Engrenages du moulin"
+    },
+    {
+      "bytes": 20799,
+      "category": "lettres",
+      "design_id": "fabrique-debut-racine-fin-definition",
+      "origin": "original",
+      "package_sha256": "d7064f2ef107742005a2c9db26d92a2a32097c02ebef6f39806818962744ce4c",
+      "publication_allowed": false,
+      "slug": "fabrique-des-mots",
+      "status": "preflight-only",
+      "title": "Fabrique des mots"
     },
     {
       "bytes": 17606,
@@ -69,6 +146,17 @@
       "title": "Jardins en terrasses"
     },
     {
+      "bytes": 15078,
+      "category": "strategie",
+      "design_id": "extraction-sans-remise-etai-unique",
+      "origin": "original",
+      "package_sha256": "bdf76f615480d70517a4370a5114666538ccb442fa407c05d6d5acb7917ab437",
+      "publication_allowed": false,
+      "slug": "la-veine-bleue",
+      "status": "preflight-only",
+      "title": "La Veine bleue"
+    },
+    {
       "bytes": 16143,
       "category": "arcade",
       "design_id": "peche-moulinet-frein-coups-de-queue",
@@ -78,6 +166,17 @@
       "slug": "ligne-de-brume",
       "status": "preflight-only",
       "title": "Ligne de brume"
+    },
+    {
+      "bytes": 17936,
+      "category": "reflexion",
+      "design_id": "epices-prix-prevision-bourse-objectif",
+      "origin": "original",
+      "package_sha256": "bd8bab75c78f3a9b7875554fab7be04d64b2984f9d0ada7e25f83008fc535727",
+      "publication_allowed": false,
+      "slug": "marche-aux-epices",
+      "status": "preflight-only",
+      "title": "Le marché aux épices"
     },
     {
       "bytes": 18837,
@@ -124,6 +223,28 @@
       "title": "Prismes de minuit"
     },
     {
+      "bytes": 20045,
+      "category": "logique",
+      "design_id": "provinces-voisines-quotas-couleurs",
+      "origin": "original",
+      "package_sha256": "3641524c54a9d1d0e193cf88dd3f74480726d3dd837d74adcf569c60dc0fa2ac",
+      "publication_allowed": false,
+      "slug": "provinces-en-couleurs",
+      "status": "preflight-only",
+      "title": "Provinces en couleurs"
+    },
+    {
+      "bytes": 20685,
+      "category": "lettres",
+      "design_id": "seize-mots-quatre-themes-caches",
+      "origin": "original",
+      "package_sha256": "030601c4c17502ca94539d979fb256b89d254991bcb0d3e6acc76e69e8540854",
+      "publication_allowed": false,
+      "slug": "quatre-familles",
+      "status": "preflight-only",
+      "title": "Quatre familles"
+    },
+    {
       "bytes": 15293,
       "category": "logique",
       "design_id": "reflet-horizontal-abris-synchrones",
@@ -133,6 +254,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 12038,
+      "category": "logique",
+      "design_id": "vol-postal-courants-altitude",
+      "origin": "original",
+      "package_sha256": "b3d9632548523162e4006221e47f099a1fdf10785afa7233cb129c4d0ed567bf",
+      "publication_allowed": false,
+      "slug": "vents-de-cuivre",
+      "status": "preflight-only",
+      "title": "Vents de cuivre"
     }
   ],
   "new_published": 0

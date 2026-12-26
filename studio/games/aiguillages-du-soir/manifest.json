@@ -4,15 +4,15 @@
   "title": "Aiguillages du soir",
   "category": "strategie",
   "design_id": "aiguillages-creneaux-convois-destinataires",
-  "objective": "Dirige tous les convois vers leurs destinations dans trois plans ferroviaires déterministes.",
+  "objective": "Achemine tous les convois vers leurs gares en choisissant les voies et en évitant les convergences simultanées.",
   "rules": [
-    "Chaque convoi avance d’une gare à chaque créneau selon les aiguillages actifs.",
-    "Une impasse ou une collision entre deux convois met fin à la partie.",
-    "Les trois scénarios constituent les trois niveaux d’une seule création."
+    "Tous les convois avancent simultanément d’une gare à chaque créneau selon les aiguillages actifs.",
+    "Le détour ajoute un créneau. Des trains qui convergent au même instant entrent en collision. Une mauvaise gare ou l’épuisement des créneaux entraîne une défaite.",
+    "Réussis les trois scénarios. Ils constituent trois niveaux d’une seule création."
   ],
   "controls": [
-    "Bascule un aiguillage avec son bouton ou, au clavier, les touches G et D.",
-    "Avance d’un créneau avec Entrée. Échap met en pause."
+    "Boutons ou touches 1 à 4 pour basculer chaque aiguillage, G et D pour le premier et le dernier.",
+    "Avancer ou Entrée hors bouton actif pour passer un créneau, Échap pour mettre en pause. Cadence automatique facultative."
   ],
   "origin": {
     "type": "original",
@@ -20,9 +20,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "1ac3de3ce5f9ae07e3fbce6e71668b0e20f9923b794d40cde344e63f8ab58153",
-    "index.html": "f06aa347f65133f9d2232694aac685f3bb64e601a15f5dce6cb888831221c41e",
-    "rules.js": "b43f3789bdadadaa47fc3c67ccbde124cd24f5a12a35bbb92087c4b5e989e1ec",
-    "style.css": "27867d80f4a62e801b17ff0cfaea0293c02c1663035c492d2c1527ac9b7b14be"
+    "game.js": "b11676ce2540ebf780c2ab19fa3fa9b3705e4444f07a9c0604dd922633498008",
+    "index.html": "d6acf89bd6b382cb31c5ea0be2073498654a346190b84e6b2051fa0c3097a224",
+    "rules.js": "0110ed6bea1a8b5f7a6761c0cc5420cc3a24fb7d543203fe0430ee51a142837e",
+    "style.css": "adc322db91b078170d8e4d4d1964627784387f766e9edaa25f5e226bfd290789"
   }
 }

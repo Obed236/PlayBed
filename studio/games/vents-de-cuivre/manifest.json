@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "vents-de-cuivre",
+  "title": "Vents de cuivre",
+  "category": "logique",
+  "design_id": "vol-postal-courants-altitude",
+  "objective": "Récupère les deux lettres et planifie ton trajet jusqu'à la piste, en colonne 12 au niveau 1.",
+  "rules": [
+    "À chaque tour, choisis ton niveau. Le vent du niveau atteint pousse ensuite le ballon du nombre de colonnes indiqué à gauche.",
+    "Chaque montée coûte une dose de gaz. Rester au même niveau ou descendre ne coûte rien.",
+    "Il faut finir le déplacement sur chaque lettre sans la survoler ni la dépasser. La livraison exige les deux lettres et un atterrissage exact au niveau 1. Tu peux annuler le dernier mouvement."
+  ],
+  "controls": [
+    "Utilise les boutons ou les touches 1, 2 et 3 pour monter, planer ou descendre. Échap met en pause."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "f49458c2630e88158692eb48378a5172c0d843293e041440ddf8ee8569c106ca",
+    "index.html": "b5aff8fbab2899a230b9f91db1bc1eab164a19a8dea01db8060d4cc155215e75",
+    "rules.js": "8f594d87706707d0283e92c7b1ba310c5506eb379c3bf1a37b9fa5cfaee9da0c",
+    "style.css": "fa2204405876f3759fa67b41f6006ecac3a698abf27733f4d81af956de0d7ebe"
+  }
+}

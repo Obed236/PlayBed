@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "brigade-des-braises",
+  "title": "Brigade des braises",
+  "category": "arcade",
+  "design_id": "propagation-front-vent-eau-batiments",
+  "objective": "Maîtrise un feu qui se propage à chaque tour. Gère ton eau, anticipe le vent et sauve tous les bâtiments.",
+  "rules": [
+    "Arrose une case en feu ou menacée. Elle est protégée pendant deux tours. Chaque unité d'eau compte.",
+    "Les flammes propagent le feu simultanément dans les deux directions de vent annoncées, puis laissent des cendres après deux tours. La pierre et la citerne bloquent la propagation.",
+    "Recharge une fois si une citerne existe. Sauve tous les bâtiments et éteins le dernier foyer dans le temps imparti. Trois missions possèdent des vents, des ressources et des terrains différents."
+  ],
+  "controls": [
+    "Clique ou touche une case. Les flèches naviguent dans la carte ; Entrée ou Espace arrose. Échap met en pause."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "5c3cec53d70d94153b6246612ef2abd99d8b5f96a2093aa794f43ae77f5d6ed1",
+    "index.html": "2d522e264fbcdd63bc6ad1573ab94f3722086cacb5714ddb95089ac70d078cd6",
+    "rules.js": "766e55495a2b63500198ed541dd60c3a9f3eba0c99d0979d10010fe3e654b85e",
+    "style.css": "17871304bbaa53c115247a741b0cf824ab0e42e161be3b99387284c1ea56a282"
+  }
+}

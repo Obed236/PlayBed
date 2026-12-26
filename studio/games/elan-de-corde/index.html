@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Élan de corde | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Élan de corde</h1><p>Prends de l’élan, lâche la corde et accroche l’ancrage suivant. Atteins la plateforme avant de manquer de coups.</p></header>
+<section class="fieldboard" aria-label="Parcours suspendu">
+<div class="gamebar"><div><label class="eyebrow" for="level">Mission</label><select id="level"></select></div><div class="budget"><span class="eyebrow">Coups restants</span><strong id="remaining"></strong></div></div>
+<div class="stats"><div><span class="eyebrow">Ancrage</span><strong id="anchor"></strong></div><div><span class="eyebrow">Angle</span><strong id="angle"></strong></div><div><span class="eyebrow">Élan</span><strong id="speed"></strong></div></div>
+<svg id="scene" viewBox="0 -40 420 300" role="img" aria-labelledby="visual-title visual-desc">
+<title id="visual-title">Parcours de corde</title><desc id="visual-desc"></desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142437"/><stop offset="1" stop-color="#436675"/></linearGradient><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" stroke="#b3d4d8" stroke-opacity=".08" fill="none"/></pattern></defs>
+<rect x="-100" y="-200" width="1000" height="500" fill="url(#sky)"/>
+<path d="M-100 110L30 70 95 120 175 55 255 115 320 60 395 118 480 48 570 116 665 65 790 115V300H-100Z" fill="#263e50"/>
+<path d="M-100 172L26 140 118 185 190 135 291 183 362 121 454 184 529 147 611 183 707 135 790 180V300H-100Z" fill="#1e3343"/>
+<rect x="-100" y="-200" width="1000" height="500" fill="url(#grid)"/>
+<path d="M-100 232H900" stroke="#7894a0" stroke-dasharray="7 7" opacity=".55"/>
+<g id="platform"><rect id="platform-top" rx="4" height="10" fill="#ffcf39"/><path id="platform-leg" stroke="#a8c6c7" stroke-width="4"/><text id="platform-label" fill="#fff0b0" text-anchor="middle" font-size="12" font-weight="800">ARRIVÉE</text></g>
+<g id="anchors"></g>
+<path id="forecast" d="" fill="none" stroke="#c6e8df" stroke-width="2" stroke-dasharray="4 6" opacity=".8"/>
+<line id="rope" stroke="#ffdf95" stroke-width="3" stroke-linecap="round"/>
+<g id="player"><circle r="11" fill="#142535" stroke="#e9f4f4" stroke-width="2"/><circle cy="-3" r="4" fill="#ffcf39"/><path d="M-5 5Q0 0 5 5" fill="none" stroke="#ffcf39" stroke-width="3" stroke-linecap="round"/></g>
+</svg>
+<div class="legend"><span><i class="legend-ring" aria-hidden="true"></i> Ancrage à saisir</span><span><i class="legend-platform" aria-hidden="true"></i> Arrivée</span><span><i class="legend-path" aria-hidden="true"></i> Trajet prévu</span></div>
+<div id="cue" class="cue"></div>
+<div class="impulses" aria-label="Impulsion et déplacement">
+<button type="button" id="left">Impulsion gauche<small id="left-preview"></small></button>
+<button type="button" id="coast">Avancer<small id="coast-preview"></small></button>
+<button type="button" id="right">Impulsion droite<small id="right-preview"></small></button>
+</div>
+<div class="rope-actions" aria-label="Commandes de corde"><button type="button" id="release">Lâcher<small>R</small></button><button type="button" id="catch">Accrocher<small>A</small></button></div>
+<div id="result" class="result" data-state="playing"><p id="info" role="status" aria-live="polite" aria-atomic="true"></p><div class="controls"><button type="button" id="reset">Recommencer</button><button type="button" id="next" class="primary" hidden>Mission suivante</button></div></div>
+</section>
+<details><summary>Règles et commandes</summary><ul><li>Chaque commande avance d’un coup. Tu disposes d’un nombre limité de coups par mission.</li><li>Une impulsion agit sur l’élan du pendule. La gravité le ramène vers la verticale. Avancer laisse agir cet élan sans impulsion.</li><li>Lâcher met le personnage en vol selon sa vitesse actuelle. En vol, avance par coups et accroche dès que le prochain ancrage est à portée. Le trajet pointillé prévoit les prochaines positions sans accrochage.</li><li>Utilise tous les ancrages, puis atterris sur la plateforme dorée. Si tu sors du parcours ou épuises tes coups, recommence.</li><li>Clavier : flèches gauche/droite pour l’impulsion, Entrée ou Espace hors bouton actif pour avancer, R pour lâcher, A pour accrocher.</li></ul></details>
+<details><summary>Repères de position</summary><p id="position-help"></p><p id="forecast-help"></p></details>
+</main>
+</body>
+</html>
