@@ -64,6 +64,10 @@ def main():
                 assert result.status==200,(slug,result.status)
                 assert "need_pseudo" not in page.url,(slug,page.url)
                 assert page.evaluate("Boolean(window.PlayBedMotion)"),slug
+                if slug == "courrier-des-iles":
+                    page.get_by_role("button", name="Dune · 2 jours", exact=True).click()
+                    expect(page.locator("#day")).to_have_text("2")
+                    expect(page.locator("#cargo-count")).to_have_text("2/2 colis à bord")
                 assert not errors,(slug,errors)
             # Verify the actual rendered path, not just animate() being called.
             page.goto(base+"/arcade/classics/echecs")
