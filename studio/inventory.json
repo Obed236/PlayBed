@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 29,
+  "candidate_count": 31,
   "candidates": [
     {
       "bytes": 28345,
@@ -78,6 +78,17 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 22768,
+      "category": "logique",
+      "design_id": "commandes-chaines-postes-pulsations-echeances",
+      "origin": "original",
+      "package_sha256": "b2ecbbe822dd1627fde26dbfb7b16c15274c752cb2b6da593c3aa00ed91dfe4b",
+      "publication_allowed": false,
+      "slug": "cuisine-en-cadence",
+      "status": "preflight-only",
+      "title": "Cuisine en cadence"
     },
     {
       "bytes": 25985,
@@ -298,6 +309,17 @@
       "slug": "reflets-polaires",
       "status": "preflight-only",
       "title": "Reflets polaires"
+    },
+    {
+      "bytes": 21726,
+      "category": "arcade",
+      "design_id": "dunes-vitesse-impulsion-atterrissage-zones",
+      "origin": "original",
+      "package_sha256": "100d1f1280a004ed69211abe2c3fbb85a74c7764d266ea0b09fbf1f9417b8702",
+      "publication_allowed": false,
+      "slug": "skate-des-dunes",
+      "status": "preflight-only",
+      "title": "Skate des dunes"
     },
     {
       "bytes": 21830,
