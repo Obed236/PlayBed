@@ -105,6 +105,10 @@ def check_admin(browser, base):
     page.select_option("#report-status", "open")
     page.get_by_role("button", name="Filtrer").click()
     assert "Aucune demande correspondant à tes filtres" in page.locator("main").inner_text()
+    # The preceding phone-width walkthrough intentionally leaves the mobile menu closed.
+    if not page.locator("#admin-menu").evaluate("(el) => el.open"):
+        page.locator("#admin-menu summary").click()
+    expect(page.get_by_role("button", name="Se déconnecter")).to_be_visible()
     page.get_by_role("button", name="Se déconnecter").click()
     page.wait_for_url(base+"/admin/login")
     assert page.locator("h1").inner_text() == "PlayBed Admin"
