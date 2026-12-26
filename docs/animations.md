@@ -48,3 +48,35 @@ Les jeux sans pièces à déplacer gardent leurs animations adaptées
 (quiz, réponses, dessin, scores, impacts). Le Ludo conserve son moteur
 dédié de déplacement case par case. Le mode de mouvement réduit laisse
 les états finaux et les contrôles entièrement utilisables.
+
+## Cibles de jeu stables pendant les effets
+
+Une animation locale WAAPI garde les dimensions d'un contrôle et de son
+conteneur : bouton, lien, champ, cible avec tabindex, rôle interactif,
+y compris un contrôle momentanément désactivé. Les effets géométriques
+deviennent des variations d'opacité ou de luminosité. Sur ces cibles,
+seules les propriétés visuelles non géométriques explicitement admises
+sont conservées; les raccourcis CSS de mise en page et les chemins de
+mouvement sont écartés. Un filtre appliqué à un conteneur interactif est
+également écarté pour ne pas déplacer un descendant positionné en fixe.
+Le passage au mode de mouvement réduit annule aussi les effets locaux
+déjà en cours. Les effets de
+rotation ou d'échelle d'un enfant décoratif restent disponibles. Les
+copies inertes au-dessus des plateaux conservent leurs trajectoires, sans
+modifier la géométrie des contrôles réels.
+
+Cette correction concerne notamment les dés du Yams une fois de nouveau
+actifs, les cases du Sudoku et du Nonogramme et les tuyaux. Le test
+`tests/game_motion_targets_browser.py` enregistre les animations réellement
+déclenchées par les actions du jeu, puis mesure leur position et leurs dimensions au début,
+à mi-parcours et à la fin, sur 320, 390, 430 et 1280 px. Il couvre aussi
+les cartes du Rami et les tuiles restaurées du Mahjong, les effets
+décoratifs et le mouvement réduit. Le test est appelé par le contrôle
+navigateur existant du moteur d'animation, sans désactiver le sandbox
+Chromium.
+
+Ce changement ne prétend pas résoudre les petites cibles présentes même
+à l'arrêt (Sudoku 9×9, Nonogramme 10×10, Mahjong mobile). Pour ces grilles,
+un mode de zoom ou de navigation par zones mérite un travail UX distinct,
+en conservant toutes les cases et les règles. Aucun score, coup ou
+résultat ne dépend de la nouvelle présentation.
