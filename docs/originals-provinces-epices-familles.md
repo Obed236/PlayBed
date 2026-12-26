@@ -3,8 +3,9 @@
 Trois jeux originaux (conception, textes, code et graphismes créés pour
 PlayBed, aucune ressource tierce), réservés dans l'espace privé de
 coordination avant développement et basés sur `main` 5.5.14
-(`57cb8ad5dde3aff3fb9d554807f884498cba325d`, 113 titres), sans reprendre
-les jeux du lot Muse 02 (PR #73, intégration par Dot).
+(`57cb8ad5dde3aff3fb9d554807f884498cba325d`, 113 titres), puis
+réappliqués sur `main` 5.5.15
+(`573bad3d5c7d1b21dfcec1127be99ab117c9c0e9`, lot Muse 02 intégré).
 
 ## Provinces en couleurs (`provinces-en-couleurs`, logique)
 
@@ -48,8 +49,5 @@ distant, aucun stockage persistant, aucune ressource externe.
 
 Suite Flask/Python et tests navigateur non lancés localement (CI/Dot),
 revue visuelle 320/390/430/1280 px, retouches éventuelles des
-couvertures, catalogue paginé à contrôler (116 titres après ce lot
-seul). Ordre de fusion vs PR #73 : lot basé sur `main` seul ; si #73
-fusionne d'abord, réappliquer les fichiers partagés et régénérer
-l'inventaire (19 candidats). Aucun merge, aucun déploiement, aucune
+couvertures, catalogue paginé à contrôler (119 titres après ce lot). Aucun merge, aucun déploiement, aucune
 dépense ; workflows, protections, webhooks et SDK Mistral non touchés.

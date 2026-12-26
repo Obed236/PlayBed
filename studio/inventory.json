@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 16,
+  "candidate_count": 19,
   "candidates": [
     {
       "bytes": 17578,
@@ -25,6 +25,17 @@
       "title": "Brume et boussole"
     },
     {
+      "bytes": 19613,
+      "category": "reflexion",
+      "design_id": "archivistes-un-menteur-solution-unique",
+      "origin": "original",
+      "package_sha256": "90e2cabb09dfcade7de43ac4b6a672b5065c6f21a9ff3398f0acb7e686ea5d2a",
+      "publication_allowed": false,
+      "slug": "coffre-des-archivistes",
+      "status": "preflight-only",
+      "title": "Le coffre des archivistes"
+    },
+    {
       "bytes": 16297,
       "category": "sport",
       "design_id": "cyclisme-aspiration-relances-profil",
@@ -45,6 +56,28 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 23769,
+      "category": "logique",
+      "design_id": "engrenages-vitesse-place-stock-exact",
+      "origin": "original",
+      "package_sha256": "4a5d88071ef351afbcef11db2830e10f9091055c498d35dfe82c9b2eef284c30",
+      "publication_allowed": false,
+      "slug": "engrenages-du-moulin",
+      "status": "preflight-only",
+      "title": "Engrenages du moulin"
+    },
+    {
+      "bytes": 20799,
+      "category": "lettres",
+      "design_id": "fabrique-debut-racine-fin-definition",
+      "origin": "original",
+      "package_sha256": "d7064f2ef107742005a2c9db26d92a2a32097c02ebef6f39806818962744ce4c",
+      "publication_allowed": false,
+      "slug": "fabrique-des-mots",
+      "status": "preflight-only",
+      "title": "Fabrique des mots"
     },
     {
       "bytes": 17606,
