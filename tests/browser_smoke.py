@@ -40,6 +40,48 @@ def check(browser, base):
 
 
 
+def check_mobile_drawer(browser, base):
+    for width,height in ((320,620),(390,740),(430,844)):
+        page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
+        page.route("**/*",lambda route:route.continue_() if route.request.url.startswith(base+"/") else route.abort())
+        page.goto(base+"/")
+        page.wait_for_function("!document.documentElement.classList.contains('pb-entry-open')")
+        page.locator("#pbMobileMenuButton").click()
+        drawer=page.locator("#pbMobileDrawer")
+        expect(drawer).to_have_attribute("aria-hidden","false")
+        expect(drawer.locator("h2").first).to_have_text("Jouer")
+        dimensions=page.evaluate("""() => {
+            const drawer=document.querySelector('#pbMobileDrawer');
+            const head=drawer.querySelector('.pb-mobile-drawer-head');
+            const nav=drawer.querySelector('.pb-drawer-sections');
+            const labels=[...drawer.querySelectorAll('a > span')].map(e=>{
+                const r=e.getBoundingClientRect();
+                const style=getComputedStyle(e);
+                const range=document.createRange();range.selectNodeContents(e);
+                return {name:e.textContent,width:r.width,lines:range.getClientRects().length,lineHeight:parseFloat(style.lineHeight)};
+            });
+            return {headTop:head.getBoundingClientRect().top,drawerWidth:drawer.offsetWidth,drawerHeight:drawer.offsetHeight,labels,
+                scrollable:nav.scrollHeight>nav.clientHeight,overflow:nav.scrollWidth-nav.clientWidth};
+        }""")
+        assert dimensions["overflow"]<=1 and dimensions["scrollable"],dimensions
+        assert all(label["width"]>=180 for label in dimensions["labels"]),dimensions
+        assert all(label["lines"]==1 for label in dimensions["labels"] if label["name"] in ("Tous les jeux","Affronter un joueur","Action ou Vérité","Comment jouer")),dimensions
+        drawer.locator(".pb-drawer-sections").evaluate("(e)=>e.scrollTop=e.scrollHeight")
+        expect(drawer.get_by_text("Conditions d’utilisation")).to_be_in_viewport()
+        assert drawer.locator(".pb-mobile-drawer-head").bounding_box()["y"]==dimensions["headTop"]
+        drawer.locator("#pbMobileDrawerClose").click()
+        page.locator("#pbMobileMenuButton").click()
+        assert drawer.locator(".pb-drawer-sections").evaluate("(e)=>e.scrollTop")==0
+        # Closing by keyboard and backdrop still restores focus.
+        page.keyboard.press("Escape")
+        expect(page.locator("#pbMobileMenuButton")).to_be_focused()
+        page.locator("#pbMobileMenuButton").click()
+        page.locator("#pbMobileDrawerBackdrop").click(position={"x":width-3,"y":height//2})
+        expect(drawer).to_have_attribute("aria-hidden","true")
+        page.close()
+    print("Menu mobile : texte lisible, défilement interne, bouton de fermeture fixe, 320/390/430 px OK")
+
+
 def check_pwa_icons(browser, base):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
@@ -510,6 +552,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+            check_mobile_drawer(browser, f"http://127.0.0.1:{server.server_port}")
             check_pwa_icons(browser, f"http://127.0.0.1:{server.server_port}")
             check_opening(browser, f"http://127.0.0.1:{server.server_port}")
             check_ludo_animation(browser, f"http://127.0.0.1:{server.server_port}")
