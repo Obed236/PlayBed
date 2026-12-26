@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "sablier-de-brume",
+  "title": "Sablier de brume",
+  "category": "arcade",
+  "design_id": "estimation-duree-sablier-voile",
+  "objective": "Estime la durée cible au jugé : le sable coule à vue, puis la brume voile le sablier. Arrête à l'instinct, au plus près de la cible, sur huit manches.",
+  "rules": [
+    "Chaque manche affiche une durée cible de 1,8 à 5 secondes. Lance le sablier, puis arrête-le quand tu penses que la durée cible est écoulée.",
+    "Le sable coule à vue au début, puis la brume voile le sablier, de plus en plus tôt au fil des huit manches : après le voile, seul ton sens du temps compte.",
+    "L'écart est mesuré en millisecondes ; chaque manche rapporte jusqu'à 1 000 points et 5 600 points sur 8 000 font gagner la partie."
+  ],
+  "controls": [
+    "Gros bouton tactile ou touche Espace pour lancer et arrêter le sablier."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "bb1ec1b4bfcba515edc066730d2731dc42b4f870e73445d4f04699bd32c238a0",
+    "index.html": "e5f6cf239c4ca0586c250e2a3e1c7d8913781e5b62ee6187422fdd5887da8015",
+    "rules.js": "44718f533a995f00b8f77297b5f435155ca3fc98fe797938cedf2043ba401ad3",
+    "style.css": "b95cb8e29226a7b4b6b42de1729d238742a59fe41d9790b19d72d0e10c7b09d2"
+  }
+}

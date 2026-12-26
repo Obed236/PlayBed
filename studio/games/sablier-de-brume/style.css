@@ -1,0 +1,56 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;--accent:#9fd8e8;--paper:#eef7fa;--muted:#b9d2dc;--line:#2e5566;background:#0a161c;color:var(--paper)}
+body{margin:0;min-height:100vh;background:#0a161c}
+main{width:min(100%,640px);margin:auto;padding:clamp(12px,4vw,25px)}
+header{margin-bottom:18px}
+.eyebrow{font-weight:750;text-transform:uppercase;letter-spacing:.11em;color:var(--accent);font-size:.72rem;display:block}
+h1{margin:.16em 0;font-size:clamp(1.9rem,6vw,2.9rem);line-height:1.12;letter-spacing:-.04em}
+p{color:var(--muted);margin:7px 0 0}
+.fieldboard{background:#12262f;border:1px solid var(--line);border-radius:20px;padding:clamp(10px,3vw,20px);box-shadow:0 12px 30px #00000088}
+.gamebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.budget{text-align:right}
+.budget strong{display:block;color:var(--accent);font-size:clamp(1.4rem,6vw,2.2rem);line-height:1.15;font-variant-numeric:tabular-nums}
+button,select,summary{font:inherit;font-weight:650;cursor:pointer;min-height:46px;min-width:44px;touch-action:manipulation}
+button,select{color:var(--paper);background:#12262f;border:1px solid var(--line);border-radius:11px;padding:8px 13px}
+button:enabled:hover,select:hover{border-color:var(--accent)}
+button:active:enabled{transform:translateY(1px)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--accent);color:#101722;border-color:var(--accent)}
+.goal{font-weight:700;color:var(--paper);margin:0 0 14px}
+.bank-label{margin-bottom:8px}
+.result{border:1px solid var(--line);border-radius:12px;background:#0e1e26;padding:12px;margin-top:14px}
+.result[data-state="won"]{background:#14303a;border-color:#3f7d94;animation:rise .45s ease-out}
+.result[data-state="lost"]{background:#33202a;border-color:#aa6775}
+@keyframes rise{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+#info{min-height:3em;font-weight:650;font-size:.87rem;margin:0 0 10px;color:var(--paper)}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.controls button{font-size:.85rem;flex:1 1 auto}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+summary{display:list-item;padding:10px 0;font-size:.92rem}
+ul{padding-left:1.4em;color:var(--muted);font-size:.9rem}
+li{margin-block:.55em}
+[hidden]{display:none!important}
+@media(max-width:350px){.fieldboard{padding:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}button:active:enabled{transform:none}}
+
+.round{font-size:clamp(1.4rem,6vw,2.2rem);color:var(--accent);font-variant-numeric:tabular-nums}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;padding:18px 0 6px}
+.hourglass{position:relative;width:150px}
+.bulb{position:relative;height:92px;overflow:hidden;border:2px solid var(--line);background:#0a1a21}
+.bulb.top{border-radius:14px 14px 60px 60px;border-bottom:none}
+.bulb.bottom{border-radius:60px 60px 14px 14px;border-top:none}
+.sand{position:absolute;left:0;right:0;background:linear-gradient(#e8c87a,#c99b45)}
+#sand-top{bottom:0}
+#sand-bottom{bottom:0}
+.neck{height:14px;display:flex;justify-content:center}
+.stream{width:3px;height:100%;background:#e8c87a;opacity:0}
+.stage[data-state="running"] .stream{opacity:.9}
+.veil{position:absolute;inset:-8px;border-radius:24px;background:radial-gradient(ellipse at 50% 40%,#cfe6ee 0%,#8fb4c2 55%,#5d8296 100%);opacity:0;pointer-events:none;transition:opacity .5s ease}
+.veil.on{opacity:.97}
+.veil-note{min-height:1.5em;font-weight:700;color:var(--accent);text-align:center}
+.big{display:block;width:100%;min-height:64px;font-size:1.25rem;margin-top:10px}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:12px 0 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.chip-parfait,.chip-excellent{border-color:var(--accent);color:var(--accent)}
+.chip-loin{opacity:.65}
