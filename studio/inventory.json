@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 50,
+  "candidate_count": 54,
   "candidates": [
     {
       "bytes": 28345,
@@ -212,6 +212,17 @@
       "title": "Fabrique des mots"
     },
     {
+      "bytes": 8163,
+      "category": "reflexion",
+      "design_id": "permutation-circulaire-etoiles-cordes-fixes",
+      "origin": "original",
+      "package_sha256": "a357fdf0d2b757c994e77746bc7e13accd7b8c20e47a451b5884eb8739c80c6a",
+      "publication_allowed": false,
+      "slug": "fils-de-minuit",
+      "status": "preflight-only",
+      "title": "Fils de minuit"
+    },
+    {
       "bytes": 17606,
       "category": "strategie",
       "design_id": "moules-sequentiels-bonus-alterne",
@@ -276,6 +287,39 @@
       "slug": "la-veine-bleue",
       "status": "preflight-only",
       "title": "La Veine bleue"
+    },
+    {
+      "bytes": 6623,
+      "category": "logique",
+      "design_id": "cube-oriente-portes-sommets",
+      "origin": "original",
+      "package_sha256": "ad62e7cf81fb3b8090428b78762c7aa261b1d812ea0b700bc94d7bc40e0c3b03",
+      "publication_allowed": false,
+      "slug": "le-de-des-cimes",
+      "status": "preflight-only",
+      "title": "Le dé des cimes"
+    },
+    {
+      "bytes": 7317,
+      "category": "logique",
+      "design_id": "balance-neuf-pieces-deux-comparaisons",
+      "origin": "original",
+      "package_sha256": "73c3da7a0acd61294009bdf19d340aa6441240ea243e96162e49128337c36929",
+      "publication_allowed": false,
+      "slug": "le-poids-du-doute",
+      "status": "preflight-only",
+      "title": "Le poids du doute"
+    },
+    {
+      "bytes": 9990,
+      "category": "strategie",
+      "design_id": "faisceau-circulaire-pilote-par-somme-des-mises",
+      "origin": "original",
+      "package_sha256": "56065f4f751057c5666ba8aec66593a0eafba7aed055fe67dba853ad6d563fe5",
+      "publication_allowed": false,
+      "slug": "les-encheres-du-phare",
+      "status": "preflight-only",
+      "title": "Les enchères du phare"
     },
     {
       "bytes": 16143,

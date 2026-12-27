@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "fils-de-minuit",
+  "title": "Fils de minuit",
+  "category": "reflexion",
+  "design_id": "permutation-circulaire-etoiles-cordes-fixes",
+  "objective": "Échange les étoiles pour supprimer tous les croisements de la constellation.",
+  "rules": [
+    "Les fils restent liés aux mêmes étoiles. Les fils en conflit sont en pointillés.",
+    "Le pôle A est fixe. Sélectionne deux autres étoiles pour les échanger ou sélectionne deux fois la même pour annuler.",
+    "Résous les six cartes sans laisser de croisement."
+  ],
+  "controls": [
+    "Touche ou clique sur les étoiles. Au clavier utilise Tab puis Entrée ou Espace."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "31d00e3c6528c42a4ebad251de801ed7eb8d5fde0f1523b444fb716bad5c24f2",
+    "index.html": "f7f8f25b25688b75fa6ce09a2353e6ea4413d2117373236d4a7be6d3c9ef2c34",
+    "rules.js": "f3da1ec135119a70c8a8e0dbf0bc0c9104cb708c860a9057f06b4f143d4d8503",
+    "style.css": "0dfa2d1a4de45b2b813d71ea6d77d2240db297cb0535bb847bb9abaf9d3f2fc9"
+  }
+}

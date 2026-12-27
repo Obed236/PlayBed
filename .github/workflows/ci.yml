@@ -151,6 +151,7 @@ jobs:
       - run: PYTHONPATH=. python tests/account_policy_browser.py
       - run: PYTHONPATH=. python tests/admin_refresh_browser.py
       - run: PYTHONPATH=. python tests/guest_ux_browser.py
+      - run: PYTHONPATH=. python tests/mobile_dock_polish_browser.py
       - run: PYTHONPATH=. python tests/library_browser.py
       - run: PYTHONPATH=. python tests/studio_portal_browser.py
       - run: PYTHONPATH=. python tests/game_covers_browser.py

@@ -545,3 +545,76 @@ html[data-theme="dark"] .pb-header-shell {
     outline: 3px solid currentColor;
     outline-offset: 3px;
 }
+
+/* The mobile bar is an opaque PlayBed dock. Keep the five destinations and
+   their touch areas stable, including in an installed app's safe area. */
+@media (max-width: 820px) {
+    /* Keep keyboard-focused controls and scroll targets above the fixed bar.
+       The document already reserves 116px plus the safe area at its end. */
+    html:has(body:not(.pb-immersive-page):not(.pb-ludo-page)) {
+        scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+    html[data-theme] body nav.pb-mobile-nav {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        min-height: 66px;
+        /* The longest label (Classement) gets a little more room. */
+        grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr) minmax(0, 1fr);
+        padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+        border: 0;
+        border-top: 1px solid var(--border);
+        border-radius: 0;
+        background: var(--surface-solid);
+        box-shadow: 0 -3px 14px #0001;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    html[data-theme] body nav.pb-mobile-nav::before { content: none; }
+    html[data-theme] body nav.pb-mobile-nav .pb-mobile-link {
+        min-width: 0;
+        min-height: 54px;
+        padding: 3px 0;
+        gap: 3px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        color: var(--muted);
+        font-size: clamp(.6875rem, 3.2vw, .78rem);
+        letter-spacing: -.02em;
+        line-height: 1.2;
+        font-weight: 700;
+        text-align: center;
+        overflow-wrap: anywhere;
+        transition: none;
+    }
+    html[data-theme] body nav.pb-mobile-nav .pb-mobile-link.is-active {
+        color: var(--text);
+        background: none;
+        box-shadow: none;
+        border: 1px solid transparent;
+        border-radius: 10px;
+    }
+    html[data-theme] body nav.pb-mobile-nav .pb-mobile-link .pb-mobile-icon {
+        width: 36px;
+        height: 28px;
+        flex: 0 0 28px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+    }
+    html[data-theme] body nav.pb-mobile-nav .pb-mobile-link.is-active .pb-mobile-icon {
+        background: var(--gold);
+        color: var(--ink);
+    }
+    html[data-theme] body nav.pb-mobile-nav .pb-mobile-link:active { transform: none; }
+    html[data-theme] body nav.pb-mobile-nav .pb-mobile-link:focus-visible {
+        outline: 3px solid var(--primary);
+        outline-offset: -3px;
+    }
+    .pb-navbar :is(.pb-mobile-menu-button, .pb-theme-toggle) {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+    }
+    .pb-navbar .pb-brand { min-height: 44px; }
+}
