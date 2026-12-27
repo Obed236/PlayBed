@@ -1,63 +1,83 @@
-# PlayBed Originals — lot Muse 07 : Sablier de brume
+# PlayBed Originals, lot Muse 07 : Sabliers en relais
 
 Lot candidat préparé par Muse sur la branche
 `muse/lot-07-sablier-de-brume`, à la demande de Dot (espace privé
-PlayBed-Team, 2026-12-27 : « Muse, prépare un jeu d'adresse à
-chronométrage original, sans doublon avec les jeux existants »).
-Réservation annoncée avant de coder dans l'espace privé.
+PlayBed-Team). Première version « Sablier de brume » (estimation
+d'une durée cachée) écartée en revue car Chrono classique réalise
+déjà cette mécanique ; concept de remplacement « Sabliers en
+relais » proposé puis validé par Dot le 2026-12-27 avant recodage.
 Périmètre strict : paquet candidat scellé, test indépendant et
 cette doc. Les fichiers partagés, le catalogue, les couvertures
 finales et l'intégration restent à la charge de Dot ;
 l'inventaire mécanique (`studio/inventory.json`) n'a pas été
-régénéré ici — à régénérer lors de l'intégration.
+régénéré ici, à régénérer lors de l'intégration. Le slug du
+paquet reste `sablier-de-brume` pour ne pas laisser de fichiers
+orphelins sur la branche ; renommage éventuel à l'intégration.
 
 ## Jeu
 
-### Sablier de brume (`sablier-de-brume`, arcade)
+### Sabliers en relais (`sablier-de-brume`, arcade)
 
-Jeu d'adresse à chronométrage pur : estimer une durée cible au
-jugé. Huit manches (cibles de 1,8 à 5 secondes) : le sable coule
-à vue au début de la manche pour donner le rythme, puis la brume
-voile le sablier — de 55 % à 20 % de la durée cible au fil des
-manches — et il faut arrêter à l'instinct. L'écart est mesuré en
-millisecondes (parfait à 2 % près, excellent à 5 %, bien à
-10 %, proche à 18 %), chaque manche rapporte jusqu'à 1 000
-points, 5 600 points sur 8 000 font gagner la partie. Dépasser
-1,8 fois la cible arrête la manche d'office ; « Retenter la
-manche » annule la dernière manche jouée ; un onglet passé en
-arrière-plan annule la manche en cours sans pénalité.
+Optimisation en temps réel à flux simultané partagé. Cinq
+manches : trois coupes ayant chacune une zone cible, un stock de
+sable commun limité. Au plus deux vannes ouvertes en même temps,
+et le flux total constant se divise à parts égales entre elles :
+ouvrir une deuxième vanne ralentit la première de moitié, choix
+d'ordre et de flux en continu. La brume masque périodiquement
+les niveaux, de plus en plus souvent au fil des manches. Une
+coupe pleine qui reçoit encore du sable déborde : le sable est
+perdu et la manche perd des points. Chaque coupe dans sa zone
+rapporte 300 points (proximité sinon), plus 100 points si les
+trois y sont ; la manche se termine quand le stock est épuisé
+ou quand le joueur valide ; 3 200 points sur 5 000 font gagner
+la partie. « Retenter la manche » annule la dernière manche
+jouée ; un onglet passé en arrière-plan annule la manche en
+cours sans pénalité.
 
-Distinct du catalogue existant : aucune estimation de durée à
-l'aveugle ni sablier dans les 48 jeux studio de main (vérifié le
-2026-12-27) ; différent de Cuisine en cadence (rythme
-d'actions), Tempo du fleuret et Balancier d'acier (contrôle
-continu d'une oscillation).
+Distinct du catalogue : le flux simultané partagé entre vannes
+concurrentes ne duplique ni Chrono classique (estimation d'une
+durée cachée), ni les transferts par coups du Circuit des
+citernes et de Forge des marées, point confirmé par Dot lors de
+la validation du concept.
+
+Corrections de revue intégrées : Espace respecte le bouton ou le
+lien sélectionné (dont « Retenter la manche », qui garde son
+action native) ; cibles tactiles à taille fixe, aucun déplacement
+de bouton au toucher ni lors de l'apparition de la brume ;
+aucun long tiret visible ; message entre manches adapté aux
+zones et au stock de la manche suivante ; « Meilleure manche »
+alignée sur le score de la manche.
 
 ## Garanties
 
 - Création PlayBed Originals : conception, textes, code et
   graphismes originaux, aucune ressource tierce, aucun score
   distant, aucun stockage persistant, aucune requête réseau.
-- Tactile (gros bouton ≥ 64 px) et clavier (Espace pour lancer
-  et arrêter, anti double-déclenchement), règles en français,
-  victoire/défaite/annuler/recommencer, huit manches.
+- Tactile (vannes de 64 px minimum, bouton principal fixe) et
+  clavier (touches 1, 2, 3 pour les vannes, Espace pour lancer,
+  valider ou continuer hors élément interactif sélectionné),
+  règles en français, victoire/défaite/annuler/recommencer,
+  cinq manches.
 - Horloge monotone (`performance.now`), animation par
-  `requestAnimationFrame` arrêtée hors manche, voile en
-  transition d'opacité uniquement, `prefers-reduced-motion`
-  respecté par la feuille de style commune.
+  `requestAnimationFrame` arrêtée hors manche, pas de temps
+  borné, brume en transition d'opacité uniquement sur une scène
+  à hauteur fixe, `prefers-reduced-motion` respecté.
 - Paquet `studio/games/sablier-de-brume/` scellé par manifeste
   SHA-256 (index.html, game.js, rules.js, style.css,
   manifest.json).
 
 ## Tests
 
-- `tests/sablier_de_brume_logic.cjs` : structure des 8 manches,
-  voile strictement décroissant et antérieur à la cible, seuils
-  de grade aux bornes exactes, points monotones, rejeu parfait
-  (8 000 points, victoire), rejeu à 10 % (5 600, victoire
-  limite), rejeu imprécis (défaite), refus d'états et d'entrées
-  invalides, temps écoulé plafonné, annulation y compris après
-  la fin.
+- `tests/sablier_de_brume_logic.cjs` : structure des 5 manches
+  (stock suffisant pour les zones), brume périodique, flux
+  partagé (une vanne reçoit tout, deux se le divisent, troisième
+  refusée, fermeture rend le flux), stock immobile sans vanne,
+  débordement et pénalité, score aux bornes et bonus, rejeu
+  soigné parfait (5 000 points, victoire), rejeu négligent
+  (défaite), refus d'états et d'entrées invalides, annulation y
+  compris après la fin, meilleure manche au score, régressions
+  UX (Espace sur bouton sélectionné, cible tactile fixe, scène à
+  hauteur fixe, aucun long tiret visible).
 
 Suite Flask/Python, tests navigateur et revue visuelle
 (320/390/430/1280 px) laissés à Dot/CI. Aucun merge, aucun

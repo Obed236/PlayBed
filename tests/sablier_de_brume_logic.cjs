@@ -1,123 +1,187 @@
 "use strict";
-// Tests indépendants Sablier de brume : structure des manches,
-// voile décroissant, seuils de grade, points monotones, rejeu
-// parfait gagnant, rejeu imprécis perdant, refus d'états,
-// temps écoulé plafonné, annulation et verdict.
+// Tests indépendants Sabliers en relais : flux partagé, limite de
+// deux vannes, débordement, brume périodique, score, rejeu
+// gagnant et perdant, refus d'états, annulation, verdict, et
+// régressions UX demandées en revue (Espace sur bouton
+// sélectionné, cible tactile fixe, aucun long tiret visible).
 const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
 const R = require("../studio/games/sablier-de-brume/rules.js");
 
-assert.strictEqual(R.ROUNDS.length, 8, "huit manches");
-let prevVeil = Infinity;
+assert.strictEqual(R.ROUNDS.length, 5, "cinq manches");
 for (const [i, r] of R.ROUNDS.entries()) {
-  assert.ok(r.targetMs >= 1500 && r.targetMs <= 5500, `cible manche ${i + 1}`);
-  assert.ok(r.veilRatio > 0 && r.veilRatio < 1, "voile avant la cible");
-  assert.ok(r.veilRatio < prevVeil, "voile de plus en plus précoce");
-  prevVeil = r.veilRatio;
-  assert.strictEqual(R.veilMs(i), Math.round(r.targetMs * r.veilRatio));
-  assert.ok(R.veilMs(i) < r.targetMs, "le voile tombe avant la cible");
-  assert.strictEqual(R.maxMs(i), Math.round(r.targetMs * 1.8));
+  assert.strictEqual(r.zones.length, 3, `trois coupes manche ${i + 1}`);
+  const lowSum = r.zones.reduce((s, z) => s + z[0], 0);
+  assert.ok(lowSum <= r.stock, `stock suffisant manche ${i + 1}`);
+  for (const z of r.zones) {
+    assert.ok(z[0] < z[1] && z[1] <= R.CAPACITY, "zone valide");
+  }
+  assert.ok(r.fogOn > 0 && r.fogOn < r.fogPeriod, "brume partielle");
 }
-assert.throws(() => R.veilMs(8), RangeError);
-assert.throws(() => R.maxMs(-1), RangeError);
+assert.throws(() => R.fogOn(5, 0), RangeError);
 
-// Grades aux seuils exacts (cible 2000 ms).
-assert.strictEqual(R.grade(0, 2000), "parfait");
-assert.strictEqual(R.grade(40, 2000), "parfait");      // 2 %
-assert.strictEqual(R.grade(-41, 2000), "excellent");
-assert.strictEqual(R.grade(100, 2000), "excellent");   // 5 %
-assert.strictEqual(R.grade(-200, 2000), "bien");       // 10 %
-assert.strictEqual(R.grade(360, 2000), "proche");      // 18 %
-assert.strictEqual(R.grade(-361, 2000), "loin");
+// Brume périodique : visible au début du cycle, voilée à la fin.
+assert.strictEqual(R.fogOn(0, 0), false);
+assert.strictEqual(R.fogOn(0, 5), true);
+assert.strictEqual(R.fogOn(0, 6), false);
+assert.strictEqual(R.fogOn(0, -1), false);
 
-// Points : 1000 au parfait, monotones décroissants, plancher 0.
-assert.strictEqual(R.pointsFor(0, 2000), 1000);
-let prev = Infinity;
-for (const err of [0, 50, 100, 200, 400, 600, 666, 1000, 5000]) {
-  const p = R.pointsFor(err, 2000);
-  assert.ok(p <= prev && p >= 0, `points monotones à ${err} ms`);
-  prev = p;
+// Flux partagé : une vanne reçoit tout, deux se le divisent.
+{
+  let s = R.begin(R.start()).state;
+  s = R.toggle(s, 0).state;
+  s = R.tick(s, 1).state;
+  assert.strictEqual(s.current.levels[0], R.FLOW_PER_SEC);
+  assert.strictEqual(s.current.stockLeft,
+    R.ROUNDS[0].stock - R.FLOW_PER_SEC);
+
+  let t = R.begin(R.start()).state;
+  t = R.toggle(t, 0).state;
+  t = R.toggle(t, 1).state;
+  const full = R.toggle(t, 2);
+  assert.strictEqual(full.reason, "full", "troisième vanne refusée");
+  assert.strictEqual(full.state, t);
+  t = R.tick(t, 1).state;
+  assert.strictEqual(t.current.levels[0], R.FLOW_PER_SEC / 2);
+  assert.strictEqual(t.current.levels[1], R.FLOW_PER_SEC / 2);
+  assert.strictEqual(t.current.levels[2], 0);
+  // Fermer une vanne rend tout le flux à l'autre.
+  t = R.toggle(t, 1).state;
+  t = R.tick(t, 1).state;
+  assert.strictEqual(t.current.levels[0], R.FLOW_PER_SEC / 2 + R.FLOW_PER_SEC);
 }
-assert.strictEqual(R.pointsFor(200, 2000), 700); // 10 % d'écart
 
-function play(errors) {
-  let state = R.start();
-  errors.forEach((err, i) => {
-    assert.strictEqual(state.status, "ready");
-    assert.strictEqual(state.round, i);
-    state = R.begin(state).state;
-    assert.strictEqual(state.status, "running");
-    const out = R.stop(state, R.ROUNDS[i].targetMs + err);
-    state = out.state;
-    if (i < R.ROUNDS.length - 1) {
-      assert.strictEqual(state.status, "between");
-      state = R.next(state).state;
+// Aucune vanne ouverte : le stock ne bouge pas.
+{
+  let s = R.begin(R.start()).state;
+  s = R.tick(s, 0.5).state;
+  assert.strictEqual(s.current.stockLeft, R.ROUNDS[0].stock);
+  assert.deepStrictEqual(s.current.levels, [0, 0, 0]);
+}
+
+// Débordement : une coupe pleine perd du sable et des points.
+{
+  let s = R.begin(R.start()).state;
+  s = R.toggle(s, 0).state;
+  for (let i = 0; i < 10 && s.status === "running"; i++)
+    s = R.tick(s, 0.5).state;
+  assert.strictEqual(s.current.levels[0], R.CAPACITY);
+  assert.ok(s.current.overflow > 0, "débordement compté");
+  const out = R.finish(s);
+  assert.ok(out.result.penalty > 0, "pénalité de débordement");
+}
+
+// Score : zone, proximité, bonus des trois, plancher.
+assert.strictEqual(R.cupPoints(28, [24, 32]), 300);
+assert.strictEqual(R.cupPoints(24, [24, 32]), 300);
+assert.strictEqual(R.cupPoints(14, [24, 32]), 150);
+assert.strictEqual(R.cupPoints(0, [24, 32]), 0);
+{
+  const perfect = R.scoreRound(0, [28, 28, 28], 0);
+  assert.strictEqual(perfect.points, 1000);
+  assert.strictEqual(perfect.allIn, true);
+  const spilled = R.scoreRound(0, [28, 28, 28], 5);
+  assert.strictEqual(spilled.points, 950);
+}
+
+// Rejeu soigné : chaque coupe remplie au milieu de sa zone.
+function playCarefully() {
+  let s = R.start();
+  for (let round = 0; round < R.ROUNDS.length; round++) {
+    s = R.begin(s).state;
+    const r = R.ROUNDS[round];
+    for (let cup = 0; cup < 3; cup++) {
+      const target = (r.zones[cup][0] + r.zones[cup][1]) / 2;
+      s = R.toggle(s, cup).state;
+      while (s.current.levels[cup] < target && s.status === "running")
+        s = R.tick(s, 0.01).state;
+      if (s.status === "running") s = R.toggle(s, cup).state;
     }
-  });
-  return state;
+    if (s.status === "running") s = R.finish(s).state;
+    if (round < R.ROUNDS.length - 1) s = R.next(s).state;
+  }
+  return s;
+}
+{
+  const s = playCarefully();
+  assert.strictEqual(s.status, "finished");
+  assert.strictEqual(s.total, 5000, "rejeu parfait");
+  const v = R.verdict(s);
+  assert.strictEqual(v.won, true);
+  assert.strictEqual(v.maxTotal, 5000);
+  assert.strictEqual(v.best.points, 1000,
+    "meilleure manche alignée sur le score");
+}
+// Rejeu négligent : tout dans une seule coupe, défaite.
+{
+  let s = R.start();
+  for (let round = 0; round < R.ROUNDS.length; round++) {
+    s = R.begin(s).state;
+    s = R.toggle(s, 0).state;
+    while (s.status === "running") s = R.tick(s, 0.5).state;
+    if (round < R.ROUNDS.length - 1) s = R.next(s).state;
+  }
+  assert.strictEqual(R.verdict(s).won, false);
+  assert.ok(s.total < R.WIN_POINTS);
 }
 
-// Rejeu parfait : 8 000 points, victoire.
-{
-  const state = play([0, 0, 0, 0, 0, 0, 0, 0]);
-  assert.strictEqual(state.status, "finished");
-  assert.strictEqual(state.total, 8000);
-  const v = R.verdict(state);
-  assert.strictEqual(v.won, true);
-  assert.strictEqual(v.maxTotal, 8000);
-  assert.strictEqual(Math.abs(v.best.errorMs), 0);
-}
-// Précision « bien » partout (10 %) : 700 × 8 = 5 600, victoire limite.
-{
-  const errs = R.ROUNDS.map((r) => Math.round(r.targetMs * 0.10));
-  const state = play(errs);
-  assert.strictEqual(state.total, R.WIN_POINTS);
-  assert.strictEqual(R.verdict(state).won, true);
-}
-// Imprécis (30 % trop tôt) : défaite.
-{
-  const errs = R.ROUNDS.map((r) => -Math.round(r.targetMs * 0.30));
-  const state = play(errs);
-  assert.strictEqual(R.verdict(state).won, false);
-  assert.ok(state.total < R.WIN_POINTS);
-}
 // Refus d'états et entrées invalides.
 {
-  let state = R.start();
-  assert.strictEqual(R.stop(state, 1000).reason, "refused", "stop avant begin");
-  assert.strictEqual(R.next(state).reason, "refused", "next avant manche");
-  assert.strictEqual(R.verdict(state), null, "pas de verdict en cours");
-  state = R.begin(state).state;
-  assert.strictEqual(R.begin(state).reason, "refused", "double begin");
-  assert.strictEqual(R.stop(state, NaN).reason, "refused");
-  assert.strictEqual(R.stop(state, -5).reason, "refused");
-  assert.strictEqual(R.stop(state, Infinity).reason, "refused");
-  assert.strictEqual(R.undo(state), state, "pas d'annulation en cours de manche");
+  let s = R.start();
+  assert.strictEqual(R.toggle(s, 0).reason, "refused");
+  assert.strictEqual(R.tick(s, 0.1).reason, "refused");
+  assert.strictEqual(R.finish(s).reason, "refused");
+  assert.strictEqual(R.next(s).reason, "refused");
+  assert.strictEqual(R.verdict(s), null);
+  s = R.begin(s).state;
+  assert.strictEqual(R.begin(s).reason, "refused", "double begin");
+  assert.strictEqual(R.toggle(s, 3).reason, "refused");
+  assert.strictEqual(R.toggle(s, -1).reason, "refused");
+  assert.strictEqual(R.tick(s, NaN).reason, "refused");
+  assert.strictEqual(R.tick(s, 0).reason, "refused");
+  assert.strictEqual(R.tick(s, 2).reason, "refused", "pas de temps borné");
+  assert.strictEqual(R.undo(s), s, "pas d'annulation en cours de manche");
 }
-// Temps écoulé : plafonné à maxMs, marqué timedOut.
-{
-  let state = R.begin(R.start()).state;
-  const out = R.stop(state, 999999);
-  assert.strictEqual(out.reason, "timeout");
-  assert.strictEqual(out.result.timedOut, true);
-  assert.strictEqual(out.result.measuredMs, R.maxMs(0));
-  assert.strictEqual(out.result.points, 0);
-}
+
 // Annulation : retenter la dernière manche, y compris après la fin.
 {
-  let state = R.begin(R.start()).state;
-  state = R.stop(state, R.ROUNDS[0].targetMs).state;
-  assert.strictEqual(state.total, 1000);
-  state = R.undo(state);
-  assert.strictEqual(state.status, "ready");
-  assert.strictEqual(state.round, 0);
-  assert.strictEqual(state.total, 0);
-  assert.strictEqual(state.results.length, 0);
-  assert.strictEqual(R.undo(state), state, "rien à annuler au départ");
-
-  const done = play([0, 0, 0, 0, 0, 0, 0, 500]);
+  let s = R.begin(R.start()).state;
+  s = R.finish(s).state;
+  s = R.undo(s);
+  assert.strictEqual(s.status, "ready");
+  assert.strictEqual(s.round, 0);
+  assert.strictEqual(s.results.length, 0);
+  assert.strictEqual(R.undo(s), s, "rien à annuler au départ");
+  const done = playCarefully();
   const back = R.undo(done);
   assert.strictEqual(back.status, "ready");
-  assert.strictEqual(back.round, 7);
-  assert.strictEqual(back.results.length, 7);
+  assert.strictEqual(back.round, 4);
+  assert.strictEqual(back.results.length, 4);
 }
-console.log("sablier_de_brume_logic: OK (8 manches, seuils, rejeux gagnant/perdant, refus, annulation)");
+
+// Régressions UX de la revue Dot.
+assert.strictEqual(R.isInteractiveTarget("BUTTON", false), true,
+  "Espace sur Retenter garde l'action du bouton");
+assert.strictEqual(R.isInteractiveTarget("A", false), true);
+assert.strictEqual(R.isInteractiveTarget("SELECT", false), true);
+assert.strictEqual(R.isInteractiveTarget("DIV", true), true);
+assert.strictEqual(R.isInteractiveTarget("BODY", false), false);
+{
+  const dir = path.join(__dirname, "..", "studio", "games",
+    "sablier-de-brume");
+  const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+  const game = fs.readFileSync(path.join(dir, "game.js"), "utf8");
+  const css = fs.readFileSync(path.join(dir, "style.css"), "utf8");
+  assert.ok(!html.includes("\u2014") && !game.includes("\u2014"),
+    "aucun long tiret visible");
+  assert.ok(!css.includes("translateY(1px)"),
+    "aucun déplacement de bouton au toucher");
+  assert.ok(css.includes(".valve{min-height:64px"),
+    "cible tactile des vannes fixe et grande");
+  assert.ok(css.includes(".stage{position:relative;height:300px"),
+    "scène à hauteur fixe, la brume ne déplace rien");
+  assert.ok(game.includes("isInteractiveTarget"),
+    "le clavier respecte l'élément sélectionné");
+}
+console.log("sablier_de_brume_logic: OK (flux partagé, deux vannes max, débordement, rejeux, refus, annulation, régressions UX)");

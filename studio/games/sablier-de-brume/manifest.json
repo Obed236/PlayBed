@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "slug": "sablier-de-brume",
-  "title": "Sablier de brume",
+  "title": "Sabliers en relais",
   "category": "arcade",
-  "design_id": "estimation-duree-sablier-voile",
-  "objective": "Estime la durée cible au jugé : le sable coule à vue, puis la brume voile le sablier. Arrête à l'instinct, au plus près de la cible, sur huit manches.",
+  "design_id": "flux-partage-vannes-coupes",
+  "objective": "Répartis un stock de sable commun entre trois coupes : au plus deux vannes ouvertes, le flux se partage, chaque coupe doit finir dans sa zone cible malgré la brume.",
   "rules": [
-    "Chaque manche affiche une durée cible de 1,8 à 5 secondes. Lance le sablier, puis arrête-le quand tu penses que la durée cible est écoulée.",
-    "Le sable coule à vue au début, puis la brume voile le sablier, de plus en plus tôt au fil des huit manches : après le voile, seul ton sens du temps compte.",
-    "L'écart est mesuré en millisecondes ; chaque manche rapporte jusqu'à 1 000 points et 5 600 points sur 8 000 font gagner la partie."
+    "Cinq manches : trois coupes à remplir dans leur zone cible, avec un stock de sable commun limité.",
+    "Au plus deux vannes ouvertes en même temps. Le flux total est constant et se divise entre les vannes ouvertes : ouvrir une deuxième vanne ralentit la première de moitié.",
+    "La brume masque les niveaux par moments. Une coupe pleine qui reçoit encore du sable déborde et fait perdre des points. Chaque coupe dans sa zone rapporte 300 points, plus 100 si les trois y sont ; 3 200 points sur 5 000 font gagner la partie."
   ],
   "controls": [
-    "Gros bouton tactile ou touche Espace pour lancer et arrêter le sablier."
+    "Boutons de vanne tactiles ou touches 1, 2 et 3. Espace pour lancer, valider ou continuer, sauf quand un bouton ou un lien est sélectionné."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +19,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "bb1ec1b4bfcba515edc066730d2731dc42b4f870e73445d4f04699bd32c238a0",
-    "index.html": "e5f6cf239c4ca0586c250e2a3e1c7d8913781e5b62ee6187422fdd5887da8015",
-    "rules.js": "44718f533a995f00b8f77297b5f435155ca3fc98fe797938cedf2043ba401ad3",
-    "style.css": "b95cb8e29226a7b4b6b42de1729d238742a59fe41d9790b19d72d0e10c7b09d2"
+    "game.js": "2f86f16085e797bae07486fdfe06d9a39be9594e96776dd66032111b29399714",
+    "index.html": "21cb73c6305ec2cb026fae4be1a4596caece9b617905ef7ac711c62a117f3314",
+    "rules.js": "1251146837bf9445bc8d634b27449871be76778e57ee9764ecf9903930d98ef2",
+    "style.css": "f729d96c4f5087d077aa4e012943ff49789816401edb6493c25e00ceb44124b3"
   }
 }
