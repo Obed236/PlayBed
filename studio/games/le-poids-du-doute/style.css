@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;color:#fff8e6;font:16px/1.45 system-ui;background:radial-gradient(ellipse at top,#23483f,#0a1c1c 75%);min-height:100vh}
+main{width:min(100%,620px);margin:auto;padding:clamp(12px,4vw,27px)}
+small{letter-spacing:.16em;font-size:11px;font-weight:800;color:#ffd691}
+h1{font:normal clamp(27px,6vw,42px)/1.1 Georgia;margin:6px 0 12px}
+p{margin:8px 0}
+button,select{font:inherit;font-weight:650;background:#224442;border:1px solid #73918c;border-radius:12px;color:inherit;min-height:46px;padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover{border-color:white;filter:brightness(1.13)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.action{color:#2c200e;background:#ffda8d;border-color:#ffc15a}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.card{padding:14px;background:#06151a80;border:1px solid #ffffff36;border-radius:18px;margin:12px 0}
+#etat{color:#ffe0a6;font-weight:650;text-align:center}
+ol{font-size:14px;padding-left:22px}
+details{margin-top:16px;color:#d3e6e5}
+summary{cursor:pointer;padding:9px 0}
+[hidden]{display:none!important}
+#balance{display:flex;justify-content:space-between;position:relative;padding:16px 0 10px;background:linear-gradient(#ba9359,#ba9359) center 6px / 56% 4px no-repeat}
+#balance:after{content:"";position:absolute;left:46%;top:0;width:8%;height:100%;background:#c59e63;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#balance div{width:44%;border-radius:0 0 60% 60%;text-align:center;background:#052023;border-bottom:4px solid #f4c985;padding:5px 0;font-size:14px}
+#pieces{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:10px;max-width:290px;margin:14px auto}
+#pieces button{width:clamp(54px,16vw,72px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 20%,#fff3bb,#e6ab55 70%);box-shadow:inset 0 0 0 4px #f4c374,inset 0 0 0 6px #ad7438,0 4px #926134;color:#422c14;font:bold 22px Georgia;padding:0}
+#pieces .place{background:#a2e3db}
+#pieces .solution{outline:4px solid #8ffff0;opacity:1}
+#aide{font-size:14px;color:#c5ded5}

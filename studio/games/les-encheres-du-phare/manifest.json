@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "les-encheres-du-phare",
+  "title": "Les enchères du phare",
+  "category": "strategie",
+  "design_id": "offres-cachees-trios-priorite-perdant",
+  "objective": "Dépense tes 18 pièces pour gagner les lots et compléter des trios face au gardien ou à un ami.",
+  "rules": [
+    "Neuf ventes à offres secrètes. La plus forte mise gagne et seul le gagnant paie. Zéro est autorisé.",
+    "La priorité initiale est tirée au sort. Elle départage les offres égales et revient au perdant après chaque vente.",
+    "Chaque lot vaut de 1 à 3 points. Chaque trio lentille, huile et mèche ajoute 5 points. Le meilleur score gagne, indépendamment du solde. Une égalité reste possible."
+  ],
+  "controls": [
+    "Sélectionne ta mise et valide. En duo, passe l’appareil quand la mise est masquée. Au clavier, utilise Tab, les flèches et Entrée."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "33e62bedcfb70aaaa1df87af29bc86630d6a28bab00995ecadaf47c77c148253",
+    "index.html": "1a1598915d328cc0f80605963d698e1204eda947340dc685f45ff8b1f5557f63",
+    "rules.js": "bc9d273fbd9dff372ce46d48009ea709e90bbacf3b7e09494d8db04a6a82de05",
+    "style.css": "22e1e3e4bd053526e60fd0ce2ad80bb714183e0263c558bca82297b58a083e04"
+  }
+}

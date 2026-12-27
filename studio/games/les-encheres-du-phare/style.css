@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;color:#fff8e6;font:16px/1.45 system-ui;background:radial-gradient(ellipse at top,#23483f,#0a1c1c 75%);min-height:100vh}
+main{width:min(100%,620px);margin:auto;padding:clamp(12px,4vw,27px)}
+small{letter-spacing:.16em;font-size:11px;font-weight:800;color:#ffd691}
+h1{font:normal clamp(27px,6vw,42px)/1.1 Georgia;margin:6px 0 12px}
+p{margin:8px 0}
+button,select{font:inherit;font-weight:650;background:#224442;border:1px solid #73918c;border-radius:12px;color:inherit;min-height:46px;padding:8px 12px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover{border-color:white;filter:brightness(1.13)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.action{color:#2c200e;background:#ffda8d;border-color:#ffc15a}
+.row{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.card{padding:14px;background:#06151a80;border:1px solid #ffffff36;border-radius:18px;margin:12px 0}
+#etat{color:#ffe0a6;font-weight:650;text-align:center}
+ol{font-size:14px;padding-left:22px}
+details{margin-top:16px;color:#d3e6e5}
+summary{cursor:pointer;padding:9px 0}
+[hidden]{display:none!important}
+body{background:linear-gradient(155deg,#233653,#0d182d 65%)}
+#scene{border-radius:18px;position:relative;background:linear-gradient(#304d68,#b36a62 80%,#265066 80%);overflow:hidden}
+svg{display:block;width:100%}
+#scene div{position:absolute;top:18%;right:3%;width:61%;text-align:center;color:#fff;text-shadow:0 1px 5px #402530}
+strong{display:block;font: bold clamp(17px,4vw,27px) Georgia}
+#joueurs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#joueurs div{background:#ffffff0c;border-top:3px solid #8bcacb;padding:9px;white-space:pre-line;font-size:14px}
+#joueurs div+div{border-color:#ffac82}
+#suite{font-size:14px;color:#b9e8ef}
+button,select{background:#223653}
+#passer{display:block;margin:auto}
