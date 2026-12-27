@@ -1,18 +1,29 @@
 {% extends "base.html" %}
 {% block title %}PlayBed | Jeux gratuits en solo et entre amis{% endblock %}
 {% block description %}Une sélection de vrais jeux de stratégie, d’arcade et de réflexion. Joue gratuitement en solo, sur le même écran ou avec tes amis en ligne.{% endblock %}
-{% block head_extra %}{% include 'partials/advertising_head.html' %}{% if resume_ludo %}<script defer src="{{ url_for('static', filename='js/ludo-resume.js') }}"></script>{% endif %}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home-generalist.css') }}">{% include 'partials/advertising_head.html' %}{% if resume_ludo %}<script defer src="{{ url_for('static', filename='js/ludo-resume.js') }}"></script>{% endif %}{% endblock %}
 {% block content %}
 <main class="playbed-library" id="games">
-    <div class="library-welcome"><div><span class="library-kicker">LA SALLE DE JEUX</span><h1>{% if session.handle %}Salut, {{ pseudo }}.{% else %}À toi de jouer.{% endif %}</h1><p>Une partie rapide ou un duel entre amis. À toi de choisir.</p></div><a class="library-outline" href="{{ url_for('games_catalog') }}">Explorer les {{ catalog_count }} jeux <span aria-hidden="true">→</span></a></div>
     {% if resume_ludo %}<a class="library-resume" data-ludo-resume href="{{ url_for('ludo.resume') }}"><span class="resume-dot"></span><strong>Reprendre le Ludo</strong><span aria-hidden="true">→</span></a>{% endif %}
-    <section class="library-hero" aria-label="Jeu à la une">
-        <div class="hero-copy"><span class="hero-label">LE RENDEZ-VOUS ENTRE AMIS</span><h2>Ludo</h2><p>Quatre pions. Un dé. Des retournements de situation jusqu’à la dernière case.</p><div class="hero-modes"><span>Solo</span><span>Local</span><span>En ligne · 2 à 4</span></div><a class="library-action" href="{{ url_for('ludo.home') }}" data-game-start="ludo" data-source="home-hero">Jouer au Ludo <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></a> <a class="hero-room-link" href="{{ url_for('rooms_catalog') }}">Créer une salle →</a></div>
-        <div class="hero-art cover-ludo">{% set slug='ludo' %}{% include 'game_cover.html' %}</div>
+    <section class="library-hero home-generalist" aria-labelledby="homeTitle">
+        <div class="library-welcome home-generalist-heading">
+            <div><h1 id="homeTitle">{% if session.handle %}Salut, {{ pseudo }}.{% else %}À toi de jouer.{% endif %}</h1><p>Stratégie, arcade, réflexion, entre amis.</p></div>
+            <div class="home-generalist-actions">
+                <a class="library-outline home-catalogue" href="{{ url_for('games_catalog') }}">Explorer les {{ catalog_count }} jeux <span aria-hidden="true">→</span></a>
+                <a class="home-rooms" href="{{ url_for('rooms_catalog') }}">Salles privées</a>
+            </div>
+        </div>
+        <div class="home-mosaic" aria-label="Quelques jeux PlayBed">
+            {% for slug, genre in [('ludo','Entre amis'),('go','Stratégie'),('casse-briques','Arcade'),('prismes-de-minuit','Réflexion')] if slug in games %}
+            <a class="home-game" href="{{ url_for('ludo.home') if slug == 'ludo' else url_for('start_game', game=slug) }}" data-game-start="{{ slug }}" data-source="home-hero" aria-label="Jouer à {{ games[slug].name }}, {{ genre }}">
+                <span class="home-game-art cover-{{ slug }}">{% include 'game_cover.html' %}</span><span class="home-game-label"><strong>{{ games[slug].name }}</strong><small>{{ genre }}</small></span>
+            </a>
+            {% endfor %}
+        </div>
     </section>
     {% if not session.handle %}
-    <section class="library-account guest-access" id="player" aria-label="Jouer en invité">
-        <div>{% if verified_guest %}<strong>Tu joues en invité.</strong><p>Ton pseudo : {{ pseudo }}. Tes résultats restent privés dans cette session. Un compte et une vérification sont nécessaires pour les rattacher.</p>{% else %}<strong>Joue sans compte.</strong><p>Choisis un pseudo, puis joue seul ou avec tes amis. Tu pourras créer ton compte plus tard.</p>{% endif %}<p>Tous les jeux et les salles privées sont accessibles avec ton pseudo.</p></div>
+    <section class="home-guest guest-access" id="player" aria-label="Jouer en invité">
+        <p>{% if verified_guest %}<strong>Tu joues en invité.</strong> Résultats privés jusqu’au rattachement.{% else %}<strong>Joue sans compte.</strong> Un pseudo suffit.{% endif %}</p>
         <div class="guest-actions">{% if verified_guest %}<a class="guest-action" href="{{ url_for('platform_profile') }}">Mon profil invité</a>{% else %}<a class="guest-action" href="{{ url_for('social.guest_choice') }}">Choisir mon pseudo</a>{% endif %}<a class="guest-action" href="{{ url_for('social.account') }}">{{ 'Rattacher mes scores' if verified_guest else 'Se connecter ou créer un compte' }}</a></div>
     </section>
     {% endif %}

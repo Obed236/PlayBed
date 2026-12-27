@@ -46,7 +46,7 @@ class HomeDiscoveryTests(unittest.TestCase):
         all_cards=re.findall(r'data-game-meta data-game-slug="([^"]+)"',home.text)
         self.assertEqual(len(all_cards),len(set(all_cards)))
         self.assertEqual(len(all_cards),20)  # remaining static sections unchanged
-        for marker in ('library-hero','Jouer au Ludo','PlayBed Party','id="favoriteSection"','id="recentSection"',f'Explorer les {TOTAL} jeux'):
+        for marker in ('library-hero','Jouer à Ludo, Entre amis','PlayBed Party','id="favoriteSection"','id="recentSection"',f'Explorer les {TOTAL} jeux'):
             self.assertIn(marker,home.text)
         catalogue=[]
         for n in range(1,(TOTAL+PAGE_SIZE-1)//PAGE_SIZE+1):
