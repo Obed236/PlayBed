@@ -34,9 +34,35 @@ jobs:
         env:
           PYTHONPATH: ../tests
         run: python test_web.py && python test_room_links_browser.py && python test_catalogue_scale.py
+      - name: Anonymous mobile web preview (not native)
+        if: >-
+          ${{ github.event_name == 'pull_request' &&
+          github.repository == 'Obed236/PlayBed' &&
+          github.event.repository.private == false &&
+          github.event.pull_request.draft == true &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.head.ref == 'dot/mobile-preview-559' }}
+        working-directory: mobile
+        env:
+          PYTHONPATH: ../tests
+        run: python preview_web.py --output "$RUNNER_TEMP/playbed-mobile-web-preview"
+      - name: Upload anonymous mobile web preview
+        if: >-
+          ${{ github.event_name == 'pull_request' &&
+          github.repository == 'Obed236/PlayBed' &&
+          github.event.repository.private == false &&
+          github.event.pull_request.draft == true &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.event.pull_request.head.ref == 'dot/mobile-preview-559' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: PlayBed-Mobile-WebPreview-559
+          path: ${{ runner.temp }}/playbed-mobile-web-preview/*.png
+          retention-days: 1
+          if-no-files-found: error
   android:
     if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native) ||
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native && github.ref != 'refs/heads/dot/mobile-preview-559') ||
           (github.event_name == 'pull_request' &&
            github.repository == 'Obed236/PlayBed' &&
            github.event.repository.private == false &&
@@ -85,7 +111,7 @@ jobs:
           if-no-files-found: error
   ios:
     if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native) ||
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native && github.ref != 'refs/heads/dot/mobile-preview-559') ||
           (github.event_name == 'pull_request' &&
            github.repository == 'Obed236/PlayBed' &&
            github.event.repository.private == false &&
