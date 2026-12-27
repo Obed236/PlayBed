@@ -33,8 +33,9 @@ select{font-size:.83rem;width:100%;min-width:0;padding:5px}
 .legend-steel{background:#d2e8e4;border-radius:50%!important}.legend-target{border:2px dashed var(--gold)!important;border-radius:50%!important}.legend-wall{background:repeating-linear-gradient(45deg,#3b5055 0 3px,#26383d 3px 6px)}
 .selection{min-height:2.9em;font-weight:650;color:var(--ink);text-align:center;font-size:.93rem;margin:10px 0 6px}
 .pulses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.pulses button{display:grid;place-items:center;gap:2px;min-height:62px;padding:7px 4px;background:#ffda8b;color:#28231a}
-.pulses small{font-size:.72rem;line-height:1.2;font-weight:650}
+/* Reserve the longest preview label at every width, including terminal states. */
+.pulses button{display:grid;grid-template-rows:1.45em 2.6rem;place-items:center;gap:2px;min-height:84px;padding:7px 4px;line-height:1.45;background:#ffda8b;color:#28231a}
+.pulses small{display:grid;place-items:center;width:100%;min-height:3.6em;font-size:.72rem;line-height:1.2;font-weight:650;text-align:center;overflow-wrap:anywhere}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 .actions button{font-size:.84rem;min-height:48px;padding:6px 4px}
 #next[hidden]{display:block!important;visibility:hidden}

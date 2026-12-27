@@ -74,7 +74,7 @@ APPROVED = {
     "sablier-de-brume": "4a6f834cd6a4b1f27aaced7350d37b024964cde30d677a4d54398068de4c70ad",
     "jardin-des-saisons": "163a2ed82d12f3129cd30bea63cd3b709db47de68110de798ea29d8c979984b4",
     "atelier-des-temperatures": "af93a84e81554b9293c565d395d15e98c543a79b62b2586cdedd70013759685d",
-    "atelier-des-aimants": "68609817da87fcfd14386b00af9b17fdb63e0b09edfdcc3ff3da4b102819faee",
+    "atelier-des-aimants": "ce447c25df308c607ecd95255086ababff939caff1e7a50c74f82a0fed74163f",
     "cartographe-des-echos": "c69e04e77f7468dd5c26f195dbf1294cbe09e2dc0d358cc1f8c7d9ca3a2a8d54",
     "duel-de-nim": "e7b68f710023ebab8c835cc7f671bdd65624db29211aab46e75fe713d06f8646",
     "points-et-carres": "a5d5b09c73abcf3065a6f5ba6a2b273f48908e8e044437c12e8f0e201cc0c071",

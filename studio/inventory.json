@@ -14,11 +14,11 @@
       "title": "Aiguillages du soir"
     },
     {
-      "bytes": 19916,
+      "bytes": 20150,
       "category": "logique",
       "design_id": "champ-orthogonal-poles-reversibles-acier-simultane",
       "origin": "original",
-      "package_sha256": "e6b723769cb5fdf455ec69aad406c94ff206cbdd1d5f0ff713d86ffc0010c8f0",
+      "package_sha256": "dfb3f723a76f2ce3a22778bea848c9b0db32346f433a42a4a73a23e282b0e715",
       "publication_allowed": false,
       "slug": "atelier-des-aimants",
       "status": "preflight-only",

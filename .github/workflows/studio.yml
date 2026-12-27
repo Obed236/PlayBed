@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  studio-preflight:
+  studio-static:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -120,73 +120,130 @@ jobs:
         run: |
           node tests/sdk_engine_logic.cjs
           python -m unittest discover -s tests -p test_sdk_scaffold.py -v
+      - name: Verify Studio workflow coverage
+        run: python -m unittest discover -s tests -p test_studio_workflow_shards.py -v
+
+  studio-browser:
+    name: studio-browser (${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - shard: A
+            scripts: >-
+              grand_plongeon_browser.py
+              rosace_des_eclats_browser.py
+              syllabes_en_file_qa_browser.py
+              ricochets_du_quai_browser.py
+              cartographe_des_echos_browser.py
+              tamis_browser.py
+              duel_de_nim_browser.py
+              cuisine_en_cadence_browser.py
+              duel_des_derives_browser.py
+              reflets_polaires_browser.py
+              atelier_des_plis_browser.py
+              poids_encheres_browser.py
+              marche_aux_epices_qa_browser.py
+              balancier_acier_browser.py
+              prismes_de_minuit_browser.py
+              passerelle_des_lettres_browser.py
+              mots_en_cascade_browser.py
+              fabrique_des_mots_browser.py
+              courrier_des_iles_browser.py
+              sdk_browser.py
+          - shard: B
+            scripts: >-
+              safari_des_cimes_moving_browser.py
+              aiguillages_du_soir_browser.py
+              skate_des_dunes_browser.py
+              toits_du_soleil_browser.py
+              perles_des_abysses_qa_browser.py
+              atelier_des_aimants_browser.py
+              rectangles_a_chiffres_browser.py
+              curling_des_glaces_browser.py
+              duel_des_greniers_browser.py
+              sablier_de_brume_browser.py
+              ordre_du_defile_browser.py
+              temperatures_browser.py
+              ligne_de_brume_browser.py
+              engrenages_du_moulin_browser.py
+              brume_et_boussole_browser.py
+              signaux_du_port_browser.py
+              imprimerie_des_mots_browser.py
+              brigade_des_braises_browser.py
+              motifs_de_mots_browser.py
+              la_veine_bleue_browser.py
+              orbite_fugace_browser.py
+              col_azur_browser.py
+          - shard: C
+            scripts: >-
+              mosaiques_rivales_browser.py
+              duel_des_passages_browser.py
+              encre_rives_browser.py
+              depeches_codees_browser.py
+              elan_de_corde_browser.py
+              points_et_carres_browser.py
+              quatre_familles_browser.py
+              jardin_des_saisons_browser.py
+              circuit_des_citernes_browser.py
+              provinces_en_couleurs_browser.py
+              safari_des_cimes_qa_browser.py
+              tempo_du_fleuret_browser.py
+              forge_des_marees_browser.py
+              jardins_en_terrasses_browser.py
+              solitaire_de_billes_browser.py
+              vents_de_cuivre_browser.py
+              garde_des_caps_browser.py
+              coffre_des_archivistes_browser.py
+              balancier_acier_independent_browser.py
+              cimes_minuit_browser.py
+              muse6_a11y_browser.py
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
       - name: Prepare local Chromium
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
-      - name: Test reviewed first-party games on mobile and desktop
+      - name: Test reviewed first-party games and SDK on mobile and desktop
+        env:
+          STUDIO_SCRIPTS: ${{ matrix.scripts }}
+        shell: bash
         run: |
-          python tests/courrier_des_iles_browser.py
-          python tests/reflets_polaires_browser.py
-          python tests/forge_des_marees_browser.py
-          python tests/orbite_fugace_browser.py
-          python tests/garde_des_caps_browser.py
-          python tests/prismes_de_minuit_browser.py
-          python tests/mots_en_cascade_browser.py
-          python tests/col_azur_browser.py
-          python tests/ligne_de_brume_browser.py
-          python tests/jardins_en_terrasses_browser.py
-          python tests/brume_et_boussole_browser.py
-          python tests/passerelle_des_lettres_browser.py
-          python tests/balancier_acier_browser.py
-          python tests/balancier_acier_independent_browser.py
-          python tests/engrenages_du_moulin_browser.py
-          python tests/coffre_des_archivistes_browser.py
-          python tests/fabrique_des_mots_browser.py
-          python tests/brigade_des_braises_browser.py
-          python tests/elan_de_corde_browser.py
-          python tests/vents_de_cuivre_browser.py
-          python tests/la_veine_bleue_browser.py
-          python tests/provinces_en_couleurs_browser.py
-          python tests/marche_aux_epices_qa_browser.py
-          python tests/quatre_familles_browser.py
-          python tests/aiguillages_du_soir_browser.py
-          python tests/curling_des_glaces_browser.py
-          python tests/tempo_du_fleuret_browser.py
-          python tests/ordre_du_defile_browser.py
-          python tests/perles_des_abysses_qa_browser.py
-          python tests/motifs_de_mots_browser.py
-          python tests/cuisine_en_cadence_browser.py
-          python tests/skate_des_dunes_browser.py
-          python tests/mosaiques_rivales_browser.py
-          python tests/grand_plongeon_browser.py
-          python tests/safari_des_cimes_qa_browser.py
-          python tests/safari_des_cimes_moving_browser.py
-          python tests/signaux_du_port_browser.py
-          python tests/duel_des_greniers_browser.py
-          python tests/syllabes_en_file_qa_browser.py
-          python tests/muse6_a11y_browser.py
-          python tests/solitaire_de_billes_browser.py
-          python tests/duel_des_passages_browser.py
-          python tests/atelier_des_plis_browser.py
-          python tests/toits_du_soleil_browser.py
-          python tests/depeches_codees_browser.py
-          python tests/rosace_des_eclats_browser.py
-          python tests/circuit_des_citernes_browser.py
-          python tests/duel_des_derives_browser.py
-          python tests/imprimerie_des_mots_browser.py
-          python tests/ricochets_du_quai_browser.py
-          python tests/poids_encheres_browser.py
-          python tests/cimes_minuit_browser.py
-          python tests/encre_rives_browser.py
-          python tests/sablier_de_brume_browser.py
-          python tests/jardin_des_saisons_browser.py
-          python tests/temperatures_browser.py
-          python tests/atelier_des_aimants_browser.py
-          python tests/cartographe_des_echos_browser.py
-          python tests/duel_de_nim_browser.py
-          python tests/points_et_carres_browser.py
-          python tests/rectangles_a_chiffres_browser.py
-          python tests/tamis_browser.py
-      - name: Test generated SDK scaffold in local Chromium
-        run: PYTHONPATH=. python tests/sdk_browser.py
+          set -euo pipefail
+          read -r -a scripts <<< "$STUDIO_SCRIPTS"
+          [[ ${#scripts[@]} -gt 0 ]]
+          for script in "${scripts[@]}"; do
+            echo "Starting Studio browser test: $script"
+            if [[ "$script" = sdk_browser.py ]]; then
+              PYTHONPATH=. python tests/sdk_browser.py
+            else
+              python "tests/$script"
+            fi
+            echo "Passed Studio browser test: $script"
+          done
+
+  # Preserve the single required check name. Success requires every job and
+  # all matrix shards; a cancellation, failure or skip cannot count as success.
+  studio-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: [studio-static, studio-browser]
+    if: ${{ always() }}
+    steps:
+      - name: Require all Studio checks
+        env:
+          STATIC_RESULT: ${{ needs.studio-static.result }}
+          BROWSER_RESULT: ${{ needs.studio-browser.result }}
+          WORKFLOW_CANCELLED: ${{ cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$WORKFLOW_CANCELLED" = false
+          test "$STATIC_RESULT" = success
+          test "$BROWSER_RESULT" = success
