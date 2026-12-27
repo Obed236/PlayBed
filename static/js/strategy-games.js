@@ -30,11 +30,12 @@
         }
         return result;
     }
-    function render(next) {
+    function render(next, launchFresh=false, trackLaunch=true) {
         const animate = state && state.code === next.code && lastRevision !== next.revision;
         const oldBoard=animate?state.board.flat():[];
         const changed = animate ? next.changed : [];
         state = next; saved = next.code; lastRevision = next.revision;
+        if(trackLaunch)window.PlayBedLaunch?.phase(!next.ready?"waiting":next.winner!==null?"finished":"playing",false,launchFresh);
         if (!next.ready) {
             screen(lobby);
             find(".strategy-code-display").textContent = next.code;
@@ -104,12 +105,14 @@
         pending = true; message("");
         try {
             const next=await api(data);
+            const freshLaunch=data.action==="create"||(data.action==="join"&&saved!==next.code);
+            if(freshLaunch)window.PlayBedLaunch?.reset();
             if(state&&next.code===state.code&&window.PlayBedMotion?.enabled()){
                 for(const frame of next.motion_frames||[]){
-                    render({...next,...frame,legal:[]});await window.PlayBedMotion.settle();
+                    render({...next,...frame,legal:[]},false,false);await window.PlayBedMotion.settle();
                 }
             }
-            render(next);failures=0;
+            render(next,freshLaunch);failures=0;
         }
         catch(e) { message(e.message); }
         finally { pending = false; }
@@ -136,7 +139,7 @@
         if (pending) return;
         if (state) saved=state.code;
         resume.hidden = !state || state.winner !== null;
-        state=null; lastRevision=-1; screen(menu); message("");
+        state=null; lastRevision=-1; window.PlayBedLaunch?.reset(); screen(menu); message("");
     }));
     resume.addEventListener("click", async()=>{
         if (!saved || pending) return;

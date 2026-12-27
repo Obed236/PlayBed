@@ -84,7 +84,7 @@
     $(".classics-cancel").hidden=!prefix.length&&!claimMode;
     $(".classics-promotion").hidden=!promotion.length;
   }
-  function render(next){
+  function render(next,launchFresh=false,trackLaunch=true){
     const fresh=!state||next.code!==state.code||next.revision!==state.revision;
     // Keep a captured piece visible at its old square until the incoming
     // movement is underway. No ghost is made from missed/poll-replayed moves.
@@ -99,6 +99,7 @@
       }
     }
     state=next;saved=next.code;
+    if(trackLaunch)window.PlayBedLaunch?.phase(!next.ready?"waiting":next.winner!==null?"finished":"playing",false,launchFresh);
     if(fresh){prefix=[];promotion=[];claimMode=false}
     if(!next.ready){screen(lobby);$(".classics-room-code").textContent=next.code;return}
     screen(play);ensureGrid(next.mode==="online"&&next.seat===2?1:0);
@@ -121,13 +122,15 @@
     if(busy)return;busy=true;msg("");
     try{
       const next=await api(data);
+      const freshLaunch=data.action==="create"||(data.action==="join"&&saved!==next.code);
+      if(freshLaunch)window.PlayBedLaunch?.reset();
       if(state&&next.code===state.code&&window.PlayBedMotion?.enabled()){
         for(const frame of next.motion_frames||[]){
-          render({...next,...frame,legal:[],claim_moves:[],claim:false,winner:null,reason:null,check:false,offer:null});
+          render({...next,...frame,legal:[],claim_moves:[],claim:false,winner:null,reason:null,check:false,offer:null},false,false);
           await window.PlayBedMotion.settle();
         }
       }
-      render(next);errors=0
+      render(next,freshLaunch);errors=0
     }
     catch(e){prefix=[];promotion=[];if(state?.ready)redraw();msg(e.message)}
     finally{busy=false}
@@ -164,7 +167,7 @@
   $(".classics-offer").addEventListener("click",()=>{if(state.mode==="local"&&!confirm("Les deux joueurs acceptent la partie nulle ?"))return;act({action:"offer_draw",code:state.code,revision:state.revision})});
   $(".classics-accept").addEventListener("click",()=>act({action:"accept_draw",code:state.code,revision:state.revision}));
   $(".classics-decline").addEventListener("click",()=>act({action:"decline_draw",code:state.code,revision:state.revision}));
-  root.querySelectorAll(".classics-back").forEach(b=>b.addEventListener("click",()=>{if(busy)return;resume.hidden=!state||state.winner!==null;state=null;prefix=[];screen(menu);msg("")}));
+  root.querySelectorAll(".classics-back").forEach(b=>b.addEventListener("click",()=>{if(busy)return;resume.hidden=!state||state.winner!==null;state=null;prefix=[];window.PlayBedLaunch?.reset();screen(menu);msg("")}));
   $(".classics-copy").addEventListener("click",async()=>{
     const url=new URL(location.pathname,location.origin);url.searchParams.set("join",state.code);
     try{await navigator.clipboard.writeText(url.href);$(".classics-copy").textContent="Lien copié"}catch{msg("Code : "+state.code)}

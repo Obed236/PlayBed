@@ -110,6 +110,7 @@
     const table=root.querySelector(".ludo-table"),previousPhase=table.dataset.phase;
     table.dataset.phase=state.starting?"starting":state.started?"playing":"lobby";
     table.dataset.finished=String(state.winner!==null);
+    window.PlayBedLaunch?.phase(state.winner!==null?"finished":state.started&&!state.starting?"playing":"waiting",state.mode!=="online"&&root.dataset.ludoFresh==="true");
     if(table.dataset.phase==="playing"&&previousPhase!=="playing")requestAnimationFrame(()=>{
       if(root.classList.contains("ludo-focus-mode"))root.scrollTop=0;
       else window.scrollTo({top:0,behavior:"instant"});

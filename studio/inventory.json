@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 54,
+  "candidate_count": 57,
   "candidates": [
     {
       "bytes": 28345,
@@ -146,6 +146,17 @@
       "title": "Duel des dérives"
     },
     {
+      "bytes": 10513,
+      "category": "strategie",
+      "design_id": "file-signee-prise-extremites-inversion-unique",
+      "origin": "original",
+      "package_sha256": "baaddb152ce5acdc149a36afc3613bbe9751a97498f8117217a4f93508faccdf",
+      "publication_allowed": false,
+      "slug": "duel-des-deux-rives",
+      "status": "preflight-only",
+      "title": "Duel des deux rives"
+    },
+    {
       "bytes": 18113,
       "category": "reflexion",
       "design_id": "draft-recoltes-paires-familles",
@@ -177,6 +188,17 @@
       "slug": "elan-de-corde",
       "status": "preflight-only",
       "title": "Élan de corde"
+    },
+    {
+      "bytes": 9212,
+      "category": "logique",
+      "design_id": "dessin-continu-aretes-uniques-retours-autorises",
+      "origin": "original",
+      "package_sha256": "6f2df61e5c3ce5a009754c5452aa942a8103212c6c149e113532838a468c6532",
+      "publication_allowed": false,
+      "slug": "encre-vagabonde",
+      "status": "preflight-only",
+      "title": "Encre vagabonde"
     },
     {
       "bytes": 23769,
@@ -485,6 +507,17 @@
       "slug": "rosace-des-eclats",
       "status": "preflight-only",
       "title": "Rosace des éclats"
+    },
+    {
+      "bytes": 27037,
+      "category": "arcade",
+      "design_id": "flux-partage-vannes-coupes",
+      "origin": "original",
+      "package_sha256": "a1faa5d08bbb318b86a1c73fb21e229e037d3b8d3ad0e186c9a27d230bb78f39",
+      "publication_allowed": false,
+      "slug": "sablier-de-brume",
+      "status": "preflight-only",
+      "title": "Sabliers en relais"
     },
     {
       "bytes": 15849,

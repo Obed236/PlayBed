@@ -328,6 +328,7 @@
         current = view;
         const {phase, players, mine, turn, rounds, options, game} = view;
         const lobby = phase === "lobby", vote = phase === "vote", end = phase === "end";
+        window.PlayBedLaunch?.phase(lobby?"waiting":end?"finished":"playing");
         const waitingReview = view.group_review_remaining > 0;
         byId("clock").textContent = vote && !view.hide_clock ? Math.ceil(view.left) + " s" : waitingReview ? "Validation collective : " + view.group_review_remaining + " s" : "";
         // Refresh the countdown without remounting controls every second. A

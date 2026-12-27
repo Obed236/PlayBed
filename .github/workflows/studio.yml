@@ -97,6 +97,10 @@ jobs:
           node tests/poids_encheres_dom.cjs
           node tests/cimes_minuit.cjs
           node tests/cimes_minuit_dom.cjs
+          node tests/encre_rives.cjs
+          node tests/encre_rives_dom.cjs
+          node tests/sablier_de_brume_logic.cjs
+          node tests/sablier_de_brume_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -159,5 +163,7 @@ jobs:
           python tests/ricochets_du_quai_browser.py
           python tests/poids_encheres_browser.py
           python tests/cimes_minuit_browser.py
+          python tests/encre_rives_browser.py
+          python tests/sablier_de_brume_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Douze jetons signés sur deux lignes, les deux extrémités accessibles et un jeton dont le signe peut s’inverser">
+  <defs>
+    <linearGradient id="ddr-sky" x2="0" y2="1"><stop stop-color="#234c62"/><stop offset="1" stop-color="#153343"/></linearGradient>
+    <linearGradient id="ddr-water" x2="0" y2="1"><stop stop-color="#286171"/><stop offset="1" stop-color="#123448"/></linearGradient>
+    <g id="ddr-plus"><circle r="16" fill="#a5e3c9" stroke="#49867d" stroke-width="2"/><circle r="12.5" fill="none" stroke="#c8f2d9" stroke-width=".8"/><path d="M-5-7H5M0-12V-2" stroke="#225b56" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="ddr-minus"><circle r="16" fill="#ffc4a0" stroke="#b66551" stroke-width="2"/><circle r="12.5" fill="none" stroke="#ffe0bd" stroke-width=".8"/><path d="M-5-7H5" stroke="#8d4339" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="ddr-p2"><circle cx="-3" cy="3" r="1.5"/><circle cx="3" cy="3" r="1.5"/></g>
+    <g id="ddr-p3"><use href="#ddr-p2"/><circle cy="8" r="1.5"/></g>
+    <g id="ddr-p4"><use href="#ddr-p2"/><circle cx="-3" cy="8" r="1.5"/><circle cx="3" cy="8" r="1.5"/></g>
+    <g id="ddr-p5"><use href="#ddr-p4"/><circle cy="5.5" r="1.4"/></g>
+    <g id="ddr-p6"><circle cx="-5.5" cy="2" r="1.3"/><circle cy="2" r="1.3"/><circle cx="5.5" cy="2" r="1.3"/><circle cx="-5.5" cy="7" r="1.3"/><circle cy="7" r="1.3"/><circle cx="5.5" cy="7" r="1.3"/></g>
+    <g id="ddr-p7"><use href="#ddr-p6"/><circle cy="11" r="1.3"/></g>
+    <g id="ddr-p8"><use href="#ddr-p6"/><circle cx="-3" cy="11" r="1.2"/><circle cx="3" cy="11" r="1.2"/></g>
+    <g id="ddr-p9"><use href="#ddr-p6"/><circle cx="-5.5" cy="11" r="1.3"/><circle cy="11" r="1.3"/><circle cx="5.5" cy="11" r="1.3"/></g>
+    <g id="ddr-p10"><use href="#ddr-p9"/><circle cx="-8.5" cy="4.5" r="1.2"/></g>
+    <g id="ddr-p12"><use href="#ddr-p9"/><circle cx="-8.5" cy="4.5" r="1.2"/><circle cx="8.5" cy="4.5" r="1.2"/><circle cy="-2" r="1.2"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#ddr-sky)"/>
+  <circle cx="260" cy="36" r="24" fill="#efb287"/>
+  <path d="M0 92 42 46 66 66 101 35 133 74 167 49 204 82 250 55 274 74 320 39V180H0Z" fill="#397483"/>
+  <path d="M0 98q35-16 70 0t70 0 70 0 110-12v94H0Z" fill="url(#ddr-water)"/>
+  <path d="M14 156h53m-42 9h118m33-13h62m-31 16h92" stroke="#6da5a6" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+  <!-- The twelve-token queue, read left to right, then the second row. -->
+  <rect x="28" y="54" width="264" height="95" rx="13" fill="#183b4e" stroke="#6fa4ac" stroke-width="1.5"/>
+  <path d="M42 102H278" stroke="#587d86" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <g transform="translate(51 78)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p2"/></g>
+  <g transform="translate(94 78)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p4"/></g>
+  <g transform="translate(137 78)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p9"/></g>
+  <g transform="translate(180 78)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p2"/></g>
+  <g transform="translate(223 78)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p7"/></g>
+  <g transform="translate(266 78)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p10"/></g>
+  <g transform="translate(51 124)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p5"/></g>
+  <g transform="translate(94 124)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p12"/></g>
+  <g transform="translate(137 124)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p3"/></g>
+  <g transform="translate(180 124)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p8"/></g>
+  <g transform="translate(223 124)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p12"/></g>
+  <g transform="translate(266 124)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p6"/></g>
+  <!-- The only two legal ends. -->
+  <circle cx="51" cy="78" r="20" fill="none" stroke="#fff0c1" stroke-width="2.7"/><circle cx="266" cy="124" r="20" fill="none" stroke="#fff0c1" stroke-width="2.7"/>
+  <path d="M8 78h17m-6-5 6 5-6 5m293 41h-17m6-5-6 5 6 5" fill="none" stroke="#fff0c1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Single-use sign inversion motif. -->
+  <g transform="translate(160 29)">
+    <circle r="19" fill="#203c47" stroke="#f2bd84" stroke-width="1.7"/>
+    <path d="M-10-10H0V10H-10a10 10 0 0 1 0-20Z" fill="#a5e3c9"/><path d="M0-10h10a10 10 0 0 1 0 20H0Z" fill="#ffc4a0"/>
+    <path d="M-9-3v6m-3-3h6m12 0h6M-18 0a18 18 0 0 1 19-18l-3-4m3 4-5 2M18 0A18 18 0 0 1-1 18l3 4m-3-4 5-2" fill="none" stroke="#fff0c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
