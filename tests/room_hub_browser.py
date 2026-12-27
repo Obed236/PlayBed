@@ -52,6 +52,26 @@ def main():
                 a.locator(f'[data-pick="{game}"]').click()
                 form=a.locator(f'[data-create="{game}"]')
                 if game=='action-verite': form.locator('[name=age]').fill('22')
+                if game in ('ludo','huit-americain','imposteur'):
+                    field=form.locator('input[name=max_players]' if game=='imposteur' else 'input[name=capacity]')
+                    minimum,maximum=(3,12) if game=='imposteur' else (2,4)
+                    for attr,value in (('type','number'),('inputmode','numeric'),('min',str(minimum)),('max',str(maximum)),('step','1')):
+                        expect(field).to_have_attribute(attr,value)
+                    assert field.bounding_box()['height']>=44
+                    for value in ('',str(minimum-1),str(maximum+1),str(minimum+.5)):
+                        field.fill(value)
+                        assert not field.evaluate('e=>e.checkValidity()'),(game,value)
+                        form.locator('button[type=submit]').click()
+                        assert a.url==base+'/salles'
+                        expect(field).to_be_focused()
+                    for value in range(minimum,maximum+1):
+                        field.fill(str(value))
+                        assert field.evaluate('e=>e.checkValidity()'),(game,value)
+                    capacity=minimum if guest_mode else maximum
+                    field.fill(str(capacity))
+                elif game in ('puissance4','reversi','echecs','dames','bataille-navale'):
+                    expect(form.get_by_text('Duel : 2 joueurs exactement, toi compris.')).to_be_visible()
+                    expect(form.locator('[name=capacity]')).to_have_count(0)
                 form.locator('button[type=submit]').click()
             def join(game,code):
                 b.goto(base+'/salles')
@@ -126,6 +146,7 @@ def main():
                 if guest_mode: a,b=renew()
                 create('ludo'); expect(a.locator('#ludo-code')).to_be_visible();code=a.locator('#ludo-code').inner_text()
                 assert re.fullmatch(r'[0-9]{5}',code)
+                assert a.request.get(base+'/ludo/'+code+'/state').json()['capacity']==(2 if guest_mode else 4)
                 if guest_mode:
                     b=follow_fresh_link('ludo','/ludo/'+code,code,390)
                 else:
@@ -143,7 +164,7 @@ def main():
                 else:
                     join('party',code);expect(b.locator('main.party')).to_have_attribute('data-role','player')
                 a,b=renew()
-                create('imposteur');a.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==6;join('imposteur',code);b.wait_for_url('**/imposteur/'+code);b.wait_for_load_state()
+                create('imposteur');a.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==6;expect(a.get_by_text(f'1/{3 if guest_mode else 12} joueurs',exact=False)).to_be_visible();join('imposteur',code);b.wait_for_url('**/imposteur/'+code);b.wait_for_load_state()
                 a,b=renew()
                 create('action-verite');a.wait_for_url(re.compile(r'/action-verite/classe/[0-9]{4}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==4;join('action-verite',code);b.wait_for_url('**/action-verite/classe/'+code);b.wait_for_load_state()
                 if 'classics_game' in app.view_functions:
@@ -153,11 +174,35 @@ def main():
                 if 'naval_cards_game' in app.view_functions:
                     for game in ('bataille-navale','huit-americain'):
                         a,b=renew()
-                        create(game);expect(a.locator('#nc-lobby-code')).to_be_visible();code=a.locator('#nc-lobby-code').inner_text();join(game,code)
+                        create(game);expect(a.locator('#nc-lobby-code')).to_be_visible();code=a.locator('#nc-lobby-code').inner_text();assert a.request.get(base+'/api/naval-cards/'+game+'?code='+code).json()['capacity']==(2 if game=='bataille-navale' or guest_mode else 4);join(game,code)
                         if game=='bataille-navale':
                             expect(b.locator('#nc-game')).to_be_visible();expect(a.locator('#nc-players')).to_contain_text(('hubguest' if guest_mode else '@hubguest'))
                         else:
                             expect(b.locator('#nc-lobby-code')).to_have_text(code);expect(a.locator('#nc-lobby-players')).to_contain_text(('hubguest' if guest_mode else '@hubguest'))
+            # Direct entry points preserve the same capacity and constraints.
+            # The 390px guest is already verified; use actual room state, not mocks.
+            b.goto(base+'/arcade/naval-cards/huit-americain')
+            cap=b.locator('#nc-cap');online=b.locator('[data-mode=online]')
+            for value in ('','1','5','2.5'):
+                cap.fill(value);assert not cap.evaluate('e=>e.checkValidity()')
+                online.click();expect(cap).to_be_focused();expect(b.locator('#nc-menu')).to_be_visible()
+            cap.fill('3');online.click();expect(b.locator('#nc-lobby-code')).to_be_visible()
+            code=b.locator('#nc-lobby-code').inner_text()
+            assert b.request.get(base+'/api/naval-cards/huit-americain?code='+code).json()['capacity']==3
+            b.goto(base+'/ludo')
+            form=b.locator('form').filter(has=b.locator('input[name=mode][value=solo]'))
+            cap=form.locator('[name=capacity]')
+            cap.fill('3');form.locator('button').click()
+            b.wait_for_url(re.compile(r'/ludo/[A-HJ-NP-Z2-9]{8}$'))
+            state=b.request.get(b.url+'/state').json()
+            assert state['capacity']==3 and len(state['players'])==3
+            assert sum('Robot ' in player['name'] for player in state['players'])==2
+            b.goto(base+'/imposteur/creer')
+            cap=b.locator('#maxPlayers');cap.fill('3')
+            b.get_by_role('button',name='Créer la salle',exact=True).click()
+            b.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'))
+            expect(b.get_by_text('1/3 joueurs',exact=False)).to_be_visible()
+            assert b.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert not errors,errors
             browser.close()
     finally:

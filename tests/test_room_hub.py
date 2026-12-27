@@ -114,3 +114,80 @@ class RoomHubTests(unittest.TestCase):
             self.assertEqual(len(host.get(made.location+'/state').json['players']),1)
         with guest.session_transaction() as state:
             self.assertEqual(state['guest_token'],proof);self.assertNotIn('handle',state)
+
+    def test_numeric_capacity_controls_and_actual_room_sizes(self):
+        import json
+        import secrets
+        from html.parser import HTMLParser
+        from database import db_connection
+
+        class Inputs(HTMLParser):
+            def __init__(self, html):
+                super().__init__()
+                self.fields = []
+                self.feed(html)
+            def handle_starttag(self, tag, attrs):
+                if tag == 'input':
+                    self.fields.append(dict(attrs))
+
+        host=app.test_client()
+        host.environ_base['REMOTE_ADDR']='192.0.2.175'
+        alias='cap'+secrets.token_hex(4)
+        hub=enter_chosen_guest(self,host,'/salles',alias)
+        self.assertEqual(hub.status_code,200)
+        fields=Inputs(hub.text).fields
+        for name,minimum,maximum,count in (('capacity','2','4',2),('max_players','3','12',1)):
+            chosen=[f for f in fields if f.get('name')==name]
+            self.assertEqual(len(chosen),count)
+            for f in chosen:
+                self.assertEqual((f['type'],f['inputmode'],f['min'],f['max'],f['step']),('number','numeric',minimum,maximum,'1'))
+                self.assertIn('required',f)
+                self.assertIn('aria-describedby',f)
+        self.assertEqual(hub.text.count('Duel : 2 joueurs exactement, toi compris.'),5)
+        self.assertIn('Jusqu’à 25 joueurs.',hub.text)
+        self.assertIn('De 2 à 25 joueurs, toi compris.',hub.text)
+        with host.session_transaction() as state:
+            ludo_token=state['ludo_token'];naval_token=state['naval_token'];party_token=state['party_csrf'];proof=state['guest_token']
+        for value in ('','1','5','2.5'):
+            self.assertEqual(host.post('/ludo/create',data={'mode':'online','capacity':value,'token':ludo_token}).status_code,400)
+        for capacity in (2,3,4):
+            res=host.post('/ludo/create',data={'mode':'online','capacity':str(capacity),'token':ludo_token})
+            self.assertEqual(res.status_code,302)
+            self.assertRegex(res.location,r'^/ludo/[0-9]{5}$')
+            state=host.get(res.location+'/state').json
+            self.assertEqual(state['capacity'],capacity)
+            self.assertEqual(len(state['players']),1)
+        # Local and solo preserve the prior total-seat contract.
+        self.assertEqual(len([f for f in Inputs(host.get('/ludo').text).fields if f.get('name')=='capacity']),3)
+        for mode,capacity in (('local',4),('solo',3)):
+            res=host.post('/ludo/create',data={'mode':mode,'capacity':str(capacity),'token':ludo_token})
+            self.assertEqual(res.status_code,302)
+            with db_connection() as conn:
+                row=conn.execute('SELECT state FROM ludo_rooms WHERE code=?',(res.location.rsplit('/',1)[1],)).fetchone()
+            room=json.loads(row['state'])
+            self.assertEqual(room['capacity'],capacity)
+            self.assertEqual(len(room['players']),capacity)
+            if mode=='solo':
+                self.assertEqual(sum(p['id'].startswith('bot:') for p in room['players']),capacity-1)
+        endpoint='/api/naval-cards/huit-americain'
+        headers={'X-Naval-Token':naval_token}
+        for value in ('',1,5,2.5):
+            self.assertEqual(host.post(endpoint,json={'action':'create','mode':'online','capacity':value},headers=headers).status_code,400)
+        for capacity in (2,3,4):
+            res=host.post(endpoint,json={'action':'create','mode':'online','capacity':capacity},headers=headers)
+            self.assertEqual(res.status_code,200)
+            self.assertRegex(res.json['code'],r'^[0-9]{5}$')
+            self.assertEqual(host.get(endpoint+'?code='+res.json['code']).json['capacity'],capacity)
+        endpoint='/imposteur/creer'
+        for value in ('','2','13','3.5'):
+            res=host.post(endpoint,data={'visibility':'private','max_players':value,'impostor_count':'1','party_token':party_token})
+            self.assertEqual(res.status_code,200)
+            self.assertIn('Choisis entre 3 et 12 joueurs.',res.text)
+        for capacity in (3,12):
+            res=host.post(endpoint,data={'visibility':'private','max_players':str(capacity),'impostor_count':'1','party_token':party_token})
+            self.assertEqual(res.status_code,302)
+            self.assertRegex(res.location,r'^/imposteur/[A-Z2-9]{6}$')
+            self.assertIn(f'1/{capacity} joueurs',host.get(res.location).text)
+        with host.session_transaction() as state:
+            self.assertEqual(state['guest_token'],proof)
+            self.assertNotIn('handle',state)

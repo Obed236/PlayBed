@@ -59,7 +59,7 @@ def check_chat(browser, base, connected_audio=True):
         host.goto(base + "/ludo")
         form = host.locator("form").filter(has=host.locator('input[value="online"]'))
         form.locator('[name="name"]').fill("Camille")
-        form.locator('[name="capacity"]').select_option("2")
+        form.locator('[name="capacity"]').fill("2")
         form.locator("button").click()
         guest.goto(host.url)
         guest.locator('[name="name"]').fill("Jules")

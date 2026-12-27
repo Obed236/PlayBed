@@ -354,7 +354,7 @@ def check_ludo(browser, base):
     expect(host.locator(".pb-primary-nav,.pb-mobile-nav,.pb-mobile-drawer,.pb-site-footer")).to_have_count(0)
     form = host.locator("form").filter(has=host.locator('input[value="online"]'))
     form.locator('[name="name"]').fill("Camille")
-    form.locator('[name="capacity"]').select_option("4")
+    form.locator('[name="capacity"]').fill("4")
     form.locator("button").click()
     guest = screen(320)
     assert re.fullmatch(r"[0-9]{5}",host.url.rsplit("/",1)[-1])
@@ -451,7 +451,7 @@ def check_ludo(browser, base):
     solo = screen(390)
     solo.goto(base + "/ludo")
     form = solo.locator("form").filter(has=solo.locator('input[value="solo"]'))
-    form.locator('[name="capacity"]').select_option("4")
+    form.locator('[name="capacity"]').fill("4")
     form.locator("button").click()
     solo.locator("#ludo-pieces button").first.wait_for()
     assert solo.locator("#ludo-pieces button").count() == 16

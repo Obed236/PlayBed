@@ -3,20 +3,19 @@
 {% block robots %}noindex,nofollow{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/party.css') }}"><script defer src="{{ url_for('static',filename='js/guest-choice.js') }}"></script>{% endblock %}
 {% block content %}
-<main class="party social"><section class="party-box guest-pseudo-choice" aria-labelledby="guest-choice-title">
-<h1 id="guest-choice-title">Choisis ton pseudo</h1>
-<p>Pas besoin de compte ni de mot de passe. Choisis un pseudo pour jouer en invité sur cet appareil, même si un compte utilise le même nom. Tu seras identifié comme invité.</p>
+<main class="party social guest-choice-shell"><section class="party-box guest-pseudo-choice" aria-labelledby="guest-choice-title">
+<header class="guest-choice-heading"><span class="guest-choice-kicker">MODE INVITÉ</span><h1 id="guest-choice-title">Choisis ton pseudo</h1><p>Joue sans compte ni mot de passe.</p></header>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-{% if old_alias %}<p>Ton pseudo actuel est <strong>{{ old_alias }}</strong>. Confirme-le ou choisis un autre pseudo. Tes scores enregistrés restent à toi.</p>{% endif %}
+{% if old_alias %}<p>Confirme <strong>{{ old_alias }}</strong> ou choisis un autre pseudo. Tes scores restent à toi.</p>{% endif %}
 {% if not unavailable or restartable %}
-{% if unavailable %}<p>Ta session précédente n’est plus disponible. Choisis un nouveau pseudo pour recommencer. Ses anciens scores ne seront pas transférés automatiquement.</p>{% endif %}
+{% if unavailable %}<p>Ta session précédente n’est plus disponible. Choisis un nouveau pseudo ; tes anciens scores ne seront pas transférés automatiquement.</p>{% endif %}
 {% if suggested_alias %}
 <form id="guest-suggested-form" class="guest-suggestion" method="post" action="{{ url_for('social.guest_alias') }}">
 <input type="hidden" name="token" value="{{ session.social_token }}">
 <input type="hidden" name="pseudo" value="{{ suggested_alias }}">
 {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
 {% if restartable %}<input type="hidden" name="restart_guest" value="1">{% endif %}
-<p>Tu peux jouer tout de suite sans compte avec ce pseudo proposé, ou en choisir un autre.</p>
+<p>Pseudo proposé, ou choisis le tien.</p>
 <button type="submit" id="guest-suggested-button">Jouer avec {{ suggested_alias }}</button>
 </form>
 {% endif %}
@@ -24,13 +23,14 @@
 <input type="hidden" name="token" value="{{ session.social_token }}">
 {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
 {% if restartable %}<input type="hidden" name="restart_guest" value="1">{% endif %}
-<label for="guest-pseudo">Pseudo (3 à 18 lettres sans accent, chiffres ou _)</label>
-<input id="guest-pseudo" name="pseudo" value="{{ alias_value or old_alias }}" minlength="3" maxlength="18" pattern="[a-zA-Z0-9_]{3,18}" autocomplete="nickname" autocapitalize="none" required>
+<label for="guest-pseudo">Ton pseudo</label>
+<input id="guest-pseudo" name="pseudo" value="{{ alias_value or old_alias }}" minlength="3" maxlength="18" pattern="[a-zA-Z0-9_]{3,18}" autocomplete="nickname" autocapitalize="none" aria-describedby="guest-pseudo-hint" placeholder="Ex. Alex" required>
+<p id="guest-pseudo-hint" class="guest-choice-hint">3 à 18 caractères : lettres sans accent, chiffres ou _.</p>
 <button type="submit">Jouer en invité</button>
 </form>
 {% else %}<p>Cette session invitée ne peut pas être remplacée. Connecte-toi ou contacte le support.</p>{% endif %}
-<p>Le compte est facultatif. Tu pourras rattacher tes scores vérifiables plus tard après vérification de ton compte ou en créant un compte depuis cette session.</p>
 <a class="guest-action guest-account-link" id="guest-account-link" href="{{ url_for('social.account', next=next_url, pseudo=account_alias, _anchor='connexion') }}">Se connecter ou créer un compte</a>
-<p><a class="guest-choice-return" href="{{ url_for('games_catalog') }}">Retour aux jeux</a></p>
+<details class="guest-choice-help"><summary>Et mes scores ?</summary><p>Tu joues en tant qu’invité sur cet appareil, même si un compte utilise le même pseudo. Tu peux rattacher tes scores vérifiables plus tard en créant un compte depuis cette session ou après vérification de ton compte.</p></details>
+<p class="guest-choice-footer"><a class="guest-choice-return" href="{{ url_for('games_catalog') }}">Retour aux jeux</a></p>
 </section></main>
 {% endblock %}
