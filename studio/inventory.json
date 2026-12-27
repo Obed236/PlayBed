@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 67,
+  "candidate_count": 69,
   "candidates": [
     {
       "bytes": 28345,
@@ -331,6 +331,17 @@
       "slug": "garde-des-caps",
       "status": "preflight-only",
       "title": "Garde des caps"
+    },
+    {
+      "bytes": 38668,
+      "category": "cartes",
+      "design_id": "six-cartes-score-minimal-paires-verticales",
+      "origin": "original",
+      "package_sha256": "2cd6fe1be3a8908a973ddb3512250c2a845f23fe66c3c1da1a28f0e41872fa79",
+      "publication_allowed": false,
+      "slug": "golf-des-cartes",
+      "status": "preflight-only",
+      "title": "Golf des cartes"
     },
     {
       "bytes": 11171,
@@ -694,6 +705,17 @@
       "slug": "tempo-du-fleuret",
       "status": "preflight-only",
       "title": "Tempo du fleuret"
+    },
+    {
+      "bytes": 11986,
+      "category": "logique",
+      "design_id": "bivouac-couplage-orthogonal-quotas-sans-contact",
+      "origin": "original",
+      "package_sha256": "1616586706ab0e1c6cf1f8ae42831a8c2e4af9fad844ed9ea20ef483c6baacbe",
+      "publication_allowed": false,
+      "slug": "tentes-et-arbres",
+      "status": "preflight-only",
+      "title": "Tentes et arbres"
     },
     {
       "bytes": 23134,

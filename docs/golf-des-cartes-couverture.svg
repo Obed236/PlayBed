@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : six cartes sur un green, un drapeau et une balle">
+<title>Golf des cartes</title>
+<rect width="640" height="220" rx="18" fill="#0b3d20"/>
+<ellipse cx="320" cy="235" rx="360" ry="105" fill="#15803d"/>
+<ellipse cx="320" cy="240" rx="250" ry="72" fill="#16a34a"/>
+<g stroke="#052e16" stroke-width="3"><rect class="cover-card" x="40" y="46" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(-9 79 102)"/><rect class="cover-card" x="138" y="32" width="78" height="112" rx="10" fill="#166534" transform="rotate(-5 177 88)"/><rect class="cover-card" x="236" y="40" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(-2 275 96)"/><rect class="cover-card" x="334" y="32" width="78" height="112" rx="10" fill="#166534" transform="rotate(2 373 88)"/><rect class="cover-card" x="432" y="40" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(5 471 96)"/><rect class="cover-card" x="520" y="52" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(9 559 108)"/></g>
+<g font-family="Georgia, serif" font-weight="bold"><text x="54" y="84" font-size="30" fill="#17251c">R</text><text x="152" y="70" font-size="30" fill="#fef9c3">G</text><text x="250" y="78" font-size="30" fill="#b91c1c">2</text><text x="348" y="70" font-size="30" fill="#fef9c3">G</text><text x="446" y="78" font-size="30" fill="#17251c">A</text><text x="534" y="90" font-size="30" fill="#b91c1c">0</text></g>
+<circle cx="286" cy="112" r="16" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<line x1="606" y1="58" x2="606" y2="168" stroke="#f8fafc" stroke-width="5"/>
+<path d="M606 58 L640 70 L606 86 Z" fill="#fbbf24"/>
+<ellipse cx="606" cy="172" rx="22" ry="7" fill="#052e16"/>
+<circle cx="566" cy="182" r="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+</svg>

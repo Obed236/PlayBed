@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+  <title>Tentes et arbres | PlayBed Originals</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <small>PLAYBED ORIGINALS</small>
+  <h1>Tentes et arbres</h1>
+  <header>
+    <select id="niveau" aria-label="Niveau"></select>
+    <strong id="compte"></strong>
+  </header>
+  <p>Associe chaque tente à un arbre différent par un côté. Les tentes ne se touchent jamais, même en diagonale.</p>
+  <div id="plateau" role="group" aria-label="Campement" aria-describedby="aide"></div>
+  <p id="aide">Chaque nombre indique combien de tentes placer sur la ligne ou la colonne. Touche une case pour alterner tente, herbe et case vide.</p>
+  <div class="actions">
+    <button id="indice">Indice</button>
+    <button id="annuler">Annuler</button>
+    <button id="reset">Recommencer</button>
+    <button id="suite" disabled>Suivant</button>
+  </div>
+  <p role="status" id="etat" aria-atomic="true"></p>
+  <details>
+    <summary>Règles et clavier</summary>
+    <p>Une tente peut toucher plusieurs arbres, mais deux tentes ne peuvent pas se partager le même arbre. L’herbe sert à marquer les cases que tu penses vides. Elle est facultative.</p>
+    <p>Entre dans la grille avec Tab et déplace-toi avec les flèches. Tape T pour une tente, H pour l’herbe et Suppr pour effacer. Espace et Entrée font défiler les possibilités.</p>
+  </details>
+</main>
+</body>
+</html>

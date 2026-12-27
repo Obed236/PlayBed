@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+body{margin:0;color:#163f38;background:#f8f6ea;font:1rem/1.45 system-ui,sans-serif}
+main{width:min(100% - 16px,440px);margin:18px auto 28px}
+small{font-size:.71rem;font-weight:800;letter-spacing:.18em;color:#86441b}
+h1{font:700 clamp(2rem,8vw,2.7rem)/1.07 Georgia,serif;margin:4px 0 15px}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+select,button,summary{font:inherit;color:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}
+button,select{border:1px solid #85a194;border-radius:10px;background:#fffef6;padding:6px 9px;font-weight:650}
+p{margin:12px 0;font-size:.94rem}
+#plateau{display:grid;grid-template-columns:26px repeat(6,minmax(0,1fr));gap:2px;margin:12px auto;width:100%;max-width:390px}
+#plateau.cinq{grid-template-columns:26px repeat(5,minmax(0,1fr));max-width:338px}
+#plateau span{align-self:center;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+#plateau span.ok{color:#33654b;text-decoration:line-through}
+#plateau span.trop{color:#a53617;background:#ffe0cc;border-radius:5px;text-decoration:underline}
+#plateau button{position:relative;aspect-ratio:1;width:100%;padding:0;border:1px solid #adc3aa;border-radius:6px;background:#e6efda}
+#plateau .arbre{background:#d1e5c4;cursor:default}
+#plateau .tente{background:#ffefd0}
+#plateau button:before,#plateau button:after{content:"";position:absolute;pointer-events:none}
+.arbre:before{inset:10% 16% 17%;background:linear-gradient(90deg,#2c8061 50%,#185440 50%);clip-path:polygon(50% 0,85% 47%,70% 47%,100% 100%,0 100%,30% 47%,15% 47%)}
+.arbre:after{background:#613d26;inset:82% 45% 7%}
+.tente:before{inset:15% 8%;background:linear-gradient(65deg,#ed8831 52%,#af421d 52%);clip-path:polygon(0 100%,43% 0,60% 0,100% 100%)}
+.tente:after{inset:43% 39% 15% 25%;background:#542f25;clip-path:polygon(0 100%,52% 0,100% 100%)}
+.herbe:before{background:#48714c;inset:33% 29%;clip-path:polygon(0 25%,40% 62%,55% 0,60% 68%,100% 35%,68% 100%,30% 100%)}
+#plateau .cible{box-shadow:inset 0 0 0 3px #a85505;background-color:#fff1a7}
+:focus-visible{outline:3px solid #2047b8;outline-offset:1px;z-index:2}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#suite:enabled,#indice:enabled{color:white;background:#185440;border-color:#185440}
+.actions button:disabled{opacity:.55;cursor:default}
+#etat{min-height:3em;font-weight:650}
+summary{padding-top:8px;font-weight:bold}
+@media(max-width:319px){#plateau button{min-height:0}}
