@@ -39,7 +39,7 @@ function jouer(d){
   const p=historique.at(-1);
   const q=avancer(sommets[niveau],p,d);
   if(!q){
-    el("etat").textContent=orientation(p)+"\nPassage fermé. Face prévue : "+rouler(p.faces,d)[0]+".";
+    el("etat").textContent=orientation(p)+"\nPassage fermé · face "+rouler(p.faces,d)[0]+".";
     return;
   }
   historique.push(q);

@@ -51,14 +51,14 @@ def verifier(browser, origine, largeur):
     expect(page.locator("#compteur")).to_have_text("Coups : 0")
     expect(page.locator("#etat")).to_contain_text("Dessus 1 · Nord 2 · Est 3")
     expect(page.locator("#etat")).to_contain_text("Passage fermé")
-    assert positions() == initial
+    assert positions() == initial, (largeur, initial, positions())
     directions = page.locator("#touches button")
     for direction in ["Est", "Est", "Sud", "Sud", "Sud", "Est"]:
         page.get_by_role("button", name=direction, exact=True).tap()
     expect(suite).to_be_visible()
     expect(suite).to_be_focused()
     assert directions.evaluate_all("els => els.length === 4 && els.every(e => e.disabled)")
-    assert positions() == initial
+    assert positions() == initial, (largeur, initial, positions())
     page.click("#retour")
     expect(suite).to_be_hidden()
     clic_tardif("0")
@@ -74,12 +74,12 @@ def verifier(browser, origine, largeur):
     etoiles = page.locator("#zone button")
     expect(etoiles.first).to_be_disabled()
     etoiles.nth(1).tap()
-    assert positions() == initial
+    assert positions() == initial, (largeur, initial, positions())
     etoiles.nth(2).press("Enter")
     expect(suite).to_be_visible()
     expect(suite).to_be_focused()
     assert etoiles.evaluate_all("els => els.every(e => e.disabled)")
-    assert positions() == initial
+    assert positions() == initial, (largeur, initial, positions())
     suite.click()
     clic_tardif("1")
     dernier_niveau()

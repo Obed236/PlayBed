@@ -14,7 +14,7 @@ button:enabled:hover{border-color:white}
 .bar:last-child{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:4px}
 .bar:last-child button{font-size:14px;padding:6px 2px}
 #suite[hidden]{display:block;visibility:hidden}
-#etat{min-height:3em;white-space:pre-line;text-align:center;font-weight:600;color:#ffdb9d}
+#etat{min-height:4.5em;line-height:1.45;white-space:pre-line;text-align:center;font-weight:600;color:#ffdb9d}
 #zone{position:relative;margin:12px auto;width:min(100%,390px);aspect-ratio:1}
 body{background:radial-gradient(ellipse at top,#3c315f,#090f25)}
 #zone{background:radial-gradient(circle,#362e56,transparent 68%)}
