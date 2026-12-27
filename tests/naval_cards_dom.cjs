@@ -22,7 +22,12 @@ function harness({game="huit-americain",resume="",search="",initial=[]}={}){
  const root=new Node(),mode=new Node("button"),back=new Node("button");
  root.dataset={ncGame:game,endpoint:"/api/naval-cards/"+game,token:"fake",resume};mode.dataset.mode="local";
  root.querySelectorAll=s=>s==="[data-mode]"?[mode]:s==="[data-back]"?[back]:[];
- const document={hidden:false,querySelector:()=>root,getElementById:get,createElement:n=>new Node(n)};
+ const document={hidden:false,querySelector:()=>root,getElementById:id=>game==="bataille-navale"&&id==="nc-cap"?null:get(id),createElement:n=>new Node(n)};
+ if(game==="huit-americain"){
+  const input=get("nc-cap");input.value="3";
+  Object.defineProperty(input,"valueAsNumber",{get(){return input.value===""?NaN:Number(input.value)}});
+  input.reportValidity=()=>Number.isInteger(input.valueAsNumber)&&input.valueAsNumber>=2&&input.valueAsNumber<=4;
+ }
  for(const id of ["nc-choose","nc-handoff","nc-resume","nc-game","nc-lobby"])get(id).hidden=true;
  const calls=[],queue=[...initial];let poll;
  const fetch=async(url,options)=>{
@@ -37,6 +42,16 @@ function harness({game="huit-americain",resume="",search="",initial=[]}={}){
 }
 const success=body=>({status:200,body});
 (async()=>{
+ // Number input must gate create, forwarding exact integer capacity only.
+ const capacity=harness(),field=capacity.get("nc-cap");
+ for(const bad of ["","1","5","2.5"]){
+  field.value=bad;capacity.mode.click();await flush();assert.equal(capacity.calls.length,0);
+ }
+ for(const good of [2,3,4]){
+  field.value=String(good);capacity.queue.push(success({...base,capacity:good}));
+  capacity.mode.click();await flush();assert.equal(capacity.calls.at(-1).capacity,good);
+ }
+ assert.equal(capacity.calls.length,3);
  // Local handoff: drawing after selecting a wild card invalidates the
  // old selector immediately; even a synthetic click can't send it.
  const h=harness();

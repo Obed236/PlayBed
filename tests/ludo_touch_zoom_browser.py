@@ -25,7 +25,7 @@ def check(browser,base,width,height):
         choose_guest_on_page(page,base,'/ludo',f'ludotouch{width}')
         page.wait_for_url(base+'/ludo')
         form=page.locator('form').filter(has=page.locator('input[name=mode][value=local]'))
-        form.locator('[name=capacity]').select_option('2')
+        form.locator('[name=capacity]').fill('2')
         # Navigation may be handled by the service worker, which can expose
         # the final 200 response on the original POST rather than its 302.
         # Wait for the actual new room URL and its server-rendered identity.

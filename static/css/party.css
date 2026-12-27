@@ -165,3 +165,34 @@
 .social .guest-login-options{display:grid;gap:8px;min-width:0;margin:0;padding:12px;border:1px solid currentColor;border-radius:12px}
 .social .guest-login-options legend{font-weight:750;padding-inline:4px}
 .social .guest-login-options .guest-login-confirm{min-width:0;max-width:100%;overflow-wrap:anywhere;cursor:pointer}
+
+/* Guest entry only: a quick, theme-aware card with secondary details on demand. */
+.party.guest-choice-shell{width:min(92%,520px);margin:clamp(16px,4vw,36px) auto 7rem}
+.social .guest-pseudo-choice{background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:clamp(18px,5vw,30px);gap:12px}
+.guest-choice-heading{display:grid;gap:6px}
+.guest-choice-kicker{font-size:.72rem;letter-spacing:.09em;font-weight:800;color:var(--primary)}
+.social .guest-choice-heading h1{font:850 clamp(1.65rem,6vw,2.25rem)/1.12 system-ui;letter-spacing:-.04em;margin:0}
+.social .guest-choice-heading p,.social .guest-choice-help p{font-size:.9rem;color:var(--muted)}
+.social .guest-pseudo-choice form{gap:7px}
+.social .guest-pseudo-choice label{font-size:.9rem;font-weight:750}
+.social .guest-pseudo-choice #guest-pseudo{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:11px 12px;min-height:48px}
+.social .guest-pseudo-choice #guest-pseudo::placeholder{color:var(--muted)}
+.social .guest-pseudo-choice .guest-choice-hint{font-size:.74rem;line-height:1.35;color:var(--muted)}
+.social .guest-pseudo-choice #guest-pseudo-form button{background:var(--gold);color:var(--ink);border:1px solid var(--ink);margin:5px 0 0;min-height:48px;font-size:1rem}
+.social .guest-pseudo-choice .guest-account-link{background:var(--surface-2);color:var(--text);border:1px solid var(--border);min-height:44px;font-size:.88rem}
+.social .guest-pseudo-choice .guest-account-link:hover{background:var(--bg);color:var(--text)}
+.social .guest-pseudo-choice :is(input,button,a,summary):focus-visible{outline:3px solid var(--primary);outline-offset:3px;box-shadow:none}
+.social .guest-choice-help{border-top:1px solid var(--border);padding-top:2px;color:var(--muted)}
+.social .guest-choice-help summary{display:flex;align-items:center;min-height:44px;font-size:.83rem;font-weight:700;gap:8px;list-style:none}
+.social .guest-choice-help summary::-webkit-details-marker{display:none}
+.social .guest-choice-help summary::after{content:"+";margin-left:auto;font-size:1.1rem}
+.social .guest-choice-help[open] summary::after{content:"−"}
+.social .guest-choice-help p{padding:0 0 6px;max-width:none;line-height:1.5}
+.social .guest-pseudo-choice .guest-choice-footer{margin:0;text-align:center;max-width:none}
+.social .guest-pseudo-choice .guest-choice-return{color:var(--muted);font-size:.82rem}
+
+/* The spare space on tall screens carries only original decorative game art.
+   No label, link, motion or extra information; collapse on short screens. */
+.guest-choice-decoration{width:min(100%,360px);height:clamp(0px,calc(100vh - 566px),166px);height:clamp(0px,calc(100svh - 566px),166px);margin-inline:auto;background:url("../icons/guest-entry-art.svg") center/contain no-repeat;opacity:.86;pointer-events:none}
+html[data-theme=light] .guest-choice-decoration{opacity:.94}
+.guest-choice-shell:has(.guest-choice-help[open], [role=alert], .guest-suggestion) .guest-choice-decoration{display:none}

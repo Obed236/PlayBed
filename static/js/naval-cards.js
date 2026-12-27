@@ -63,7 +63,12 @@
   });b.disabled=!s.legal.includes(c);b.classList.toggle('playable',!b.disabled);return b;}));
  }
  async function act(data){if(pending)return;if(!naval)clearChoice();pending=true;message('');try{const next=await api({...data,...(state&&data.action!=='create'&&data.action!=='join'?{code:state.code,revision:state.revision}:{})});const freshLaunch=data.action==='create'||(data.action==='join'&&saved!==next.code);if(freshLaunch)window.PlayBedLaunch?.reset();render(next,freshLaunch);}catch(e){message(e.message);}finally{pending=false;}}
- root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{revealSeat=null;act({action:'create',mode:b.dataset.mode,name:$('nc-name')?.value,capacity:Number($('nc-cap')?.value||2)});});
+ function create(mode){
+  const capacity=$('nc-cap');
+  if(capacity&&!capacity.reportValidity())return;
+  revealSeat=null;act({action:'create',mode,name:$('nc-name')?.value,capacity:capacity?capacity.valueAsNumber:2});
+ }
+ root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>create(b.dataset.mode));
  $('nc-join').onsubmit=e=>{e.preventDefault();act({action:'join',code:$('nc-code').value,name:$('nc-name')?.value});};
  $('nc-resume').onclick=async()=>{
   if(pending||!saved)return;
@@ -93,7 +98,7 @@
  const params=new URLSearchParams(location.search),incoming=params.get('join');
  if(incoming&&/^\d{5}$/.test(incoming)){$('nc-code').value=incoming;if(!$('nc-name'))act({action:'join',code:incoming});}
  else if(params.get('resume')==='1'&&saved)$('nc-resume').click();
- else if(params.get('auto')==='online')act({action:'create',mode:'online',capacity:Number($('nc-cap')?.value||2),name:$('nc-name')?.value});
+ else if(params.get('auto')==='online')create('online');
  else if(saved){
   const code=saved;api(null,code).then(s=>{
    if(saved!==code||state)return;

@@ -22,9 +22,8 @@
         </div>
         <div>
             <label for="maxPlayers"><strong>Nombre maximum de joueurs</strong></label>
-            <select id="maxPlayers" name="max_players" style="width:100%;margin-top:8px">
-                {% for n in range(3, 13) %}<option value="{{ n }}" {% if n == 6 %}selected{% endif %}>{{ n }} joueurs</option>{% endfor %}
-            </select>
+            <input id="maxPlayers" name="max_players" type="number" inputmode="numeric" min="3" max="12" step="1" value="6" required aria-describedby="im-capacity-hint" style="width:100%;min-height:44px;margin-top:8px;padding:8px 12px;font-size:16px;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:8px">
+            <p class="muted" id="im-capacity-hint">De 3 à 12 joueurs, toi compris.</p>
         </div>
         <div>
             <label for="impostors"><strong>Nombre d’imposteurs</strong></label>

@@ -91,7 +91,7 @@ def direct(browser,base,width,height=844,reduced="no-preference"):
         for mode in ("local","solo"):
             page.goto(base+"/ludo");count(page,0)
             form=page.locator("form").filter(has=page.locator(f'input[value={mode}]'))
-            form.locator('select').select_option("2")
+            form.locator('[name=capacity]').fill("2")
             form.locator('button').click()
             page.wait_for_url(re.compile(r"/ludo/[A-HJ-NP-Z2-9]{8}$"))
             room=page.url
@@ -178,7 +178,7 @@ def rooms(browser,base):
                 expect(friend.locator("#nc-game")).to_have_attribute("data-phase","placement")
         host.goto(base+"/ludo");count(host,0)
         form=host.locator("form").filter(has=host.locator('input[value=online]'))
-        form.locator('select').select_option("2");form.locator('button').click()
+        form.locator('[name=capacity]').fill("2");form.locator('button').click()
         host.wait_for_url(re.compile(r"/ludo/[0-9]{5}$"))
         room=host.url
         expect(host.locator('main[data-ludo-room]')).to_have_attribute("data-ludo-room",urlsplit(room).path.rsplit("/",1)[1])
