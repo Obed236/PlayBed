@@ -41,6 +41,9 @@ def capture(browser, base, out, label, width, height):
         assert page.evaluate('innerWidth') == width
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.evaluate('scrollTo(0,0)')
+        expect(page.locator('#local-alias')).to_be_hidden()
+        expect(page.locator('#invite-url')).to_be_hidden()
+        page.wait_for_function("""() => [...document.querySelectorAll('.card .cover img')].slice(0,2).every(img=>img.complete&&img.naturalWidth>0)""")
         for view in ('accueil','catalogue'):
             if view == 'catalogue':
                 # Render the actual catalogue section, unchanged, at a real

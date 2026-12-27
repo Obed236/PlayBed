@@ -41,7 +41,7 @@ jobs:
           github.event.repository.private == false &&
           github.event.pull_request.draft == true &&
           github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.head.ref == 'dot/mobile-preview-559' }}
+          github.event.pull_request.head.ref == 'dot/mobile-preview-immersive-559' }}
         working-directory: mobile
         env:
           PYTHONPATH: ../tests
@@ -53,16 +53,16 @@ jobs:
           github.event.repository.private == false &&
           github.event.pull_request.draft == true &&
           github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.head.ref == 'dot/mobile-preview-559' }}
+          github.event.pull_request.head.ref == 'dot/mobile-preview-immersive-559' }}
         uses: actions/upload-artifact@v6
         with:
-          name: PlayBed-Mobile-WebPreview-559
+          name: PlayBed-Mobile-ImmersivePreview-559
           path: ${{ runner.temp }}/playbed-mobile-web-preview/*.png
           retention-days: 1
           if-no-files-found: error
   android:
     if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native && github.ref != 'refs/heads/dot/mobile-preview-559') ||
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native && github.ref != 'refs/heads/dot/mobile-preview-immersive-559') ||
           (github.event_name == 'pull_request' &&
            github.repository == 'Obed236/PlayBed' &&
            github.event.repository.private == false &&
@@ -111,7 +111,7 @@ jobs:
           if-no-files-found: error
   ios:
     if: >-
-      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native && github.ref != 'refs/heads/dot/mobile-preview-559') ||
+      ${{ (github.event_name == 'workflow_dispatch' && inputs.build_native && github.ref != 'refs/heads/dot/mobile-preview-immersive-559') ||
           (github.event_name == 'pull_request' &&
            github.repository == 'Obed236/PlayBed' &&
            github.event.repository.private == false &&

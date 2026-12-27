@@ -12,6 +12,12 @@ root=Path(__file__).resolve().parent/"www"
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
+def open_profile(page):
+    if not page.locator('#local-alias').is_visible():
+        page.locator('#local-profile-toggle').click()
+    expect(page.locator('#local-alias')).to_be_visible()
+
+
 def main():
     catalogue=json.loads((root/"catalogue.json").read_text())
     assert len(set(catalogue["games"]))==len(catalogue["games"])
@@ -40,6 +46,25 @@ def main():
                 };""")
             page.goto(base+"/index.html")
             expect(page.locator(".card")).to_have_count(24)
+            # First actual catalogue games must be visible without opening either
+            # optional form, even on a narrow phone. Measure against dock top,
+            # not a theoretical viewport that includes the fixed navigation.
+            for width,height in ((320,568),(390,844),(430,932)):
+                page.set_viewport_size({"width":width,"height":height})
+                page.evaluate("window.scrollTo(0,0)")
+                expect(page.locator("#local-profile-toggle")).to_have_attribute("aria-expanded","false")
+                expect(page.locator("#local-profile-panel")).not_to_have_attribute("open","")
+                expect(page.locator("#local-alias")).not_to_be_visible()
+                expect(page.locator("#invite-url")).not_to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert page.locator(".card .cover").evaluate_all("""els => {
+                    const dock=document.querySelector('.tabs').getBoundingClientRect();
+                    return els.slice(0,2).every(e=>{ const r=e.getBoundingClientRect();return r.top>=0 && r.bottom<=dock.top+.25;});
+                }"""), (width,height)
+                assert page.locator(".home-room, #invitation-entry>summary, #local-profile-toggle, #settings, #search, .filters button, .tabs a").evaluate_all("""els => els.every(e => {
+                    const r=e.getBoundingClientRect(); return r.width>=44 && r.height>=44 && r.left>=0 && r.right<=innerWidth+.25;
+                })"""), (width,height)
+            page.set_viewport_size({"width":390,"height":844})
             expect(page.locator("#results")).to_have_text(f"{len(catalogue['games'])} jeux · 1 à 24")
             # Compare the complete bundled metadata with the published inventory,
             # then sample page boundaries without rendering the entire catalogue.
@@ -135,6 +160,7 @@ def main():
             page.locator("#search").fill("2048");page.locator('.card[data-slug="2048"] .cover').click()
             expect(page.locator('#notice')).to_have_text('Choisis ton pseudo local pour jouer.')
             expect(page.locator('#local-alias')).to_be_focused()
+            expect(page.locator('#local-profile-panel')).to_have_attribute('open','')
             page.goto(base+'/games/2048.html')
             expect(page.locator('#account-heading')).to_be_visible()
             assert page.evaluate("localStorage.getItem('pb-mobile:profile:v1')===null")
@@ -142,10 +168,13 @@ def main():
             page.locator('#local-alias').fill('Guest_qa');page.locator('#local-profile-submit').click();page.wait_for_url(base+'/games/2048.html')
             expect(page.locator('.puzzle-tile')).to_have_count(16)
             page.locator('.puzzle-exit').click()
+            expect(page.locator('#local-profile-summary')).to_have_text('Pseudo : Guest_qa')
+            open_profile(page)
             expect(page.locator('#local-profile-status')).to_contain_text('Guest_qa · Profil sur cet appareil')
             assert page.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('pb-mobile:profile:v1'))) === JSON.stringify({alias:'Guest_qa'})")
             assert page.evaluate("localStorage.getItem('playbed-puzzle-best')==='42' && JSON.parse(localStorage.getItem('pb-mobile:account')).handle==='@legacyqa'")
-            page.reload();expect(page.locator('#local-profile-status')).to_contain_text('Guest_qa')
+            page.reload();expect(page.locator('#local-profile-summary')).to_have_text('Pseudo : Guest_qa')
+            open_profile(page);expect(page.locator('#local-profile-status')).to_contain_text('Guest_qa')
             page.goto(base+'/games/snake.html')
             expect(page.locator('#arcadeAction')).to_have_attribute('data-player','Guest_qa')
             expect(page.locator('#local-player-label')).to_be_visible()
@@ -159,6 +188,8 @@ def main():
             expect(page.locator('#aaTurn')).to_have_text('Partie solo')
             expect(page.locator('#aaRecord')).to_have_text('42')
             page.locator('.aa-exit').click()
+            expect(page.locator('#local-profile-summary')).to_have_text('Pseudo : Guest_qa')
+            open_profile(page)
             expect(page.locator('#local-profile-status')).to_contain_text('Guest_qa')
             page.locator('#local-alias').fill('Other_qa');page.locator('#local-profile-submit').click()
             expect(page.locator('#local-profile-status')).to_contain_text('Other_qa')
@@ -259,6 +290,8 @@ def main():
             page.locator('#settings').click()
             page.locator('#local-forget').click()
             page.locator('#forget-yes').click()
+            expect(page.locator('#local-profile-summary')).to_have_text('Pseudo local')
+            open_profile(page)
             expect(page.locator('#local-profile-status')).to_contain_text('Choisis un pseudo')
             assert page.evaluate("localStorage.getItem('pb-mobile:profile:v1')===null")
             assert page.evaluate("localStorage.getItem('pb-mobile:account')===null")

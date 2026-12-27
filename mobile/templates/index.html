@@ -3,19 +3,58 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://playbed.fr; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>PlayBed</title><link rel="icon" href="static/icons/playbed-192.png"><link rel="stylesheet" href="app.css">{% for chunk in chunks %}<script defer src="{{chunk}}"></script>{% endfor %}<script defer src="native.js"></script>
 </head><body class="pb-mobile-app">
-<header class="app-top"><a class="brand" href="index.html"><img src="static/icons/playbed-192.png" width="38" height="38" alt=""><strong>PlayBed</strong></a><button type="button" class="icon-btn" id="settings" aria-label="Réglages">Réglages</button></header>
+<header class="app-top"><a class="brand" href="index.html"><img src="static/icons/playbed-192.png" width="38" height="38" alt=""><strong>PlayBed</strong></a><div class="top-tools"><button type="button" class="icon-btn" id="local-profile-toggle" aria-label="Pseudo local" aria-expanded="false" aria-controls="local-profile-panel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span class="pseudo-tool-label">Pseudo</span></button><button type="button" class="icon-btn" id="settings" aria-label="Réglages"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#222228"/><circle cx="15" cy="12" r="2" fill="#222228"/><circle cx="8" cy="17" r="2" fill="#222228"/></svg><span class="sr-only">Réglages</span></button></div></header>
 <main id="catalog">
-<section class="hero"><span class="overline">LA SALLE DE JEUX</span><h1>À toi de jouer.</h1><p>{{game_count}} jeux, seul ou entre amis. {{offline_count}} disponibles sans connexion.</p><p class="catalogue-version">Catalogue embarqué de PlayBed {{web_version}}. Le site peut proposer de nouveaux jeux.</p><p>Un pseudo sur le site suffit pour jouer à tous les jeux, même en groupe.</p><div class="hero-actions"><a class="primary" data-online href="https://playbed.fr/salles">Jouer entre amis</a><button class="secondary" data-filter="offline">Sans Internet</button><a class="secondary" data-online href="https://playbed.fr/jeux">Catalogue en ligne</a></div><div class="network" id="network" role="status">Mode local disponible</div></section>
-<section class="account-panel" aria-labelledby="account-heading"><div><h2 id="account-heading">Mon pseudo sur cet appareil</h2><p id="local-profile-status">Choisis un pseudo pour jouer hors connexion.</p></div><form id="local-profile-form"><label for="local-alias">Pseudo local (3 à 18 lettres sans accent, chiffres ou _)</label><input id="local-alias" name="alias" autocomplete="nickname" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9_]{3,18}" minlength="3" maxlength="18" required><button class="primary" id="local-profile-submit" type="submit">Valider mon pseudo</button></form><p>Ce pseudo ne crée pas de compte web. Les records hors ligne restent sur cet appareil, même si tu changes de pseudo.</p><a class="secondary" data-online href="https://playbed.fr/compte">Mon compte sur le site</a></section>
-<form class="account-panel" id="open-invitation"><h2>Une invitation ?</h2><label for="invite-url">Colle le lien du salon PlayBed</label><input id="invite-url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="240" required placeholder="https://playbed.fr/..."><button type="submit" class="secondary">Ouvrir l’invitation</button></form><section class="search-panel"><label for="search">Trouver un jeu</label><input id="search" type="search" placeholder="Ludo, échecs, 2048..." autocomplete="off"><div class="filters" aria-label="Filtrer les jeux"><button data-filter="all" aria-pressed="true">Tous</button><button data-filter="offline" aria-pressed="false">Hors ligne</button><button data-filter="online" aria-pressed="false">En ligne</button><button data-filter="favorite" aria-pressed="false">Favoris</button></div></section>
+<section class="hero" aria-labelledby="home-title">
+  <div class="hero-title"><h1 id="home-title">À toi de jouer.</h1><span class="network" id="network" role="status">Mode local disponible</span></div>
+  <p>{{game_count}} jeux à découvrir</p>
+  <div class="hero-actions">
+  <a class="primary home-room" data-online href="https://playbed.fr/salles"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M17 7a3 3 0 0 1 0 6M18 15a4 4 0 0 1 3 4"/></svg>Jouer à plusieurs</a>
+    <details id="invitation-entry" class="quick-panel">
+      <summary>Invitation</summary>
+      <form class="account-panel" id="open-invitation">
+        <label for="invite-url">Lien du salon PlayBed</label>
+        <input id="invite-url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="240" required placeholder="https://playbed.fr/...">
+        <button type="submit" class="primary">Ouvrir l’invitation</button>
+      </form>
+    </details>
+  </div>
+</section>
+    <details id="local-profile-panel" class="quick-panel">
+      <summary id="local-profile-summary">Pseudo local</summary>
+      <section class="account-panel" aria-labelledby="account-heading">
+        <h2 id="account-heading">Mon pseudo sur cet appareil</h2>
+        <p id="local-profile-status">Choisis un pseudo pour jouer hors connexion.</p>
+        <form id="local-profile-form">
+          <label for="local-alias">Pseudo local</label>
+          <input id="local-alias" name="alias" autocomplete="nickname" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9_]{3,18}" minlength="3" maxlength="18" required aria-describedby="local-alias-help">
+          <small id="local-alias-help">3 à 18 lettres sans accent, chiffres ou _</small>
+          <button class="primary" id="local-profile-submit" type="submit">Valider mon pseudo</button>
+        </form>
+        <details class="local-info"><summary>Et mes records ?</summary><p>Ce pseudo ne crée pas de compte web. Les records hors ligne restent sur cet appareil, même si tu changes de pseudo.</p></details>
+        <a class="secondary" data-online href="https://playbed.fr/compte">Mon compte sur le site</a>
+      </section>
+    </details>
+<section class="search-panel"><label for="search">Trouver un jeu</label><input id="search" type="search" placeholder="Ludo, échecs, 2048..." autocomplete="off"><div class="filters" aria-label="Filtrer les jeux"><button data-filter="all" aria-pressed="true">Tous</button><button data-filter="offline" aria-pressed="false">Hors ligne</button><button data-filter="online" aria-pressed="false">En ligne</button><button data-filter="favorite" aria-pressed="false">Favoris</button></div></section>
 <section class="recent" id="recent" hidden><h2>À rejouer</h2><div id="recent-games"></div></section>
 <section><div class="section-title"><h2 id="catalogue-heading" tabindex="-1">Les jeux</h2><span id="results" aria-live="polite">Chargement du catalogue</span></div><div class="cards" id="game-cards" data-count="{{game_count}}" data-page-size="{{page_size}}" aria-busy="true">
 
 </div><p id="empty" hidden>Aucun jeu ne correspond.</p><p id="catalogue-error" role="alert" hidden>Catalogue indisponible. Relance PlayBed.</p><nav id="catalogue-pages" class="catalogue-pages" aria-label="Pages du catalogue" hidden><button type="button" id="page-prev">Précédent</button><span id="page-number" aria-live="polite"></span><button type="button" id="page-next">Suivant</button></nav></section>
-</main><nav class="tabs" aria-label="Navigation"><a href="index.html" aria-current="page">Jeux</a><a href="https://playbed.fr/salles" data-online>Salles</a><a href="https://playbed.fr/classement" data-online>Classement</a><a href="https://playbed.fr/compte" data-online>Compte</a></nav>
+</main><nav class="tabs" aria-label="Navigation">
+<a href="index.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Jeux</a>
+<a href="https://playbed.fr/salles" data-online><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 20v-2a6 6 0 0 1 12 0v2M16 14a5 5 0 0 1 6 5"/></svg>Salles</a>
+<a href="https://playbed.fr/classement" data-online><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20v-8h5v8M9 20V4h6v16M15 20v-5h5v5M2 20h20"/></svg>Classement</a>
+<a href="https://playbed.fr/compte" data-online><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Compte</a>
+</nav>
 <dialog id="settings-panel" aria-labelledby="settings-heading">
 <div class="settings-header"><h2 id="settings-heading">Réglages</h2><button id="close-settings-top" type="button" aria-label="Fermer les réglages">Fermer</button></div>
 <label class="setting-row">Vibrations <input type="checkbox" id="haptics" checked></label>
+<section class="settings-section" aria-labelledby="catalogue-version-heading">
+<h3 id="catalogue-version-heading">Jeux disponibles</h3>
+<p>{{game_count}} jeux dans cette version, dont {{offline_count}} sans Internet. Découvre les nouveautés sur le site.</p>
+<p>Un pseudo sur le site suffit pour jouer à tous les jeux, même en groupe.</p>
+<a data-online href="https://playbed.fr/jeux">Catalogue en ligne</a>
+</section>
 <section class="settings-section" aria-labelledby="privacy-heading">
 <h3 id="privacy-heading">Données sur cet appareil</h3>
 <label class="setting-row">Garder mes jeux récents <input type="checkbox" id="remember-recent" aria-describedby="recent-explanation"></label>
