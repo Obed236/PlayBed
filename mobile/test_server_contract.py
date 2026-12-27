@@ -51,6 +51,7 @@ def check():
             html=p.read_text();assert html.count('data-launch-mode="entry"')==1 and '../local-profile.js' in html and '../offline-gate.js' in html
             assert 'Développé par PlayBed Studio' not in html
             assert 'https://' not in html and '@mobilebuild' not in html
+            assert html.count('<p id="local-player-label" class="pb-local-player-label">Pseudo local : <strong data-local-player-text="true">Joueur local</strong></p>')==1
             scripts=re.findall(r'<script[^>]+src="([^"]+)"',html)
             hydrate=scripts.index('../local-player.js');assert scripts.index('../local-profile.js')<scripts.index('../offline-gate.js')<hydrate
             assert all(i>hydrate for i,src in enumerate(scripts) if src.startswith('../static/js/') and not src.endswith(('game-launch.js','game-motion.js')))
@@ -61,7 +62,7 @@ def check():
         assert marked=={'air-hockey','basket','billard','blocs','bowling','casse-briques','code-secret','course-auto','flechettes','match3','mini-golf','morpion','penalty','pong','runner','slalom','snake','taquin','yams'}
         assert sorted(visible)==[('casse-briques','aaTurn'),('pong','maBottomName'),('snake','aaTurn')]
         assert all(b'@mobilebuild' not in p.read_bytes() for p in OUT.rglob('*') if p.is_file())
-        shell=(OUT/'index.html').read_text();assert 'data-launch-mode=' not in shell
+        shell=(OUT/'index.html').read_text();assert 'data-launch-mode=' not in shell and 'id="local-player-label"' not in shell
         assert '/api/mobile/pair' not in (OUT/'native.js').read_text()
         assert 'https://playbed.fr/compte/supprimer' not in shell
         c=web.test_client();assert index['web_version']==c.get('/health').json['version']
