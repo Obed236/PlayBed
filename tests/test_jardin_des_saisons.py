@@ -17,6 +17,13 @@ class JardinDesSaisonsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("OK", result.stdout)
 
+    def test_node_dom(self):
+        result = subprocess.run(
+            ["node", str(ROOT / "tests" / "jardin_des_saisons_dom.cjs")],
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("OK", result.stdout)
+
     def test_manifest_sealed(self):
         manifest = json.loads((GAME / "manifest.json").read_text("utf-8"))
         self.assertEqual(manifest["slug"], "jardin-des-saisons")

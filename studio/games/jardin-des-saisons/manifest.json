@@ -11,7 +11,7 @@
     "La floraison exige une lumière dans la fenêtre de l'espèce, chaque semaine.",
     "Un parterre ne porte qu'une plante à la fois, jusqu'à la fin de la floraison.",
     "Les demandes disent combien de fleurs ouvrir certaines semaines.",
-    "Trois validations ratées font perdre le niveau ; annuler reste possible."
+    "Trois validations ratées font perdre le niveau : une seule récupération par niveau, ensuite défaite définitive."
   ],
   "controls": [
     "Touche une graine puis une case du calendrier, ou touches 1 à 6.",
@@ -23,9 +23,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "418fc5527b9a6bd6f272346b6c4b416e1f8a48d206971870e0a161be9f359aeb",
-    "index.html": "ef6c844ab64283bf4d173fbf57986e770926cf4d8f14360faea3745502bcc076",
-    "rules.js": "2d31dc1c5d772f6b54ec20b990bd4510699559b0d6b6fad64959c49e175d79c3",
-    "style.css": "f6fb81df05202ff9106b039e8571796b8c6dfcc940d29e0f9586b3fdc42ac36a"
+    "game.js": "fa535e674ee9d99e58d188c32a536f9b0160e26e53a095cc39707d1d7de63ee1",
+    "index.html": "59f982094bcf8c1e23943f164fc8825893cf3467ea40557505f5ead0c0d97462",
+    "rules.js": "c8c4d36e0915bfc56cd7ec0cd33cf2bb6fe6b86555860645dfc081dfd2126788",
+    "style.css": "f58e81702b5c611647df08f99cb023ec36048eff33214b9ad61961c0339be2cd"
   }
 }

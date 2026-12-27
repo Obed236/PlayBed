@@ -11,6 +11,7 @@ p{color:var(--muted);margin:7px 0 0}
 .level-label{font-weight:700;display:flex;align-items:center;gap:8px}
 .budget{text-align:right}
 .budget strong{display:block;color:var(--accent);font-size:clamp(1.4rem,6vw,2.2rem);line-height:1.15;font-variant-numeric:tabular-nums}
+.budget small{display:block;color:var(--muted);font-size:.72rem;font-weight:650;min-height:1.2em}
 button,select,summary{font:inherit;font-weight:650;cursor:pointer;min-height:46px;min-width:44px;touch-action:manipulation}
 button,select{color:var(--paper);background:#16281a;border:1px solid var(--line);border-radius:11px;padding:8px 13px}
 button:enabled:hover,select:hover{border-color:var(--accent)}
@@ -25,8 +26,9 @@ button:disabled{opacity:.55;cursor:default}
 .seed.chosen{border-color:var(--accent);background:#21381f;box-shadow:inset 0 0 0 1px var(--accent)}
 .calendar{display:grid;gap:4px;align-items:stretch}
 .week-head{font-size:.78rem;font-weight:800;color:var(--accent);display:flex;align-items:center;justify-content:center;text-align:center;min-height:28px}
-.week-label{font-size:.78rem;font-weight:700;color:var(--muted);display:flex;align-items:center;min-height:44px}
-.cell{min-width:44px;min-height:44px;padding:2px;border-radius:8px;font-size:.85rem;background:#101f13;color:var(--muted)}
+.week-label{font-size:.74rem;font-weight:700;color:var(--muted);display:flex;flex-direction:column;justify-content:center;min-height:44px;min-width:0;white-space:nowrap}
+.week-label .need{color:var(--accent)}
+.cell{min-width:0;min-height:44px;padding:2px;border-radius:8px;font-size:.85rem;background:#101f13;color:var(--muted);white-space:nowrap;overflow:hidden}
 .cell.growing{background:#1d3320;color:var(--paper);border-color:#4a7a44}
 .cell.bloom{background:#2c4423;color:var(--paper);border-color:var(--plant,#a8e063);box-shadow:inset 0 0 0 1px var(--plant,#a8e063)}
 .cell.hinted{border-color:#ffd166;box-shadow:inset 0 0 0 2px #ffd166}
@@ -42,5 +44,5 @@ summary{display:list-item;padding:10px 0;font-size:.92rem}
 ul{padding-left:1.4em;color:var(--muted);font-size:.9rem}
 li{margin-block:.55em}
 [hidden]{display:none!important}
-@media(max-width:350px){.fieldboard{padding:10px}.week-label{font-size:.7rem}}
+@media(max-width:350px){.fieldboard{padding:10px}.week-label{font-size:.68rem}.cell{font-size:.8rem;padding:1px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

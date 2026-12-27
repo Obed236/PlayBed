@@ -79,12 +79,13 @@
     return { index: state.index,
       plantings: state.plantings.map(p => ({ ...p })),
       checks: state.checks, status: state.status,
+      recoveryUsed: state.recoveryUsed === true,
       history: state.history.map(h => h.map(p => ({ ...p }))) };
   }
   function start(index) {
     levelAt(index);
     return { index, plantings: [], checks: 0,
-             status: "playing", history: [] };
+             status: "playing", recoveryUsed: false, history: [] };
   }
   function usedSeeds(state, species) {
     return state.plantings.filter(p => p.species === species).length;
@@ -137,15 +138,33 @@
         q.bed === target.bed && q.start === target.start));
     return { state: next, reason: "removed" };
   }
-  // Politique d'annulation explicite : annuler après une défaite
-  // rouvre le niveau avec une seule validation restante (compteur
-  // borné à MAX_CHECKS - 1, jamais négatif à l'affichage) ;
-  // annuler après une victoire rouvre sans toucher au compteur.
+  // Règle de récupération (une seule par niveau) : après la
+  // troisième validation ratée, annuler rouvre le niveau une
+  // unique fois, avec une seule validation restante (compteur
+  // borné à MAX_CHECKS - 1, jamais négatif à l'affichage). Le
+  // flag recoveryUsed est consommé à cette réouverture et n'est
+  // jamais réinitialisé par un undo ordinaire : un nouvel échec
+  // est alors une défaite définitive jusqu'à Recommencer (start
+  // remet le flag à false). Victoire et défaite définitive sont
+  // terminales : undo y est sans effet. Sans coup à annuler,
+  // une défaite ne peut pas être récupérée.
+  function canUndo(state) {
+    if (!state.history.length) return false;
+    if (state.status === "playing") return true;
+    return state.status === "lost" && state.recoveryUsed !== true;
+  }
+  function isTerminal(state) {
+    return state.status === "won" ||
+      (state.status === "lost" && !canUndo(state));
+  }
   function undo(state) {
-    if (!state.history.length) return state;
+    if (!canUndo(state)) return state;
     const next = clone(state);
     next.plantings = next.history.pop();
-    if (next.status === "lost") next.checks = MAX_CHECKS - 1;
+    if (next.status === "lost") {
+      next.checks = MAX_CHECKS - 1;
+      next.recoveryUsed = true;
+    }
     next.status = "playing";
     return next;
   }
@@ -193,13 +212,15 @@
     function legalWithChosen(p) {
       const probe = { index: state.index,
         plantings: state.plantings.concat(chosen),
-        checks: 0, status: "playing", history: [] };
+        checks: 0, status: "playing", recoveryUsed: false,
+        history: [] };
       return !refusal(probe, p.species, p.bed, p.start);
     }
     function search() {
       const probe = { index: state.index,
         plantings: state.plantings.concat(chosen),
-        checks: 0, status: "playing", history: [] };
+        checks: 0, status: "playing", recoveryUsed: false,
+        history: [] };
       const counts = bloomsPerWeek(probe);
       const unmet = Object.entries(level.requests)
         .find(([week, need]) => counts[Number(week)] < need);
@@ -230,7 +251,8 @@
   }
   return { SPECIES, LEVELS, levels: LEVELS, MAX_CHECKS,
            levelAt, bloomSpan, endWeek, lightOk, start, refusal,
-           plant, plantingAt, removeAt, undo, bloomsPerWeek,
+           plant, plantingAt, removeAt, undo, canUndo, isTerminal,
+           bloomsPerWeek,
            requestsMet, check, solveFrom, hint,
            usedSeeds, usedWater };
 });

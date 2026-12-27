@@ -28,10 +28,13 @@ ne porte qu'une plante à la fois, de la plantation à la fin de
 la floraison. Six niveaux de difficulté croissante, du premier
 printemps (8 semaines, 2 parterres) à l'année entière
 (12 semaines, 4 parterres, six espèces). Trois validations
-ratées font perdre le niveau ; annuler, retirer une plante,
-recommencer et un indice par oracle (recherche d'un complément
-de plantations qui satisfait toutes les demandes) sont
-disponibles.
+ratées font perdre le niveau, avec une seule récupération par
+niveau : annuler rouvre une fois, avec une validation restante
+(flag jamais réinitialisé par un undo ordinaire), puis un nouvel
+échec est une défaite définitive jusqu'à Recommencer. Retirer une
+plante, recommencer et un indice par oracle (recherche d'un
+complément de plantations qui satisfait toutes les demandes)
+sont disponibles.
 
 Distinct du catalogue, vérifié sur l'ensemble du dépôt (slug
 absent) : Les Toits du soleil installe des capteurs et récolte
@@ -57,6 +60,13 @@ de ressources limitées.
 
 ## Tests
 
+- `tests/jardin_des_saisons_dom.cjs` : vrais tests DOM sans
+  dépendance (rules.js + game.js exécutés sur un DOM fidèle
+  construit depuis les id de index.html) : récupération unique,
+  annonce terminale jamais écrasée par les touches 2/Ctrl+Z,
+  focus déplacé vers le contrôle autorisé (Annuler, Recommencer,
+  Suivant), slot « Suivant » réservé en permanence, labels courts,
+  victoire par indices, niveau 6.
 - `tests/jardin_des_saisons_logic.cjs` : oracle de
   planification indépendant (énumération des plantations
   candidates, recherche par demande non satisfaite) prouvant
@@ -65,8 +75,11 @@ de ressources limitées.
   suivis jusqu'à la victoire sur chaque niveau, refus motivés
   (lumière, chevauchement, graines, eau, calendrier, niveau
   terminé), retrait, annulation, défaite après trois
-  validations ratées, empreintes du manifeste, cibles tactiles
-  et absence de ressource externe.
+  validations ratées, cycle oracle rejoué 10 fois prouvant que
+  la récupération unique ne boucle plus, undo ordinaire sans
+  réinitialisation du flag, victoire/défaite terminales,
+  empreintes du manifeste, cibles tactiles et absence de
+  ressource externe.
 
 Corrections de la QA ciblée de Dot (2026-12-27) : annulation
 après défaite bornée (une validation restante, jamais de
@@ -76,7 +89,16 @@ annuler sans historique sans faux succès, Valider/Indice
 désactivés hors partie, aucun emoji ni transform déplaçant les
 commandes, wrapper Python `tests/test_jardin_des_saisons.py`.
 
-Suite Flask, tests navigateur et revue visuelle
-(320/390/430/1280 px) laissés à Dot/CI. Aucun merge, aucun
+Corrections de la re-revue de Dot (2026-12-27, HOLD budget) :
+récupération unique par niveau (flag `recoveryUsed`), clavier
+2/Ctrl+Z sans effet à terminal, focus vers contrôle autorisé,
+slot « Suivant » réservé, labels courts (cellules « Pe ●/○ »,
+« P1 », « S12 L1 », « Valider », « Suivant »), vrais tests DOM.
+Largeurs 320/390/430/1280 px au niveau 6 vérifiées en sandbox
+par arithmétique CSS exacte et largeurs de texte mesurées
+(DejaVu/Noto Bold) : aucun débordement, colonne 51,1 px à
+320 px ; pas de navigateur headless utilisable dans ce sandbox,
+revue navigateur/visuelle et suite Flask laissées à Dot/CI.
+Aucun merge, aucun
 déploiement, aucune dépense ; workflows, SDK et protections
 non touchés.

@@ -159,38 +159,128 @@ for (const [i, level] of R.levels.entries()) {
 }
 // Régressions QA Dot (2026-12-27).
 {
-  // Annuler après défaite : compteur borné, une validation restante.
+  // Récupération unique : annuler après la première défaite rouvre
+  // une fois (compteur borné, une validation restante, flag
+  // consommé) ; l'échec suivant est définitif.
   let s = R.start(0);
+  assert.strictEqual(s.recoveryUsed, false, "récupération dispo au départ");
   s = R.plant(s, "perce", 0, 0).state;
   s = R.check(s).state; s = R.check(s).state;
   const lost = R.check(s).state;
   assert.strictEqual(lost.status, "lost");
   assert.strictEqual(lost.checks, 3);
+  assert.strictEqual(R.canUndo(lost), true, "récupération possible");
+  assert.strictEqual(R.isTerminal(lost), false, "pas encore terminal");
   const reopened = R.undo(lost);
   assert.strictEqual(reopened.status, "playing");
   assert.strictEqual(reopened.checks, R.MAX_CHECKS - 1);
+  assert.strictEqual(reopened.recoveryUsed, true, "flag consommé");
   assert.ok(R.MAX_CHECKS - reopened.checks >= 0, "jamais de -1 affiché");
-  assert.strictEqual(R.check(reopened).reason, "lost",
-    "une seule validation restante après annulation post-défaite");
+  const relost = R.check(reopened).state;
+  assert.strictEqual(relost.status, "lost");
+  assert.strictEqual(R.canUndo(relost), false, "plus de récupération");
+  assert.strictEqual(R.isTerminal(relost), true, "défaite définitive");
+  assert.strictEqual(R.undo(relost), relost,
+    "undo sans effet après défaite définitive");
+  // Recommencer (start) rend la récupération.
+  assert.strictEqual(R.start(0).recoveryUsed, false);
+}
+{
+  // Cycle oracle rejoué 10 fois : planter -> 3e échec -> annuler
+  // -> même plantation -> échec. Il ne doit plus boucler : après
+  // la récupération unique, l'état reste identique et définitif.
+  let s = R.start(0);
+  s = R.plant(s, "perce", 0, 0).state;
+  s = R.check(s).state; s = R.check(s).state;
+  s = R.check(s).state;
+  assert.strictEqual(s.status, "lost", "3e échec initial");
+  let definitive = null;
+  for (let i = 1; i <= 10; i++) {
+    const undone = R.undo(s);
+    if (i === 1) {
+      assert.strictEqual(undone.status, "playing",
+        "1re annulation : récupération unique");
+      assert.strictEqual(undone.checks, R.MAX_CHECKS - 1);
+      assert.strictEqual(undone.plantings.length, 0);
+      const replanted = R.plant(undone, "perce", 0, 0);
+      assert.strictEqual(replanted.reason, "planted",
+        "même plantation rejouée");
+      s = R.check(replanted.state).state;
+      assert.strictEqual(s.status, "lost", "échec après récupération");
+      assert.strictEqual(s.checks, R.MAX_CHECKS);
+      definitive = JSON.stringify(s);
+    } else {
+      assert.strictEqual(undone, s,
+        `cycle ${i} : annuler sans effet, état identique`);
+      assert.strictEqual(R.plant(s, "perce", 0, 0).why, "finished",
+        `cycle ${i} : planter refusé`);
+      assert.strictEqual(R.check(s).reason, "refused",
+        `cycle ${i} : valider refusé`);
+      assert.strictEqual(JSON.stringify(s), definitive,
+        `cycle ${i} : état définitif inchangé`);
+      assert.strictEqual(s.recoveryUsed, true,
+        `cycle ${i} : flag jamais réinitialisé`);
+    }
+  }
+}
+{
+  // Un undo ordinaire ne réinitialise pas le flag consommé.
+  let s = R.start(0);
+  s = R.plant(s, "perce", 0, 0).state;
+  s = R.check(s).state; s = R.check(s).state; s = R.check(s).state;
+  s = R.undo(s); // récupération consommée, checks = 2
+  s = R.plant(s, "perce", 0, 0).state;
+  s = R.plant(s, "perce", 1, 0).state;
+  s = R.undo(s); // undo ordinaire en partie
+  assert.strictEqual(s.status, "playing");
+  assert.strictEqual(s.checks, R.MAX_CHECKS - 1,
+    "undo ordinaire : compteur inchangé");
+  assert.strictEqual(s.recoveryUsed, true,
+    "undo ordinaire : flag toujours consommé");
+  s = R.undo(s);
+  assert.strictEqual(s.recoveryUsed, true);
+  s = R.plant(s, "perce", 0, 0).state;
+  const lost = R.check(s).state;
+  assert.strictEqual(lost.status, "lost");
+  assert.strictEqual(R.undo(lost), lost,
+    "défaite définitive malgré les undo ordinaires");
+}
+{
+  // Victoire terminale : undo sans effet. Défaite sans coup à
+  // annuler : définitive aussi.
+  const solution = oracleSolve(R.levels[0]);
+  let s = R.start(0);
+  for (const p of solution) s = R.plant(s, p.species, p.bed, p.start).state;
+  const won = R.check(s).state;
+  assert.strictEqual(won.status, "won");
+  assert.strictEqual(R.canUndo(won), false, "pas d'undo après victoire");
+  assert.strictEqual(R.isTerminal(won), true);
+  assert.strictEqual(R.undo(won), won, "undo sans effet après victoire");
+  let empty = R.start(0);
+  empty = R.check(empty).state; empty = R.check(empty).state;
+  empty = R.check(empty).state;
+  assert.strictEqual(empty.status, "lost");
+  assert.strictEqual(R.canUndo(empty), false,
+    "aucun coup à annuler : pas de récupération");
+  assert.strictEqual(R.isTerminal(empty), true);
+  assert.strictEqual(R.undo(empty), empty);
+}
+{
   // Espèces inconnues / prototype rejetées (own-property).
   for (const bad of ["constructor", "toString", "__proto__", "rose", ""])
     assert.strictEqual(R.plant(R.start(0), bad, 0, 0).why, "species",
       `espèce rejetée : ${bad}`);
-  // Contrôles stables : pas d'emoji, pas de transform, focus graines
-  // préservé, Valider/Indice désactivés hors partie, annuler sans
-  // historique sans faux succès.
+  // Invariants de style : pas d'emoji, pas de transform déplaçant.
+  // Les comportements (focus, contrôles désactivés, annonces,
+  // clavier terminal, labels courts) sont couverts par les vrais
+  // tests DOM de jardin_des_saisons_dom.cjs, pas par des chaînes.
   const dir2 = path.join(__dirname, "..", "studio", "games",
                          "jardin-des-saisons");
   const game = fs.readFileSync(path.join(dir2, "game.js"), "utf8");
   const css2 = fs.readFileSync(path.join(dir2, "style.css"), "utf8");
   assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(game), "aucun emoji dans le jeu");
   assert.ok(!/(^|[;{])\s*transform\s*:/.test(css2), "aucun transform déplaçant");
-  assert.ok(game.includes("focusSeed"), "focus graines préservé au rendu");
-  assert.ok(game.includes('$("check").disabled'), "Valider désactivé hors partie");
-  assert.ok(game.includes('$("hint").disabled'), "Indice désactivé hors partie");
-  assert.ok(game.includes("Rien à annuler"), "annuler sans historique honnête");
-  assert.ok(game.includes("Math.max(0, R.MAX_CHECKS"),
-    "compteur de validations borné à l'affichage");
 }
 console.log("jardin_des_saisons_logic: OK (6 niveaux résolubles, " +
-            "rejeux gagnants, indices, refus, défaite, manifeste)");
+            "rejeux gagnants, indices, refus, récupération unique " +
+            "cycle x10, terminal, manifeste)");

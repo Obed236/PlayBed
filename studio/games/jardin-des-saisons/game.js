@@ -5,7 +5,7 @@
   const select = $("level"), calendarEl = $("calendar"),
         speciesEl = $("species"), info = $("info"),
         result = $("result"), left = $("left"), goal = $("goal"),
-        next = $("next");
+        recovery = $("recovery"), next = $("next");
   R.levels.forEach((level, i) => {
     const o = document.createElement("option");
     o.value = i;
@@ -25,6 +25,8 @@
     const focusId = active && active.id ? active.id : null;
     select.value = state.index;
     left.textContent = Math.max(0, R.MAX_CHECKS - state.checks);
+    recovery.textContent = state.recoveryUsed
+      ? "récup. utilisée" : "récup. dispo";
     const demands = Object.entries(level.requests)
       .map(([w, n]) => n + " fleur(s) semaine " + (Number(w) + 1))
       .join(", ");
@@ -33,8 +35,12 @@
       R.usedWater(state) + "/" + level.water +
       ". Demandes : " + demands + ".";
     result.dataset.state = state.status;
-    next.hidden = !(state.status === "won" &&
-                    state.index + 1 < R.levels.length);
+    // Slot « Suivant » réservé en permanence : jamais masqué, donc
+    // la carte ne se déplace pas à la victoire ; il n'est actif
+    // qu'après une victoire avec un niveau suivant.
+    next.hidden = false;
+    next.disabled = !(state.status === "won" &&
+                      state.index + 1 < R.levels.length);
     if (!selected || !speciesKeys().includes(selected))
       selected = speciesKeys()[0];
     speciesEl.innerHTML = "";
@@ -55,9 +61,9 @@
       const title = document.createElement("strong");
       title.textContent = (i + 1) + ". " + sp.name + " ×" + rest;
       const detail = document.createElement("span");
-      detail.textContent = "pousse " + sp.growth + " sem., fleurit " +
-        sp.bloom + " sem., lumière " + sp.light[0] + "-" + sp.light[1] +
-        ", eau " + sp.water;
+      detail.textContent = "pousse " + sp.growth + " · fl. " +
+        sp.bloom + " · L" + sp.light[0] + "-" + sp.light[1] +
+        " · eau " + sp.water;
       b.append(title, detail);
       b.addEventListener("click", () => {
         selected = key;
@@ -69,7 +75,7 @@
     });
     const counts = R.bloomsPerWeek(state);
     calendarEl.style.gridTemplateColumns =
-      "64px repeat(" + level.beds + ", minmax(44px, 1fr))";
+      "52px repeat(" + level.beds + ", minmax(44px, 1fr))";
     calendarEl.innerHTML = "";
     const head = document.createElement("div");
     head.className = "week-head";
@@ -78,15 +84,22 @@
     for (let bed = 0; bed < level.beds; bed++) {
       const h = document.createElement("div");
       h.className = "week-head";
-      h.textContent = "Parterre " + (bed + 1);
+      h.textContent = "P" + (bed + 1);
       calendarEl.appendChild(h);
     }
     for (let week = 0; week < level.weeks; week++) {
       const label = document.createElement("div");
       label.className = "week-label";
       const need = level.requests[week];
-      label.textContent = "S" + (week + 1) + " · lum. " + level.light[week] +
-        (need ? " · fleurs " + counts[week] + "/" + need : "");
+      const main = document.createElement("span");
+      main.textContent = "S" + (week + 1) + " L" + level.light[week];
+      label.appendChild(main);
+      if (need) {
+        const sub = document.createElement("span");
+        sub.className = "need";
+        sub.textContent = "fl. " + counts[week] + "/" + need;
+        label.appendChild(sub);
+      }
       calendarEl.appendChild(label);
       for (let bed = 0; bed < level.beds; bed++) {
         const p = R.plantingAt(state, bed, week);
@@ -99,7 +112,7 @@
           const span = R.bloomSpan(p.species, p.start);
           const blooming = week >= span[0] && week <= span[1];
           cls += blooming ? " bloom" : " growing";
-          text = sp.short + (blooming ? " (fleur)" : " (pousse)");
+          text = sp.short + (blooming ? " ●" : " ○");
           desc = sp.name + (blooming ? " en fleur" : " en croissance") +
             ", plantée semaine " + (p.start + 1) +
             ", floraison semaines " + (span[0] + 1) + " à " +
@@ -123,22 +136,43 @@
     }
     $("check").disabled = state.status !== "playing";
     $("hint").disabled = state.status !== "playing";
-    $("undo").disabled = !state.history.length;
+    $("undo").disabled = !R.canUndo(state);
+    // Focus : restauré s'il vise encore un contrôle autorisé ;
+    // sinon (terminal, défaite, contrôle devenu inactif) déplacé
+    // vers un contrôle autorisé visible, jamais perdu sur body.
+    // Le select de niveau reste autorisé : on n'y touche pas.
+    const hadBoardFocus = Boolean(focusCell || focusSeed ||
+      (focusId && ["check", "hint", "undo", "reset", "next"]
+        .includes(focusId)));
+    let restored = false;
     if (focusSeed) {
       const el = speciesEl.querySelector(
         '.seed[data-species="' + focusSeed + '"]');
-      if (el && !el.disabled) el.focus({ preventScroll: true });
+      if (el && !el.disabled) {
+        el.focus({ preventScroll: true }); restored = true;
+      }
     } else if (focusId && ["check", "hint", "undo", "reset", "next"]
                  .includes(focusId)) {
       const el = $(focusId);
-      if (el && !el.disabled && !el.hidden)
-        el.focus({ preventScroll: true });
+      if (el && !el.disabled && !el.hidden) {
+        el.focus({ preventScroll: true }); restored = true;
+      }
     }
     if (focusCell) {
       const el = calendarEl.querySelector(
         '.cell[data-bed="' + focusCell.bed +
         '"][data-week="' + focusCell.week + '"]');
-      if (el && !el.disabled) el.focus({ preventScroll: true });
+      if (el && !el.disabled) {
+        el.focus({ preventScroll: true }); restored = true;
+      } else restored = false;
+    }
+    if (hadBoardFocus && !restored) {
+      const fallback = state.status === "won" && !next.disabled
+        ? next
+        : state.status === "lost" && R.canUndo(state)
+          ? $("undo")
+          : state.status === "playing" ? $("check") : $("reset");
+      fallback.focus({ preventScroll: true });
     }
   }
   const REFUSALS = {
@@ -149,7 +183,7 @@
     calendar: "Refusé : la floraison dépasserait la fin du calendrier.",
     species: "Refusé : graine indisponible dans ce niveau.",
     bed: "Refusé : parterre inconnu.",
-    finished: "Le niveau est terminé : annule ou recommence."
+    finished: "Le niveau est terminé : recommence ou passe au suivant."
   };
   function act(out) {
     if (out.reason === "refused") {
@@ -160,9 +194,17 @@
     if (out.reason === "won")
       say("Toutes les demandes sont satisfaites : le jardin fleurit " +
           "aux bonnes semaines. Bravo !");
+    else if (out.reason === "lost" && R.canUndo(state))
+      say("Trois validations ratées : niveau perdu. Une seule " +
+          "récupération par niveau : annule un coup pour rouvrir " +
+          "avec une validation restante, ou recommence.");
     else if (out.reason === "lost")
-      say("Trois validations ratées : le niveau est perdu. Annule " +
-          "un coup ou recommence pour retenter.");
+      say(state.recoveryUsed
+        ? "Trois validations ratées : défaite définitive, la " +
+          "récupération unique est déjà utilisée. Recommence " +
+          "pour retenter."
+        : "Trois validations ratées : défaite définitive, aucun " +
+          "coup à annuler. Recommence pour retenter.");
     else if (out.reason === "wrong")
       say("Pas encore : une demande n'est pas satisfaite. Il reste " +
           (R.MAX_CHECKS - state.checks) + " validation(s).");
@@ -200,11 +242,20 @@
     render();
   });
   function doUndo() {
-    if (!state.history.length) {
-      say("Rien à annuler."); return;
+    if (!R.canUndo(state)) {
+      // Terminal (victoire, défaite définitive) : ne rien dire,
+      // ne pas écraser l'annonce. En partie sans historique,
+      // réponse honnête.
+      if (state.status === "playing") say("Rien à annuler.");
+      return;
     }
+    const recovering = state.status === "lost";
     state = R.undo(state); hinted = null;
-    say("Dernier coup annulé."); render();
+    say(recovering
+      ? "Récupération unique utilisée : dernier coup annulé, " +
+        "une validation restante. Un nouvel échec sera définitif."
+      : "Dernier coup annulé.");
+    render();
   }
   $("undo").addEventListener("click", doUndo);
   $("reset").addEventListener("click", () => {
@@ -220,9 +271,12 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
       e.preventDefault(); doUndo(); return;
     }
-    if (/^[1-6]$/.test(e.key) &&
-        !(document.activeElement &&
-          document.activeElement.tagName === "SELECT")) {
+    if (/^[1-6]$/.test(e.key)) {
+      // Hors partie (défaite, victoire) : touche sans effet,
+      // l'annonce terminale n'est pas écrasée.
+      if (state.status !== "playing") return;
+      if (document.activeElement &&
+          document.activeElement.tagName === "SELECT") return;
       const keys = speciesKeys(), i = Number(e.key) - 1;
       if (keys[i]) {
         selected = keys[i];
