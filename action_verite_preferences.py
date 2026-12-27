@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 from random import choice
 
 from flask import abort, redirect, request, session, url_for
+import action_verite_transactions as tx
 
 from action_verite import NORMAL_DARES, NORMAL_TRUTHS
 
@@ -111,7 +112,7 @@ def _now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def _pick_prompt(kind, level):
+def _pick_prompt(kind, level, *, conn=None, code=None):
     level = 2 if level >= 2 else 1 if level == 1 else 0
     if kind == "verite":
         if level == 2:
@@ -137,14 +138,6 @@ def register_action_verite_preferences(app, db_connection, game_content):
         value = session.get("av_memberships")
         return value if isinstance(value, dict) else {}
 
-    def room_for(code):
-        with db_connection() as conn:
-            row = conn.execute(
-                "SELECT code, status, turn_index, current_kind, current_prompt, updated_at FROM av_rooms WHERE code = ?",
-                (code,),
-            ).fetchone()
-        return dict(row) if row else None
-
     def players_for(code):
         with db_connection() as conn:
             rows = conn.execute(
@@ -152,31 +145,6 @@ def register_action_verite_preferences(app, db_connection, game_content):
                 (code,),
             ).fetchall()
         return [dict(row) for row in rows]
-
-    def preference_level(token):
-        if not token:
-            return 0
-        with db_connection() as conn:
-            row = conn.execute("SELECT daring FROM av_preferences WHERE player_token = ?", (token,)).fetchone()
-        if not row:
-            return 0
-        try:
-            value = int(row["daring"])
-        except (TypeError, ValueError):
-            return 0
-        return 2 if value >= 2 else 1 if value == 1 else 0
-
-    def save_preference(code, token, level):
-        level = 2 if level >= 2 else 1 if level == 1 else 0
-        now = _now()
-        with db_connection() as conn:
-            conn.execute("DELETE FROM av_preferences WHERE player_token = ?", (token,))
-            conn.execute(
-                "INSERT INTO av_preferences (player_token, room_code, daring, created_at) VALUES (?, ?, ?, ?)",
-                (token, code, level, now),
-            )
-            conn.execute("UPDATE av_rooms SET updated_at = ? WHERE code = ?", (now, code))
-            conn.commit()
 
     def requested_level(mode):
         return {"classic": 0, "daring": 1, "very_daring": 2}.get(mode, -1)
@@ -201,33 +169,6 @@ def register_action_verite_preferences(app, db_connection, game_content):
             "Si au moins un joueur est mineur, toute la partie reste en Classique.",
             "À chaque tour, le joueur concerné choisit Action ou Vérité.",
         ]
-
-    original_choose = app.view_functions.get("av_room_choose")
-    if original_choose:
-        def choose_with_personal_preference(code):
-            response = original_choose(code)
-            if not re.fullmatch(r"\d{4}", code):
-                return response
-            room = room_for(code)
-            players = players_for(code) if room else []
-            if not room or not players or not room.get("current_prompt"):
-                return response
-            current = players[int(room["turn_index"]) % len(players)]
-            all_adults = all(bool(player["is_adult"]) for player in players)
-            level = preference_level(current["player_token"]) if all_adults and bool(current["is_adult"]) else 0
-            kind = room.get("current_kind")
-            if kind not in {"action", "verite"}:
-                return response
-            now = _now()
-            with db_connection() as conn:
-                conn.execute(
-                    "UPDATE av_rooms SET current_prompt = ?, updated_at = ? WHERE code = ?",
-                    (_pick_prompt(kind, level), now, code),
-                )
-                conn.commit()
-            return response
-
-        app.view_functions["av_room_choose"] = choose_with_personal_preference
 
     @app.context_processor
     def inject_action_verite_preferences():
@@ -261,43 +202,20 @@ def register_action_verite_preferences(app, db_connection, game_content):
 
     @app.route("/action-verite/classe/<code>/preference", methods=["POST"])
     def av_room_preference(code):
-        if not re.fullmatch(r"\d{4}", code):
-            abort(404)
-        room = room_for(code)
-        token = memberships().get(code)
-        players = players_for(code) if room else []
-        if not room or room["status"] != "waiting" or not token:
-            abort(403)
-        member = next((player for player in players if player["player_token"] == token), None)
-        if not member:
-            abort(403)
-        mode = (request.form.get("content_mode") or "classic").strip().lower()
-        level = requested_level(mode)
-        if level < 0:
-            abort(400)
-        save_preference(code, token, level if bool(member["is_adult"]) else 0)
-        return redirect(url_for("av_room", code=code))
+        if not re.fullmatch(r"\d{4}",code):abort(404)
+        with db_connection() as conn:
+            room=tx.room_lock(conn,code)
+            if not room or room["status"]!="waiting":abort(403)
+            member=tx.authorized_member(conn,code,tx.members(conn,code))
+            level=requested_level((request.form.get("content_mode") or "classic").strip().lower())
+            if level<0:abort(400)
+            now=_now();tx.save_preference(conn,code,member["player_token"],level if member["is_adult"] else 0,now)
+            conn.execute("UPDATE av_rooms SET updated_at=? WHERE code=?",(now,code))
+        return redirect(url_for("av_room",code=code))
 
     @app.after_request
     def save_join_and_local_preferences(response):
         path = request.path
-
-        if request.method == "POST" and path in {
-            "/action-verite/classe/creer",
-            "/action-verite/classe/rejoindre",
-        } and 300 <= response.status_code < 400:
-            location = response.headers.get("Location", "")
-            match = re.search(r"/action-verite/classe/(\d{4})(?:$|[?#])", location)
-            if match:
-                code = match.group(1)
-                token = memberships().get(code)
-                try:
-                    age = int(request.form.get("age", ""))
-                except (TypeError, ValueError):
-                    age = 0
-                level = requested_level((request.form.get("content_mode") or "classic").strip().lower())
-                if token:
-                    save_preference(code, token, level if age >= 18 and level >= 0 else 0)
 
         if request.method == "POST" and path == "/action-verite/local" and 300 <= response.status_code < 400:
             action = (request.form.get("action") or "").strip().lower()

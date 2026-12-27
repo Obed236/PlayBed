@@ -1,26 +1,24 @@
 """Hub integration with actual game endpoints and native membership controls."""
 import unittest
 import test_playbed
-from legacy_identity_fixture import legacy_game_scenarios
+from guest_discovery_fixture import enter_chosen_guest
 
 app = test_playbed.app.app
 
 
 class RoomHubTests(unittest.TestCase):
-    def setUp(self):
-        fixture = legacy_game_scenarios(app)
-        fixture.__enter__()
-        self.addCleanup(fixture.__exit__, None, None, None)
     def test_room_hub_native_create_join(self):
         host, guest = app.test_client(), app.test_client()
         host.environ_base['REMOTE_ADDR'] = '192.0.2.17'
         guest.environ_base['REMOTE_ADDR'] = '192.0.2.18'
-        for client in (host, guest):
-            page = client.get('/salles')
+        for client, alias in ((host,'hubhostqa'),(guest,'hubguestqa')):
+            page = enter_chosen_guest(self,client,'/salles',alias)
             self.assertEqual(page.status_code, 200)
-            self.assertIn('Générer le code', page.text)
-            self.assertIn('Rejoindre le salon', page.text)
+            self.assertIn('Créer la salle', page.text)
+            self.assertIn('Rejoindre la salle', page.text)
             self.assertIn('no-store', page.headers['Cache-Control'])
+            self.assertIn(alias,page.text)
+            with client.session_transaction() as state:self.assertNotIn('handle',state)
         with host.session_transaction() as state:
             token = state['ludo_token']
         res = host.post('/ludo/create', data=dict(mode='online', capacity=2, name='HubHost', token=token))

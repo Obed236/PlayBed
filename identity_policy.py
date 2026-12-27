@@ -1,8 +1,8 @@
-"""Account authorization and explicitly scoped guest solo/local gameplay."""
+"""Account authorization and proof-scoped public guest gameplay."""
 import re
 from urllib.parse import unquote, urlsplit
 
-from flask import current_app, jsonify, redirect, request, session, url_for
+from flask import abort, current_app, jsonify, redirect, request, session, url_for
 from werkzeug.exceptions import HTTPException
 
 # Public discovery and account access remain public. Guest gameplay is
@@ -44,7 +44,19 @@ GAME_ENTRY_POINTS = frozenset({"start_game", "play_game"}) | GAME_PAGES
 GAME_DISPATCH = GAME_ENTRY_POINTS | {"restart_game"}
 FIXED_GAME_PAGES = frozenset({"extra_calcul", "extra_melange", "extra_suite", "extra_pair",
                              "extra_chrono", "av_home", "av_local", "ludo.home"})
-GUEST_ACTIONS = frozenset({"memory_flip", "memory_score", "ludo.create", "ludo.room", "ludo.state", "platform_profile", "social.logout", "party.room_page", "party.guest_join", "party.state"})
+ROOM_GET_PAGES = frozenset({
+    "rooms_catalog", "party.home", "party.room_page", "ludo.room", "ludo.resume",
+    "av_create_room", "av_join_room", "av_room", "im_home", "im_create", "im_room",
+})
+GUEST_ACTIONS = ROOM_GET_PAGES | frozenset({
+    "memory_flip", "memory_score", "platform_profile", "social.logout",
+    "ludo.create", "ludo.join", "ludo.state", "ludo.chat",
+    "party.create", "party.guest_join", "party.join", "party.qr", "party.state",
+    "av_room_start", "av_room_return", "av_room_choose", "av_room_next", "av_room_close",
+    "av_room_state", "av_room_preference", "av_room_answer",
+    "im_join_private", "im_join_public", "im_start", "im_clue", "im_vote", "im_chat",
+    "im_replay", "im_leave", "im_close", "im_state",
+})
 
 
 def is_account():
@@ -65,14 +77,12 @@ def is_guest():
 
 
 def guest_online_request(action=None, mode=None, code=None):
-    """Reject explicit online operations before loading or altering a room."""
-    return is_guest() and (action == "join" or (action == "create" and mode == "online")
-                           or bool(isinstance(code, str) and re.fullmatch(r"[0-9]{5}", code)))
+    """Online modes are available; native engines still enforce membership."""
+    return False
 
 
 def guest_room_allowed(room):
-    # The format of old room codes is not proof of mode or membership.
-    return not is_guest() or room.get("mode") in ("solo", "local")
+    return True
 
 
 def player_pseudo():
@@ -80,8 +90,7 @@ def player_pseudo():
 
 
 def may_resume_room():
-    # The existing Ludo resume shortcut points only to an online room.
-    return is_account()
+    return is_account() or is_guest()
 
 
 def guest_game_allowed(endpoint, game):
@@ -91,7 +100,7 @@ def guest_game_allowed(endpoint, game):
         return False
     from core import GAMES
     meta = GAMES.get(game)
-    if not meta or not {"solo", "local"}.intersection(meta.get("modes", ())):
+    if not meta:
         return False
     if endpoint in GAME_PAGES or endpoint in GAME_APIS:
         page = GAME_APIS.get(endpoint, endpoint)
@@ -151,13 +160,11 @@ def safe_guest_return(value):
         endpoint, args = current_app.url_map.bind("localhost").match(unquote(urlsplit(target).path), method="GET")
     except (ValueError, HTTPException):
         return None
-    if endpoint == "party.invite" or endpoint == "platform_profile":
+    if endpoint in ROOM_GET_PAGES or endpoint in {"party.invite", "platform_profile"}:
         return target
     if endpoint in GAME_DISPATCH or endpoint in FIXED_GAME_PAGES:
         if guest_game_allowed(endpoint, args.get("game")):
             return target
-    if endpoint == "ludo.room" and not re.fullmatch(r"[0-9]{5}", args.get("code", "")):
-        return target
     return None
 
 
@@ -182,8 +189,9 @@ NATIVE_RESUME = {"strategy_game":"strategy_", "classics_game":"classics_", "nava
 
 
 def legacy_guest_new_entry(endpoint, game):
-    if endpoint == "ludo.create":
-        return request.form.get("mode") in ("solo", "local")
+    if endpoint in {"ludo.create", "ludo.join", "party.create",
+                    "av_create_room", "av_join_room", "im_create", "im_join_private", "im_join_public"}:
+        return True
     if endpoint in {"start_game", "restart_game", "ludo.home", "av_home"}:
         return True
     if endpoint == "play_game":
@@ -201,11 +209,29 @@ def legacy_guest_new_entry(endpoint, game):
         return not (prefix and session.get(prefix + (game or "")))
     if endpoint in GAME_APIS and request.method == "POST":
         data = request.get_json(silent=True)
-        return isinstance(data, dict) and (data.get("action") == "rematch" or (data.get("action") == "create" and data.get("mode") in {"solo", "local"}))
+        return isinstance(data, dict) and (data.get("action") == "rematch" or (data.get("action") in {"create", "join"}))
     if endpoint == "ludo.state" and request.method == "POST":
         data = request.get_json(silent=True)
         return isinstance(data, dict) and data.get("action") in {"rematch", "restart"}
     return False
+
+
+def guest_group_seat_allowed(endpoint):
+    """Check a previously admitted AV/IM seat's original moderated alias."""
+    family = ("av", "av_memberships") if endpoint.startswith("av_") else ("im", "im_memberships") if endpoint.startswith("im_") else None
+    if not family:
+        return True
+    code=(request.view_args or {}).get("code") or request.form.get("code")
+    memberships=session.get(family[1],{})
+    token=memberships.get(code) if isinstance(memberships,dict) and isinstance(code,str) else None
+    if not token:
+        return True
+    from database import db_connection
+    from guest_identity import _blocked
+    table="av_players" if family[0]=="av" else "im_players"
+    with db_connection() as conn:
+        row=conn.execute(f"SELECT name FROM {table} WHERE room_code=? AND player_token=?",(code,token)).fetchone()
+        return not row or not _blocked(conn,row["name"].casefold().removeprefix("@").removesuffix(" (invité)"))
 
 
 def enforce():
@@ -220,10 +246,16 @@ def enforce():
     from guest_identity import TOKEN_KEY, current_guest, alias_required
     guest = current_guest()
     if guest:
+        if not guest_group_seat_allowed(endpoint):
+            abort(403)
+        if request.method == "POST" and (endpoint.startswith("av_") or endpoint.startswith("im_")):
+            # Native group forms use the same per-session token as Party.
+            from party import require_csrf
+            require_csrf()
         if alias_required(guest) and legacy_guest_new_entry(endpoint, game):
             target = request.full_path.rstrip("?") if request.method in {"GET", "HEAD"} else url_for("start_game", game=game) if game else url_for("ludo.home") if endpoint.startswith("ludo.") else None
             return guest_choice_required(target)
         return None
-    if TOKEN_KEY not in session and request.method == "GET" and (endpoint in GAME_DISPATCH or endpoint in FIXED_GAME_PAGES):
+    if TOKEN_KEY not in session and request.method == "GET" and (endpoint in GAME_DISPATCH or endpoint in FIXED_GAME_PAGES or endpoint in ROOM_GET_PAGES):
         return guest_choice_required(request.full_path.rstrip("?"))
     return account_required()

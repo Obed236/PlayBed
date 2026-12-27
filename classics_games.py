@@ -6,8 +6,8 @@ import secrets
 import time
 
 from flask import abort, jsonify, render_template, request, session
-import identity_policy
 import guest_identity
+import native_room_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from strategy_games import rate_limit
@@ -27,9 +27,7 @@ LIFETIME=8*3600
 
 
 def identity():
-    if session.get('handle'): return 'account:'+session['handle']
-    if 'classics_identity' not in session: session['classics_identity']=secrets.token_urlsafe(24)
-    return 'guest:'+session['classics_identity']
+    return native_room_identity.identity("classics_identity")
 
 
 def name(value):
@@ -37,7 +35,8 @@ def name(value):
 
 
 def member(room,key):
-    return next((i+1 for i,p in enumerate(room['players']) if p['id']==key),None)
+    index = native_room_identity.member_index(room, key, "classics_identity")
+    return index + 1 if index is not None else None
 
 
 def reset(room):
@@ -69,7 +68,7 @@ def public_state(room,key,code):
     return dict(game=room['game'],mode=room['mode'],winner=room['winner'],reason=room['reason'],
                 revision=room['revision'],wins=room['wins'],turn=st['turn'],board=st['board'],
                 last=st['last'],seat=seat,ready=ready,code=code,
-                players=[guest_identity.local_player_label(p,key,room['mode']) for p in room['players']],legal=moves,
+                players=[native_room_identity.label(p,key,room['mode']) for p in room['players']],legal=moves,
                 check=room['game']=='echecs' and chess.checked(st),
                 claim=claim,claim_moves=claim_moves,offer=room.get('offer'))
 
@@ -80,7 +79,7 @@ def valid_code(code):
 
 def load(conn,code,write=False):
     if not valid_code(code): return None
-    if write and not conn.postgres: conn.execute('BEGIN IMMEDIATE')
+    if write: native_room_identity.begin_sqlite_write(conn)
     row=conn.execute('SELECT state,expires_at FROM classics_rooms WHERE code=?'+(' FOR UPDATE' if write and conn.postgres else ''),(code,)).fetchone()
     return json.loads(row['state']) if row and row['expires_at']>time.time() else None
 
@@ -109,12 +108,12 @@ def register_classics_games(app):
         if game not in ENGINES: abort(404)
         if request.method=='GET':
             # Don't allocate a session for unknown pollers.
-            if not session.get('handle') and not session.get('classics_identity'): abort(404)
+            if not session.get('handle') and not guest_identity.current_guest() and not session.get('classics_identity'): abort(404)
             key=identity(); code=request.args.get('code','')
-            if identity_policy.guest_online_request(code=code): return identity_policy.account_required()
+
             with db_connection() as conn:
                 room=load(conn,code)
-                if not room or room['game']!=game or not identity_policy.guest_room_allowed(room): abort(404)
+                if not room or room['game']!=game: abort(404)
                 return jsonify(public_state(room,key,code))
         expected=session.get('classics_token',''); supplied=request.headers.get('X-Classics-Token','')
         if not expected or not hmac.compare_digest(expected.encode(),supplied.encode()): abort(403)
@@ -123,8 +122,8 @@ def register_classics_games(app):
         if not isinstance(data,dict): abort(400)
         action=data.get('action'); code=data.get('code','')
         if not isinstance(action,str): abort(400)
-        if identity_policy.guest_online_request(action,data.get('mode'),code): return identity_policy.account_required()
-        player=session.get('handle') or name(current_pseudo()) or name(data.get('name')) or 'Joueur'
+
+        player=native_room_identity.playable_name(name(current_pseudo()) or name(data.get('name')) or 'Joueur')
         if action in ('create','join'):
             if limited(key,'join'): return jsonify(error='Trop de tentatives. Réessaie dans une minute.'),429
         if action=='create':
@@ -134,6 +133,7 @@ def register_classics_games(app):
             if mode!='online': room['players'].append(dict(id='robot' if mode=='solo' else 'local',name='Robot' if mode=='solo' else 'Joueur 2'))
             reset(room)
             with db_connection() as conn:
+                native_room_identity.fence_write(conn,key)
                 conn.execute('DELETE FROM classics_rooms WHERE expires_at<=?',(int(time.time()),))
                 for _ in range(24):
                     code=str(secrets.randbelow(100000)).zfill(5) if mode=='online' else secrets.token_hex(16)
@@ -145,10 +145,13 @@ def register_classics_games(app):
         if action=='join':
             if not isinstance(code,str) or not re.fullmatch(r'[0-9]{5}',code): abort(400)
             with db_connection() as conn:
+                native_room_identity.fence_write(conn,key)
                 room=load(conn,code,True)
                 if not room or room['game']!=game or room['mode']!='online': return jsonify(error='Salon indisponible.'),404
                 if member(room,key) is None:
                     if len(room['players'])!=1: return jsonify(error='Salon indisponible.'),404
+                    if native_room_identity.duplicate_guest_alias(room,player,key):
+                        return jsonify(error='Ce pseudo invité est déjà utilisé dans le salon.'),409
                     room['players'].append(dict(id=key,name=player if player!=room['players'][0]['name'] else player+' (2)'))
                     room['revision']+=1; save(conn,room,code)
             session['classics_'+game]=code
@@ -156,8 +159,9 @@ def register_classics_games(app):
         if action not in ('move','rematch','claim','resign','offer_draw','accept_draw','decline_draw') or not valid_code(code): abort(400)
         if limited(key,'move'): return jsonify(error='Trop de coups. Réessaie dans une minute.'),429
         with db_connection() as conn:
+            native_room_identity.fence_write(conn,key)
             room=load(conn,code,True)
-            if not room or room['game']!=game or not identity_policy.guest_room_allowed(room): abort(404)
+            if not room or room['game']!=game: abort(404)
             seat=member(room,key)
             if seat is None: abort(404)
             if type(data.get('revision')) is not int or data['revision']!=room['revision']:

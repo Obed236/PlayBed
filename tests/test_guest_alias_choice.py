@@ -57,7 +57,7 @@ class GuestAliasChoiceTests(unittest.TestCase):
         self.assertEqual(c.get("/arcade/originals/imprimerie-des-mots/game.js").status_code,302)
         self.assertEqual(c.post("/api/strategy/puissance4",json={"action":"create","mode":"solo"}).status_code,401)
         self.assertEqual(c.post("/play/pom",json={"guess":1}).status_code,401)
-        self.assertEqual(c.get("/salles").location,"/compte?next=/salles")
+        self.assertEqual(c.get("/salles").location,"/compte/invite?next=/salles")
         with c.session_transaction() as state:
             self.assertNotIn("guest_token",state);self.assertNotIn("current_game",state)
         self.assertEqual({t:self.count(t) for t in before},before)
@@ -85,6 +85,8 @@ class GuestAliasChoiceTests(unittest.TestCase):
         self.assertEqual(self.proof(c),(gid,proof))
         # Account-only destinations cannot bounce an invited user between form and login.
         other=self.client();r=self.choose(other,"guestonlyqa","/salles")
+        self.assertEqual(r.status_code,302);self.assertEqual(r.location,"/salles")
+        restricted=self.client();r=self.choose(restricted,"guestrestrictedqa","/affronter")
         self.assertEqual(r.status_code,302);self.assertEqual(r.location,"/profil")
 
     def test_blocked_name_and_safe_account_return(self):

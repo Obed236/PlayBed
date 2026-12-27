@@ -31,13 +31,13 @@
             {% for slug, info in party_games.items() %}
             <label><input type="radio" name="game" value="{{ slug }}" {% if loop.first %}checked{% endif %}><strong>{{ info[0] }}</strong><small>{{ info[1] }}+ joueurs</small><span>{{ info[3] }}</span></label>
             {% endfor %}</fieldset>
-            <input type="hidden" name="party_token" value="{{ party_token }}"><label><input type="checkbox" name="guest_invites" value="1">Autoriser les invités sans compte</label><p>Disponible pour : {% for slug, info in party_games.items() if slug in guest_games %}{{ info[0] }}{% if not loop.last %}, {% endif %}{% endfor %}.</p><button>Créer le salon</button>
+            <input type="hidden" name="party_token" value="{{ party_token }}"><p>Tout le monde peut rejoindre avec un pseudo et le code du salon.</p><button>Créer le salon</button>
         </form>
         {% endif %}
         <form class="party-box" method="post" action="{{ url_for('party.join') }}">
             <h2>Sur ton téléphone</h2><input type="hidden" name="party_token" value="{{ party_token }}">
             <label>Code du salon<input name="code" value="{{ code }}" minlength="6" maxlength="6" required autocapitalize="characters" autocomplete="off"></label>
-            {% if session.handle %}<p>Tu joues avec {{ session.handle }}</p>{% else %}<label>Ton pseudo<input name="name" value="{{ pseudo or '' }}" minlength="2" maxlength="20" required autocomplete="nickname"></label>{% endif %}
+            {% if session.handle or verified_guest %}<p>Tu joues avec {{ guest_display_name or session.handle }}</p>{% else %}<label>Ton pseudo<input name="name" value="{{ pseudo or '' }}" minlength="2" maxlength="20" required autocomplete="nickname"></label>{% endif %}
             <button>Rejoindre</button>
         </form>
     </div>
@@ -102,7 +102,7 @@
     </div>
     <p id="problem" role="alert"></p>
     {% if role == 'captain' %}
-    <form method="post" action="{{ url_for('av_room_return',code=classroom) }}"><button>Retour en classe et choix du jeu</button></form>
+    <form method="post" action="{{ url_for('av_room_return',code=classroom) }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button>Retour en classe et choix du jeu</button></form>
     {% elif verified_guest and not session.handle %}<p>Pour garder ta place, utilise ce même navigateur. Si tu crées un compte, ta place invitée ne sera pas transférée.</p><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a>{% else %}<a href="{{ url_for('party.home') }}">Retour à PlayBed Party</a>{% endif %}
     {% endif %}
 </main>

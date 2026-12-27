@@ -11,6 +11,8 @@ from unittest.mock import patch
 
 from flask import redirect, request, session, url_for
 import identity_policy
+import native_room_identity
+import secrets
 from core import clean_pseudo, GAMES
 
 
@@ -27,10 +29,17 @@ def _legacy_pseudo_form():
     return redirect(url_for("home"))
 
 
+def _legacy_native_room_identity(key):
+    if session.get("handle"):
+        return "account:" + session["handle"]
+    return "guest:" + session.setdefault(key, secrets.token_urlsafe(24))
+
+
 @contextmanager
 def legacy_game_scenarios(application):
     with (
         patch.object(identity_policy, "enforce", lambda: None),
+        patch.object(native_room_identity, "identity", _legacy_native_room_identity),
         patch.object(identity_policy, "may_resume_room", lambda: True),
         # This historical fixture deliberately exercises the old wallet and
         # challenge mechanics; production guests cannot enter those paths.

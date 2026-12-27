@@ -60,6 +60,13 @@ class NavalRules(unittest.TestCase):
 
 class NavalAPI(unittest.TestCase):
     def setUp(self):
+        # This standalone Flask fixture intentionally bypasses the production
+        # identity gate to exercise historic engine and privacy assertions.
+        import native_room_identity
+        from legacy_identity_fixture import _legacy_native_room_identity
+        identity_fixture=patch.object(native_room_identity,"identity",_legacy_native_room_identity)
+        identity_fixture.start();self.addCleanup(identity_fixture.stop)
+
         self.app=Flask(__name__);self.app.secret_key='naval-test';register_naval_cards(self.app)
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         p=patch.multiple(database,DB_PATH=Path(self.tmp.name)/'test.db',USE_POSTGRES=False);p.start();self.addCleanup(p.stop)

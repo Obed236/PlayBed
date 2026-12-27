@@ -7,8 +7,8 @@ import secrets
 import time
 
 from flask import abort, jsonify, render_template, request, session
-import identity_policy
 import guest_identity
+import native_room_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 
@@ -173,15 +173,12 @@ def bot_response(room,motion_frames=None):
 
 
 def identity():
-    if session.get("handle"):
-        return "account:"+session["handle"]
-    if "strategy_identity" not in session:
-        session["strategy_identity"]=secrets.token_urlsafe(24)
-    return "guest:"+session["strategy_identity"]
+    return native_room_identity.identity("strategy_identity")
 
 
 def member(room,key):
-    return next((i+1 for i,p in enumerate(room["players"]) if p["id"]==key),None)
+    index = native_room_identity.member_index(room, key, "strategy_identity")
+    return index + 1 if index is not None else None
 
 
 def public_state(room,key,code):
@@ -190,7 +187,7 @@ def public_state(room,key,code):
     ready=len(room["players"])==2
     can_play=ready and room["winner"] is None and (room["mode"]=="local" or room["turn"]==seat)
     state={k:room[k] for k in ("game","mode","board","turn","winner","wins","revision","changed","passed")}
-    state.update(code=code,seat=seat,ready=ready,players=[guest_identity.local_player_label(p,key,room["mode"]) for p in room["players"]],
+    state.update(code=code,seat=seat,ready=ready,players=[native_room_identity.label(p,key,room["mode"]) for p in room["players"]],
                  legal=legal(room["game"],room["board"],room["turn"]) if can_play else [])
     return state
 
@@ -198,7 +195,7 @@ def public_state(room,key,code):
 def load(conn,code,write=False):
     if not isinstance(code,str) or not re.fullmatch(r"[0-9]{5}|[0-9a-f]{32}",code):
         return None
-    if write and not conn.postgres: conn.execute("BEGIN IMMEDIATE")
+    if write: native_room_identity.begin_sqlite_write(conn)
     lock=" FOR UPDATE" if write and conn.postgres else ""
     record=conn.execute("SELECT state, expires_at FROM strategy_rooms WHERE code=?"+lock,(code,)).fetchone()
     if record and record["expires_at"]>time.time():
@@ -245,17 +242,16 @@ def register_strategy_games(app):
     @app.route("/api/strategy/<game>",methods=["GET","POST"])
     def strategy_api(game):
         if game not in STRATEGY_GAMES: abort(404)
-        if request.method=="GET" and not session.get("handle") and not session.get("strategy_identity"):
+        if request.method=="GET" and not session.get("handle") and not guest_identity.current_guest() and not session.get("strategy_identity"):
             abort(404)
         if request.method=="GET":
             key=identity()
             # Never enumerate available codes; only a member may fetch state.
             code=request.args.get("code","")
-            if identity_policy.guest_online_request(code=code):
-                return identity_policy.account_required()
+
             with db_connection() as conn:
                 room=load(conn,code)
-                if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
+                if not room or room["game"]!=game: abort(404)
                 return jsonify(public_state(room,key,code))
         expected=session.get("strategy_token","")
         supplied=request.headers.get("X-Strategy-Token","")
@@ -265,9 +261,8 @@ def register_strategy_games(app):
         if not isinstance(data,dict): abort(400)
         action=data.get("action")
         code=data.get("code","")
-        if identity_policy.guest_online_request(action,data.get("mode"),code):
-            return identity_policy.account_required()
-        name=session.get("handle") or clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur"
+
+        name=native_room_identity.playable_name(clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur")
         if action=="create":
             mode=data.get("mode")
             if mode not in ("solo","local","online"): abort(400)
@@ -277,6 +272,7 @@ def register_strategy_games(app):
                     name="Robot" if mode=="solo" else (clean_name(data.get("opponent")) or "Joueur 2")))
             reset(room)
             with db_connection() as conn:
+                native_room_identity.fence_write(conn,key)
                 if limited_join(conn): return jsonify(error="Trop de tentatives. Réessaie dans une minute."),429
                 conn.execute("DELETE FROM strategy_rooms WHERE expires_at<=?",(int(time.time()),))
                 for _ in range(24):
@@ -290,7 +286,8 @@ def register_strategy_games(app):
         if action=="join":
             if not isinstance(code,str) or not re.fullmatch("[0-9]{5}",code): abort(400)
             with db_connection() as conn:
-                if not conn.postgres: conn.execute("BEGIN IMMEDIATE")
+                native_room_identity.fence_write(conn,key)
+                native_room_identity.begin_sqlite_write(conn)
                 if limited_join(conn): return jsonify(error="Trop de tentatives. Réessaie dans une minute."),429
                 # transaction already acquired on SQLite, row lock on PostgreSQL
                 lock=" FOR UPDATE" if conn.postgres else ""
@@ -300,6 +297,8 @@ def register_strategy_games(app):
                     return jsonify(error="Salon indisponible."),404
                 if member(room,key) is None:
                     if len(room["players"])!=1: return jsonify(error="Salon indisponible."),404
+                    if native_room_identity.duplicate_guest_alias(room,name,key):
+                        return jsonify(error="Ce pseudo invité est déjà utilisé dans le salon."),409
                     room["players"].append(dict(id=key,name=name))
                     room["revision"]+=1
                     save(conn,room,code)
@@ -314,8 +313,9 @@ def register_strategy_games(app):
             if limited_ip or limited_member:
                 return jsonify(error="Trop de coups. Réessaie dans une minute."),429
         with db_connection() as conn:
+            native_room_identity.fence_write(conn,key)
             room=load(conn,code,True)
-            if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
+            if not room or room["game"]!=game: abort(404)
             seat=member(room,key)
             if seat is None: abort(404)
             if type(data.get("revision")) is not int or data["revision"]!=room["revision"]:

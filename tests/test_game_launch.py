@@ -53,12 +53,9 @@ class GameLaunchTests(unittest.TestCase):
             with self.subTest(slug=slug):
                 r=c.get('/start/'+slug,follow_redirects=True)
                 self.mode(r,None if slug in SELECTORS else 'room' if slug in HYBRIDS else 'entry')
-                if slug!='imposteur':
-                    g=guest.get('/start/'+slug,follow_redirects=True)
-                    self.mode(g,None if slug in SELECTORS else 'room' if slug in HYBRIDS else 'entry')
-                else:
-                    g=guest.get('/start/'+slug);self.assertEqual(g.status_code,302)
-                    self.assertTrue(g.location.startswith('/compte'));self.mode(guest.get(g.location),None)
+                g=guest.get('/start/'+slug,follow_redirects=True)
+                self.assertFalse(g.request.path.startswith('/compte'),slug)
+                self.mode(g,None if slug in SELECTORS else 'room' if slug in HYBRIDS else 'entry')
                 if slug in APPROVED:
                     asset=c.get('/arcade/originals/'+slug+'/game.js')
                     self.assertEqual(asset.status_code,200);self.assertNotIn(ASSET,asset.text)
@@ -189,7 +186,10 @@ class GameLaunchTests(unittest.TestCase):
         for player in (a,b):self.assertEqual(player.post('/imposteur/rejoindre',data={'code':code}).location,room)
         for player in (owner,a,b):
             r=player.get(room);self.mode(r,'server-room');self.assertIn('data-launch-phase="waiting"',r.text)
-        self.assertEqual(owner.post(room+'/demarrer').location,room)
+        from test_guest_group_modes import GuestGroupModes
+        marker=GuestGroupModes().im_marker(owner,room+'/demarrer')
+        self.assertIsNotNone(marker)
+        self.assertEqual(owner.post(room+'/demarrer',data={'im_turn':marker}).location,room)
         for player in (owner,a,b):
             r=player.get(room);self.mode(r,'server-room');self.assertIn('data-launch-phase="playing"',r.text)
         made=owner.post('/action-verite/classe/creer',data={'age':'20'})

@@ -49,7 +49,7 @@ class PartyGuideTests(unittest.TestCase):
         self.assertNotRegex(r.text,r'<meta name="robots" content="[^\"]*noindex')
         self.assertNotIn('data-launch-mode=',r.text);self.assertNotIn('data-recent-game=',r.text)
         self.assertIn('css/party-guide.css',r.text)
-        self.assertIn('Sur 10 des 26 activités',r.text);self.assertIn('Les 16 autres activités nécessitent un compte',r.text)
+        self.assertIn('Les 26 activités sont accessibles avec un pseudo',r.text);self.assertEqual(set(GUEST_GAMES),set(PARTY_GAMES))
         self.assertIn('seules 12 activités',r.text);self.assertIn('sans compter parmi les participants',r.text)
         self.assertIn('six caractères',r.text);self.assertIn('deux heures',r.text)
         expected=[key for _,keys in GUIDE_GROUPS for key in keys]
@@ -68,7 +68,7 @@ class PartyGuideTests(unittest.TestCase):
             own_text=' '.join(item['text'])
             self.assertIn(f'{minimum} à {CAPACITY} participants',own_text)
             self.assertIn(title,own_text)
-            self.assertIn('Invitation sans compte possible' if slug in GUEST_GAMES else 'Compte requis pour tous',own_text)
+            self.assertIn('Jouable sans compte',own_text)
             self.assertEqual('Disponible en classe privée' in own_text,slug in CLASS_GAMES)
             limits={'dessin':'55 s pour dessiner, puis 25 s pour deviner après l’envoi',
                     'verites':'60 s pour écrire, puis 40 s pour voter après le dépôt',
@@ -130,13 +130,13 @@ class PartyGuideTests(unittest.TestCase):
                 self.assertEqual(party_cards[slug].links.count(m['rules_url']),1)
                 self.assertEqual(party_cards[slug].links.count(m['play_url']),2)
                 self.assertEqual(c.get('/jeux/'+slug).status_code,404)
-                for player in (c,guest):
-                    resp=player.get(m['play_url']);self.assertEqual(resp.status_code,302)
-                    self.assertEqual(urlsplit(resp.location).path,'/compte')
-                    self.assertEqual(parse_qs(urlsplit(resp.location).query)['next'],[m['play_url']])
-                hub=account.get(m['play_url']);self.assertEqual(hub.status_code,200)
-                self.assertIn(f'<option value="{slug.removeprefix("party-")}" selected>',hub.text)
-                self.assertIn('no-store',hub.headers['Cache-Control'])
+                resp=c.get(m['play_url']);self.assertEqual(resp.status_code,302)
+                self.assertEqual(urlsplit(resp.location).path,'/compte/invite')
+                self.assertEqual(parse_qs(urlsplit(resp.location).query)['next'],[m['play_url']])
+                for player in (account,guest):
+                    hub=player.get(m['play_url']);self.assertEqual(hub.status_code,200)
+                    self.assertIn(f'<option value="{slug.removeprefix("party-")}" selected>',hub.text)
+                    self.assertIn('no-store',hub.headers['Cache-Control'])
         with DB() as conn:self.assertEqual(conn.execute('SELECT COUNT(*) AS n FROM party_rooms').fetchone()['n'],before)
         with guest.session_transaction() as state:self.assertIn('guest_token',state);self.assertNotIn('handle',state)
         self.assertEqual(c.get('/studio').status_code,404)

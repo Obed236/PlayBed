@@ -61,7 +61,7 @@ def check(browser, base):
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         mobile.goto(base+"/jeux")
         expect(mobile.locator("[data-game-card]")).to_have_count(36)
-        # A fresh abandoned online-only login does not create identity or recents.
+        # A fresh abandoned online-only guest choice does not create identity or recents.
         mobile.goto(base+"/jeux?q=bingo")
         mobile.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
         assert parse_qs(urlsplit(mobile.url).query)["next"][0].endswith("party_game=bingo")
@@ -84,10 +84,11 @@ def check(browser, base):
         choice.get_by_role("button",name="Jouer en invité").click()
         expect(mobile.locator("#aaCanvas")).to_be_visible()
         mobile.wait_for_function("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('snake')")
-        # An abandoned account prompt for an online-only title must not invent a recent game.
+        # A chosen guest may open the hub without inventing a recent game.
         mobile.goto(base+"/jeux?q=bingo")
         mobile.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
-        assert parse_qs(urlsplit(mobile.url).query)["next"][0].endswith("party_game=bingo")
+        assert urlsplit(mobile.url).path=="/salles"
+        expect(mobile.locator('form[data-create="party"] select[name="game"]')).to_have_value("bingo")
         assert mobile.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['snake']
         mobile.goto(base+"/")
         expect(mobile.locator("#recentGames")).to_contain_text("Snake")
@@ -118,6 +119,7 @@ def check(browser, base):
         visitor.goto(base+"/jeux?q=bingo")
         visitor.locator('[data-game-card][data-game-slug="party-bingo"] .tile-cover').click()
         assert parse_qs(urlsplit(visitor.url).query)["next"][0].endswith("party_game=bingo")
+        visitor.locator('#guest-account-link').click()
         login(visitor,"mobileplay")
         expect(visitor.locator('form[data-create="party"] select[name="game"]')).to_have_value("bingo")
         assert visitor.evaluate("localStorage.getItem('playbed-recent-v1')") is None
@@ -134,6 +136,7 @@ def check(browser, base):
         guest=device(390)
         guest.goto(room)
         assert parse_qs(urlsplit(guest.url).query)["next"]==[urlsplit(room).path]
+        guest.locator('#guest-account-link').click()
         register(guest,"friendplay")
         guest.get_by_role("link",name="Continuer vers mon jeu").click()
         expect(guest.get_by_text("@friendplay",exact=False).first).to_be_visible()
@@ -149,12 +152,11 @@ def check(browser, base):
         expect(fresh.locator("#support-category")).to_be_visible()
         assert fresh.request.get(base+"/ludo/12345/state").status==401
         assert fresh.request.post(base+"/api/strategy/puissance4",data={"action":"create","name":"@fake"}).status==401
-        # Guest Party: opt-in from central room chooser, two independent phones.
+        # Guest Party: open by default from central room chooser, two independent phones.
         mobile.goto(base+"/salles?jeu=party&party_game=solo")
         party_form=mobile.locator('form[data-create="party"]')
         party_form.locator('select[name="game"]').select_option("solo")
-        party_form.locator('input[name="guest_invites"]').check()
-        party_form.get_by_role("button",name="Générer le code").click()
+        party_form.get_by_role("button",name="Créer la salle").click()
         link=mobile.get_by_role("link",name="Lien d’invitation sans compte")
         expect(link).to_be_visible(); invitation=base+link.get_attribute("href")
         party_room=mobile.url
@@ -183,7 +185,7 @@ def check(browser, base):
         late.get_by_role("button",name="Continuer sans compte").click()
         late.get_by_role("button",name="Rejoindre en invité").click()
         expect(late.get_by_role("alert").filter(has_text="Salon indisponible")).to_be_visible()
-        print("Production account gate : public catalog/support, 320px signup, game return, room selection/invitation, authenticated join, Party guest opt-in and API protection OK")
+        print("Production account gate : public catalog/support, 320px signup, game return, room selection/invitation, authenticated join, Party guest access and API protection OK")
     finally:
         for page in pages:
             page.context.close()

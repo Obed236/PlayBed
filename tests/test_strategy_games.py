@@ -44,6 +44,13 @@ class StrategyRules(unittest.TestCase):
 
 class StrategyAPI(unittest.TestCase):
     def setUp(self):
+        # This standalone Flask fixture intentionally bypasses the production
+        # identity gate to exercise historic engine and privacy assertions.
+        import native_room_identity
+        from legacy_identity_fixture import _legacy_native_room_identity
+        identity_fixture=patch.object(native_room_identity,"identity",_legacy_native_room_identity)
+        identity_fixture.start();self.addCleanup(identity_fixture.stop)
+
         self.app=Flask(__name__)
         self.app.secret_key="strategy-test"
         register_strategy_games(self.app)
