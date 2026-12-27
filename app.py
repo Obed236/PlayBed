@@ -52,6 +52,7 @@ from puzzle_plus import PUZZLE_PLUS_GAMES, PUZZLE_PLUS_CONTENT, register_puzzle_
 from abstract_games import ABSTRACT_GAMES, ABSTRACT_CONTENT, register_abstract_games
 from general_games import GENERAL_GAMES, GENERAL_CONTENT, register_general_games
 from studio.originals import ORIGINALS, ORIGINAL_CONTENT, register_originals
+from studio.portal import register_studio_portal
 from room_hub import register_rooms_hub
 from advertising import register_advertising
 from security import register_security
@@ -144,6 +145,8 @@ DATABASE_OPTIONAL_ENDPOINTS = {
     "static",
     "home",
     "games_catalog",
+    "studio_public",
+    "creator_legacy",
     "catalogue_metadata",
 
     "about_page",
@@ -207,6 +210,7 @@ register_admin_badges(app, db_connection)
 register_admin_complete(app, GAMES, db_connection, current_pseudo, core_module)
 register_admin_action_verite(app, db_connection)
 register_catalog_routes(app, GAMES, current_pseudo)
+register_studio_portal(app, GAMES, current_pseudo)
 register_rooms_hub(app, GAMES, current_pseudo)
 register_advertising(app)
 

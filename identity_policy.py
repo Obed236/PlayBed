@@ -11,7 +11,7 @@ from werkzeug.exceptions import HTTPException
 PUBLIC_ENDPOINTS = frozenset({
     "home", "about_page", "how_to_play_page", "faq_page", "privacy_page", "terms_page",
     "ads_txt", "robots_txt", "sitemap_xml", "favicon", "health", "readiness", "static",
-    "games_catalog", "catalogue_metadata", "platform_game_detail", "platform_guides", "platform_guide_detail",
+    "games_catalog", "studio_public", "creator_legacy", "catalogue_metadata", "platform_game_detail", "platform_guides", "platform_guide_detail",
     "platform_news", "platform_contact", "contact_administrator", "public_report",
     "platform_legal", "creator_page", "site_map_page", "pwa_manifest", "pwa_service_worker",
     "leaderboard", "platform_period_leaderboard", "growth_public_profile",

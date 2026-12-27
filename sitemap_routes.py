@@ -14,7 +14,7 @@ PUBLIC_PAGES = (
     "home", "about_page", "creator_page", "how_to_play_page", "faq_page",
     "site_map_page", "leaderboard", "platform_guides", "platform_news",
     "platform_contact", "platform_legal", "privacy_page", "terms_page",
-    "games_catalog",
+    "games_catalog", "studio_public",
 )
 
 

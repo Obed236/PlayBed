@@ -10,6 +10,7 @@
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/password-visibility.css') }}">
     <script defer src="{{ url_for('static', filename='js/password-visibility.js') }}"></script>
+    {% block head_extra %}{% endblock %}
 </head>
 <body>
 {% if admin_session %}
@@ -23,6 +24,7 @@
               ('admin_dashboard','Tableau de bord','', '/admin'),
               ('admin_users','Joueurs et comptes','users','/admin/utilisateurs'),
               ('admin_games','Jeux','games','/admin/jeux'),
+              ('admin_studio','PlayBed Studio','super_admin','/admin/studio'),
               ('admin_scores','Scores','scores','/admin/scores'),
               ('admin_questions','Quiz / Vrai-Faux','questions','/admin/questions'),
               ('admin_av_content','Action ou Vérité','action_verite','/admin/action-verite'),

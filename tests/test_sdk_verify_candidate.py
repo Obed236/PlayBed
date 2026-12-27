@@ -61,7 +61,7 @@ class VerifyCandidateTests(unittest.TestCase):
         self.assertEqual(first.stdout, second.stdout)
         self.assertEqual(first.stderr, "")
         result = json.loads(first.stdout)
-        self.assertEqual(result["checks"], {"pipeline": "passed", "html-profile": "passed"})
+        self.assertEqual(result["checks"], {"pipeline": "passed", "html-profile": "passed", "raster-profile": "not-applicable"})
         self.assertEqual(result["package"], validate_package(self.folder))
         self.assertEqual(result["manifest_sha256"], sha256(before["manifest.json"][0]).hexdigest())
         self.assertFalse(result["publication_allowed"])
@@ -76,7 +76,7 @@ class VerifyCandidateTests(unittest.TestCase):
         result = self.cli()
         self.assertEqual(result.returncode, 1)
         report = json.loads(result.stdout)
-        self.assertEqual(report["checks"], {"pipeline": "failed", "html-profile": "not-run"})
+        self.assertEqual(report["checks"], {"pipeline": "failed", "html-profile": "not-run", "raster-profile": "not-run"})
         self.assertEqual(report["findings"][0]["code"], "pipeline-rejected")
         self.assertFalse(report["publication_allowed"])
 

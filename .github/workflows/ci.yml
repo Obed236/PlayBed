@@ -149,6 +149,7 @@ jobs:
       - run: PYTHONPATH=. python tests/admin_refresh_browser.py
       - run: PYTHONPATH=. python tests/guest_ux_browser.py
       - run: PYTHONPATH=. python tests/library_browser.py
+      - run: PYTHONPATH=. python tests/studio_portal_browser.py
       - run: PYTHONPATH=. python tests/game_covers_browser.py
       - run: PYTHONPATH=. python tests/muse_originals_integration_browser.py
       - run: PYTHONPATH=. python tests/muse_lot02_integration_browser.py

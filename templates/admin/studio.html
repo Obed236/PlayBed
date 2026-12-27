@@ -1,0 +1,38 @@
+{% extends 'admin/base.html' %}
+{% block title %}PlayBed Studio{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/studio-portal.css') }}">{% endblock %}
+{% block content %}
+<article class="studio-portal studio-admin">
+    <header class="studio-admin-hero"><div><p class="studio-eyebrow">Administration · Atelier</p><h1>PlayBed <span>Studio</span></h1><p>Inventaire des jeux, état de leur intégration et outillage de développement.</p></div><a class="studio-button" href="{{ url_for('studio_public') }}">Voir le portail public</a></header>
+    <nav class="studio-nav" aria-label="Navigation console Studio"><a href="#studio-inventory">Inventaire</a><a href="#studio-sdk">SDK</a><a href="#studio-limits">Périmètre</a></nav>
+    <p class="studio-notice" id="studio-limits"><strong>Lecture seule.</strong> Le registre intégré et l’inventaire proviennent du code et des fichiers embarqués. Ce n’est pas l’état en direct de GitHub, de la CI ni des agents. Aucun candidat n’est exécuté ou publié depuis cette console.</p>
+    {% if not inventory_ok %}<p class="studio-notice studio-warning" role="status">L’instantané d’inventaire est indisponible. Les données non connues sont indiquées comme telles, sans reconstituer un état fictif.</p>{% endif %}
+    <section class="studio-stats" aria-label="Synthèse de l’inventaire">
+        {% for key,label in [('published','Originaux intégrés'),('total_public','Jeux publics au total'),('inventory_count','Entrées de l’inventaire'),('registered_in_inventory','Intégrés dans l’inventaire'),('quarantine','Entrées en quarantaine'),('registered_missing','Intégrés absents de l’inventaire'),('baseline_documented','Référence documentée')] %}
+        {% set value=summary[key] %}
+        <div><strong id="studio-{{ 'published-count' if key == 'published' else key|replace('_','-') }}">{{ value if value is not none else 'N. D.' }}</strong><span>{{ label }}</span></div>
+        {% endfor %}
+    </section>
+    <section class="studio-section" id="studio-inventory" aria-labelledby="studio-inventory-title">
+        <div class="studio-section-head"><div><p class="studio-eyebrow">Registre et prévalidation</p><h2 id="studio-inventory-title">Inventaire Studio</h2><p>Le statut d’intégration est distinct des contrôles du paquet. Une prévalidation réussie ne constitue jamais une autorisation de publication.</p></div></div>
+        <form class="studio-filter" method="get" action="{{ url_for('admin_studio') }}#studio-inventory" aria-label="Filtrer l’inventaire">
+            <label for="studio-admin-search">Rechercher<input id="studio-admin-search" name="q" type="search" value="{{ query }}" maxlength="80" placeholder="Nom ou identifiant"></label>
+            <label for="studio-admin-category">Catégorie<select id="studio-admin-category" name="category"><option value="all">Toutes les catégories</option>{% for category in categories %}<option value="{{ category }}"{% if selected_category == category %} selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+            <label for="studio-admin-status">Intégration<select id="studio-admin-status" name="status">{% for value,label in statuses %}<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <button class="studio-button studio-primary" type="submit">Rechercher</button><a class="studio-button studio-reset" href="{{ url_for('admin_studio') }}#studio-inventory">Réinitialiser</a>
+        </form>
+        <p class="studio-count" role="status">{{ matches }} entrée{{ 's' if matches != 1 else '' }}</p>
+        {% if inventory %}
+        <p class="studio-scroll-note" id="studio-table-help">Sur petit écran, fais défiler le tableau horizontalement. Les empreintes sont accessibles dans chaque ligne.</p>
+        <div class="table-wrap studio-table-wrap" tabindex="0" role="region" aria-label="Inventaire des jeux Studio" aria-describedby="studio-table-help">
+            <table class="studio-table"><thead><tr><th scope="col">Jeu</th><th scope="col">Catégorie</th><th scope="col">Intégration</th><th scope="col">Registre</th><th scope="col">Prévalidation</th><th scope="col">Paquet</th></tr></thead><tbody>
+            {% for entry in inventory %}<tr data-studio-inventory="{{ entry.slug }}"><th scope="row"><strong>{{ entry.title }}</strong><small>{{ entry.slug }}</small>{% if entry.detail_url %}<a class="studio-detail" href="{{ entry.detail_url }}">Fiche du jeu</a>{% endif %}</th><td>{{ entry.category or 'Non renseignée' }}</td><td><span class="studio-status" data-release="{{ entry.release }}">{{ entry.release_label }}</span></td><td>{{ entry.pin_status or 'Non renseigné' }}</td><td>{{ entry.preflight_status or 'Non renseignée' }}</td><td>{% if entry.bytes is not none %}<span>{{ entry.bytes }} octets</span>{% else %}<span>Volume inconnu</span>{% endif %}{% if entry.package_sha256 or entry.manifest_sha256 %}<details class="studio-digests"><summary>Empreintes</summary><dl>{% if entry.package_sha256 %}<dt>Paquet SHA-256</dt><dd><code>{{ entry.package_sha256 }}</code></dd>{% endif %}{% if entry.manifest_sha256 %}<dt>Manifeste SHA-256</dt><dd><code>{{ entry.manifest_sha256 }}</code></dd>{% endif %}</dl></details>{% endif %}</td></tr>{% endfor %}
+            </tbody></table>
+        </div>
+        {% else %}<p class="studio-empty">Aucune entrée ne correspond à ces filtres.</p>{% endif %}
+    </section>
+    <section class="studio-section" id="studio-sdk" aria-labelledby="studio-sdk-title"><div class="studio-section-head"><div><p class="studio-eyebrow">Documentation technique</p><h2 id="studio-sdk-title">PlayBed SDK {{ sdk.version }}</h2><p>Commandes de travail à lancer uniquement dans un environnement local autorisé, après revue des sources. Elles sont présentées ici comme documentation, pas comme actions de la console.</p></div></div>
+        <div class="studio-docs">{% for doc in docs %}<article class="studio-panel"><h3>{{ doc.label }}</h3><p>{{ doc.description }}</p>{% if doc.command %}<pre><code>{{ doc.command }}</code></pre>{% endif %}</article>{% endfor %}</div>
+    </section>
+</article>
+{% endblock %}
