@@ -1,0 +1,6 @@
+{
+  "schema": "playbed.sdk.replay/1",
+  "seed": 42,
+  "metadata": {"case": "case-42", "extra": "demo"},
+  "events": []
+}

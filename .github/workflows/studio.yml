@@ -116,6 +116,8 @@ jobs:
           node tests/rectangles_a_chiffres_dom.cjs
           node tests/tamis.cjs
           node tests/tamis_dom.cjs
+          node tests/boucle_des_perles_logic.cjs
+          node tests/boucle_des_perles_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -153,6 +155,7 @@ jobs:
               mots_en_cascade_browser.py
               fabrique_des_mots_browser.py
               courrier_des_iles_browser.py
+              boucle_des_perles_browser.py
               sdk_browser.py
           - shard: B
             scripts: >-

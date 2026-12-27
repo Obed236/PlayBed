@@ -1,0 +1,8 @@
+{
+  "schema": "playbed.sdk.replay/1",
+  "seed": 42,
+  "events": [
+    {"tick": 8, "type": "key", "action": "down", "key": "Enter"},
+    {"tick": 7, "type": "key", "action": "up", "key": "Enter"}
+  ]
+}

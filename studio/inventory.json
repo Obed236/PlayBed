@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 65,
+  "candidate_count": 66,
   "candidates": [
     {
       "bytes": 28345,
@@ -67,6 +67,17 @@
       "slug": "balancier-acier",
       "status": "preflight-only",
       "title": "Balancier d'acier"
+    },
+    {
+      "bytes": 16188,
+      "category": "logique",
+      "design_id": "boucle-orthogonale-perles-droites-virages-adjacents",
+      "origin": "original",
+      "package_sha256": "a3c9cc685cb40d11fda872edf084f7740a7e9c39c0847ab8a2fab12c3dfd9575",
+      "publication_allowed": false,
+      "slug": "boucle-des-perles",
+      "status": "preflight-only",
+      "title": "Boucle des perles"
     },
     {
       "bytes": 18364,

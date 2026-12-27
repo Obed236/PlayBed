@@ -1,0 +1,12 @@
+{
+  "schema": "playbed.sdk.replay/1",
+  "seed": 2147483647,
+  "metadata": {"case": "case-999999", "input": "mixed", "mode": "demo", "viewport": "1280"},
+  "events": [
+    {"tick": 0, "type": "touch", "action": "down", "pointer_id": 0, "x": 0, "y": 100000},
+    {"tick": 1000000000000, "type": "touch", "action": "up", "pointer_id": 0, "x": 100000, "y": 1},
+    {"tick": 1000000000000, "type": "touch", "action": "down", "pointer_id": 255, "x": 100000, "y": 100000},
+    {"tick": 1000000000000, "type": "touch", "action": "up", "pointer_id": 255, "x": 100000, "y": 100000}
+  ],
+  "expected": {"outcome": "complete"}
+}

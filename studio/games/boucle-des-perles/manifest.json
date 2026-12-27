@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "boucle-des-perles",
+  "title": "Boucle des perles",
+  "category": "logique",
+  "design_id": "boucle-orthogonale-perles-droites-virages-adjacents",
+  "objective": "Trace une boucle orthogonale fermée unique qui passe par toutes les perles et respecte leurs contraintes de virage.",
+  "rules": [
+    "Forme une seule boucle sans croisement qui passe par toutes les perles. Les cases vides peuvent être ignorées.",
+    "Perle blanche : traverse-la tout droit, puis tourne dans au moins une des deux cases voisines empruntées.",
+    "Perle noire : tourne sur la perle, puis traverse tout droit les deux cases voisines empruntées.",
+    "Choisis deux cases voisines pour ajouter ou retirer un trait. Au maximum deux traits par case. Tu peux annuler ou demander un indice."
+  ],
+  "controls": [
+    "Touche deux cases voisines. Au clavier : Tab, flèches, Entrée ou Espace ; Échap annule le choix."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation originale du principe classique Masyu ; grilles, textes, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "a68d047cf417e5335de0888be5050c464887d8c25b9934916ff4f489fd270ba9",
+    "index.html": "7cebf7219045cc2d268922efff28f9b1184449c03486864b8aec48a25cb187e4",
+    "rules.js": "9ef119cd72204e482a734f67bc0fc6a16a1337470fe416e09b51f9e272c51cc2",
+    "style.css": "4f44719f7cec33d1c2b759922b56fc3a62642c082f6ffc99ad366745dffa737b"
+  }
+}
