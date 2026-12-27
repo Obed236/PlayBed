@@ -31,12 +31,12 @@
 /* Compact toolbar; a separate reserved notification row above the die. */
 .ludo-chat-bar .ludo-chat-toggle{min-width:72px;padding:5px 8px;min-height:36px;font-size:.8rem}
 .ludo-voice-toggle,.ludo-voice-retry{min-height:34px;padding:5px 7px;font-size:.7rem}
-#ludo-controls:has(> #ludo-chat-toast){grid-template-rows:4.25rem auto}
-.ludo-table #ludo-controls:has(> #ludo-chat-toast) .ludo-turn-card,
-.ludo-table .ludo-playfield #ludo-controls:has(> #ludo-chat-toast) #ludo-roll.ludo-roll-die,
-.ludo-table[data-phase="playing"] #ludo-controls:has(> #ludo-chat-toast) #ludo-chat-anchor{grid-row:2}
-#ludo-controls > .ludo-chat-toast{grid-column:1/-1;grid-row:1;align-self:stretch;display:grid;grid-template-rows:1rem minmax(0,1fr);gap:2px;box-sizing:border-box;min-width:0;height:4.25rem;margin:0;padding:4px 9px;border:1px solid transparent;border-radius:8px;overflow:hidden;text-align:left;line-height:1.25;color:#f7f3e7;pointer-events:none}
-#ludo-controls > .ludo-chat-toast:not(:empty){background:#292e38;border-color:#626a79}
+/* The notification is its own flex item in the empty space below the board,
+   outside the control card. Reserve its height even when no message is visible. */
+.ludo-playfield > .ludo-chat-toast{display:none}
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield:has(> #ludo-chat-toast){gap:6px}
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield > .ludo-chat-toast{flex:0 0 4.25rem;align-self:stretch;display:grid;grid-template-rows:1rem minmax(0,1fr);gap:2px;box-sizing:border-box;min-width:0;height:4.25rem;margin:0;padding:4px 9px;border:1px solid transparent;border-radius:8px;overflow:hidden;text-align:left;line-height:1.25;color:#f7f3e7;pointer-events:none}
+.ludo-playfield > .ludo-chat-toast:not(:empty){background:#292e38;border-color:#626a79}
 .ludo-chat-toast strong{color:var(--ludo-accent);font-size:.84rem;line-height:1.15;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ludo-chat-toast span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-width:0;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;font-size:.95rem;line-height:1.25}
 .ludo-voice-status.is-routine{position:absolute;width:1px;height:1px;padding:0!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -64,7 +64,7 @@
 /* Account for the new row without covering the square or forcing the side
    controls into a narrow track in short landscape viewports. Local games do
    not load this stylesheet or render the online notification row. */
-.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield:has(#ludo-chat-toast) .ludo-board{max-width:min(100%,max(170px,calc(100dvh - 205px)))}
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield:has(#ludo-chat-toast) .ludo-board{max-width:min(100%,max(170px,calc(100dvh - 230px)))}
 @media (orientation:landscape) and (max-height:550px){
   .ludo-shell:has(.ludo-table[data-phase="playing"][data-finished="false"] #ludo-chat-toast){max-width:min(100%,max(340px,calc(100dvh - 130px)))}
   .ludo-focus-mode .ludo-table[data-phase="playing"][data-finished="false"]:has(#ludo-chat-toast){max-width:min(100%,max(340px,calc(100dvh - 140px)))}

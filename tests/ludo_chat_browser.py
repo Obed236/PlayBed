@@ -65,6 +65,7 @@ def check_chat(browser, base, connected_audio=True):
             expect(page.locator("#ludo-chat-panel")).to_be_hidden()
             assert page.evaluate("window.testMicrophones.length") == 0
             expect(page.locator("#ludo-board")).to_be_hidden()
+            expect(page.locator("#ludo-chat-toast")).to_be_hidden()
             page.locator("#ludo-chat-toggle").click()
             expect(page.locator("#ludo-chat-panel")).to_be_visible()
             expect(page.locator("#ludo-board")).to_be_hidden()
@@ -92,6 +93,7 @@ def check_chat(browser, base, connected_audio=True):
         for page in (host, guest):
             page.locator("#ludo-pieces button").first.wait_for()
             expect(page.locator("#ludo-chat-anchor #ludo-chat")).to_be_visible()
+            expect(page.locator("#ludo-chat-toast")).to_be_visible()
             expect(page.locator("#ludo-chat-panel")).to_be_hidden()
             page.wait_for_timeout(400)  # wait for the deliberate board entrance animation
             board = page.locator("#ludo-board").bounding_box()
@@ -113,7 +115,7 @@ def check_chat(browser, base, connected_audio=True):
               const hit=e=>{const r=e.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!at&&e.contains(at);};
               const t=els[2],body=t.querySelector('span'),style=body&&getComputedStyle(body);
               return {rects:els.map(rect),hits:[els[0],els[3],els[4],els[5]].map(hit),
-                row:t.parentElement===els[1],pointer:getComputedStyle(t).pointerEvents,
+                row:t.parentElement===els[0].parentElement&&t.parentElement===els[1].parentElement&&t.previousElementSibling===els[0]&&t.nextElementSibling===els[1]&&!els[1].contains(t),pointer:getComputedStyle(t).pointerEvents,
                 atomic:t.getAttribute('aria-atomic'),width:innerWidth,height:innerHeight,
                 overflow:document.documentElement.scrollWidth>innerWidth,
                 font:style&&parseFloat(style.fontSize),clamp:style&&style.webkitLineClamp,
@@ -122,9 +124,10 @@ def check_chat(browser, base, connected_audio=True):
             board,controls,toast,die,chat,mic=result['rects']
             assert result['row'] and result['pointer']=='none' and result['atomic']=='true' and not result['overflow'],result
             assert min(result['hits']) and board[1]+board[3]<=toast[1]+.5, result
+            assert toast[1]+toast[3]<=controls[1]+.5,result
             assert toast[1]+toast[3]<=min(die[1],chat[1],mic[1])+.5,result
             assert toast[2]>=controls[2]-22 and toast[3]>=58,result
-            assert all(x>=-1 and x+w<=result['width']+1 and y>=-1 and y+h<=result['height']+2 for x,y,w,h in [die,chat,mic]),result
+            assert all(x>=-1 and x+w<=result['width']+1 and y>=-1 and y+h<=result['height']+2 for x,y,w,h in [toast,die,chat,mic]),result
             if result['font'] is not None:
                 assert result['font']>=14 and result['clamp']=='2',result
             return result

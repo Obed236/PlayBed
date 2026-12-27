@@ -159,12 +159,14 @@ class LudoChatTests(unittest.TestCase):
         self.assertTrue(result.json["voices"][1]["muted"])
 
 
-    def test_toast_is_online_only_and_before_the_die(self):
+    def test_toast_is_online_only_between_board_and_controls(self):
         page = self.host.get(self.path)
         self.assertEqual(page.status_code, 200)
         self.assertEqual(page.text.count('id="ludo-chat-toast"'), 1)
-        self.assertRegex(page.text, r'id="ludo-controls" hidden>\s*<div id="ludo-chat-toast"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"')
-        self.assertLess(page.text.index('id="ludo-chat-toast"'), page.text.index('id="ludo-roll"'))
+        self.assertRegex(page.text, r'id="ludo-chat-toast"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"[^>]*></div>\s*<div id="ludo-controls" hidden>')
+        self.assertLess(page.text.index('id="ludo-board"'), page.text.index('id="ludo-chat-toast"'))
+        self.assertLess(page.text.index('id="ludo-chat-toast"'), page.text.index('id="ludo-controls"'))
+        self.assertLess(page.text.index('id="ludo-controls"'), page.text.index('id="ludo-roll"'))
         local = self.form(self.host, "create", mode="local", capacity=2, name="Camille")
         self.assertNotIn('id="ludo-chat-toast"', self.host.get(local.location).text)
 
