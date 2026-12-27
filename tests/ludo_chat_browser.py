@@ -16,7 +16,10 @@ def check_chat(browser, base, connected_audio=True):
     errors = []
 
     def screen(width):
-        page = browser.new_page(viewport={"width": width, "height": 844})
+        # Explicit contexts permit a second page sharing the host's session
+        # while host and guest remain entirely separate browser identities.
+        context = browser.new_context(viewport={"width": width, "height": 844})
+        page = context.new_page()
         page.set_default_timeout(15000)
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
         page.on("pageerror", lambda error: errors.append(str(error)))
