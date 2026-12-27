@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{margin:0;color:#e8f4ec;background:#122d3b;font:1rem/1.45 system-ui,sans-serif}
+main{width:min(calc(100% - 20px),440px);margin:16px auto 28px}
+small{font-size:.72rem;letter-spacing:.16em;font-weight:800;color:#ffd595}
+h1{font:700 clamp(1.7rem,7vw,2.4rem)/1.07 Georgia,serif;margin:5px 0 16px}
+header{display:grid;grid-template-columns:minmax(0,1fr) 100px;align-items:center;gap:8px}
+#remaining{text-align:right;font-size:.88rem;font-variant-numeric:tabular-nums}
+button,select,summary{font:inherit;min-height:44px;color:inherit;cursor:pointer;touch-action:manipulation}
+button,select{border:1px solid #799da8;border-radius:8px;background:#1f4252;padding:6px 8px;font-weight:650}
+select{width:100%;min-width:0}
+p{font-size:.94rem;margin:10px 0}
+#board{display:grid;gap:4px;width:100%;max-width:380px;margin:12px auto}
+#board.n4{grid-template-columns:repeat(4,minmax(0,1fr));max-width:290px}
+#board.n5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:340px}
+#board.n6{grid-template-columns:repeat(6,minmax(0,1fr))}
+#board button{width:100%;aspect-ratio:1;padding:0;min-height:44px;font-size:1.04rem;position:relative;line-height:1;font-weight:850}
+#board .vide{background:#294b59;color:#c5dbe0}
+#board .terre,.island-sample{background:#d5e0a6;color:#233b30}
+#board .mer,.sea-sample{background:#8ac8e2;color:#12344a}
+#board .mer{background-image:linear-gradient(0deg,#6cb3d3 0 14%,#8ac8e2 14% 100%)}
+#board .clue{background:#f4d18c;color:#293d2a;border:2px solid #946d36;cursor:default}
+#board .conflict{box-shadow:inset 0 0 0 3px #8e2525}
+#board .indicated{outline:2px dashed #ffe19a;outline-offset:-5px}
+#board button:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffdb70;outline-offset:1px;z-index:2}
+#board button.indicated:focus-visible{outline:3px solid #ffdb70;outline-offset:1px;box-shadow:inset 0 0 0 3px #704f0b}
+.legend{display:flex;justify-content:center;gap:16px;font-size:.85rem;margin:6px 0 14px}
+.legend b{display:inline-block;min-width:20px;text-align:center;border-radius:3px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.actions button{height:48px;line-height:1.1}
+#hint:enabled,#next:enabled{background:#f4cd75;color:#1c3133;border-color:#f4cd75}
+button:disabled{opacity:.62;cursor:default}
+#board button:disabled{opacity:1}
+#status{min-height:3em;font-weight:650}
+summary{padding-top:8px;font-weight:700}
+@media(max-width:303px){#board button{min-height:0}}

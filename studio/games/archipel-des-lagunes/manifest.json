@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "archipel-des-lagunes",
+  "title": "Archipel des lagunes",
+  "category": "logique",
+  "design_id": "nurikabe-ilots-numerotes-mer-connexe-sans-bloc",
+  "objective": "Sépare les îles numérotées et relie toute la mer.",
+  "rules": [
+    "Chaque île contient un seul nombre et exactement autant de cases reliées par les côtés, nombre compris. Les îles ne se touchent pas par un côté.",
+    "La mer forme une seule zone orthogonale. Aucun carré de 2 × 2 ne peut être entièrement marin.",
+    "Complète toutes les cases. Les erreurs restent modifiables sans pénalité."
+  ],
+  "controls": [
+    "Touche une case pour alterner terre, mer et vide. Au clavier : flèches, I, M ou Suppr.",
+    "Indice révèle une seule case de la solution sans modifier la grille. Annuler revient sur le coup précédent."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation du casse-tête classique Nurikabe. Six grilles, dessins, textes et code créés pour PlayBed."
+  },
+  "files": {
+    "game.js": "769da67583533dfde754c5864225d7397cbcf9f6d391c5496d3c5217fad72650",
+    "index.html": "173dceeac237b2cb7d0cdc484310f9d2f813f80d223b2c0f305b1af5b08380b9",
+    "rules.js": "6048986ef0c4b16e0b8c2f77305616a41f9ccf696cc14a2d7df229b2e8e32a31",
+    "style.css": "6eb68927c8acd0a3aa50e5b45a73f7e5f3829c5eda2dae3fdd01f34f89e34caa"
+  }
+}

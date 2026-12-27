@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+  <title>Archipel des lagunes | PlayBed Originals</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <small>PLAYBED ORIGINALS</small>
+  <h1>Archipel des lagunes</h1>
+  <header>
+    <select id="level" aria-label="Grille"></select>
+    <strong id="remaining"></strong>
+  </header>
+  <p>Relie la mer et sépare les îles. Chaque nombre donne la taille de son île.</p>
+  <div id="board" aria-label="Archipel" role="group" aria-describedby="instruction"></div>
+  <p id="instruction">Touche une case pour choisir terre, mer ou case vide.</p>
+  <div class="legend"><span>Terre <b class="island-sample">I</b></span><span>Mer <b class="sea-sample">M</b></span><span>Vide <b>·</b></span></div>
+  <div class="actions">
+    <button id="hint">Indice</button>
+    <button id="undo">Annuler</button>
+    <button id="restart">Recommencer</button>
+    <button id="next" disabled>Suivant</button>
+  </div>
+  <p id="status" role="status" aria-atomic="true"></p>
+  <details>
+    <summary>Règles et clavier</summary>
+    <p>Chaque île se compose de cases qui se touchent par un côté. Elle contient exactement un nombre et le nombre indique sa taille, case chiffrée comprise. Les îles ne se touchent pas par un côté.</p>
+    <p>Toutes les cases de mer se rejoignent par les côtés. Aucun carré de 2 × 2 ne peut être entièrement marin. Termine toutes les cases pour gagner. Les erreurs peuvent être corrigées sans pénalité.</p>
+    <p>Tab permet d'entrer dans la grille, les flèches déplacent le focus. I pour l'île, M pour la mer, Suppr pour vider. Entrée ou Espace alterne les choix. L'indice révèle une case, sans modifier la grille.</p>
+  </details>
+</main>
+</body>
+</html>

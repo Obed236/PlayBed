@@ -124,6 +124,9 @@ jobs:
           node tests/golf_des_cartes_dom.cjs
           node tests/tentes_et_arbres.cjs
           node tests/tentes_et_arbres_dom.cjs
+          python tests/archipel_des_lagunes_oracle.py
+          node tests/archipel_des_lagunes.cjs
+          node tests/archipel_des_lagunes_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -163,6 +166,7 @@ jobs:
               courrier_des_iles_browser.py
               boucle_des_perles_browser.py
               sdk_browser.py
+              archipel_des_lagunes_browser.py
           - shard: B
             scripts: >-
               safari_des_cimes_moving_browser.py
