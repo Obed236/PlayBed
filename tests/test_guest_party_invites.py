@@ -87,9 +87,13 @@ class GuestPartyInviteTests(unittest.TestCase):
         self.assertEqual(self.action(host,code,'next').status_code,200)
         self.assertEqual(self.state(a,code).json['match'],2)
     def test_subset_legacy_and_identity_revocation(self):
-        h,code=self.host();self.assertEqual(h.post('/party/create',data={'game':'telephone','guest_invites':'1','party_token':self.token(h)}).status_code,400)
+        h,code=self.host();self.assertEqual(h.post('/party/create',data={'game':'telephone','party_token':self.token(h)}).status_code,302)
         self.assertEqual(h.post('/party/create',data={'game':'solo','guest_invites':'1'}).status_code,403)
-        old,legacy=self.host(opt=False);a=self.guest(code);self.assertEqual(self.join(a,legacy).status_code,409)
+        old,legacy=self.host(opt=False)
+        # Reproduce a still-live old room, not a new account-only creation.
+        room=self.room(legacy);room.pop('guest_nonce');room.pop('started_once')
+        room['host']=self.token(old,'party_id');self.set_room(legacy,room)
+        a=self.guest(code);self.assertEqual(self.join(a,legacy).status_code,409)
         self.assertEqual(self.state(a,legacy).status_code,404)
         self.assertEqual(self.join(a,code).status_code,302)
         raw=self.token(a,'guest_token');gid=hashlib.sha256(raw.encode()).hexdigest()
@@ -156,6 +160,8 @@ class GuestPartyInviteTests(unittest.TestCase):
                 self.assertEqual(self.invite(b,code).status_code,200)
                 self.assertEqual(b.post('/party/join',data={'code':code,'party_token':self.token(b)}).status_code,302)
                 self.assertEqual(self.join(a,code).status_code,302)
+                extras=[self.guest(code) for _ in range(max(0,party.PARTY_GAMES[game][1]-2))]
+                for c in extras:self.assertEqual(self.join(c,code).status_code,302)
                 self.assertEqual(self.action(h,code,'next').status_code,200)
                 for c in (h,a,b):
                     r=self.state(c,code);self.assertEqual(r.status_code,200);self.assertEqual(r.json['game'],game)
@@ -170,6 +176,31 @@ class GuestPartyInviteTests(unittest.TestCase):
                     self.assertIsNone(self.state(h,code).json['bingo_card'])
                     self.assertEqual(len(self.state(a,code).json['bingo_card']),9)
                     self.assertEqual(len(self.state(b,code).json['bingo_card']),9)
+
+    def test_guest_host_all_titles_and_code_admission(self):
+        host=self.guest("ABCDEF");host.get('/party')
+        token=self.token(host);self.assertEqual(host.post('/party/create',data={'game':'solo'}).status_code,403)
+        # One host per title avoids sharing the intentional create/attempt quotas.
+        for game in sorted(party.PARTY_GAMES):
+            with self.subTest(game=game):
+                h=self.guest("ABCDEF");h.get('/party')
+                made=h.post('/party/create',data={'game':game,'party_token':self.token(h)})
+                self.assertEqual(made.status_code,302);code=made.location.rsplit('/',1)[1]
+                self.assertEqual(h.get(made.location).status_code,200)
+                self.assertEqual(h.get(made.location+'/qr').status_code,200)
+                self.assertTrue(self.room(code)['host'].startswith('guest:'))
+                self.assertEqual(self.room(code)['players'],{})
+                self.assertEqual(self.join(h,code).status_code,302)
+                self.assertEqual(self.room(code)['players'],{})
+                guests=[self.guest(code) for _ in range(party.PARTY_GAMES[game][1])]
+                for c in guests:
+                    self.assertEqual(c.post('/party/join',data={'code':code,'party_token':self.token(c),'name':'Fake'}).status_code,302)
+                    self.assertEqual(self.state(c,code).status_code,200)
+                    self.assertEqual(self.action(c,code,'next').status_code,403)
+                self.assertEqual(self.action(h,code,'next').status_code,200)
+                self.assertTrue(self.state(h,code).json['admission_closed'])
+                self.assertEqual(self.state(h,code).json['game'],game)
+                self.assertNotIn(self.room(code)['host'],self.state(h,code).text)
 
     def test_join_rate_limit_commits_denied_attempts_and_no_room_mutation(self):
         h,code=self.host();a=self.guest(code)

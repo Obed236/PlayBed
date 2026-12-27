@@ -11,6 +11,7 @@ import unicodedata
 from flask import abort, current_app, g, jsonify, request
 
 from database import db_connection
+import native_room_identity
 
 TEXT_TTL = 30 * 60
 VOICE_TTL = 24
@@ -82,7 +83,7 @@ def public_view(room, state, seat, voice_id=None, after=0):
     active = current_voice(state, seat, voice_id)
     voices = []
     for index, voice in state["voices"].items():
-        row = dict(seat=int(index), name=room["players"][int(index)]["name"], muted=voice["muted"])
+        row = dict(seat=int(index), name=native_room_identity.label(room["players"][int(index)]), muted=voice["muted"])
         if active:
             row["id"] = voice["id"]
         voices.append(row)
@@ -180,6 +181,7 @@ def register_chat(blueprint, load_room, identity, member):
         now = int(time.time())
         key = identity()
         with db_connection() as conn:
+            if write:native_room_identity.fence_write(conn,key)
             # Uses the same room lock as game actions; no game revision is
             # changed by this independent, bounded state.
             room = load_room(conn, code, write)
@@ -211,7 +213,7 @@ def register_chat(blueprint, load_room, identity, member):
                     abort(400)
                 if sum(m["sender"] == seat and m["at"] > now - 10 for m in state["messages"]) >= 6:
                     abort(429)
-                state["messages"].append(dict(id=next_id(state), sender=seat, name=room["players"][seat]["name"],
+                state["messages"].append(dict(id=next_id(state), sender=seat, name=native_room_identity.label(room["players"][seat]),
                                               text=text, at=now))
                 state["messages"] = state["messages"][-40:]
             elif action == "join":

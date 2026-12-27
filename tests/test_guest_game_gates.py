@@ -66,9 +66,10 @@ class GuestGameGates(unittest.TestCase):
         self.assert_login(c.get('/arcade/originals/not-an-approved-game/game.js'))
         self.assert_login(c.post('/api/strategy/puissance4', json={'action':'create','mode':'solo'}))
         self.assert_login(c.post('/play/pom', data={'guess':0}))
-        self.assert_login(c.get('/ludo/12345'), '/ludo/12345')
-        self.assert_login(c.get('/salles?jeu=party&party_game=bingo'), '/salles?jeu=party&party_game=bingo')
-        self.assert_login(c.get('/start/imposteur'), '/start/imposteur')
+        for path in ('/ludo/12345','/salles?jeu=party&party_game=bingo','/start/imposteur'):
+            first=c.get(path);self.assertEqual(first.status_code,302)
+            self.assertEqual(urlsplit(first.location).path,'/compte/invite')
+            self.assertEqual(parse_qs(urlsplit(first.location).query).get('next'),[path])
         self.assert_login(c.get('/profil'), '/profil')
         with c.session_transaction() as state:
             self.assertNotIn('guest_token', state)
@@ -104,17 +105,18 @@ class GuestGameGates(unittest.TestCase):
             for name in ('manifest.json','index.html','unknown.js'):
                 self.assertEqual(c.get('/arcade/originals/'+slug+'/'+name).status_code, 404)
         self.assert_login(c.get('/arcade/originals/not-an-approved-game/'))
-        self.assert_login(c.get('/start/imposteur'))
-        self.assert_login(c.get('/party'))
-        self.assert_login(c.get('/salles'))
+        for path in ('/start/imposteur','/party','/salles','/imposteur'):
+            self.assertEqual(c.get(path,follow_redirects=True).status_code,200,path)
         for slug in online_only-{'imposteur'}:
-            self.assert_login(c.get('/salles?jeu=party&party_game='+slug.removeprefix('party-')))
+            self.assertEqual(c.get('/salles?jeu=party&party_game='+slug.removeprefix('party-')).status_code,200)
         # A verified guest has a private profile, not an authenticated account.
         self.assertEqual(c.get('/profil').status_code, 200)
-        for path in ('/affronter','/defi/creer/pom','/defi-du-jour','/imposteur','/action-verite/classe/creer'):
+        for path in ('/affronter','/defi/creer/pom','/defi-du-jour'):
             self.assert_login(c.get(path))
-        for path in ('/compte/avatar','/compte/amis','/compte/nouveau-code','/affronter','/party/create','/imposteur/rejoindre','/action-verite/classe/rejoindre'):
+        for path in ('/compte/avatar','/compte/amis','/compte/nouveau-code','/affronter'):
             self.assert_login(c.post(path, json={}))
+        for path in ('/party/create','/imposteur/rejoindre','/action-verite/classe/rejoindre'):
+            self.assertEqual(c.post(path,json={}).status_code,403,path)
         self.assertEqual(c.get('/admin/jeux').status_code, 302)
         self.assertTrue(c.get('/admin/jeux').location.startswith('/admin/login'))
         with c.session_transaction() as state:
@@ -129,24 +131,27 @@ class GuestGameGates(unittest.TestCase):
         with c.session_transaction() as state:
             self.assertNotIn('versus_player_token',state)
 
-    def test_hybrid_apis_allow_solo_local_only(self):
-        guest, outsider = self.client(), self.client()
+    def test_hybrid_apis_allow_native_online_and_keep_other_modes(self):
+        guest, outsider, partner = self.client(), self.client(), self.client()
         pseudo=self.enter(guest, '/arcade/strategy/puissance4')
+        other_pseudo=self.enter(partner, '/arcade/strategy/puissance4')
         self.enter(outsider, '/arcade/strategy/puissance4')
-        families=(('strategy','puissance4','strategy_token','X-Strategy-Token','solo'),
-                  ('strategy','reversi','strategy_token','X-Strategy-Token','local'),
-                  ('classics','echecs','classics_token','X-Classics-Token','solo'),
-                  ('classics','dames','classics_token','X-Classics-Token','local'),
-                  ('naval-cards','bataille-navale','naval_token','X-Naval-Token','solo'),
-                  ('naval-cards','huit-americain','naval_token','X-Naval-Token','local'),
-                  ('board-plus','awale','board_plus_token','X-Board-Plus-Token','local'),
-                  ('abstract','hex','abstract_token','X-Abstract-Token','local'))
-        for family,slug,key,header,mode in families:
+        families=(('strategy','puissance4','strategy_token','X-Strategy-Token','solo','strategy_rooms','strategy_identity'),
+                  ('strategy','reversi','strategy_token','X-Strategy-Token','local','strategy_rooms','strategy_identity'),
+                  ('classics','echecs','classics_token','X-Classics-Token','solo','classics_rooms','classics_identity'),
+                  ('classics','dames','classics_token','X-Classics-Token','local','classics_rooms','classics_identity'),
+                  ('naval-cards','bataille-navale','naval_token','X-Naval-Token','solo','strategy_rooms','strategy_identity'),
+                  ('naval-cards','huit-americain','naval_token','X-Naval-Token','local','strategy_rooms','strategy_identity'),
+                  ('board-plus','awale','board_plus_token','X-Board-Plus-Token','local',None,None),
+                  ('abstract','hex','abstract_token','X-Abstract-Token','local',None,None))
+        for family,slug,key,header,mode,table,id_key in families:
             with self.subTest(slug=slug):
                 page=f'/arcade/{family}/{slug}';path=f'/api/{family}/{slug}'
-                self.assertEqual(guest.get(page).status_code,200)
-                self.assertEqual(outsider.get(page).status_code,200)
+                for client in (guest,partner,outsider):
+                    self.assertEqual(client.get(page).status_code,200)
                 headers={header:self.token(guest,key)}
+                partner_headers={header:self.token(partner,key)}
+                outsider_headers={header:self.token(outsider,key)}
                 created=guest.post(path,json={'action':'create','mode':mode,'name':'FauxPseudo'},headers=headers)
                 self.assertEqual(created.status_code,200,created.text[:200]);code=created.json['code']
                 self.assertRegex(code,r'^[0-9a-f]{32}$')
@@ -154,66 +159,102 @@ class GuestGameGates(unittest.TestCase):
                 self.assertEqual(guest.get(path,query_string={'code':code}).status_code,200)
                 self.assertEqual(outsider.get(path,query_string={'code':code}).status_code,404)
                 self.assertEqual(guest.post(path,json={'action':'move','code':code}).status_code,403)
-                blocked=guest.post(path,json={'action':'create','mode':'online','name':'FauxPseudo'},headers=headers)
-                if family in ('strategy','classics','naval-cards'):
-                    self.assert_login(blocked)
-                    self.assert_login(guest.post(path,json={'action':'join','code':'12345'},headers=headers))
-                    self.assert_login(guest.get(path,query_string={'code':'12345'}))
-                else:
-                    self.assertEqual(blocked.status_code,400)
+                online=guest.post(path,json={'action':'create','mode':'online','capacity':2,'name':'FauxPseudo'},headers=headers)
+                if not table:
+                    self.assertEqual(online.status_code,400)
                     self.assertEqual(guest.post(path,json={'action':'join','code':'12345'},headers=headers).status_code,400)
-        # Even old 32-hex online room names cannot bypass mode checks when a
-        # guest's native token happens to match a legacy member entry.
-        for family,slug,key,header,table,id_key in (
-                ('strategy','puissance4','strategy_token','X-Strategy-Token','strategy_rooms','strategy_identity'),
-                ('classics','echecs','classics_token','X-Classics-Token','classics_rooms','classics_identity'),
-                ('naval-cards','bataille-navale','naval_token','X-Naval-Token','strategy_rooms','strategy_identity')):
-            path=f'/api/{family}/{slug}';headers={header:self.token(guest,key)}
-            local=guest.post(path,json={'action':'create','mode':'solo'},headers=headers).json['code'];legacy=secrets.token_hex(16)
-            native_id=self.token(guest,id_key)
-            with db_connection() as conn:
-                row=conn.execute(f'SELECT state,expires_at FROM {table} WHERE code=?',(local,)).fetchone()
-                data=json.loads(row['state']);data['mode']='online'
-                self.assertEqual(data['players'][0]['id'],'guest:'+native_id)
-                conn.execute(f'INSERT INTO {table}(code,state,expires_at) VALUES (?,?,?)',(legacy,json.dumps(data),row['expires_at']))
-            self.assertEqual(guest.get(path,query_string={'code':legacy}).status_code,404)
-            self.assertEqual(guest.post(path,json={'action':'move','code':legacy,'revision':data['revision']},headers=headers).status_code,404)
-            with db_connection() as conn:
-                self.assertEqual(json.loads(conn.execute(f'SELECT state FROM {table} WHERE code=?',(legacy,)).fetchone()['state']),data)
+                    continue
+                self.assertEqual(online.status_code,200,online.text[:200]);room=online.json['code']
+                self.assertRegex(room,r'^\d{5}$')
+                self.assertEqual(online.json['players'][0],pseudo+' (invité)')
+                self.assertEqual(outsider.get(path,query_string={'code':room}).status_code,404)
+                self.assertEqual(partner.post(path,json={'action':'join','code':room},headers=partner_headers).status_code,200)
+                self.assertEqual(partner.get(path,query_string={'code':room}).json['players'],[pseudo+' (invité)',other_pseudo+' (invité)'])
+                self.assertEqual(partner.post(path,json={'action':'join','code':room},headers=partner_headers).status_code,200)
+                if slug=='huit-americain':
+                    host_state=guest.get(path,query_string={'code':room}).json
+                    self.assertNotEqual(partner.post(path,json={'action':'start','code':room,'revision':host_state['revision']},headers=partner_headers).status_code,200)
+                    self.assertEqual(guest.post(path,json={'action':'start','code':room,'revision':host_state['revision']},headers=headers).status_code,200)
+                self.assertEqual(outsider.post(path,json={'action':'join','code':room},headers=outsider_headers).status_code,404)
+                self.assertEqual(outsider.post(path,json={'action':'move','code':room,'revision':1},headers=outsider_headers).status_code,404)
+                partner_visible=partner.get(path,query_string={'code':room}).text
+                with db_connection() as conn:
+                    data=json.loads(conn.execute(f'SELECT state FROM {table} WHERE code=?',(room,)).fetchone()['state'])
+                    self.assertEqual(len(data['players']),2)
+                    for player in data['players']:
+                        self.assertTrue(player['id'].startswith('guest-proof:'))
+                        self.assertNotIn(player['id'],partner_visible)
+                    self.assertEqual(data['players'][0]['name'],pseudo)
+                    legacy=secrets.token_hex(16); legacy_id=secrets.token_urlsafe(24)
+                    local_row=conn.execute(f'SELECT state,expires_at FROM {table} WHERE code=?',(code,)).fetchone()
+                    local=json.loads(local_row['state']);local['players'][0]['id']='guest:'+legacy_id
+                    conn.execute(f'UPDATE {table} SET state=? WHERE code=?',(json.dumps(local),code))
+                    local['mode']='online'
+                    conn.execute(f'INSERT INTO {table}(code,state,expires_at) VALUES (?,?,?)',(legacy,json.dumps(local),local_row['expires_at']))
+                with guest.session_transaction() as state:state[id_key]=legacy_id
+                self.assertEqual(guest.get(path,query_string={'code':code}).status_code,200)
+                self.assertEqual(guest.get(path,query_string={'code':legacy}).status_code,404)
+                self.assertEqual(guest.post(path,json={'action':'move','code':legacy,'revision':local['revision']},headers=headers).status_code,404)
 
-    def test_local_ludo_uses_canonical_guest_and_online_stays_private(self):
-        c,other=self.client(),self.client()
-        pseudo=self.enter(c,'/ludo');self.enter(other,'/ludo')
-        token=self.token(c,'ludo_token')
+    def test_local_and_online_ludo_uses_canonical_guest_membership(self):
+        c,other,outsider=self.client(),self.client(),self.client()
+        pseudo=self.enter(c,'/ludo');other_pseudo=self.enter(other,'/ludo');self.enter(outsider,'/ludo')
+        token=self.token(c,'ludo_token');other_token=self.token(other,'ludo_token')
         for mode in ('solo','local'):
             made=c.post('/ludo/create',data={'mode':mode,'capacity':2,'name':'FauxPseudo','token':token})
             self.assertEqual(made.status_code,302);room=made.location;self.assertRegex(room,r'^/ludo/[A-Z2-9]{8}$')
             self.assertEqual(c.get(room).status_code,200)
             state=c.get(room+'/state').json;self.assertEqual(state['players'][0]['name'],pseudo+' (invité)');self.assertEqual(state['mode'],mode)
-            self.assert_login(other.get(room+'/state'))
+            self.assertEqual(other.get(room+'/state').status_code,403)
             action={'action':'roll','revision':state['revision']}
             self.assertEqual(c.post(room+'/state',json=action,headers={'X-Ludo-Token':'wrong'}).status_code,403)
             self.assertEqual(c.post(room+'/state',json=action,headers={'X-Ludo-Token':token}).status_code,200)
-        self.assert_login(c.post('/ludo/create',data={'mode':'online','capacity':2,'token':token}))
-        self.assert_login(c.post('/ludo/join',data={'code':'12345','token':token}))
-        self.assert_login(c.get('/ludo/12345/state'))
-        self.assert_login(c.get('/ludo/12345/chat'))
-        self.assert_login(c.get('/ludo/12345'),'/ludo/12345')
-        # Old alphanumeric invitations are not evidence of local play. Copy a
-        # truly generated guest local room into a fictitious historical online
-        # room retaining the native guest membership; phase 1 must still deny.
-        local_code=room.rsplit('/',1)[1]
-        legacy_code='A'+''.join(secrets.choice('ABCDEFGHJKLMNPQRSTUVWXYZ23456789') for _ in range(7))
-        native_id=self.token(c,'ludo_id')
+        made=c.post('/ludo/create',data={'mode':'online','capacity':2,'name':'FauxPseudo','token':token})
+        self.assertEqual(made.status_code,302);room=made.location;self.assertRegex(room,r'^/ludo/\d{5}$')
+        self.assertEqual(other.get(room).status_code,200)
+        self.assertEqual(other.get(room+'/state').status_code,403)
+        self.assertEqual(other.post('/ludo/join',data={'code':room.rsplit('/',1)[1],'token':other_token}).status_code,302)
+        state=other.get(room+'/state').json
+        self.assertEqual([p['name'] for p in state['players']],[pseudo+' (invité)',other_pseudo+' (invité)'])
+        self.assertEqual(other.post(room+'/state',json={'action':'start','revision':state['revision']},headers={'X-Ludo-Token':other_token}).status_code,403)
+        self.assertEqual(c.post(room+'/state',json={'action':'start','revision':state['revision']},headers={'X-Ludo-Token':token}).status_code,200)
+        self.assertEqual(outsider.get(room+'/state').status_code,403)
+        self.assertEqual(outsider.get(room+'/chat').status_code,403)
+        self.assertEqual(outsider.post('/ludo/join',data={'code':room.rsplit('/',1)[1],'token':self.token(outsider,'ludo_token')}).status_code,409)
+        self.assertEqual(other.post('/ludo/join',data={'code':room.rsplit('/',1)[1],'token':other_token}).status_code,302)
+        self.assertEqual(other.get('/ludo/reprendre').location,room)
+        text=other.post(room+'/chat',json={'action':'message','text':'Bonjour QA'},headers={'X-Ludo-Token':other_token})
+        self.assertEqual(text.status_code,200)
+        self.assertEqual(c.get(room+'/chat').json['messages'][-1]['name'],other_pseudo+' (invité)')
+        self.assertEqual(outsider.post(room+'/chat',json={'action':'message','text':'Non membre'},headers={'X-Ludo-Token':self.token(outsider,'ludo_token')}).status_code,403)
         with db_connection() as conn:
-            row=conn.execute('SELECT state,expires_at FROM ludo_rooms WHERE code=?',(local_code,)).fetchone()
-            data=json.loads(row['state']);data['mode']='online'
-            self.assertEqual(data['players'][0]['id'],'guest:'+native_id)
-            conn.execute('INSERT INTO ludo_rooms(code,state,expires_at) VALUES (?,?,?)',(legacy_code,json.dumps(data),row['expires_at']))
-        old='/ludo/'+legacy_code
-        self.assert_login(c.get(old),old)
-        self.assert_login(c.get(old+'/state'))
-        self.assert_login(c.post(old+'/state',json={'action':'roll','revision':data['revision']},headers={'X-Ludo-Token':token}))
-        self.assert_login(c.get(old+'/chat'))
-        with db_connection() as conn:
-            self.assertEqual(json.loads(conn.execute('SELECT state FROM ludo_rooms WHERE code=?',(legacy_code,)).fetchone()['state']),data)
+            data=json.loads(conn.execute('SELECT state FROM ludo_rooms WHERE code=?',(room.rsplit('/',1)[1],)).fetchone()['state'])
+        for player in data['players']:
+            self.assertTrue(player['id'].startswith('guest-proof:'))
+            self.assertNotIn(player['id'],c.get(room+'/state').text)
+        # Replacing the proof with a stale token cannot recover the seat by name.
+        with other.session_transaction() as state:state['guest_token']='invalid-fixture-proof';state['pseudo']=other_pseudo
+        self.assert_login(other.get(room+'/state'))
+        self.assert_login(other.get(room+'/chat'))
+
+    def test_guest_ludo_direct_link_same_alias_not_a_seat_proof(self):
+        host, stranger=self.client(),self.client()
+        pseudo=self.enter(host,'/ludo')
+        room=host.post('/ludo/create',data={'mode':'online','capacity':3,'token':self.token(host,'ludo_token')}).location
+        first=stranger.get(room)
+        self.assertEqual(first.status_code,302)
+        self.assertEqual(parse_qs(urlsplit(first.location).query).get('next'),[room])
+        self.assertEqual(stranger.get(first.location).status_code,200)
+        result=stranger.post('/compte/invite',data={'token':self.token(stranger,'social_token'),'pseudo':pseudo,'next':room})
+        self.assertEqual(result.status_code,302);self.assertEqual(result.location,room)
+        self.assertEqual(stranger.get(room).status_code,200)
+        self.assertEqual(stranger.get(room+'/state').status_code,403)
+        self.assertEqual(stranger.post('/ludo/join',data={'token':self.token(stranger,'ludo_token'),'code':room.rsplit('/',1)[1]}).status_code,409)
+        # A registered account with the same bare alias does not obtain a
+        # guest's active seat or guest-owned progress merely from its name.
+        from test_account_policy import AccountPolicyTests
+        account=self.client()
+        self.assertEqual(AccountPolicyTests().auth(account,pseudo).status_code,200)
+        self.assertEqual(account.get(room+'/state').status_code,403)
+        self.assertEqual(account.get(room+'/chat').status_code,403)
+        self.assertEqual(host.get(room+'/state').json['you'],0)

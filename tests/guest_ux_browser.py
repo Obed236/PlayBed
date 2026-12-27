@@ -52,19 +52,24 @@ def check(browser, base, width):
         expect(page.get_by_role('link',name='Mon profil public')).to_have_count(0)
         layout('.guest-profile .guest-action,.guest-alias-form input')
         page.goto(base+'/ludo')
-        expect(page.locator('input[name=mode][value=online]')).to_have_count(0)
+        expect(page.locator('input[name=mode][value=online]')).to_have_count(1)
         expect(page.locator('input[name=name]')).to_have_count(0)
         expect(page.locator('input[name=mode][value=solo]')).to_have_count(1)
-        expect(page.get_by_role('link',name='Se connecter ou créer un compte')).to_be_visible()
         layout('.ludo-modes button,.ludo-modes select,.ludo-modes .guest-action')
         page.goto(base+'/arcade/classics/echecs')
-        expect(page.locator('[data-mode=online]')).to_be_hidden()
-        expect(page.locator('.classics-join')).to_be_hidden()
+        expect(page.locator('[data-mode=online]')).to_be_visible()
+        expect(page.locator('.classics-join')).to_be_visible()
         expect(page.locator('.classics-modes [data-mode=local]')).to_be_visible()
-        layout('.guest-online-note .guest-action')
-        # An account-only room keeps its exact destination and does not become recent.
+        layout('.classics-modes button,.classics-join input,.classics-join button')
+        # Room access is direct; an explicit visit to the account still retains its target.
         target='/salles?jeu=party&party_game=bingo'
         page.goto(base+target)
+        assert urlsplit(page.url).path=='/salles'
+        expect(page.locator('form[data-create="party"] select')).to_have_value('bingo')
+        expect(page.locator('.hub-identity strong')).to_have_text(alias)
+        layout('.hub-shortcuts button,.hub-submit')
+        from urllib.parse import quote
+        page.goto(base+'/compte?next='+quote(target,safe=''))
         assert urlsplit(page.url).path=='/compte'
         assert parse_qs(urlsplit(page.url).query)['next']==[target]
         expect(page.locator('input[name=guest_login_confirm]')).to_have_count(2)
@@ -75,7 +80,7 @@ def check(browser, base, width):
         assert not page.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('party-bingo')")
         layout('.guest-account-intro .guest-action,.party-grid button[type=submit],.party-grid button:not([type]),.guest-login-options label')
         page.get_by_role('link',name='Continuer à jouer en invité').tap()
-        page.wait_for_url('**/jeux')
+        page.wait_for_url('**/salles?jeu=party&party_game=bingo')
         page.goto(base+'/profil')
         expect(page.locator('#guest-alias')).to_have_value(alias)
         page.get_by_role('link',name='Rattacher mes scores',exact=True).first.tap()
@@ -123,7 +128,7 @@ def check_existing_name(browser,base):
         same.goto(base+'/profil')
         expect(same.locator('h1')).to_have_text(alias+' (invité)')
         same.goto(base+'/ludo')
-        expect(same.locator('input[name=mode][value=online]')).to_have_count(0)
+        expect(same.locator('input[name=mode][value=online]')).to_have_count(1)
         form=same.locator('form').filter(has=same.locator('input[name=mode][value=local]'))
         form.locator('select').select_option('2')
         form.locator('button[type=submit],button:not([type])').first.click()
@@ -283,6 +288,6 @@ def main():
                     check_existing_account_merge(browser,f'http://127.0.0.1:{server.server_port}')
                 finally:browser.close()
         finally:server.shutdown();thread.join();server.server_close()
-    print('Invité : deux tailles mobiles, entrée directe, résultat privé, compte facultatif, modes en ligne réservés et navigation retour.')
+    print('Invité : deux tailles mobiles, entrée directe, résultat privé, compte facultatif, modes en ligne accessibles et navigation retour.')
 
 if __name__=='__main__':main()

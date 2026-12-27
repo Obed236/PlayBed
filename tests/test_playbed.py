@@ -39,7 +39,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.5.49")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.50")
 
     def test_advertising_default_off_and_only_public_pages(self):
         publisher = b"ca-pub-8115913863262508"
@@ -450,12 +450,20 @@ class PlayBedTest(unittest.TestCase):
         self.assertIn("Accepter", b.get("/compte", follow_redirects=True).text)
         self.assertEqual(form(b, "amis", action="accept", handle="maya").status_code, 302)
         self.assertIn("Retirer", a.get("/compte", follow_redirects=True).text)
-        path = a.post("/party/create").location
+        a.get("/party")
+        with a.session_transaction() as state:
+            csrf=state["party_csrf"]
+        created=a.post("/party/create",data={"party_token":csrf})
+        self.assertEqual(created.status_code,302)
+        path=created.location
         code = path.split("/")[-1]
         self.assertEqual(form(b, "amis", action="invite", handle="maya", code=code).status_code, 403)
         self.assertEqual(form(a, "amis", action="invite", handle="ivan", code=code).location, path)
         self.assertIn(path, b.get("/compte", follow_redirects=True).text)
-        b.post("/party/join", data=dict(code=code, name="Maya"))
+        b.get("/party")
+        with b.session_transaction() as state:
+            csrf=state["party_csrf"]
+        self.assertEqual(b.post("/party/join", data=dict(code=code, name="Maya",party_token=csrf)).status_code,302)
         self.assertEqual(a.get(path + "/state").json["players"][0]["name"], "@ivan")
         form(b, "amis", action="remove", handle="maya")
         self.assertNotIn(path, b.get("/compte", follow_redirects=True).text)
@@ -1023,7 +1031,11 @@ class PlayBedTest(unittest.TestCase):
         # The independent legitimate client must not inherit the exhausted
         # attacker's quota or unrelated tests' default loopback quota.
         guest.environ_base["REMOTE_ADDR"] = "192.0.2.53"
-        self.assertEqual(self.ludo_form(guest,"join",code=code,name="InviteCourt").status_code,302)
+        self.assertEqual(self.ludo_form(guest,"join",code=code,name="InviteCourt").status_code,429)
+        same_ip=app.app.test_client();same_ip.environ_base["REMOTE_ADDR"]="192.0.2.52"
+        self.assertEqual(self.ludo_form(same_ip,"join",code=code,name="Autre").status_code,429)
+        independent=app.app.test_client();independent.environ_base["REMOTE_ADDR"]="192.0.2.54"
+        self.assertEqual(self.ludo_form(independent,"join",code=code,name="InviteCourt").status_code,302)
 
     def test_ludo_online_countdown_and_closed_lobby(self):
         host=self.client

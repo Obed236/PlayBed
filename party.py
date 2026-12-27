@@ -24,8 +24,9 @@ from database import db_connection
 
 party = Blueprint("party", __name__, url_prefix="/party")
 CAPACITY = 25
-GUEST_GAMES = frozenset({"solo", "prix", "pop", "majorite", "encheres", "duel", "indices", "bingo", "feu", "flash"})
+GUEST_GAMES = frozenset(PARTY_GAMES)
 CODE_RE = re.compile(r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}")
+CLASS_RE = re.compile(r"C[0-9]{4}")
 
 
 def csrf_token():
@@ -145,10 +146,13 @@ def save(conn, code, room):
 def member_key(room, guest=None):
     if guest_open(room):
         return "account:" + session["handle"] if session.get("handle") else guest_key(room, guest or guest_identity.current_guest())
+    if "classroom" in room:
+        # Classes retain their separate random seat tokens and creator rights.
+        if guest_identity.TOKEN_KEY in session and not session.get("handle") and not (guest or guest_identity.current_guest()):
+            return None
+        return session.get("av_memberships", {}).get(room["classroom"])
     if guest_identity.TOKEN_KEY in session and not session.get("handle"):
         return None
-    if "classroom" in room:
-        return session.get("av_memberships", {}).get(room["classroom"])
     return session.get("party_id")
 
 
@@ -171,16 +175,31 @@ def create():
     game = request.form.get("game", "solo")
     if game not in ALL_GAMES:
         abort(400)
-    room = dict(game=game, host=identity(), players={}, turn=0, deadline=0, votes={}, match=1)
-    if request.form.get("guest_invites") == "1":
+    guest=guest_identity.current_guest()
+    verified=bool(session.get("handle") or guest)
+    # Older rooms keep their original admission policy until expiry. Every
+    # newly created public room by a real player has proof-scoped admission.
+    if verified:
         require_csrf()
-        if not session.get("handle"):
-            abort(403)
-        if game not in GUEST_GAMES:
-            return page(error="Ce jeu Party nécessite un compte pour tous les joueurs.", status=400)
-        room.update(host="account:"+session["handle"], guest_nonce=secrets.token_urlsafe(32), started_once=False)
+    elif request.form.get("guest_invites") == "1":
+        abort(403)
+    if guest:
+        limit_guest(guest,"join")
+    room = dict(game=game, host=identity(), players={}, turn=0, deadline=0, votes={}, match=1)
+    if verified and game not in PARTY_GAMES:
+        return page(error="Ce jeu Party n’est plus disponible.", status=400)
+    if verified:
+        room.update(guest_nonce=secrets.token_urlsafe(32), started_once=False)
     now = int(time.time())
     with db_connection() as conn:
+        if guest:
+            guest_identity._begin_write(conn)
+            guest=guest_proof(conn)
+            if not guest or guest_identity.alias_required(guest):
+                abort(403)
+            room.update(host=guest_key(room,guest), guest_host_name=guest["pseudo"])
+        elif session.get("handle"):
+            room["host"]="account:"+session["handle"]
         conn.execute("DELETE FROM party_invites WHERE code IN (SELECT code FROM party_rooms WHERE expires_at <= ?)", (now,))
         conn.execute("DELETE FROM party_rooms WHERE expires_at <= ?", (now,))
         for _ in range(5):
@@ -217,6 +236,8 @@ def guest_join():
         if not room or not guest_open(room):
             return invite_page(code, "Salon indisponible.", 409)
         key = guest_key(room, guest)
+        if key == room["host"]:
+            return redirect(url_for("party.room_page", code=code))
         if key in room["players"] and guest_identity._blocked(conn, room["players"][key]["name"]):
             abort(403)
         if key not in room["players"]:
@@ -238,7 +259,7 @@ def room_page(code):
     with db_connection() as conn:
         room = load(conn, code)
     if identity_policy.is_guest():
-        if not room or not guest_open(room) or role_of(room) != "player":
+        if not room or not guest_open(room) or role_of(room) not in {"player","host"}:
             return redirect(url_for("party.invite", code=code)) if CODE_RE.fullmatch(code) else abort(404)
     if not room:
         return page(error="Salon introuvable ou expiré.", status=404)
@@ -250,6 +271,8 @@ def join():
     code = request.form.get("code", "").strip().upper()
     if len(code) != 6:
         abort(404)
+    if identity_policy.is_guest():
+        return guest_join()
     name = session.get("handle") or clean_pseudo(request.form.get("name"))
     with db_connection() as conn:
         room = load(conn, code, True)
@@ -293,7 +316,7 @@ def state(code):
     is_guest = identity_policy.is_guest()
     guest = guest_identity.current_guest() if is_guest else None
     if is_guest:
-        if not guest or not CODE_RE.fullmatch(code):
+        if not guest or not (CODE_RE.fullmatch(code) or CLASS_RE.fullmatch(code)):
             abort(403)
         if write:
             require_csrf()
@@ -306,18 +329,21 @@ def state(code):
             if not guest:
                 abort(403)
         room = load(conn, code, write and not is_guest, lock_existing=is_guest and write)
-        if not room or (is_guest and not guest_open(room)):
+        if not room or (is_guest and not guest_open(room) and not (CLASS_RE.fullmatch(code) and room.get("classroom")==code[1:])):
             abort(404)
         if write and guest_open(room):
             require_csrf()
         role = role_of(room, guest)
-        if not role or (is_guest and role != "player"):
+        if not role:
             abort(404 if is_guest else 403)
         now = time.time()
         room.setdefault("game", "solo")
         key = member_key(room, guest)
-        if is_guest and guest_identity._blocked(conn, room["players"][key]["name"]):
-            abort(403)
+        if is_guest:
+            seat=room["players"].get(key)
+            name=(seat["name"] if seat else room.get("guest_host_name","")).removesuffix(" (invité)")
+            if not name or guest_identity._blocked(conn,name):
+                abort(403)
         view = snapshot(room, now, key)
         if guest_open(room):
             view["admission_closed"] = bool(room.get("started_once"))

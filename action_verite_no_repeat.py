@@ -1,4 +1,3 @@
-import re
 from datetime import datetime, timedelta, timezone
 from random import choice
 
@@ -138,28 +137,13 @@ def register_action_verite_no_repeat(app, db_connection):
         conn.execute("DELETE FROM av_used_prompts WHERE created_at < ?", (cutoff,))
         conn.commit()
 
-    def remote_code():
-        match = re.fullmatch(r"/action-verite/classe/(\d{4})/choisir", request.path)
-        return match.group(1) if match else None
+    def remote_used(conn,code):
+        cutoff=(datetime.now(timezone.utc)-timedelta(hours=USED_PROMPT_TTL_HOURS)).isoformat()
+        conn.execute("DELETE FROM av_used_prompts WHERE created_at < ?",(cutoff,))
+        return {r["prompt"] for r in conn.execute("SELECT prompt FROM av_used_prompts WHERE room_code=?",(code,)).fetchall()}
 
-    def remote_used(code):
-        cutoff = (datetime.now(timezone.utc) - timedelta(hours=USED_PROMPT_TTL_HOURS)).isoformat()
-        with db_connection() as conn:
-            conn.execute("DELETE FROM av_used_prompts WHERE created_at < ?", (cutoff,))
-            rows = conn.execute(
-                "SELECT prompt FROM av_used_prompts WHERE room_code = ?",
-                (code,),
-            ).fetchall()
-            conn.commit()
-        return {row["prompt"] for row in rows}
-
-    def mark_remote(code, prompt):
-        with db_connection() as conn:
-            conn.execute(
-                "INSERT INTO av_used_prompts (room_code, prompt, created_at) VALUES (?, ?, ?)",
-                (code, prompt, _now()),
-            )
-            conn.commit()
+    def mark_remote(conn,code,prompt):
+        conn.execute("INSERT INTO av_used_prompts(room_code,prompt,created_at) VALUES (?,?,?)",(code,prompt,_now()))
 
     def local_used():
         value = session.get(LOCAL_USED_KEY)
@@ -184,7 +168,7 @@ def register_action_verite_no_repeat(app, db_connection):
                 return choice(candidates)
         return None
 
-    def pick_without_repeat(kind, level):
+    def pick_without_repeat(kind, level, *, conn=None, code=None):
         level = 2 if level >= 2 else 1 if level == 1 else 0
         primary = _pool_for(kind, level)
         if kind == "verite":
@@ -200,13 +184,12 @@ def register_action_verite_no_repeat(app, db_connection):
             if level >= 1:
                 fallbacks.append(preferences.NORMAL_DARES)
 
-        code = remote_code()
-        if code:
-            used = remote_used(code)
+        if conn is not None and code:
+            used = remote_used(conn,code)
             prompt = choose_unused(primary, used, fallbacks)
             if prompt is None:
                 prompt = "Toutes les propositions de ce type ont déjà été utilisées dans cette partie. Choisis l’autre option ou recommence une nouvelle partie."
-            mark_remote(code, prompt)
+            mark_remote(conn,code,prompt)
             return prompt
 
         if request.path == "/action-verite/local":
@@ -235,18 +218,4 @@ def register_action_verite_no_repeat(app, db_connection):
                 session.pop(LOCAL_USED_KEY, None)
             return response
 
-        if request.path == "/action-verite/classe/creer" and 300 <= response.status_code < 400:
-            location = response.headers.get("Location", "")
-            match = re.search(r"/action-verite/classe/(\d{4})(?:$|[?#])", location)
-            if match:
-                with db_connection() as conn:
-                    conn.execute("DELETE FROM av_used_prompts WHERE room_code = ?", (match.group(1),))
-                    conn.commit()
-            return response
-
-        match = re.fullmatch(r"/action-verite/classe/(\d{4})/fermer", request.path)
-        if match:
-            with db_connection() as conn:
-                conn.execute("DELETE FROM av_used_prompts WHERE room_code = ?", (match.group(1),))
-                conn.commit()
         return response

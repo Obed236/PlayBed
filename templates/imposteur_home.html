@@ -55,7 +55,7 @@
             <h3>Salle {{ room.code }}</h3>
             <p>{{ room.impostor_count }} imposteur{% if room.impostor_count|int > 1 %}s{% endif %} prévu{% if room.impostor_count|int > 1 %}s{% endif %}.</p>
             {% if pseudo %}
-            <form action="{{ url_for('im_join_public', code=room.code) }}" method="post"><button class="primary-button" type="submit">Rejoindre</button></form>
+            <form action="{{ url_for('im_join_public', code=room.code) }}" method="post">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit">Rejoindre</button></form>
             {% else %}
             <a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo</a>
             {% endif %}
@@ -74,7 +74,7 @@
         <p>Entre les 6 caractères reçus pour rejoindre directement la salle.</p>
     </div>
     {% if pseudo %}
-    <form class="pseudo-form" action="{{ url_for('im_join_private') }}" method="post">
+    <form class="pseudo-form" action="{{ url_for('im_join_private') }}" method="post">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
         <label class="sr-only" for="privateCode">Code de salle</label>
         <input id="privateCode" name="code" maxlength="6" minlength="6" value="{{ code_value }}" placeholder="ABC234" autocomplete="off" autocapitalize="characters" required>
         <button class="primary-button" type="submit">Rejoindre</button>

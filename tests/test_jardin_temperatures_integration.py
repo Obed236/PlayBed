@@ -34,9 +34,9 @@ class JardinTemperaturesIntegration(unittest.TestCase):
             self.assertEqual(len(eligible), total - 27)
             from party import GUEST_GAMES
             invitation = {'party-'+slug for slug in GUEST_GAMES}
-            self.assertEqual(len(invitation), 10)
+            self.assertEqual(len(invitation), 26)
             self.assertFalse(eligible & invitation)
-            self.assertEqual(len(set(public)-eligible-invitation), 17)
+            self.assertEqual(set(public)-eligible-invitation, {'imposteur'})
             self.assertEqual(len(ARCHIVED_DRILLS), 6)
         cards = []
         for n in range(1, (total + PAGE_SIZE - 1) // PAGE_SIZE + 1):

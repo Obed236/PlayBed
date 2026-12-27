@@ -78,9 +78,13 @@ def account_context():
     suggested = candidate if not me and re.fullmatch(r"[a-z0-9_]{3,18}", candidate) else ""
     selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
     requested_return = request.form.get("next") if request.method == "POST" else request.args.get("next")
+    guest_resume = safe_guest_return(requested_return)
+    if not guest_resume and selected in GAMES:
+        guest_resume = safe_guest_return(url_for("start_game", game=selected))
     return dict(me=me, friends=friends, invites=invites, avatars=AVATARS,
                 code=code, suggested_handle=suggested, selected_game=selected if selected in GAMES else "",
-                next_url=safe_return(requested_return), legacy_name=legacy_guest or "", guest=guest,
+                next_url=safe_return(requested_return), guest_resume_url=guest_resume,
+                legacy_name=legacy_guest or "", guest=guest,
                 guest_unavailable=guest_unavailable, guest_restartable=guest_restartable)
 
 

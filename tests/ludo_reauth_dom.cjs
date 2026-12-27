@@ -15,9 +15,9 @@ const ok={ok:true,status:200,json:async()=>state};
 const denied={ok:false,status:401,json:async()=>({login_url:'https://invalid.example/steal'})};
 const noMember={ok:false,status:403,json:async()=>({})};
 const flush=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
-function start(responses,{clipboard=()=>Promise.resolve(),reduced=true}={}){
+function start(responses,{clipboard=()=>Promise.resolve(),reduced=true,guest=false}={}){
   const elements=new Map(), get=id=>{if(!elements.has(id))elements.set(id,new El());return elements.get(id);};
-  const root=new El(),doc=new El(),window=new El(),table=new El();root.dataset={ludoRoom:'12345',token:'old-fixture-token'};root.querySelector=()=>table;
+  const root=new El(),doc=new El(),window=new El(),table=new El();root.dataset={ludoRoom:'12345',token:'old-fixture-token'};if(guest)root.dataset.ludoGuest='true';root.querySelector=()=>table;
   doc.querySelector=()=>root;doc.getElementById=id=>get(id.replace(/^ludo-/,''));doc.createElement=()=>new El();doc.createElementNS=()=>new El();doc.hidden=false;
   window.matchMedia=()=>({matches:reduced});window.scrollTo=()=>{};window.confirm=()=>{throw Error('reauth link must not trigger quit dialog');};
   const requests=[],intervals=new Map(),timeouts=new Map();let sequence=0;
@@ -27,8 +27,8 @@ function start(responses,{clipboard=()=>Promise.resolve(),reduced=true}={}){
   }});
   return {get,doc,window,requests,intervals,timeouts};
 }
-function assertStopped(s){
-  assert.equal(s.get('status').textContent,'Ta session a expiré. Reconnecte-toi pour retrouver ta place.');
+function assertStopped(s,guest=false){
+  assert.equal(s.get('status').textContent,guest?'Ta session invitée a expiré. Un nouveau pseudo ne récupère pas cette place.':'Ta session a expiré. Reconnecte-toi pour retrouver ta place.');
   assert.equal(s.get('reauth').hidden,false);assert.equal(s.get('reauth').attrs.href,undefined,'never use untrusted API URL');
   for(const id of ['roll','start','rematch','copy'])assert.equal(s.get(id).disabled,true);
   for(const node of s.get('pieces').children)assert.equal(node.disabled,true);
@@ -42,6 +42,7 @@ function assertStopped(s){
 }
 (async()=>{
   let s=start([denied]);await flush();assertStopped(s);assert.equal(s.requests.length,1);
+  s=start([denied],{guest:true});await flush();assertStopped(s,true);assert.equal(s.requests.length,1);
   s=start([ok,denied]);await flush();assert.equal(s.get('roll').disabled,false);assert.equal(s.get('reauth').hidden,true);
   await s.get('roll').handlers.click();await flush();assertStopped(s);assert.equal(s.requests.length,2);
   assert.equal(s.requests[1].method,'POST');assert.equal(JSON.parse(s.requests[1].body).revision,8);assert.equal(s.requests[1].headers['X-Ludo-Token'],'old-fixture-token');

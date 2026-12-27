@@ -47,7 +47,7 @@
                 {% if room.visibility == 'private' %}<p>Partage simplement le code <strong>{{ room.code }}</strong> avec les personnes que tu veux inviter.</p>{% else %}<p>Cette salle apparaît dans la liste publique : tout joueur peut la rejoindre directement tant qu’il reste de la place.</p>{% endif %}
                 {% if is_creator %}
                     {% if players|length >= 3 %}
-                    <form method="post" action="{{ url_for('im_start', code=room.code) }}" style="margin-top:18px"><button class="primary-button" type="submit">Lancer la partie</button></form>
+                    <form method="post" action="{{ url_for('im_start', code=room.code) }}" style="margin-top:18px"><input type="hidden" name="im_turn" value="{{ im_form_markers.start }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit">Lancer la partie</button></form>
                     {% else %}
                     <p class="muted">Il faut au moins 3 joueurs pour commencer.</p>
                     {% endif %}
@@ -84,7 +84,7 @@
                         {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}</div>{% else %}<div class="muted">Aucun indice pour le moment.</div>{% endfor %}
                     </div>
                     {% if member.alive and not member_clue %}
-                    <form method="post" action="{{ url_for('im_clue', code=room.code) }}">
+                    <form method="post" action="{{ url_for('im_clue', code=room.code) }}"><input type="hidden" name="im_turn" value="{{ im_form_markers.clue }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
                         <label for="clue"><strong>Ton indice</strong></label>
                         <div class="pseudo-form" style="margin-top:8px">
                             <input id="clue" name="clue" minlength="2" maxlength="40" required placeholder="Un mot ou une courte idée">
@@ -103,7 +103,7 @@
                         {% for item in clues %}<div class="im-clue"><strong>{{ item.name }}</strong> - {{ item.clue }}</div>{% endfor %}
                     </div>
                     {% if member.alive and not member_voted %}
-                    <form method="post" action="{{ url_for('im_vote', code=room.code) }}">
+                    <form method="post" action="{{ url_for('im_vote', code=room.code) }}"><input type="hidden" name="im_turn" value="{{ im_form_markers.vote }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
                         <div class="im-vote-grid">
                             {% for player in alive_players %}
                                 {% if player.player_token != member.player_token %}
@@ -130,7 +130,7 @@
                         <div class="im-player"><strong>{{ player.name }}</strong><span>{{ 'Imposteur' if player.role == 'impostor' else 'Citoyen' }}</span></div>
                         {% endfor %}
                     </div>
-                    {% if is_creator %}<form method="post" action="{{ url_for('im_replay', code=room.code) }}" style="margin-top:18px"><button class="primary-button" type="submit">Rejouer avec le groupe</button></form>{% endif %}
+                    {% if is_creator %}<form method="post" action="{{ url_for('im_replay', code=room.code) }}" style="margin-top:18px"><input type="hidden" name="im_turn" value="{{ im_form_markers.replay }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit">Rejouer avec le groupe</button></form>{% endif %}
                 </section>
                 {% endif %}
             {% endif %}
@@ -155,7 +155,7 @@
                     {% for message in messages %}<div class="im-message"><strong>{{ message.name }}</strong>{{ message.message }}</div>{% else %}<div class="muted">Pas encore de message.</div>{% endfor %}
                 </div>
                 {% if room.status != 'finished' and (room.status == 'waiting' or member.alive) %}
-                <form method="post" action="{{ url_for('im_chat', code=room.code) }}">
+                <form method="post" action="{{ url_for('im_chat', code=room.code) }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
                     <input name="message" maxlength="240" required placeholder="Écrire un message…" style="width:100%;margin-bottom:9px">
                     <button class="secondary-button" type="submit">Envoyer</button>
                 </form>
@@ -165,7 +165,7 @@
             <section class="im-panel" style="margin-top:20px">
                 <h2>Salle</h2>
                 <p><strong>{{ 'Publique' if room.visibility == 'public' else 'Privée' }}</strong> · {{ room.max_players }} places</p>
-                <form method="post" action="{{ url_for('im_leave', code=room.code) }}">
+                <form method="post" action="{{ url_for('im_leave', code=room.code) }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
                     <button class="danger-link" type="submit">{{ 'Fermer et quitter' if is_creator else 'Quitter la salle' }}</button>
                 </form>
             </section>

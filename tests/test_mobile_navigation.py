@@ -70,7 +70,9 @@ class MobileNavigationTests(unittest.TestCase):
             ('/imposteur/creer', {'visibility':'private','max_players':3,'impostor_count':1}),
         ):
             with self.subTest(create=create):
-                created=client.post(create,data=data)
+                with client.session_transaction() as state:
+                    csrf=state["party_csrf"]
+                created=client.post(create,data={**data,"party_token":csrf})
                 self.assertEqual(created.status_code,302)
                 self.assertTrue(created.location.startswith(create.rsplit('/',1)[0]+'/'))
                 self.check_tabs(client.get(created.location), '/salles', 'location')

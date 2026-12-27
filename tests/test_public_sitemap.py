@@ -71,13 +71,13 @@ class PublicSitemapTests(unittest.TestCase):
         self.assertEqual(result, self.urls())
         detail = self.client.get("/jeux/ludo?ref=test")
         self.assertIn('href="https://playbed.fr/jeux/ludo"', detail.text)
-        self.assertIn("Tu peux jouer en invité dans les modes solo et même écran proposés", detail.text)
-        self.assertIn("Le mode en ligne nécessite un compte gratuit", detail.text)
+        self.assertIn("avec un simple pseudo", detail.text)
+        self.assertIn("Crée ou rejoins un salon privé avec tes amis sans compte", detail.text)
         self.assertNotIn("un compte PlayBed est nécessaire pour jouer", detail.text)
         online_detail = self.client.get("/jeux/imposteur")
         self.assertEqual(online_detail.status_code,200)
-        self.assertIn("Ce jeu en ligne nécessite un compte PlayBed gratuit", online_detail.text)
-        self.assertNotIn("Tu peux jouer en invité", online_detail.text)
+        self.assertIn("avec un simple pseudo", online_detail.text)
+        self.assertNotIn("nécessite un compte", online_detail.text)
         with app.test_request_context("/"):
             entries={**{s:m for s,m in project.GAMES.items() if s not in ARCHIVED_DRILLS},**party_library()}
             playable={s for s,m in entries.items() if {"solo","local"}.intersection(m.get("modes",()))}
@@ -93,7 +93,7 @@ class PublicSitemapTests(unittest.TestCase):
         self.assertIn('no-store',game.headers['Cache-Control'])
         self.assertIn('name="mode" value="solo"',game.text)
         self.assertIn('name="mode" value="local"',game.text)
-        self.assertNotIn('name="mode" value="online"',game.text)
+        self.assertIn('name="mode" value="online"',game.text)
         with self.client.session_transaction() as state:
             self.assertIn("guest_token",state);self.assertNotIn("handle",state)
 

@@ -9,7 +9,7 @@ import time
 from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session, url_for
 
 import identity_policy
-import guest_identity
+import native_room_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from ludo_engine import Ludo, FINISH, TRACK_STEPS, RULES_VERSION
@@ -22,11 +22,7 @@ PALETTES = tuple(permutations(range(4)))
 
 
 def identity():
-    if session.get("handle"):
-        return "account:" + session["handle"]
-    if "ludo_id" not in session:
-        session["ludo_id"] = secrets.token_urlsafe(24)
-    return "guest:" + session["ludo_id"]
+    return native_room_identity.identity("ludo_id")
 
 
 def token():
@@ -59,8 +55,8 @@ def valid_code(value):
 def load(conn, code, write=False):
     if not valid_code(code):
         return None
-    if write and not conn.postgres:
-        conn.execute("BEGIN IMMEDIATE")
+    if write:
+        native_room_identity.begin_sqlite_write(conn)
     lock = " FOR UPDATE" if write and conn.postgres else ""
     row = conn.execute("SELECT state,expires_at FROM ludo_rooms WHERE code=?" + lock, (code,)).fetchone()
     return json.loads(row["state"]) if row and row["expires_at"] > time.time() else None
@@ -113,7 +109,7 @@ def perform_move(room, game, index, name):
 
 
 def member(room, key):
-    return next((i for i, p in enumerate(room["players"]) if p["id"] == key), None)
+    return native_room_identity.member_index(room, key, "ludo_id")
 
 
 def view(room, key):
@@ -128,7 +124,7 @@ def view(room, key):
     bot_turn = bool(playable and room["players"][game.turn]["bot"])
     can_play = bool(playable and not bot_turn and
                     (room["mode"] == "local" and host or game.turn == index))
-    labels = [guest_identity.local_player_label(p, key, room["mode"]) for p in room["players"]]
+    labels = [native_room_identity.label(p, key, room["mode"]) for p in room["players"]]
     message = room["message"]
     for raw, label in zip(room["players"], labels):
         if label != raw["name"] and message.startswith(raw["name"] + " "):
@@ -162,6 +158,15 @@ def player(key, name, bot=False):
     return dict(id=key, name=name, bot=bot, avatar=session.get("avatar") if not bot else None)
 
 
+def limit_room_attempt(key, action):
+    from strategy_games import rate_limit
+    with db_connection() as conn:
+        ip = rate_limit(conn, "ludo-" + action + "-ip|" + str(request.remote_addr), 20)
+        owner = rate_limit(conn, "ludo-" + action + "-id|" + key, 20)
+    if ip or owner:
+        abort(429)
+
+
 def guest_name_allowed(conn, name):
     return not conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo)=LOWER(?)", (name,)).fetchone()
 
@@ -192,7 +197,7 @@ def resumable_code(include_lobby=False):
 
 @ludo.get("")
 def home():
-    return page(resume=not identity_policy.is_guest() and bool(resumable_code()))
+    return page(resume=bool(resumable_code()))
 
 
 @ludo.get("/reprendre")
@@ -207,12 +212,13 @@ def create():
     capacity = request.form.get("capacity", type=int)
     if mode not in ("solo", "local", "online") or capacity not in (2, 3, 4):
         abort(400)
-    if identity_policy.is_guest() and mode == "online":
-        return identity_policy.account_required()
     name = player_name() or ("Joueur 1" if mode != "online" else None)
     if not name:
         return page("Choisis un pseudo pour le salon.", 400)
-    room = dict(mode=mode, capacity=capacity, rules_version=RULES_VERSION, players=[player(identity(), name)],
+    key = identity()
+    if mode == "online":
+        limit_room_attempt(key, "create")
+    room = dict(mode=mode, capacity=capacity, rules_version=RULES_VERSION, players=[player(key, name)],
                 revision=0, game=None, last_die=0, message="En attente des joueurs.")
     if mode != "online":
         for i in range(1, capacity):
@@ -224,6 +230,7 @@ def create():
         room["launch_pending"] = True
     now = int(time.time())
     with db_connection() as conn:
+        native_room_identity.fence_write(conn,key)
         if not guest_name_allowed(conn, name):
             abort(403)
         conn.execute("DELETE FROM ludo_rooms WHERE expires_at<=?", (now,))
@@ -246,13 +253,8 @@ def create():
 
 @ludo.get("/<code>")
 def room(code):
-    guest = identity_policy.is_guest()
-    if guest and re.fullmatch(r"[0-9]{5}", code):
-        return identity_policy.account_required()
     with db_connection() as conn:
         data = load(conn, code)
-    if guest and (not data or data["mode"] not in ("solo", "local") or member(data, identity()) is None):
-        return identity_policy.account_required()
     if not data:
         # A guessed five-digit link does not reveal whether the room exists.
         if re.fullmatch(r"[0-9]{5}", code):
@@ -272,9 +274,10 @@ def room(code):
         # lock used by game actions. Two tabs cannot consume the same marker.
         # Do not change the game revision, expiry, scores or session.
         with db_connection() as conn:
+            native_room_identity.fence_write(conn,key)
             current = load(conn, code, write=True)
             if not current or current["mode"] not in ("solo", "local") or member(current, key) is None:
-                return identity_policy.account_required() if guest else abort(404)
+                abort(404)
             pending_launch = current.pop("launch_pending", False) is True
             if pending_launch:
                 conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(current), code))
@@ -288,7 +291,9 @@ def join():
     code = request.form.get("code", "").strip().upper()
     name = player_name()
     key = identity()
+    limit_room_attempt(key, "join")
     with db_connection() as conn:
+        native_room_identity.fence_write(conn,key)
         room = load(conn, code, True)
         if not room or room["mode"] != "online":
             return page("Salon introuvable ou expiré.", 404)
@@ -312,14 +317,10 @@ def join():
 @ludo.route("/<code>/state", methods=["GET", "POST"])
 def state(code):
     write = request.method == "POST"
-    guest = identity_policy.is_guest()
-    if guest and re.fullmatch(r"[0-9]{5}", code):
-        return identity_policy.account_required()
     key = identity()
     with db_connection() as conn:
+        if write:native_room_identity.fence_write(conn,key)
         room = load(conn, code, write)
-        if guest and (not room or room["mode"] not in ("solo", "local") or member(room, key) is None):
-            return identity_policy.account_required()
         if not room:
             abort(403 if re.fullmatch(r"[0-9]{5}", code) else 404)
         current = view(room, key)

@@ -196,8 +196,7 @@ def rooms(browser,base):
         host.goto(base+"/salles?jeu=party&party_game=solo")
         form=host.locator('form[data-create="party"]')
         form.locator('select[name=game]').select_option("solo")
-        form.locator('input[name=guest_invites]').check()
-        form.get_by_role("button",name="Générer le code").click()
+        form.get_by_role("button",name="Créer la salle").click()
         link=host.get_by_role("link",name="Lien d’invitation sans compte")
         expect(link).to_be_visible();invitation=base+link.get_attribute("href");count(host,0)
         for i,width in enumerate((320,390)):

@@ -5,8 +5,8 @@ import hmac
 import json
 import time
 from flask import abort, jsonify, render_template, request, session
-import identity_policy
 import guest_identity
+import native_room_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from strategy_games import identity, load, save, rate_limit, clean_name, LIFETIME
@@ -120,13 +120,13 @@ def card_bots(room):
         card_move(room,seat,card,suit)
 
 def member(room,key):
-    return next((i for i,p in enumerate(room["players"]) if p["id"]==key),None)
+    return native_room_identity.member_index(room, key, "strategy_identity")
 
 def state_for(room,key,code):
     seat=member(room,key)
     if seat is None: abort(404)
     view={k:room[k] for k in ("game","mode","phase","turn","winner","wins","revision","last","capacity")}
-    view.update(code=code,seat=seat,players=[guest_identity.local_player_label(p,key,room["mode"]) for p in room["players"]])
+    view.update(code=code,seat=seat,players=[native_room_identity.label(p,key,room["mode"]) for p in room["players"]])
     if room["phase"]=="lobby": return view
     if room["game"]=="bataille-navale":
         view.update(fleet=room["fleets"][seat], ready=room["placed"], incoming=room["shots"][1-seat], shots=room["shots"][seat])
@@ -156,15 +156,15 @@ def register_naval_cards(app):
     @app.route("/api/naval-cards/<game>",methods=["GET","POST"])
     def naval_cards_api(game):
         if game not in NAVAL_CARDS_GAMES: abort(404)
-        if request.method=="GET" and not session.get("handle") and not session.get("strategy_identity"):
+        if request.method=="GET" and not session.get("handle") and not guest_identity.current_guest() and not session.get("strategy_identity"):
             abort(404)
         if request.method=="GET":
             key=identity()
             code=request.args.get("code","")
-            if identity_policy.guest_online_request(code=code): return identity_policy.account_required()
+
             with db_connection() as conn:
                 room=load(conn,code)
-                if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
+                if not room or room["game"]!=game: abort(404)
                 return jsonify(state_for(room,key,request.args["code"]))
         token=session.get("naval_token","")
         if not token or not hmac.compare_digest(token.encode(),request.headers.get("X-Naval-Token","").encode()): abort(403)
@@ -172,8 +172,8 @@ def register_naval_cards(app):
         data=request.get_json(silent=True)
         if not isinstance(data,dict): abort(400)
         action=data.get("action"); code=data.get("code","")
-        if identity_policy.guest_online_request(action,data.get("mode"),code): return identity_policy.account_required()
-        name=session.get("handle") or clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur"
+
+        name=native_room_identity.playable_name(clean_pseudo(current_pseudo()) or clean_name(data.get("name")) or "Joueur")
         if action=="create":
             mode=data.get("mode"); naval=game=="bataille-navale"
             if mode not in (("online","solo") if naval else ("online","solo","local")): abort(400)
@@ -186,6 +186,7 @@ def register_naval_cards(app):
                     room["wins"].append(0)
                 launch(room)
             with db_connection() as conn:
+                native_room_identity.fence_write(conn,key)
                 if rate_limit(conn,"naval-create|"+str(request.remote_addr),20): return jsonify(error="Trop de tentatives."),429
                 conn.execute("DELETE FROM strategy_rooms WHERE expires_at<=?",(int(time.time()),))
                 for _ in range(24):
@@ -205,8 +206,9 @@ def register_naval_cards(app):
             limited_ip=rate_limit(conn,bucket+"-ip|"+str(request.remote_addr),per_ip)
             if limited_id or limited_ip: return jsonify(error="Trop de tentatives."),429
         with db_connection() as conn:
+            native_room_identity.fence_write(conn,key)
             room=load(conn,code,True)
-            if not room or room["game"]!=game or not identity_policy.guest_room_allowed(room): abort(404)
+            if not room or room["game"]!=game: abort(404)
             seat=member(room,key)
             if action=="join":
                 if room["mode"]!="online": abort(404)
@@ -214,6 +216,8 @@ def register_naval_cards(app):
                     session["naval_"+game]=code
                     return jsonify(state_for(room,key,code))
                 if room["phase"]!="lobby" or len(room["players"])>=room["capacity"]: abort(404)
+                if native_room_identity.duplicate_guest_alias(room,name,key):
+                    return jsonify(error="Ce pseudo invité est déjà utilisé dans le salon."),409
                 room["players"].append(dict(id=key,name=name)); room["wins"].append(0)
                 if game=="bataille-navale": launch(room)
                 session["naval_"+game]=code

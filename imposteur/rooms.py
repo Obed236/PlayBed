@@ -1,9 +1,14 @@
 import re
 import secrets
+import hashlib
+import hmac
+import json
 from datetime import datetime, timedelta, timezone
 from random import choice, sample
 
-from flask import abort, jsonify, redirect, render_template, request, session, url_for
+from flask import abort, current_app, jsonify, redirect, render_template, request, session, url_for
+import guest_identity
+from party import guest_proof
 
 
 IMPOSTEUR_GAME = {
@@ -79,6 +84,38 @@ def _clean_text(value, min_length=1, max_length=240):
     return value
 
 
+def build_role_safe_order(players, rng=None):
+    """Shuffle speakers independently of secret roles.
+
+    Every permutation is possible, including an impostor in the first or
+    last position. Revealing the speaking order never reveals a role.
+    """
+    alive=[p for p in players if bool(p["alive"])]
+    (rng if rng is not None else secrets.SystemRandom()).shuffle(alive)
+    return alive
+
+
+def form_marker(room,member,action):
+    """An opaque, per-seat and per-action form generation, not a credential."""
+    # Existing rooms keep their TTL and state. Until their next start or
+    # rematch, creation time is an immutable generation for the legacy match.
+    generation=room["match_nonce"] or ("legacy:"+room["created_at"])
+    payload=json.dumps(["im-form-v1",room["code"],generation,int(room["round_no"]),
+                        room["status"],member["player_token"],action],separators=(",",":")).encode()
+    secret=current_app.secret_key
+    if isinstance(secret,str):
+        secret=secret.encode()
+    return hmac.new(secret,payload,hashlib.sha256).hexdigest()
+
+
+def fresh_form(room,member,action):
+    if not session.get("handle") and guest_identity.TOKEN_KEY not in session:
+        # Standalone historical engine fixture, never a production identity.
+        return True
+    supplied=request.form.get("im_turn","")
+    return len(supplied)==64 and hmac.compare_digest(supplied.encode(),form_marker(room,member,action).encode())
+
+
 def register_imposteur(app, games, game_content, db_connection, current_pseudo):
     global _TABLE_READY
 
@@ -144,40 +181,48 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
             ).fetchone()
         return dict(row) if row else None
 
-    def update_room(code, **changes):
-        if not changes:
-            return
-        changes["updated_at"] = _now()
-        fields = ("status", "max_players", "impostor_count", "round_no",
-                  "secret_word", "category", "winner", "result_message")
-        # Une valeur nulle explicite réinitialise le champ lors d’une nouvelle manche.
-        params = [item for key in fields for item in (key in changes, changes.get(key))]
-        with db_connection() as conn:
-            conn.execute("""
-                UPDATE im_rooms SET
-                    status = CASE WHEN ? THEN ? ELSE status END,
-                    max_players = CASE WHEN ? THEN ? ELSE max_players END,
-                    impostor_count = CASE WHEN ? THEN ? ELSE impostor_count END,
-                    round_no = CASE WHEN ? THEN ? ELSE round_no END,
-                    secret_word = CASE WHEN ? THEN ? ELSE secret_word END,
-                    category = CASE WHEN ? THEN ? ELSE category END,
-                    winner = CASE WHEN ? THEN ? ELSE winner END,
-                    result_message = CASE WHEN ? THEN ? ELSE result_message END,
-                    updated_at = ?
-                WHERE code = ?
-            """, (*params, changes["updated_at"], code))
+    def locked_member(conn,code):
+        """One transaction for guest proof, server SID, room and actor."""
+        if not conn.postgres:
+            conn.execute("BEGIN IMMEDIATE")
+        is_guest=guest_identity.TOKEN_KEY in session and not session.get("handle")
+        if is_guest and not guest_proof(conn):
+            abort(403)
+        suffix=" FOR UPDATE" if conn.postgres else ""
+        room=conn.execute("SELECT * FROM im_rooms WHERE code=?"+suffix,(code,)).fetchone()
+        players=[dict(p) for p in conn.execute(
+            "SELECT player_token,name,role,alive,player_order FROM im_players WHERE room_code=? ORDER BY player_order ASC",(code,)
+        ).fetchall()] if room else []
+        member=next((p for p in players if p["player_token"]==memberships().get(code)),None)
+        if is_guest and member and guest_identity._blocked(conn,member["name"].casefold().removeprefix("@").removesuffix(" (invité)")):
+            abort(403)
+        return room,players,member
 
-    def touch(code):
-        update_room(code, updated_at=_now())
+    def update_room(conn,code,**changes):
+        # Caller holds the room lock for the entire logical mutation.
+        fields=("status","round_no","secret_word","category","winner","result_message","match_nonce")
+        values={key:changes[key] for key in fields if key in changes}
+        values["updated_at"]=_now()
+        assignments=", ".join(key+"=?" for key in values)
+        conn.execute("UPDATE im_rooms SET "+assignments+" WHERE code=?",(*values.values(),code))
 
-    def delete_room(code):
-        with db_connection() as conn:
-            conn.execute("DELETE FROM im_clues WHERE room_code = ?", (code,))
-            conn.execute("DELETE FROM im_votes WHERE room_code = ?", (code,))
-            conn.execute("DELETE FROM im_messages WHERE room_code = ?", (code,))
-            conn.execute("DELETE FROM im_players WHERE room_code = ?", (code,))
-            conn.execute("DELETE FROM im_rooms WHERE code = ?", (code,))
-            conn.commit()
+    def delete_room(conn,code):
+        for table in ("im_clues","im_votes","im_messages","im_players","im_rooms"):
+            key="code" if table=="im_rooms" else "room_code"
+            conn.execute("DELETE FROM "+table+" WHERE "+key+"=?",(code,))
+
+    def next_speaker(players,already_played=()):
+        return next((p for p in players if p["alive"] and p["player_token"] not in already_played),None)
+
+    def announce_message(player,prefix=None):
+        message=f"C’est au tour de {player['name']} de donner sa description."
+        return f"{prefix} {message}" if prefix else message
+
+    def reorder(conn,code,players):
+        ordered=build_role_safe_order(players)
+        for position,p in enumerate(ordered+[p for p in players if not p["alive"]]):
+            conn.execute("UPDATE im_players SET player_order=? WHERE room_code=? AND player_token=?",(position,code,p["player_token"]))
+        return ordered
 
     def public_rooms():
         ensure_tables()
@@ -207,36 +252,33 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
         return None
 
     def join_room(code):
-        room = room_for(code)
-        pseudo = current_pseudo()
-        if not room:
-            return None, "Cette salle n’existe plus."
+        ensure_tables()
+        guest=guest_identity.current_guest()
+        pseudo=guest_identity.display_alias(guest["pseudo"]) if guest else current_pseudo()
         if not pseudo:
-            return None, "Choisis d’abord un pseudo PlayBed."
-        if room["status"] != "waiting":
-            return None, "La partie a déjà commencé."
-        existing = member_for(code)
-        if existing:
-            return existing, None
-
-        players = players_for(code)
-        if len(players) >= int(room["max_players"]):
-            return None, "Cette salle est pleine."
-        if any(player["name"].casefold() == pseudo.casefold() for player in players):
-            return None, "Ce pseudo est déjà présent dans cette salle."
-
-        token = secrets.token_urlsafe(24)
+            return None,"Choisis d’abord un pseudo PlayBed."
         with db_connection() as conn:
-            conn.execute(
-                "INSERT INTO im_players "
-                "(player_token, room_code, name, role, alive, player_order, joined_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (token, code, pseudo, None, 1, len(players), _now()),
-            )
-            conn.commit()
-        remember_membership(code, token)
-        touch(code)
-        return member_for(code), None
+            if not conn.postgres:conn.execute("BEGIN IMMEDIATE")
+            if guest_identity.TOKEN_KEY in session and not session.get("handle"):
+                guest=guest_proof(conn)
+                if not guest or guest_identity.alias_required(guest):abort(403)
+                pseudo=guest_identity.display_alias(guest["pseudo"])
+            suffix=" FOR UPDATE" if conn.postgres else ""
+            room=conn.execute("SELECT * FROM im_rooms WHERE code=?"+suffix,(code,)).fetchone()
+            if not room:return None,"Cette salle n’existe plus."
+            if room["status"]!="waiting":return None,"La partie a déjà commencé."
+            players=conn.execute("SELECT * FROM im_players WHERE room_code=?",(code,)).fetchall()
+            existing=next((p for p in players if p["player_token"]==memberships().get(code)),None)
+            if existing:return dict(existing),None
+            if len(players)>=int(room["max_players"]):return None,"Cette salle est pleine."
+            norm=lambda name:name.casefold().removeprefix("@").removesuffix(" (invité)")
+            if any(norm(p["name"])==norm(pseudo) for p in players):return None,"Ce pseudo est déjà présent dans cette salle."
+            token=secrets.token_urlsafe(24)
+            conn.execute("INSERT INTO im_players (player_token,room_code,name,role,alive,player_order,joined_at) VALUES (?,?,?,?,?,?,?)",
+                         (token,code,pseudo,None,1,len(players),_now()))
+            conn.execute("UPDATE im_rooms SET updated_at=? WHERE code=?",(_now(),code))
+        remember_membership(code,token)
+        return member_for(code),None
 
     def clues_for(code, round_no):
         with db_connection() as conn:
@@ -266,80 +308,47 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
             ).fetchall()
         return [dict(row) for row in reversed(rows)]
 
-    def check_win(code, result_message=None):
-        players = players_for(code)
-        alive = [p for p in players if bool(p["alive"])]
-        impostors = [p for p in alive if p["role"] == "impostor"]
-        citizens = [p for p in alive if p["role"] == "citizen"]
+    def check_win(conn,code,players,result_message=None):
+        alive=[p for p in players if p["alive"]]
+        impostors=[p for p in alive if p["role"]=="impostor"]
+        citizens=[p for p in alive if p["role"]=="citizen"]
         if not impostors:
-            update_room(
-                code,
-                status="finished",
-                winner="citizens",
-                result_message=result_message or "Tous les imposteurs ont été éliminés.",
-            )
+            update_room(conn,code,status="finished",winner="citizens",
+                        result_message=result_message or "Tous les imposteurs ont été éliminés.")
             return True
-        if len(impostors) >= len(citizens):
-            update_room(
-                code,
-                status="finished",
-                winner="impostors",
-                result_message=result_message or "Les imposteurs sont désormais aussi nombreux que les citoyens.",
-            )
+        if len(impostors)>=len(citizens):
+            update_room(conn,code,status="finished",winner="impostors",
+                        result_message=result_message or "Les imposteurs sont désormais aussi nombreux que les citoyens.")
             return True
         return False
 
-    def resolve_vote(code):
-        room = room_for(code)
-        if not room or room["status"] != "voting":
+    def resolve_vote(conn,code,room,players,votes):
+        alive=[p for p in players if p["alive"]]
+        if len(votes)<len(alive):
+            update_room(conn,code)
             return
-        round_no = int(room["round_no"])
-        players = players_for(code)
-        alive = [player for player in players if bool(player["alive"])]
-        votes = votes_for(code, round_no)
-        if len(votes) < len(alive):
-            return
-
-        counts = {}
+        counts={}
         for vote in votes:
-            target = vote["target_token"]
-            if target == "skip":
-                continue
-            counts[target] = counts.get(target, 0) + 1
-
-        message = "Aucun joueur n’a été éliminé."
+            target=vote["target_token"]
+            if target!="skip":counts[target]=counts.get(target,0)+1
+        message="Aucun joueur n’a été éliminé."
         if counts:
-            highest = max(counts.values())
-            leaders = [token for token, total in counts.items() if total == highest]
-            if len(leaders) == 1:
-                target_token = leaders[0]
-                eliminated = next(
-                    (player for player in alive if player["player_token"] == target_token),
-                    None,
-                )
+            highest=max(counts.values())
+            leaders=[target for target,total in counts.items() if total==highest]
+            if len(leaders)==1:
+                eliminated=next((p for p in alive if p["player_token"]==leaders[0]),None)
                 if eliminated:
-                    with db_connection() as conn:
-                        conn.execute(
-                            "UPDATE im_players SET alive = 0 WHERE room_code = ? AND player_token = ?",
-                            (code, target_token),
-                        )
-                        conn.commit()
-                    if eliminated["role"] == "impostor":
-                        message = f"{eliminated['name']} a été éliminé : c’était un imposteur."
-                    else:
-                        message = f"{eliminated['name']} a été éliminé : c’était un citoyen."
+                    conn.execute("UPDATE im_players SET alive=0 WHERE room_code=? AND player_token=?",(code,leaders[0]))
+                    eliminated["alive"]=0
+                    role="un imposteur" if eliminated["role"]=="impostor" else "un citoyen"
+                    message=f"{eliminated['name']} a été éliminé : c’était {role}."
             else:
-                message = "Égalité au vote : personne n’est éliminé."
-
-        if check_win(code, message):
+                message="Égalité au vote : personne n’est éliminé."
+        if check_win(conn,code,players,message):
             return
-
-        update_room(
-            code,
-            status="playing",
-            round_no=round_no + 1,
-            result_message=message,
-        )
+        ordered=reorder(conn,code,players)
+        update_room(conn,code,status="playing",round_no=int(room["round_no"])+1,
+                    result_message=announce_message(ordered[0],message+" Nouveau tour."))
 
     original_start = app.view_functions["start_game"]
 
@@ -387,7 +396,12 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
             if not error:
                 creator_token = secrets.token_urlsafe(24)
                 now = _now()
+                guest=guest_identity.current_guest()
                 with db_connection() as conn:
+                    if guest_identity.TOKEN_KEY in session and not session.get("handle"):
+                        guest_identity._begin_write(conn)
+                        guest=guest_proof(conn)
+                        if not guest or guest_identity.alias_required(guest):abort(403)
                     code = generate_code(conn)
                     if not code:
                         error = "Impossible de créer une salle pour le moment."
@@ -395,18 +409,18 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
                         conn.execute(
                             "INSERT INTO im_rooms "
                             "(code, creator_token, visibility, status, max_players, impostor_count, "
-                            "round_no, secret_word, category, winner, result_message, created_at, updated_at) "
-                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            "round_no, secret_word, category, winner, result_message, created_at, updated_at, match_nonce) "
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                             (
                                 code, creator_token, visibility, "waiting", max_players,
-                                impostor_count, 0, None, None, None, None, now, now,
+                                impostor_count, 0, None, None, None, None, now, now, secrets.token_urlsafe(24),
                             ),
                         )
                         conn.execute(
                             "INSERT INTO im_players "
                             "(player_token, room_code, name, role, alive, player_order, joined_at) "
                             "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                            (creator_token, code, current_pseudo(), None, 1, 0, now),
+                            (creator_token, code, guest_identity.display_alias(guest["pseudo"]) if guest else current_pseudo(), None, 1, 0, now),
                         )
                         conn.commit()
                         remember_membership(code, creator_token)
@@ -474,211 +488,151 @@ def register_imposteur(app, games, game_content, db_connection, current_pseudo):
             member_voted=member_voted,
             messages=messages_for(code),
             reveal_word=room["secret_word"] if member["role"] == "citizen" else None,
+            im_form_markers={action:form_marker(room,member,action) for action in ("start","clue","vote","replay")},
         )
 
     @app.route("/imposteur/<code>/demarrer", methods=["POST"])
     def im_start(code):
-        room = room_for(code)
-        member = member_for(code)
-        if not room or not member or member["player_token"] != room["creator_token"]:
-            abort(403)
-        if room["status"] != "waiting":
-            return redirect(url_for("im_room", code=code))
-
-        players = players_for(code)
-        if len(players) < 3:
-            return redirect(url_for("im_room", code=code))
-        impostor_count = min(int(room["impostor_count"]), max(1, (len(players) - 1) // 2))
-        impostor_tokens = set(sample([p["player_token"] for p in players], k=impostor_count))
-        category, word = choice(WORDS)
-
+        # Admit or launch under the same room-row lock as join_room. A
+        # committed playing room must have roles and speech order for every
+        # admitted member. Repeat clicks are a true no-op.
+        ensure_tables()
         with db_connection() as conn:
-            for player in players:
-                role = "impostor" if player["player_token"] in impostor_tokens else "citizen"
-                conn.execute(
-                    "UPDATE im_players SET role = ?, alive = 1 WHERE room_code = ? AND player_token = ?",
-                    (role, code, player["player_token"]),
-                )
-            conn.execute("DELETE FROM im_clues WHERE room_code = ?", (code,))
-            conn.execute("DELETE FROM im_votes WHERE room_code = ?", (code,))
-            conn.commit()
-
-        update_room(
-            code,
-            status="playing",
-            round_no=1,
-            secret_word=word,
-            category=category,
-            winner=None,
-            result_message="La partie commence. Donnez chacun un indice.",
-        )
+            room,players,creator=locked_member(conn,code)
+            if not room or not creator or creator["player_token"]!=room["creator_token"]:
+                abort(403)
+            if room["status"]!="waiting" or len(players)<3 or not fresh_form(room,creator,"start"):
+                return redirect(url_for("im_room",code=code))
+            impostor_count=min(int(room["impostor_count"]),max(1,(len(players)-1)//2))
+            impostor_tokens=set(sample([p["player_token"] for p in players],k=impostor_count))
+            category,word=choice(WORDS)
+            for p in players:
+                p.update(role="impostor" if p["player_token"] in impostor_tokens else "citizen",alive=1)
+            ordered=build_role_safe_order(players)
+            for position,p in enumerate(ordered):
+                conn.execute("UPDATE im_players SET role=?,alive=1,player_order=? WHERE room_code=? AND player_token=?",
+                             (p["role"],position,code,p["player_token"]))
+            conn.execute("DELETE FROM im_clues WHERE room_code=?",(code,))
+            conn.execute("DELETE FROM im_votes WHERE room_code=?",(code,))
+            message=announce_message(ordered[0],"La partie commence.")
+            conn.execute("""UPDATE im_rooms SET status='playing',round_no=1,secret_word=?,category=?,
+                            winner=NULL,result_message=?,updated_at=?,match_nonce=? WHERE code=?""",
+                         (word,category,message,_now(),secrets.token_urlsafe(24),code))
         return redirect(url_for("im_room", code=code))
 
     @app.route("/imposteur/<code>/indice", methods=["POST"])
     def im_clue(code):
-        room = room_for(code)
-        member = member_for(code)
-        if not room or not member or room["status"] != "playing" or not bool(member["alive"]):
-            abort(403)
-
-        clue = _clean_text(request.form.get("clue"), 2, 40)
-        if not clue:
-            return redirect(url_for("im_room", code=code))
-        if room["secret_word"] and clue.casefold() == str(room["secret_word"]).casefold():
-            return redirect(url_for("im_room", code=code))
-
-        round_no = int(room["round_no"])
+        clue=_clean_text(request.form.get("clue"),2,40)
         with db_connection() as conn:
-            exists = conn.execute(
-                "SELECT clue_token FROM im_clues WHERE room_code = ? AND round_no = ? AND player_token = ?",
-                (code, round_no, member["player_token"]),
-            ).fetchone()
-            if not exists:
-                conn.execute(
-                    "INSERT INTO im_clues "
-                    "(clue_token, room_code, round_no, player_token, clue, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    (secrets.token_urlsafe(18), code, round_no, member["player_token"], clue, _now()),
-                )
-                conn.commit()
-
-        clues = clues_for(code, round_no)
-        alive_count = len([player for player in players_for(code) if bool(player["alive"])])
-        if len(clues) >= alive_count:
-            update_room(code, status="voting", result_message="Tous les indices sont donnés. À vous de voter.")
-        else:
-            touch(code)
-        return redirect(url_for("im_room", code=code))
+            room,players,member=locked_member(conn,code)
+            if not room or not member or room["status"]!="playing" or not member["alive"]:
+                abort(403)
+            if not fresh_form(room,member,"clue"):
+                return redirect(url_for("im_room",code=code))
+            if not clue or clue.casefold()==str(room["secret_word"]).casefold():
+                return redirect(url_for("im_room",code=code))
+            round_no=int(room["round_no"])
+            already={r["player_token"] for r in conn.execute("SELECT player_token FROM im_clues WHERE room_code=? AND round_no=?",(code,round_no)).fetchall()}
+            turn=next_speaker(players,already)
+            if not turn or turn["player_token"]!=member["player_token"]:
+                return redirect(url_for("im_room",code=code))
+            conn.execute("INSERT INTO im_clues (clue_token,room_code,round_no,player_token,clue,created_at) VALUES (?,?,?,?,?,?)",
+                         (secrets.token_urlsafe(18),code,round_no,member["player_token"],clue,_now()))
+            already.add(member["player_token"])
+            following=next_speaker(players,already)
+            if following:
+                update_room(conn,code,result_message=announce_message(following))
+            else:
+                update_room(conn,code,status="voting",result_message="Tous les indices sont donnés. À vous de voter.")
+        return redirect(url_for("im_room",code=code))
 
     @app.route("/imposteur/<code>/vote", methods=["POST"])
     def im_vote(code):
-        room = room_for(code)
-        member = member_for(code)
-        if not room or not member or room["status"] != "voting" or not bool(member["alive"]):
-            abort(403)
-
-        target = request.form.get("target") or ""
-        alive = [player for player in players_for(code) if bool(player["alive"])]
-        valid_targets = {player["player_token"] for player in alive}
-        if target != "skip" and target not in valid_targets:
-            abort(400)
-
-        round_no = int(room["round_no"])
+        target=request.form.get("target") or ""
         with db_connection() as conn:
-            exists = conn.execute(
-                "SELECT vote_token FROM im_votes WHERE room_code = ? AND round_no = ? AND voter_token = ?",
-                (code, round_no, member["player_token"]),
-            ).fetchone()
-            if not exists:
-                conn.execute(
-                    "INSERT INTO im_votes "
-                    "(vote_token, room_code, round_no, voter_token, target_token, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    (secrets.token_urlsafe(18), code, round_no, member["player_token"], target, _now()),
-                )
-                conn.commit()
-
-        touch(code)
-        resolve_vote(code)
-        return redirect(url_for("im_room", code=code))
+            room,players,member=locked_member(conn,code)
+            if not room or not member or room["status"]!="voting" or not member["alive"]:
+                abort(403)
+            if not fresh_form(room,member,"vote"):
+                return redirect(url_for("im_room",code=code))
+            if target!="skip" and target not in {p["player_token"] for p in players if p["alive"]}:
+                abort(400)
+            round_no=int(room["round_no"])
+            votes=[dict(r) for r in conn.execute("SELECT voter_token,target_token FROM im_votes WHERE room_code=? AND round_no=?",(code,round_no)).fetchall()]
+            if any(v["voter_token"]==member["player_token"] for v in votes):
+                return redirect(url_for("im_room",code=code))
+            conn.execute("INSERT INTO im_votes (vote_token,room_code,round_no,voter_token,target_token,created_at) VALUES (?,?,?,?,?,?)",
+                         (secrets.token_urlsafe(18),code,round_no,member["player_token"],target,_now()))
+            votes.append(dict(voter_token=member["player_token"],target_token=target))
+            resolve_vote(conn,code,room,players,votes)
+        return redirect(url_for("im_room",code=code))
 
     @app.route("/imposteur/<code>/chat", methods=["POST"])
     def im_chat(code):
-        room = room_for(code)
-        member = member_for(code)
-        if not room or not member or room["status"] == "finished":
-            abort(403)
-        if room["status"] in {"playing", "voting"} and not bool(member["alive"]):
-            abort(403)
-
-        message = _clean_text(request.form.get("message"), 1, 240)
-        if message:
-            with db_connection() as conn:
-                conn.execute(
-                    "INSERT INTO im_messages "
-                    "(message_token, room_code, player_token, name, message, created_at) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    (
-                        secrets.token_urlsafe(18), code, member["player_token"],
-                        member["name"], message, _now(),
-                    ),
-                )
-                conn.commit()
-            touch(code)
-        return redirect(url_for("im_room", code=code))
+        message=_clean_text(request.form.get("message"),1,240)
+        with db_connection() as conn:
+            room,players,member=locked_member(conn,code)
+            if not room or not member or room["status"]=="finished":
+                abort(403)
+            if room["status"] in {"playing","voting"} and not member["alive"]:
+                abort(403)
+            if message:
+                conn.execute("INSERT INTO im_messages (message_token,room_code,player_token,name,message,created_at) VALUES (?,?,?,?,?,?)",
+                             (secrets.token_urlsafe(18),code,member["player_token"],member["name"],message,_now()))
+                update_room(conn,code)
+        return redirect(url_for("im_room",code=code))
 
     @app.route("/imposteur/<code>/rejouer", methods=["POST"])
     def im_replay(code):
-        room = room_for(code)
-        member = member_for(code)
-        if not room or not member or member["player_token"] != room["creator_token"]:
-            abort(403)
-        if room["status"] != "finished":
-            return redirect(url_for("im_room", code=code))
         with db_connection() as conn:
-            conn.execute("UPDATE im_players SET role = NULL, alive = 1 WHERE room_code = ?", (code,))
-            conn.execute("DELETE FROM im_clues WHERE room_code = ?", (code,))
-            conn.execute("DELETE FROM im_votes WHERE room_code = ?", (code,))
-            conn.commit()
-        update_room(
-            code,
-            status="waiting",
-            round_no=0,
-            secret_word=None,
-            category=None,
-            winner=None,
-            result_message="Nouvelle partie prête.",
-        )
-        return redirect(url_for("im_room", code=code))
+            room,players,member=locked_member(conn,code)
+            if not room or not member or member["player_token"]!=room["creator_token"]:
+                abort(403)
+            if room["status"]!="finished" or not fresh_form(room,member,"replay"):
+                return redirect(url_for("im_room",code=code))
+            conn.execute("UPDATE im_players SET role=NULL,alive=1 WHERE room_code=?",(code,))
+            conn.execute("DELETE FROM im_clues WHERE room_code=?",(code,))
+            conn.execute("DELETE FROM im_votes WHERE room_code=?",(code,))
+            update_room(conn,code,status="waiting",round_no=0,secret_word=None,category=None,winner=None,result_message="Nouvelle partie prête.",match_nonce=secrets.token_urlsafe(24))
+        return redirect(url_for("im_room",code=code))
 
     @app.route("/imposteur/<code>/quitter", methods=["POST"])
     def im_leave(code):
-        room = room_for(code)
-        member = member_for(code)
-        if not room or not member:
-            return redirect(url_for("im_home"))
-        if member["player_token"] == room["creator_token"]:
-            delete_room(code)
-            forget_membership(code)
-            return redirect(url_for("im_home", info="La salle a été fermée."))
-
-        if room["status"] == "waiting":
-            with db_connection() as conn:
-                conn.execute(
-                    "DELETE FROM im_players WHERE room_code = ? AND player_token = ?",
-                    (code, member["player_token"]),
-                )
-                conn.commit()
-            forget_membership(code)
-            touch(code)
-        elif room["status"] in {"playing", "voting"}:
-            with db_connection() as conn:
-                conn.execute(
-                    "UPDATE im_players SET alive = 0 WHERE room_code = ? AND player_token = ?",
-                    (code, member["player_token"]),
-                )
-                conn.commit()
-            forget_membership(code)
-            if not check_win(code, f"{member['name']} a quitté la partie."):
-                update_room(
-                    code,
-                    status="playing",
-                    round_no=int(room["round_no"]) + 1,
-                    result_message=f"{member['name']} a quitté la partie. Nouveau tour.",
-                )
-        else:
-            forget_membership(code)
-        return redirect(url_for("im_home"))
+        closed=False
+        with db_connection() as conn:
+            room,players,member=locked_member(conn,code)
+            if not room or not member:
+                return redirect(url_for("im_home"))
+            if member["player_token"]==room["creator_token"]:
+                delete_room(conn,code)
+                closed=True
+            elif room["status"]=="waiting":
+                conn.execute("DELETE FROM im_players WHERE room_code=? AND player_token=?",(code,member["player_token"]))
+                # Preserve a contiguous admission order for the next join.
+                remaining=[p for p in players if p["player_token"]!=member["player_token"]]
+                for position,p in enumerate(remaining):
+                    conn.execute("UPDATE im_players SET player_order=? WHERE room_code=? AND player_token=?",(position,code,p["player_token"]))
+                update_room(conn,code)
+            elif room["status"] in {"playing","voting"} and member["alive"]:
+                conn.execute("UPDATE im_players SET alive=0 WHERE room_code=? AND player_token=?",(code,member["player_token"]))
+                member["alive"]=0
+                message=f"{member['name']} a quitté la partie."
+                if not check_win(conn,code,players,message):
+                    ordered=reorder(conn,code,players)
+                    update_room(conn,code,status="playing",round_no=int(room["round_no"])+1,
+                                result_message=announce_message(ordered[0],message+" Nouveau tour."))
+        forget_membership(code)
+        return redirect(url_for("im_home",info="La salle a été fermée.")) if closed else redirect(url_for("im_home"))
 
     @app.route("/imposteur/<code>/fermer", methods=["POST"])
     def im_close(code):
-        room = room_for(code)
-        member = member_for(code)
-        if not room or not member or member["player_token"] != room["creator_token"]:
-            abort(403)
-        delete_room(code)
+        with db_connection() as conn:
+            room,players,member=locked_member(conn,code)
+            if not room or not member or member["player_token"]!=room["creator_token"]:
+                abort(403)
+            delete_room(conn,code)
         forget_membership(code)
-        return redirect(url_for("im_home", info="La salle a été fermée."))
+        return redirect(url_for("im_home",info="La salle a été fermée."))
 
     @app.route("/imposteur/<code>/etat")
     def im_state(code):

@@ -326,7 +326,9 @@
       node.classList.remove("travelling","captured");
       node.style.removeProperty("--capture-speed");
     }
-    tickText(by("status"),"Ta session a expiré. Reconnecte-toi pour retrouver ta place.");
+    tickText(by("status"),root.dataset.ludoGuest==="true"
+      ? "Ta session invitée a expiré. Un nouveau pseudo ne récupère pas cette place."
+      : "Ta session a expiré. Reconnecte-toi pour retrouver ta place.");
     // The server-rendered link targets the account page and this room only.
     // Never follow a URL returned by a failed mutation or replay the action.
     by("reauth").hidden=false;

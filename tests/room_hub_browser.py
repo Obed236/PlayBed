@@ -18,6 +18,7 @@ def main():
             browser=launch(p)
             errors=[]
             pair_no=0
+            guest_mode=False
             def pair():
                 nonlocal pair_no
                 pair_no+=1
@@ -26,6 +27,14 @@ def main():
                     page.on('pageerror',lambda error: errors.append(str(error)))
                     page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
                     page.set_extra_http_headers({'X-Forwarded-For':f'198.51.100.{60+pair_no*2+index}'})
+                    if guest_mode:
+                        page.goto(base+'/salles')
+                        expect(page.locator('#guest-pseudo')).to_be_visible()
+                        page.locator('#guest-pseudo').fill(f'hubguest{pair_no}{index}')
+                        page.locator('#guest-pseudo-form button').click()
+                        page.wait_for_url('**/salles')
+                        expect(page.locator('.hub-identity strong')).to_have_text(f'hubguest{pair_no}{index}')
+                        continue
                     page.goto(base+'/compte')
                     mode='register' if pair_no==1 else 'login'
                     form=page.locator('form').filter(has=page.locator(f'input[value="{mode}"]'))
@@ -46,31 +55,109 @@ def main():
                 form.locator('button[type=submit]').click()
             def join(game,code):
                 b.goto(base+'/salles')
+                b.locator('[data-hub-mode=join]').click()
                 b.locator('#hub-join-game').select_option(game)
+                expect(b.locator('#hub-code')).to_have_attribute('inputmode','text' if game in ('ludo','party','imposteur') else 'numeric')
+                if game=='ludo':
+                    # Both code generations must be typeable/pasteable; no
+                    # numeric-only mobile keyboard for older invitations.
+                    b.locator('#hub-code').fill('abcd2345')
+                    assert b.locator('#hub-code').evaluate('e=>e.checkValidity()')
+                    b.locator('#hub-code').fill('1234')
+                    assert not b.locator('#hub-code').evaluate('e=>e.checkValidity()')
                 b.locator('#hub-code').fill(code)
                 if game=='action-verite': b.locator('#hub-join [name=age]').fill('22')
                 b.locator('#hub-join button[type=submit]').click()
-            create('ludo'); expect(a.locator('#ludo-code')).to_be_visible();code=a.locator('#ludo-code').inner_text();join('ludo',code);expect(b.locator('#ludo-code')).to_have_text(code)
-            a,b=renew()
-            create('puissance4');expect(a.locator('.strategy-code-display')).to_be_visible();code=a.locator('.strategy-code-display').inner_text();join('puissance4',code);expect(b.locator('.strategy-play')).to_be_visible();expect(a.locator('.strategy-play')).to_be_visible()
-            a,b=renew()
-            create('party');expect(a.locator('#invite')).to_be_visible();code=a.locator('main.party').get_attribute('data-code');join('party',code);expect(b.locator('main.party')).to_have_attribute('data-role','player')
-            a,b=renew()
-            create('imposteur');a.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==6;join('imposteur',code);b.wait_for_url('**/imposteur/'+code);b.wait_for_load_state()
-            a,b=renew()
-            create('action-verite');a.wait_for_url(re.compile(r'/action-verite/classe/[0-9]{4}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==4;join('action-verite',code);b.wait_for_url('**/action-verite/classe/'+code);b.wait_for_load_state()
-            if 'classics_game' in app.view_functions:
-                for game in ('echecs','dames'):
-                    a,b=renew()
-                    create(game);expect(a.locator('.classics-room-code')).to_be_visible();code=a.locator('.classics-room-code').inner_text();join(game,code);expect(b.locator('.classics-play')).to_be_visible();expect(a.locator('.classics-play')).to_be_visible()
-            if 'naval_cards_game' in app.view_functions:
-                for game in ('bataille-navale','huit-americain'):
-                    a,b=renew()
-                    create(game);expect(a.locator('#nc-lobby-code')).to_be_visible();code=a.locator('#nc-lobby-code').inner_text();join(game,code)
-                    if game=='bataille-navale':
-                        expect(b.locator('#nc-game')).to_be_visible();expect(a.locator('#nc-players')).to_contain_text('@hubguest')
-                    else:
-                        expect(b.locator('#nc-lobby-code')).to_have_text(code);expect(a.locator('#nc-lobby-players')).to_contain_text('@hubguest')
+            def follow_fresh_link(game, target, code, width):
+                # A genuinely new browser session, not a preselected guest.
+                b.context.close()
+                page=browser.new_page(viewport={'width':width,'height':844},has_touch=True)
+                page.on('pageerror',lambda error: errors.append(str(error)))
+                page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+                page.set_extra_http_headers({'X-Forwarded-For':f'198.51.100.{210 if game=="ludo" else 211}'})
+                alias='linkguest'+game
+                page.goto(base+target)
+                if game=='ludo':
+                    from urllib.parse import parse_qs,urlsplit
+                    assert urlsplit(page.url).path=='/compte/invite'
+                    assert parse_qs(urlsplit(page.url).query)['next']==[target]
+                    page.locator('#guest-pseudo').fill(alias)
+                    page.locator('#guest-pseudo-form button').tap()
+                    page.wait_for_url(base+target)
+                    expect(page.get_by_text('Pseudo invité : '+alias,exact=True)).to_be_visible()
+                    page.locator('form[action="/ludo/join"] button').tap()
+                    page.wait_for_url(base+target)
+                    expect(page.locator('#ludo-code')).to_have_text(code)
+                    before=page.request.get(base+target+'/state').json()
+                    assert before['you']==1 and len(before['players'])==2
+                    page.reload()
+                    expect(page.locator('#ludo-code')).to_have_text(code)
+                    after=page.request.get(base+target+'/state').json()
+                    assert after['you']==before['you'] and after['players']==before['players']
+                    page.goto(base+'/ludo')
+                    field=page.locator('form.ludo-join input[name=code]')
+                    expect(field).to_have_attribute('inputmode','text')
+                    for value in (code,'abcd2345'):
+                        field.fill(value)
+                        assert field.evaluate('e=>e.checkValidity()')
+                    field.fill('12abc')
+                    assert not field.evaluate('e=>e.checkValidity()')
+                else:
+                    page.locator('#invite-alias').fill(alias)
+                    page.get_by_role('button',name='Continuer sans compte').tap()
+                    page.wait_for_url(base+target)
+                    expect(page.locator('#invite-alias')).to_have_count(0)
+                    page.get_by_role('button',name='Rejoindre en invité').tap()
+                    room=base+'/party/'+code
+                    page.wait_for_url(room)
+                    expect(page.locator('main.party')).to_have_attribute('data-role','player')
+                    page.reload()
+                    expect(page.locator('main.party')).to_have_attribute('data-role','player')
+                    page.goto(base+target)
+                    page.get_by_role('button',name='Rejoindre en invité').tap()
+                    page.wait_for_url(room)
+                    expect(page.locator('main.party')).to_have_attribute('data-role','player')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.goto(base+'/profil')
+                expect(page.locator('#guest-alias')).to_have_value(alias)
+                return page
+            for visit_as_guest in (False, True):
+                guest_mode=visit_as_guest
+                if guest_mode: a,b=renew()
+                create('ludo'); expect(a.locator('#ludo-code')).to_be_visible();code=a.locator('#ludo-code').inner_text()
+                assert re.fullmatch(r'[0-9]{5}',code)
+                if guest_mode:
+                    b=follow_fresh_link('ludo','/ludo/'+code,code,390)
+                else:
+                    join('ludo',code);expect(b.locator('#ludo-code')).to_have_text(code)
+                a,b=renew()
+                create('puissance4');expect(a.locator('.strategy-code-display')).to_be_visible();code=a.locator('.strategy-code-display').inner_text();join('puissance4',code);expect(b.locator('.strategy-play')).to_be_visible();expect(a.locator('.strategy-play')).to_be_visible()
+                a,b=renew()
+                create('reversi');expect(a.locator('.strategy-code-display')).to_be_visible();code=a.locator('.strategy-code-display').inner_text();join('reversi',code);expect(b.locator('.strategy-play')).to_be_visible();expect(a.locator('.strategy-play')).to_be_visible()
+                a,b=renew()
+                create('party');expect(a.locator('#invite')).to_be_visible();code=a.locator('main.party').get_attribute('data-code')
+                if guest_mode:
+                    target=a.locator('#invite a[href^="/party/invite/"]').get_attribute('href')
+                    assert target=='/party/invite/'+code
+                    b=follow_fresh_link('party',target,code,320)
+                else:
+                    join('party',code);expect(b.locator('main.party')).to_have_attribute('data-role','player')
+                a,b=renew()
+                create('imposteur');a.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==6;join('imposteur',code);b.wait_for_url('**/imposteur/'+code);b.wait_for_load_state()
+                a,b=renew()
+                create('action-verite');a.wait_for_url(re.compile(r'/action-verite/classe/[0-9]{4}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==4;join('action-verite',code);b.wait_for_url('**/action-verite/classe/'+code);b.wait_for_load_state()
+                if 'classics_game' in app.view_functions:
+                    for game in ('echecs','dames'):
+                        a,b=renew()
+                        create(game);expect(a.locator('.classics-room-code')).to_be_visible();code=a.locator('.classics-room-code').inner_text();join(game,code);expect(b.locator('.classics-play')).to_be_visible();expect(a.locator('.classics-play')).to_be_visible()
+                if 'naval_cards_game' in app.view_functions:
+                    for game in ('bataille-navale','huit-americain'):
+                        a,b=renew()
+                        create(game);expect(a.locator('#nc-lobby-code')).to_be_visible();code=a.locator('#nc-lobby-code').inner_text();join(game,code)
+                        if game=='bataille-navale':
+                            expect(b.locator('#nc-game')).to_be_visible();expect(a.locator('#nc-players')).to_contain_text(('hubguest' if guest_mode else '@hubguest'))
+                        else:
+                            expect(b.locator('#nc-lobby-code')).to_have_text(code);expect(a.locator('#nc-lobby-players')).to_contain_text(('hubguest' if guest_mode else '@hubguest'))
             assert not errors,errors
             browser.close()
     finally:

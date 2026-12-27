@@ -59,7 +59,9 @@ def main():
                             geometry(guest)
                             assert guest.request.get(base+f"/arcade/originals/{slug}/manifest.json").status==404
                         assert guest.request.get(base+"/profil").status==200
-                        assert guest.request.get(base+"/salles",max_redirects=0).status==302
+                        hub=guest.request.get(base+"/salles",max_redirects=0)
+                        assert hub.status==200
+                        assert 'class="hub-identity"' in hub.text() and 'impricoguestqa' in hub.text()
                     finally:
                         guest.close()
                     page.goto(base+"/jeux?q=imprimerie")

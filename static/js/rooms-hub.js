@@ -13,6 +13,17 @@
     error.textContent = message || '';
     if (message) error.scrollIntoView({block:'nearest'});
   };
+  const modeButtons = [...root.querySelectorAll('[data-hub-mode]')];
+  const createPanel = root.querySelector('#creer-salon');
+  const joinPanel = root.querySelector('#rejoindre-salon');
+  const selectMode = mode => {
+    modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.hubMode === mode)));
+    createPanel.hidden = mode === 'join';
+    joinPanel.hidden = mode !== 'join';
+    showError('');
+  };
+  modeButtons.forEach(button => button.addEventListener('click', () => selectMode(button.dataset.hubMode)));
+  selectMode(new URLSearchParams(location.search).get('action') === 'join' ? 'join' : 'create');
   buttons.forEach(button => button.addEventListener('click', () => {
     buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     forms.forEach(form => form.hidden = form.dataset.create !== button.dataset.pick);
@@ -26,7 +37,8 @@
     const age = root.querySelector('#hub-join-age');
     age.hidden = !isAV;
     age.querySelector('input').disabled = !isAV;
-    code.inputMode = numeric ? 'numeric' : 'text';
+    // Ludo accepts old alphanumeric invitations as well as new 5-digit codes.
+    code.inputMode = numeric && option.value !== 'ludo' ? 'numeric' : 'text';
     code.maxLength = option.value === 'ludo' ? 8 : isAV ? 4 : numeric ? 5 : 6;
     code.pattern = option.value === 'ludo' ? '[0-9]{5}|[A-HJ-NP-Z2-9a-hj-np-z]{8}' : isAV ? '[0-9]{4}' : numeric ? '[0-9]{5}' : '[A-Za-z2-9]{6}';
     code.placeholder = isAV ? '0000' : numeric ? '00000' : 'ABC234';
@@ -34,7 +46,7 @@
   };
   const preselected = new URLSearchParams(location.search).get('jeu');
   const matching = buttons.find(button => button.dataset.pick === preselected);
-  if (matching) matching.click();
+  if (matching) { matching.click(); picker.value = preselected; }
   picker.addEventListener('change', refreshJoin);
   refreshJoin();
   async function submit(event, form, game, adapter, isJoin) {
@@ -54,7 +66,7 @@
         try { result = await response.json(); } catch (_) {}
         if (response.status === 401 && result.login_url) {
           const login = new URL(result.login_url, location.origin);
-          if (login.origin === location.origin && login.pathname === '/compte') {
+          if (login.origin === location.origin && ['/compte','/compte/invite'].includes(login.pathname)) {
             login.searchParams.set('next', location.pathname + location.search);
             location.assign(login.href);
             return;

@@ -223,8 +223,16 @@ class StudioPortalTests(unittest.TestCase):
         allrows=public+archive
         self.assertEqual(len(allrows),len(set(row['slug'] for row in allrows)))
         self.assertEqual({row['slug'] for row in public if row['collection']=='original'},set(APPROVED))
-        self.assertEqual({row['slug'] for row in public if row['access']=='invitation'},{'party-'+slug for slug in GUEST_GAMES})
-        self.assertEqual({row['slug'] for row in allrows if row['access']=='direct'},expected_direct)
+        self.assertEqual({row['slug'] for row in public if row['access']=='invitation'},set())
+        self.assertEqual({row['slug'] for row in public if row['access']=='account'},set())
+        self.assertEqual({row['slug'] for row in public if row['access']=='direct'}, {row['slug'] for row in public})
+        self.assertEqual(ctx['summary']['direct'],166)
+        self.assertEqual(ctx['summary']['archive_direct'],6)
+        self.assertEqual(ctx['summary']['invitation'],0)
+        self.assertEqual(ctx['summary']['account'],0)
+        self.assertIn('Mode en ligne accessible sans compte.',r.text)
+        self.assertNotIn('Mode en ligne réservé aux comptes.',r.text)
+        self.assertEqual({row['slug'] for row in allrows if row['access']=='direct'},expected_direct|{'party-'+slug for slug in GUEST_GAMES})
         self.assertEqual(ctx['summary']['public'],len(public));self.assertEqual(ctx['summary']['archive'],len(archive))
         self.assertEqual(ctx['summary']['direct']+ctx['summary']['invitation']+ctx['summary']['account'],len(public))
         for row in allrows:

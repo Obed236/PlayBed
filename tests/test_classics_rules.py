@@ -98,6 +98,13 @@ class DraughtsRules(unittest.TestCase):
 
 class ClassicsAPI(unittest.TestCase):
     def setUp(self):
+        # This standalone Flask fixture intentionally bypasses the production
+        # identity gate to exercise historic engine and privacy assertions.
+        import native_room_identity
+        from legacy_identity_fixture import _legacy_native_room_identity
+        identity_fixture=patch.object(native_room_identity,"identity",_legacy_native_room_identity)
+        identity_fixture.start();self.addCleanup(identity_fixture.stop)
+
         import database
         from classics_games import register_classics_games
         app=Flask(__name__);app.secret_key='classics-tests';register_classics_games(app)
