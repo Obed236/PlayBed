@@ -138,6 +138,7 @@ def check(browser, base):
         assert visitor.evaluate("document.documentElement.scrollWidth <= innerWidth")
         # A direct invitation retains the exact private room through signup.
         mobile.goto(base+"/ludo")
+        mobile.locator('label[for="ludo-choice-online"]').click()
         online=mobile.locator('form').filter(has=mobile.locator('input[name=mode][value="online"]'))
         online.get_by_role("button",name="Créer un salon").click()
         room=mobile.url

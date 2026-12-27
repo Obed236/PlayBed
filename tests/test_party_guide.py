@@ -135,7 +135,9 @@ class PartyGuideTests(unittest.TestCase):
                 self.assertEqual(parse_qs(urlsplit(resp.location).query)['next'],[m['play_url']])
                 for player in (account,guest):
                     hub=player.get(m['play_url']);self.assertEqual(hub.status_code,200)
-                    self.assertIn(f'<option value="{slug.removeprefix("party-")}" selected>',hub.text)
+                    game_id=slug.removeprefix("party-")
+                    class_flag='true' if game_id in CLASS_GAMES else 'false'
+                    self.assertIn(f'<option value="{game_id}" data-classroom="{class_flag}" selected>',hub.text)
                     self.assertIn('no-store',hub.headers['Cache-Control'])
         with DB() as conn:self.assertEqual(conn.execute('SELECT COUNT(*) AS n FROM party_rooms').fetchone()['n'],before)
         with guest.session_transaction() as state:self.assertIn('guest_token',state);self.assertNotIn('handle',state)

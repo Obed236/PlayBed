@@ -55,7 +55,7 @@ class Catalogue100Tests(unittest.TestCase):
         hub=c.get('/salles?jeu=party&party_game=village')
         self.assertEqual(hub.status_code,200)
         self.assertIn('Village nocturne',hub.text)
-        self.assertIn('value="village" selected',hub.text)
+        self.assertRegex(hub.text, r'<option\b(?=[^>]*\bvalue="village")(?=[^>]*\bselected(?:\s|>))[^>]*>')
         self.assertNotIn('googletagmanager.com',hub.text)
         for slug in GAMES:
             if slug!='action-verite': self.assertEqual(c.get('/jeux/'+slug).status_code,200,slug)

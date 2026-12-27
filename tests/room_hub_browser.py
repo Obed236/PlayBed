@@ -1,5 +1,6 @@
 """Real browser exercise of the new unified room creation and join screen."""
 import os, tempfile, pathlib, re
+from urllib.parse import urlsplit, parse_qs
 from threading import Thread
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
@@ -45,6 +46,41 @@ def main():
                     form.get_by_role('button',name='Créer un compte' if mode=='register' else 'Se connecter',exact=True).click()
                 return pages
             a,b=pair()
+            # Party-class is an explicit hub mode, not a second choice inside AV.
+            a.goto(base+'/salles?jeu=party&party_game=flash')
+            mode=a.locator('#hub-party-mode');expect(mode).to_have_value('screen')
+            mode.select_option('class')
+            form=a.locator('[data-create=party]')
+            expect(form.locator('select[name=game] option:not([disabled])')).to_have_count(12)
+            expect(form.locator('[name=age]')).to_be_visible()
+            form.locator('[name=age]').fill('20');form.locator('select[name=game]').select_option('flash')
+            form.locator('button[type=submit]').click()
+            expect(a.locator('h1')).to_have_text('Classe Party')
+            expect(a.get_by_role('button',name='Démarrer le jeu Party')).to_be_disabled()
+            created=urlsplit(a.url);class_path=created.path;code=class_path.rsplit('/',1)[1]
+            assert parse_qs(created.query)=={'vue':['party-classe'],'jeu':['flash']}
+            assert a.request.get(base+class_path+'/etat').json()['status']=='waiting'
+            share=urlsplit(a.locator('#party-class-share').input_value())
+            assert parse_qs(share.query)=={'code':[code],'vue':['party-classe']}
+            b.goto(base+'/salles?jeu=party&action=join')
+            b.locator('#hub-join-party-mode').select_option('class')
+            expect(b.locator('#hub-code')).to_have_attribute('maxlength','4')
+            b.locator('#hub-code').fill(code);b.locator('#hub-join-age input').fill('16');b.locator('#hub-join button').click()
+            expect(b.locator('h1')).to_have_text('Classe Party')
+            expect(b.locator('#party-class-game')).to_have_count(0)
+            a.reload();expect(a.locator('#party-class-game')).to_have_value('flash')
+            expect(a.get_by_role('button',name='Démarrer le jeu Party')).to_be_enabled()
+            assert a.request.get(base+class_path+'/etat').json()['status']=='waiting'
+            a.get_by_role('button',name='Démarrer le jeu Party').click();expect(a.locator('main[data-role=captain]')).to_be_visible()
+            b.reload();expect(b.locator('main[data-role=player]')).to_be_visible()
+            a.locator('#next').click();expect(b.locator('#visual')).to_be_visible()
+            a.get_by_role('button',name='Retour en classe',exact=True).click()
+            expect(a.locator('#party-class-game')).to_be_visible()
+            expect(a.locator('h1')).to_have_text('Classe Party')
+            a.goto(base+class_path);expect(a.get_by_role('button',name='Démarrer Action ou Vérité')).to_be_visible()
+            expect(a.locator('#party-class-game,.class-choice')).to_have_count(0)
+            a.once('dialog',lambda dialog:dialog.accept());a.get_by_role('button',name='Fermer la classe').click()
+            assert a.request.get(base+class_path+'/etat').status==404
             def renew():
                 a.context.close();b.context.close()
                 return pair()
@@ -128,6 +164,7 @@ def main():
                     after=page.request.get(base+target+'/state').json()
                     assert after['you']==before['you'] and after['players']==before['players']
                     page.goto(base+'/ludo')
+                    page.locator('label[for="ludo-choice-online"]').click()
                     field=page.locator('form.ludo-join input[name=code]')
                     expect(field).to_have_attribute('inputmode','text')
                     for value in (code,'abcd2345'):
@@ -211,8 +248,10 @@ def main():
             code=b.locator('#nc-lobby-code').inner_text()
             assert b.request.get(base+'/api/naval-cards/huit-americain?code='+code).json()['capacity']==3
             b.goto(base+'/ludo')
+            b.locator('label[for="ludo-choice-online"]').click()
             online_form=b.locator('form').filter(has=b.locator('input[name=mode][value=online]'))
             expect(online_form.locator('[name=capacity]')).to_have_value('4')
+            b.locator('label[for="ludo-choice-solo"]').click()
             form=b.locator('form').filter(has=b.locator('input[name=mode][value=solo]'))
             cap=form.locator('[name=capacity]')
             expect(cap).to_have_value('2')

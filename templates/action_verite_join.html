@@ -1,25 +1,26 @@
 {% extends "base.html" %}
 {% block robots %}noindex,follow{% endblock %}
-{% block title %}Rejoindre une classe Action ou Vérité | PlayBed{% endblock %}
+{% block title %}Rejoindre une classe {{ "Party" if party_class else "Action ou Vérité" }} | PlayBed{% endblock %}
 {% block description %}Entre le code à 4 chiffres d’une classe privée Action ou Vérité pour rejoindre la partie.{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/action-verite.css') }}">{% endblock %}
 {% block content %}
 <main class="content-shell av-shell av-entry">
-    <nav class="breadcrumb"><a href="{{ url_for('av_home') }}">Action ou Vérité</a><span>›</span><span>Rejoindre</span></nav>
+    <nav class="breadcrumb"><a href="{{ url_for('rooms_catalog',jeu='party',mode='classe') if party_class else url_for('av_home') }}">{{ "PlayBed Party" if party_class else "Action ou Vérité" }}</a><span>›</span><span>Rejoindre</span></nav>
     <section class="content-card av-form-card">
-        <header class="av-heading"><span class="eyebrow">CLASSE PRIVÉE</span><h1>Rejoindre une classe</h1><p>Demande le code au créateur.</p></header>
+        <header class="av-heading"><span class="eyebrow">{{ "CLASSE PARTY" if party_class else "CLASSE PRIVÉE" }}</span><h1>Rejoindre une classe</h1><p>Demande le code au créateur.</p></header>
         {% if error %}<p class="av-error" role="alert">{{ error }}</p>{% endif %}
         <form method="post" class="av-simple-form">
             {% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
             <label for="roomCode">Code à 4 chiffres</label><input id="roomCode" class="av-code-input" name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required value="{{ code_value }}" placeholder="1234">
             <label for="joinName">Ton pseudo</label><input id="joinName" name="name" type="text" minlength="2" maxlength="20" required {% if session.handle or verified_guest %}readonly{% endif %} value="{{ pseudo or '' }}" placeholder="Ex. Alex">
             <label for="joinAge">Ton âge</label><input id="joinAge" name="age" type="number" inputmode="numeric" min="13" max="100" step="1" required placeholder="Ex. 19">
+            {% if party_class %}<input type="hidden" name="vue" value="party-classe"><input type="hidden" name="content_mode" value="classic"><p class="av-note">Le capitaine participe au jeu. Les activités Party de cette classe restent en mode classique.</p>{% else %}
             <fieldset class="av-level-fieldset"><legend>Ton niveau</legend>
                 <label><input type="radio" name="content_mode" value="classic" checked><span><strong>Classique</strong><small>Questions normales</small></span></label>
                 <label><input type="radio" name="content_mode" value="daring"><span><strong>Osé (18+)</strong><small>Questions personnelles</small></span></label>
                 <label><input type="radio" name="content_mode" value="very_daring"><span><strong>Très osé (18+)</strong><small>Questions très intimes, dont la vie sexuelle</small></span></label>
             </fieldset>
-            <p class="av-note">Un mineur dans la classe bloque les niveaux adultes pour tous. Tu peux toujours passer.</p>
+            <p class="av-note">Un mineur dans la classe bloque les niveaux adultes pour tous. Tu peux toujours passer.</p>{% endif %}
             <button class="primary-button" type="submit">Rejoindre la classe</button>
             <p class="av-note">Ton âge exact n’est pas enregistré. <a href="{{ url_for('privacy_page') }}">Confidentialité</a></p>
         </form>

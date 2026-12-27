@@ -1,0 +1,89 @@
+/* Only the mode-selection entry, never a waiting room or live board. */
+.ludo-entry-shell {
+    --ludo-ink: var(--text);
+    --ludo-dark: var(--surface);
+    --ludo-panel: var(--surface-2);
+    --ludo-accent: var(--gold);
+    max-width: 580px;
+    padding: max(8px,env(safe-area-inset-top)) 12px 20px;
+}
+.ludo-entry-shell .ludo-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-width: 44px; min-height: 44px; margin: 0 0 4px;
+    color: var(--text);
+}
+.ludo-entry-shell .ludo-entry-heading {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 6px 12px; margin: 0 0 12px;
+}
+.ludo-entry-shell .ludo-entry-heading h1 {
+    font-size: clamp(1.7rem,6vw,2.4rem); line-height: 1.15;
+    letter-spacing: -.04em; margin: 0; color: var(--text);
+}
+.ludo-entry-shell .ludo-entry-heading h1 span { color: var(--primary); }
+.ludo-entry-shell .ludo-entry-heading svg { display: inline-block; vertical-align: middle; margin-right: 7px; }
+.ludo-entry-shell .ludo-entry-identity {
+    margin: 0; min-width: 0; overflow-wrap: anywhere;
+    color: var(--muted); font-size: .86rem;
+}
+.ludo-entry-shell .ludo-resume { margin: 0 0 10px; }
+.ludo-entry-shell .ludo-entry-choices { display: none; }
+.ludo-entry-shell .ludo-modes { grid-template-columns: 1fr; gap: 8px; margin: 0 0 8px; }
+.ludo-entry-shell .ludo-card,.ludo-entry-shell .ludo-rules {
+    color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+}
+.ludo-entry-shell .ludo-card { display: grid; gap: 8px; }
+.ludo-entry-shell .ludo-card h2 { font-size: 1.1rem; color: var(--text); margin: 0; }
+.ludo-entry-shell .ludo-card label { color: var(--text); font-size: .9rem; }
+.ludo-entry-shell .ludo-card input:not([type=hidden]) {
+    background: var(--surface-2); color: var(--text); border-color: var(--border);
+    font-size: 16px; padding: 8px 10px; min-height: 44px;
+}
+.ludo-entry-shell .ludo-card p { color: var(--muted); margin: 0; font-size: .83rem; }
+.ludo-entry-shell .ludo-primary {
+    min-height: 44px; min-width: 44px; padding: 8px 12px;
+    background: var(--gold); color: var(--ink); box-shadow: none;
+    border: 1px solid var(--ink);
+}
+.ludo-entry-shell .ludo-rules { margin-top: 8px; padding: 0 12px; color: var(--text); }
+.ludo-entry-shell .ludo-rules summary { min-height: 44px; padding: 12px 0; }
+.ludo-entry-shell :is(a,button,input,summary):focus-visible {
+    outline: 3px solid var(--primary); outline-offset: 2px;
+}
+@supports selector(:has(*)) {
+    .ludo-entry-shell .ludo-entry-choices {
+        display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+        min-width: 0; gap: 6px; border: 0; padding: 0; margin: 0 0 8px;
+    }
+    .ludo-entry-shell .ludo-entry-choices legend {
+        padding: 0 0 5px; font-size: .85rem; font-weight: 750; color: var(--muted);
+    }
+    .ludo-entry-shell .ludo-entry-choice { min-width: 0; position: relative; }
+    .ludo-entry-shell .ludo-entry-choice input {
+        position: absolute; width: 1px; height: 1px; margin: 0;
+        clip-path: inset(50%); overflow: hidden;
+    }
+    .ludo-entry-shell .ludo-entry-choice label {
+        display: flex; align-items: center; justify-content: center;
+        text-align: center; min-height: 54px; min-width: 44px; width: 100%;
+        padding: 5px; border: 1px solid var(--border);
+        border-radius: 10px; background: var(--surface); color: var(--text);
+        font-size: .84rem; font-weight: 800; line-height: 1.2; cursor: pointer;
+    }
+    .ludo-entry-shell .ludo-entry-choice input:checked + label {
+        background: var(--gold); color: var(--ink); border-color: var(--ink);
+    }
+    .ludo-entry-shell .ludo-entry-choice input:focus-visible + label {
+        outline: 3px solid var(--primary); outline-offset: 2px;
+    }
+    .ludo-entry-shell .ludo-entry-picker .ludo-card { display: none; }
+    .ludo-entry-shell .ludo-entry-picker:has(#ludo-choice-solo:checked) [data-entry-panel="solo"],
+    .ludo-entry-shell .ludo-entry-picker:has(#ludo-choice-local:checked) [data-entry-panel="local"],
+    .ludo-entry-shell .ludo-entry-picker:has(#ludo-choice-online:checked) [data-entry-panel="online"],
+    .ludo-entry-shell .ludo-entry-picker:has(#ludo-choice-online:checked) .ludo-join { display: grid; }
+    .ludo-entry-shell .ludo-entry-panel-title {
+        position: absolute; width: 1px; height: 1px; padding: 0;
+        margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+}

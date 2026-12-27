@@ -24,6 +24,7 @@ def check(browser,base,width,height):
         page.goto(base+'/ludo')
         choose_guest_on_page(page,base,'/ludo',f'ludotouch{width}')
         page.wait_for_url(base+'/ludo')
+        page.locator('label[for="ludo-choice-local"]').click()
         form=page.locator('form').filter(has=page.locator('input[name=mode][value=local]'))
         form.locator('[name=capacity]').fill('2')
         # Navigation may be handled by the service worker, which can expose

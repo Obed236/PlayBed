@@ -5,16 +5,17 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/classics-games.css') }}">
 <script defer src="{{ url_for('static', filename='js/classics-games.js') }}"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/native-room-lobbies.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/launch-menus-compact.css') }}">
 {% endblock %}
 {% block content %}
 <main class="classics-shell" data-classics data-game="{{ game }}" data-endpoint="{{ url_for('classics_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
 <header class="classics-head"><a href="{{ url_for('games_catalog') }}" aria-label="Retour aux jeux">← Jeux</a><h1>{{ meta.name }}</h1><span>{{ '10 × 10' if game=='dames' else '8 × 8' }}</span></header>
 <p class="classics-error" role="status" hidden></p>
-<section class="classics-menu">
-    <div class="classics-poster" aria-hidden="true"><div class="classics-poster-board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>{{ 'DAMES' if game=='dames' else 'ÉCHECS' }}</b></div>
-    <h2>Un adversaire, une stratégie.</h2><p>{{ meta.description }}</p>
+<section class="classics-menu pb-launch-menu">
+
+    <h2>Mode de jeu</h2>
     {% if not pseudo %}<label for="classics-name">Ton pseudo</label><input id="classics-name" maxlength="20" autocomplete="nickname" placeholder="Joueur">{% endif %}
-    <label for="classics-level">Niveau du robot</label><select id="classics-level"><option value="facile">Débutant</option><option value="normal" selected>Intermédiaire</option><option value="difficile">Confirmé</option></select>
+    <div class="pb-launch-parameter"><label for="classics-level">Niveau du robot</label><select id="classics-level"><option value="facile">Débutant</option><option value="normal" selected>Intermédiaire</option><option value="difficile">Confirmé</option></select></div>
     <div class="classics-modes">
       <button type="button" data-mode="solo"><strong>Solo</strong><small>Face au robot</small></button>
       <button type="button" data-mode="local"><strong>À deux</strong><small>Sur le même écran</small></button>
@@ -23,7 +24,8 @@
     <form class="classics-join"><label for="classics-code">Code du salon</label><div><input id="classics-code" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000" autocomplete="off"><button type="submit">Rejoindre</button></div></form>
 
     <button class="classics-resume" type="button" hidden>Reprendre la partie</button>
-    <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+    <details><summary>Règles du jeu</summary><p>{{ meta.description }}</p><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+  <div class="classics-poster" aria-hidden="true"><div class="classics-poster-board"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>{{ 'DAMES' if game=='dames' else 'ÉCHECS' }}</b></div>
 </section>
 <section class="classics-lobby pb-native-lobby" hidden>
     <h2>Salle d’attente</h2>

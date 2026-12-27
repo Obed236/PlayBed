@@ -1,6 +1,6 @@
-# PlayBed SDK v0.2
+# PlayBed SDK : moteur et outillage local
 
-Socle réutilisable pour créer des jeux originaux distincts. Pas de service réseau, de suivi ni de dépendance externe. Le squelette est une démonstration technique, jamais un jeu publié.
+Socle réutilisable pour créer des jeux originaux distincts : moteur JavaScript v0.1.0, outillage Python v0.2 et description de traces synthétiques v0.3. Pas de service réseau, de suivi ni de dépendance externe. Le squelette est une démonstration technique, jamais un jeu publié.
 
 ## Moteur
 
@@ -172,3 +172,32 @@ ou un portail Studio sur des chemins soumis par des utilisateurs.
 Aucune requête réseau, aucun navigateur, aucun code candidat exécuté,
 aucun déploiement, et aucune modification du moteur, du registre ou du
 catalogue.
+
+
+## Traces synthétiques v0.3 et exemple à pas fixes
+
+Voir [la référence des traces](REPLAY.md) et [le tutoriel](../docs/sdk-replay-tutoriel.md).
+`sdk.replay_trace` et `sdk.trace_diff` valident et comparent les seules
+descriptions de test fournies. Ils ne connaissent pas les règles d'un jeu,
+n'exécutent pas les événements, ne capturent ni ne lisent de véritables
+journaux, et ne vérifient pas un score réel. Les deux indicateurs
+`publication_allowed` et `candidate_executed` restent faux, même si deux
+traces sont identiques.
+
+Pour illustrer séparément une simulation à pas fixes, le test local
+`tests/sdk_replay_fixed_ticks.cjs` emploie la bibliothèque de confiance
+`sdk/engine.js` avec une petite règle inventée pour le test et la fixture
+unique `examples/replay/pas-fixes.json`. Le test Python vérifie la trace
+via les API v0.3 et compare le résultat du test Node à un oracle indépendant.
+Ce n'est pas un moteur générique de replay, ni un jeu, ni une nouvelle route.
+Le script n'accepte aucun chemin ou fichier fourni par l'utilisateur.
+
+```sh
+node tests/sdk_replay_fixed_ticks.cjs
+python -m unittest discover -s tests -p test_sdk_replay_fixed_ticks.py -v
+```
+
+Le fait que cet exemple soit reproductible à deux cadences de test ne
+prouve pas que tous les moteurs de jeu le sont. Le moteur SDK n'est pas
+servi par les routes Originals ; l'outillage est destiné au développeur
+dans sa copie locale, sans télémétrie, collecte ni publication.

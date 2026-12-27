@@ -5,17 +5,19 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/board-games-plus.css') }}">
 <script defer src="{{ url_for('static', filename='js/board-games-plus.js') }}"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/board-puzzle-chrome.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/launch-menus-compact.css') }}">
 {% endblock %}
 {% block content %}
 <main class="bp-shell" data-board-plus data-game="{{ game }}" data-endpoint="{{ url_for('board_plus_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
 <header class="bp-head"><a href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a><h1>{{ meta.name }}</h1></header>
 <p class="bp-error" role="status" hidden></p>
-<section class="bp-menu">
-  <div class="bp-banner" aria-hidden="true"><div class="bp-emblem"><i></i><i></i><i></i><i></i><i></i></div></div>
-  <h2>Choisis ton mode de jeu</h2><p>{{ meta.description }}</p>
+<section class="bp-menu pb-launch-menu">
+
+  <h2>Mode de jeu</h2>
   <div class="bp-modes"><button data-mode="solo" type="button"><strong>Solo</strong><small>Face au robot</small></button><button data-mode="local" type="button"><strong>À deux</strong><small>Sur le même écran</small></button></div>
   <button class="bp-resume" type="button" hidden>Reprendre la partie</button>
-  <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+  <details><summary>Règles du jeu</summary><p>{{ meta.description }}</p><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
+  <div class="bp-banner" aria-hidden="true"><div class="bp-emblem"><i></i><i></i><i></i><i></i><i></i></div></div>
 </section>
 <section class="bp-play" hidden>
   <div class="bp-score"><div data-player="1"><i></i><strong>{{ guest_display_name or pseudo or 'Joueur 1' }}</strong><small></small></div><span>VS</span><div data-player="2"><i></i><strong></strong><small></small></div></div>

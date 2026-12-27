@@ -196,6 +196,7 @@ def check_existing_name(browser,base):
         expect(same.locator('h1')).to_have_text(alias+' (invité)')
         same.goto(base+'/ludo')
         expect(same.locator('input[name=mode][value=online]')).to_have_count(1)
+        same.locator('label[for="ludo-choice-local"]').click()
         form=same.locator('form').filter(has=same.locator('input[name=mode][value=local]'))
         form.locator('[name=capacity]').fill('2')
         form.locator('button[type=submit],button:not([type])').first.click()

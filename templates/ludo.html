@@ -4,6 +4,7 @@
 {% block robots %}noindex,nofollow{% endblock %}
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ludo.css') }}">
+{% if not room and not code %}<link rel="stylesheet" href="{{ url_for('static', filename='css/ludo-entry-compact.css') }}">{% endif %}
 <script defer src="{{ url_for('static', filename='js/ludo.js') }}"></script>
 {% if resume and not room %}<script defer src="{{ url_for('static', filename='js/ludo-resume.js') }}"></script>{% endif %}
 {% if room and room.mode == 'online' %}
@@ -13,7 +14,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/native-room-lobbies.css') }}">
 {% endblock %}
 {% block content %}
-<main class="ludo-shell" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}"{% if verified_guest %} data-ludo-guest="true"{% endif %}{% if fresh_local_launch %} data-ludo-fresh="true"{% endif %}>
+<main class="ludo-shell{% if not room and not code %} ludo-entry-shell{% endif %}" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}"{% if verified_guest %} data-ludo-guest="true"{% endif %}{% if fresh_local_launch %} data-ludo-fresh="true"{% endif %}>
     <a class="ludo-back ludo-exit" href="{{ url_for('ludo.home') if room else url_for('games_catalog') }}">
         <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
         {{ 'Quitter la partie' if room else 'Retour aux jeux' }}
@@ -64,27 +65,40 @@
         <button class="ludo-primary">Rejoindre</button>
     </form>
     {% else %}
-    <header class="ludo-hero"><div><p class="ludo-kicker">PLAYBED / CLASSIQUE 01</p><h1>Ludo<span>.</span></h1><p>Quatre pions. Un dé. Des décisions qui changent tout. Crée ta table et sois le premier à terminer la course.</p><a href="#ludo-modes" class="ludo-primary">Choisir mon mode</a></div>
-        <div class="ludo-preview" aria-hidden="true"><div class="ludo-preview-grid"><i></i><i></i><i></i><i></i><b> L </b></div></div>
+    <header class="ludo-entry-heading">
+        <h1><svg aria-hidden="true" focusable="false" width="32" height="32" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#ffcf39"/><path d="M8 28V8h13a7 7 0 0 1 0 14h-6v6zm7-16v7l7-3.5Z" fill="#191919" fill-rule="evenodd"/></svg>Ludo<span>.</span></h1>
+        {% if session.handle %}<p class="ludo-entry-identity">{{ session.handle }}</p>{% elif verified_guest %}<p class="ludo-entry-identity">Pseudo invité : {{ pseudo }}</p>{% endif %}
     </header>
     {% if resume %}<a class="ludo-primary ludo-resume" data-ludo-resume href="{{ url_for('ludo.resume') }}">Reprendre ma partie en cours</a>{% endif %}
-    <div id="ludo-modes" class="ludo-modes">
-        {% for mode, title, caption in [('solo','Contre les robots','Un à trois adversaires stratégiques.'),('local','En local','Partage le même écran avec tes proches.'),('online','En ligne','Un salon privé accessible par un code.')] %}
-        <form class="ludo-card" method="post" action="{{ url_for('ludo.create') }}">
-            <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="mode" value="{{ mode }}">
-            <p class="ludo-kicker">MODE 0{{ loop.index }}</p><h2>{{ title }}</h2><p>{{ caption }}</p>
-            {% if session.handle %}<p>Ton compte : {{ session.handle }}</p>{% elif verified_guest %}<p>Pseudo invité : {{ pseudo }}</p>{% else %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" {% if mode == 'online' %}required{% endif %} autocomplete="nickname"></label>{% endif %}
-            <label>{{ 'Nombre maximum de joueurs' if mode == 'online' else 'Nombre de joueurs' }}<input name="capacity" type="number" inputmode="numeric" min="2" max="4" step="1" value="{{ 4 if mode == 'online' else 2 }}" required aria-describedby="ludo-capacity-{{ mode }}" style="font-size:16px"></label><p id="ludo-capacity-{{ mode }}">De 2 à 4, toi compris.{% if mode == 'solo' %} Les autres joueurs sont des robots (1 à 3).{% endif %}</p>
-            <button type="submit" class="ludo-primary">{{ 'Créer un salon' if mode == 'online' else 'Jouer' }}</button>
+    <div class="ludo-entry-picker">
+        <fieldset class="ludo-entry-choices">
+            <legend>Mode de jeu</legend>
+            {% for mode, title in [('solo','Contre les robots'),('local','En local'),('online','En ligne')] %}
+            <div class="ludo-entry-choice">
+                <input type="radio" name="ludo-entry-mode" id="ludo-choice-{{ mode }}" value="{{ mode }}"{% if (error and mode == 'online') or (not error and mode == 'solo') %} checked{% endif %}>
+                <label for="ludo-choice-{{ mode }}">{{ title }}</label>
+            </div>
+            {% endfor %}
+        </fieldset>
+        <div id="ludo-modes" class="ludo-modes">
+            {% for mode, title in [('solo','Contre les robots'),('local','En local'),('online','En ligne')] %}
+            <form class="ludo-card" data-entry-panel="{{ mode }}" method="post" action="{{ url_for('ludo.create') }}">
+                <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="mode" value="{{ mode }}">
+                <h2 class="ludo-entry-panel-title">{{ title }}</h2>
+                {% if not session.handle and not verified_guest %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" {% if mode == 'online' %}required{% endif %} autocomplete="nickname"></label>{% endif %}
+                <label>{{ 'Nombre maximum de joueurs' if mode == 'online' else 'Nombre de joueurs' }}<input name="capacity" type="number" inputmode="numeric" min="2" max="4" step="1" value="{{ 4 if mode == 'online' else 2 }}" required aria-describedby="ludo-capacity-{{ mode }}"></label>
+                <p id="ludo-capacity-{{ mode }}">De 2 à 4, toi compris.{% if mode == 'solo' %} Les autres joueurs sont des robots (1 à 3).{% endif %}</p>
+                <button type="submit" class="ludo-primary">{{ 'Créer un salon' if mode == 'online' else 'Jouer' }}</button>
+            </form>
+            {% endfor %}
+        </div>
+        <form class="ludo-card ludo-join" method="post" action="{{ url_for('ludo.join') }}">
+            <input type="hidden" name="token" value="{{ token }}"><h2>Rejoindre une partie</h2>
+            <label>Code du salon<input name="code" maxlength="8" minlength="5" inputmode="text" pattern="[0-9]{5}|[A-HJ-NP-Z2-9a-hj-np-z]{8}" autocomplete="off" autocapitalize="characters" placeholder="48271" required></label><p>5 chiffres ou ancien code de 8 caractères.</p>
+            {% if not session.handle and not verified_guest %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" required autocomplete="nickname"></label>{% endif %}
+            <button type="submit" class="ludo-primary">Rejoindre</button>
         </form>
-        {% endfor %}
     </div>
-    <form class="ludo-card ludo-join" method="post" action="{{ url_for('ludo.join') }}">
-        <input type="hidden" name="token" value="{{ token }}"><div><p class="ludo-kicker">INVITATION</p><h2>Rejoindre une partie</h2></div>
-        <label>Code du salon<input name="code" maxlength="8" minlength="5" inputmode="text" pattern="[0-9]{5}|[A-HJ-NP-Z2-9a-hj-np-z]{8}" autocomplete="off" autocapitalize="characters" placeholder="48271" required></label><p>5 chiffres ou ancien code de 8 caractères.</p>
-        {% if not session.handle and not verified_guest %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" required autocomplete="nickname"></label>{% endif %}
-        <button class="ludo-primary">Rejoindre</button>
-    </form>
     {% endif %}
     <details class="ludo-rules"><summary>Règles du jeu</summary><ul><li>Obtiens un six pour sortir un pion et rejouer.</li><li>Avance un pion du nombre exact de cases indiqué par le dé. Avec un seul pion en jeu et un résultat de 1 à 5, il avance automatiquement si le coup est légal. Sur un six ou avec plusieurs pions, choisis. Quand trois pions sont arrivés, le dernier avance automatiquement si le coup est possible, y compris sur un six.</li><li>Capture un adversaire sur une case non protégée pour le renvoyer en base et rejouer. Deux pions de même couleur forment un barrage infranchissable pour les adversaires. Le propriétaire peut déplacer l’un de ses pions. Un six permet toujours de sortir un pion sur sa propre case de départ, même si des adversaires y forment un barrage.</li><li>Chaque pion qui atteint exactement le centre de sa couleur donne un tour supplémentaire, sauf si le joueur a terminé. Pour gagner, amène tes quatre pions exactement à l’arrivée. Le classement se complète au fil des arrivées ; les joueurs classés peuvent regarder la fin du jeu.</li></ul></details>
 </main>
