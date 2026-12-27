@@ -2,6 +2,7 @@
 from functools import lru_cache, partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import re
 from threading import Thread
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
@@ -90,12 +91,12 @@ def check(browser,origin,width,height):
         # Every table is playable solo; robot starts on the two balanced tables.
         for index in range(5):
             page.locator('#mode').select_option('solo');page.locator('#level').select_option(str(index))
-            page.wait_for_function("['Toi','Terminé'].includes(document.querySelector('#turn').textContent)")
+            expect(page.locator('#turn')).to_have_text(re.compile(r'^(Toi|Terminé)$'), timeout=30000)
             expect(page.locator('#starter')).to_have_text('Départ : '+('Robot' if index in (1,4) else 'Toi'))
             before=layout();turns=0
             while page.locator('#result').get_attribute('data-state')=='playing':
                 board=heaps();i,n=optimal(board);move(i,n,before)
-                page.wait_for_function("['Toi','Terminé'].includes(document.querySelector('#turn').textContent)");stable(before)
+                expect(page.locator('#turn')).to_have_text(re.compile(r'^(Toi|Terminé)$'), timeout=30000);stable(before)
                 turns+=1;assert turns<=15
             expect(page.locator('#result')).to_have_attribute('data-state','won')
             expect(page.locator('#status')).to_contain_text('Victoire !')
@@ -103,7 +104,7 @@ def check(browser,origin,width,height):
         page.locator('#level').select_option('0');before=layout();turns=0
         while page.locator('#result').get_attribute('data-state')=='playing':
             i=next(i for i,n in enumerate(heaps()) if n);move(i,1,before)
-            page.wait_for_function("['Toi','Terminé'].includes(document.querySelector('#turn').textContent)");stable(before)
+            expect(page.locator('#turn')).to_have_text(re.compile(r'^(Toi|Terminé)$'), timeout=30000);stable(before)
             turns+=1;assert turns<=12
         expect(page.locator('#result')).to_have_attribute('data-state','lost')
         expect(page.locator('#status')).to_contain_text('Tu as perdu')
