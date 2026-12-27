@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 69,
+  "candidate_count": 70,
   "candidates": [
     {
       "bytes": 28345,
@@ -12,6 +12,17 @@
       "slug": "aiguillages-du-soir",
       "status": "preflight-only",
       "title": "Aiguillages du soir"
+    },
+    {
+      "bytes": 11850,
+      "category": "logique",
+      "design_id": "nurikabe-ilots-numerotes-mer-connexe-sans-bloc",
+      "origin": "original",
+      "package_sha256": "48891113fbc2a92ac900c2baf293394c0576d9870bcc07e53dc3b4c4753bb26c",
+      "publication_allowed": false,
+      "slug": "archipel-des-lagunes",
+      "status": "preflight-only",
+      "title": "Archipel des lagunes"
     },
     {
       "bytes": 20150,
