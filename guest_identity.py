@@ -13,6 +13,7 @@ from database import db_connection
 TOKEN_KEY = "guest_token"
 TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{43}")
 NAME_RE = re.compile(r"[a-z0-9_]{3,18}")
+LEGACY_AUTO_NAME_RE = re.compile(r"invite_[0-9a-f]{8}")
 RESULT_RE = re.compile(r"[0-9a-f]{32}")
 MAX_GUEST_RESULTS = 5000
 CREATION_LIMIT = 30
@@ -48,7 +49,7 @@ def _read_guest(conn, guest_id, lock=False):
     if not guest_id:
         return None
     suffix = " FOR UPDATE" if lock and conn.postgres else ""
-    row = conn.execute("SELECT id,pseudo,expires_at,claimed_handle FROM guest_players WHERE id = ?" + suffix,
+    row = conn.execute("SELECT id,pseudo,expires_at,claimed_handle,alias_chosen FROM guest_players WHERE id = ?" + suffix,
                        (guest_id,)).fetchone()
     if not row or row["claimed_handle"] is not None or int(row["expires_at"]) <= _now():
         return None
@@ -71,6 +72,15 @@ def current_guest():
         guest = _read_guest(conn, guest_id)
     g.verified_guest_cache = (guest_id, guest)
     return guest
+
+
+def alias_required(guest=None):
+    """Historical generated aliases need confirmation; chosen or renamed aliases do not."""
+    guest = current_guest() if guest is None else guest
+    if not guest:
+        return True
+    chosen = guest.get("alias_chosen")
+    return not bool(chosen) if chosen is not None else bool(LEGACY_AUTO_NAME_RE.fullmatch(guest["pseudo"]))
 
 
 def guest_pseudo():
@@ -149,7 +159,7 @@ def _clear_stale_guest_session():
 
 
 def ensure_guest(alias=None, *, explicit=False, restart=False):
-    """Explicit callers only: create a fresh guest on a genuine game entry."""
+    """Create a fresh guest only after deliberate, validated alias submission."""
     if session.get("handle"):
         return None
     if restart:
@@ -158,10 +168,10 @@ def ensure_guest(alias=None, *, explicit=False, restart=False):
     elif TOKEN_KEY in session:
         # Never replace expired, blocked or already-claimed proof silently.
         return current_guest()
-    if not explicit and session.get("pseudo") and session.get("guest_progress"):
-        # Existing pre-upgrade proof remains eligible for its original account
-        # migration. An automatic game entry must not silently replace it.
+    if not explicit:
         return None
+    if not isinstance(alias, str) or not alias.strip():
+        raise GuestError("Choisis ton pseudo pour jouer en invité.")
     raw = secrets.token_urlsafe(32)
     guest_id = hashlib.sha256(raw.encode("ascii")).hexdigest()
     now = _now()
@@ -169,30 +179,15 @@ def ensure_guest(alias=None, *, explicit=False, restart=False):
     old_sid = getattr(session, "sid", None)
     with db_connection() as conn:
         _begin_write(conn)
-        if restart:
-            # Two tabs submitting the same stale form cannot both replace it.
-            # Roll the SID deletion back if rate limiting or creation fails.
-            if not old_sid or conn.execute("DELETE FROM web_sessions WHERE sid=?", (old_sid,)).rowcount != 1:
-                raise GuestError("Cette session a déjà été renouvelée. Recharge la page.")
+        # A CSRF-protected form always has a persisted source SID. Consume
+        # it once, atomically with the new guest row, also for fresh forms.
+        if not old_sid or conn.execute("DELETE FROM web_sessions WHERE sid=?", (old_sid,)).rowcount != 1:
+            raise GuestError("Cette session a déjà été renouvelée. Recharge la page.")
         _limit(conn, "guest-create")
-        if alias is None:
-            for _ in range(10):
-                candidate = "invite_" + secrets.token_hex(4)
-                try:
-                    name = _validate_name(conn, candidate)
-                    break
-                except GuestError:
-                    continue
-            else:
-                raise GuestError("Impossible de choisir un pseudo invité. Réessaie.")
-        else:
-            name = _validate_name(conn, alias)
-        conn.execute("INSERT INTO guest_players(id,pseudo,created_at,expires_at) VALUES (?,?,?,?)",
+        name = _validate_name(conn, alias)
+        conn.execute("INSERT INTO guest_players(id,pseudo,created_at,expires_at,alias_chosen) VALUES (?,?,?,?,1)",
                      (guest_id, name, now, now + ttl))
         _cleanup_expired(conn, now)
-        # Close the old anonymous SID before binding the temporary identity.
-        if old_sid and not restart:
-            conn.execute("DELETE FROM web_sessions WHERE sid=?", (old_sid,))
     if restart:
         _clear_stale_guest_session()
     else:
@@ -200,7 +195,7 @@ def ensure_guest(alias=None, *, explicit=False, restart=False):
             session.pop(key, None)
     session[TOKEN_KEY] = raw
     session.rotate_id()
-    guest = dict(id=guest_id, pseudo=name, expires_at=now + ttl, claimed_handle=None)
+    guest = dict(id=guest_id, pseudo=name, expires_at=now + ttl, claimed_handle=None, alias_chosen=1)
     g.verified_guest_cache = (guest_id, guest)
     return guest
 
@@ -214,9 +209,10 @@ def rename_guest(alias):
             raise GuestError("Ta session invitée n’est plus disponible.")
         _limit(conn, "guest-alias")
         name = _validate_name(conn, alias)
-        conn.execute("UPDATE guest_players SET pseudo=? WHERE id=? AND claimed_handle IS NULL",
+        conn.execute("UPDATE guest_players SET pseudo=?, alias_chosen=1 WHERE id=? AND claimed_handle IS NULL",
                      (name, guest_id))
     guest["pseudo"] = name
+    guest["alias_chosen"] = 1
     g.verified_guest_cache = (guest_id, guest)
     return guest
 

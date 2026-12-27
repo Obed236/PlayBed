@@ -8,6 +8,7 @@ from xml.etree import ElementTree as ET
 from playwright.sync_api import sync_playwright, expect
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from guest_browser_onboarding import enter_original_as_guest
 
 def main():
     with tempfile.TemporaryDirectory() as folder:
@@ -44,12 +45,10 @@ def main():
                 for tail in ("game.js","rules.js","style.css"):
                     r=page.request.get(route+tail,max_redirects=0)
                     assert r.status==302 and r.headers["location"].startswith("/compte")
-                # A real page GET now creates a verified guest, unlike asset requests.
+                # A real game entry requires an explicit guest alias; assets do not bootstrap it.
                 guest_context=browser.new_context()
                 try:
-                    guest_page=guest_context.request.get(route,max_redirects=0)
-                    assert guest_page.status==200 and "no-store" in guest_page.headers["cache-control"]
-                    assert guest_context.request.get(route+"game.js",max_redirects=0).status==200
+                    enter_original_as_guest(guest_context, base, route)
                 finally:
                     guest_context.close()
                 page.goto(base+"/jeux?q=balancier")

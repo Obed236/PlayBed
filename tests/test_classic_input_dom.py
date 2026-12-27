@@ -10,9 +10,10 @@ class ClassicInputDomTests(unittest.TestCase):
 
     def test_authenticated_2048_focusable_grid(self):
         import test_playbed
+        from guest_discovery_fixture import enter_chosen_guest
         client=test_playbed.app.app.test_client()
         client.environ_base['REMOTE_ADDR']='192.0.2.239'
-        guest=client.get('/arcade/2048')
+        guest=enter_chosen_guest(self, client, '/arcade/2048', 'classicguestqa')
         self.assertEqual(guest.status_code,200)
         self.assertIn('no-store',guest.headers['Cache-Control'])
         self.assertIn('role="grid" tabindex="0" aria-label="Grille de 2048" aria-describedby="puzzle-2048-help"',guest.text)

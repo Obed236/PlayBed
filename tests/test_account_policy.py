@@ -106,14 +106,20 @@ class AccountPolicyTests(unittest.TestCase):
                 self.assertNotIn("handle",state)
                 self.assertNotIn("pseudo",state)
                 self.assertNotIn("guest_token",state)
-            # Only a deliberate playable GET creates the server-approved
-            # guest, which cannot claim the submitted alias or the account.
+            # Old forms and deliberate GET never choose a pseudo for the player.
+            choice=other.get("/start/ludo",follow_redirects=True)
+            self.assertEqual(choice.request.path,"/compte/invite")
+            with other.session_transaction() as state:
+                self.assertNotIn("guest_token",state);token=state["social_token"]
+            name="chosen"+str(len(value))+str(self._testMethodName.count("form"))
+            r=other.post("/compte/invite",data={"token":token,"pseudo":name,"next":"/start/ludo"})
+            self.assertEqual(r.status_code,302);self.assertEqual(r.location,"/start/ludo")
             with other:
-                self.assertEqual(other.get("/start/ludo",follow_redirects=True).status_code,200)
+                self.assertEqual(other.get(r.location,follow_redirects=True).status_code,200)
                 from guest_identity import current_guest
-                guest = current_guest()
-                self.assertIsNotNone(guest)
-                self.assertNotEqual(guest["pseudo"].casefold().removeprefix("@"), value.casefold().removeprefix("@"))
+                guest=current_guest()
+                self.assertEqual(guest["pseudo"],name)
+                self.assertNotEqual(guest["pseudo"].casefold().removeprefix("@"),value.casefold().removeprefix("@"))
             with other.session_transaction() as state:
                 self.assertNotIn("handle",state)
                 self.assertIn("guest_token",state)

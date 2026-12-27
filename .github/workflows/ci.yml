@@ -173,6 +173,7 @@ jobs:
       - run: PYTHONPATH=. python tests/advertising_browser.py
       - run: PYTHONPATH=. python tests/puzzle_browser.py
       - run: PYTHONPATH=. python tests/strategy_browser.py
+      - run: PYTHONPATH=. python tests/ludo_touch_zoom_browser.py
       - name: Installer le relais TURN local pour le test audio WebRTC
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends coturn
       - run: PLAYBED_TEST_LOCAL_TURN=1 PYTHONPATH=. python tests/ludo_chat_browser.py

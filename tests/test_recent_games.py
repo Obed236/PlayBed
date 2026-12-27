@@ -6,6 +6,7 @@ import unittest
 from urllib.parse import parse_qs, urlsplit
 
 import test_playbed
+from guest_discovery_fixture import enter_chosen_guest, guest_prompt
 
 app = test_playbed.app.app
 games = test_playbed.app.GAMES
@@ -40,7 +41,12 @@ class RecentGamesTests(unittest.TestCase):
         self.assertNotIn('recent-games.js',client.get('/').text)
         with client.session_transaction() as state:self.assertNotIn('guest_token',state)
         target='/start/duel-des-passages'
-        response=client.get(target,follow_redirects=True)
+        # Abandon the explicit nickname choice too: still no recent game or proof.
+        choice=guest_prompt(self,client,target)
+        self.assertNotIn('recent-games.js',choice.text)
+        self.assertNotIn('recent-games.js',client.get('/').text)
+        with client.session_transaction() as state:self.assertNotIn('guest_token',state)
+        response=enter_chosen_guest(self,client,target,'recentguestplay')
         self.assertEqual(response.status_code,200)
         self.assertEqual(response.request.path,'/arcade/originals/duel-des-passages/')
         self.assertIn('data-recent-game="duel-des-passages"',response.text)

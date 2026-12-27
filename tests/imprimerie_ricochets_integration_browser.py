@@ -6,6 +6,7 @@ from threading import Thread
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 from sandboxed_chromium import launch
+from guest_browser_onboarding import choose_guest_on_page
 from werkzeug.serving import make_server
 
 NEW = ("imprimerie-des-mots", "ricochets-du-quai")
@@ -44,11 +45,15 @@ def main():
                         for slug in NEW:
                             response=guest.request.get(base+f"/arcade/originals/{slug}/game.js",max_redirects=0)
                             assert response.status==302 and response.headers["location"].startswith("/compte")
-                        for slug in NEW:
+                        for index, slug in enumerate(NEW):
                             guest.goto(base+"/jeux?q="+slug.replace("-"," "))
                             tile=guest.locator(f'[data-game-slug="{slug}"] .tile-cover')
                             assert tile.get_attribute("href")=="/start/"+slug
                             tile.tap()
+                            if index==0:
+                                guest.wait_for_url(lambda url: urlsplit(url).path == '/compte/invite')
+                                assert not guest.evaluate("slug => JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes(slug)",arg=slug)
+                                choose_guest_on_page(guest,base,"/start/"+slug,"impricoguestqa")
                             guest.wait_for_url(f"**/arcade/originals/{slug}/")
                             guest.wait_for_function("slug => JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]')[0] === slug",arg=slug)
                             geometry(guest)

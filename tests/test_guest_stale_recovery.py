@@ -27,7 +27,14 @@ class GuestStaleRecoveryTests(unittest.TestCase):
     def restart(self,c,**fields):
         page=c.get('/compte');self.assertEqual(page.status_code,200)
         with c.session_transaction() as state:csrf=state['social_token']
-        return c.post('/compte/invite',data={'token':csrf,'restart_guest':'1',**fields})
+        return c.post('/compte/invite',data={'token':csrf,'restart_guest':'1','pseudo':'new'+secrets.token_hex(4),**fields})
+
+    def start_guest(self,c):
+        choice=c.get('/start/pom',follow_redirects=True)
+        self.assertEqual(choice.request.path,'/compte/invite')
+        with c.session_transaction() as state:csrf=state['social_token']
+        self.assertEqual(c.post('/compte/invite',data={'token':csrf,'pseudo':'start'+secrets.token_hex(4),'next':'/start/pom'}).status_code,302)
+        self.assertEqual(c.get('/start/pom',follow_redirects=True).status_code,200)
 
     def proof(self,c):
         with c.session_transaction() as state:
@@ -64,7 +71,7 @@ class GuestStaleRecoveryTests(unittest.TestCase):
         with c.session_transaction() as state:self.assertNotEqual(state['social_token'],old_csrf)
 
     def test_expired_guest_preserves_old_results_and_new_proof_is_separate(self):
-        c=self.browser();c.get('/start/pom',follow_redirects=True)
+        c=self.browser();self.start_guest(c)
         gid,token,sid=self.proof(c)
         with c.session_transaction() as state:secret=state['current_game']['secret']
         self.assertEqual(c.post('/play/pom',data={'guess':secret}).status_code,200)
@@ -94,7 +101,7 @@ class GuestStaleRecoveryTests(unittest.TestCase):
         def together(alias=None,**kwargs):
             if kwargs.get('restart'):gate.wait(timeout=10)
             return original(alias,**kwargs)
-        def post(c):return c.post('/compte/invite',data={'token':csrf,'restart_guest':'1'})
+        def post(c):return c.post('/compte/invite',data={'token':csrf,'restart_guest':'1','pseudo':'restart'+secrets.token_hex(4)})
         with patch.object(gi,'ensure_guest',together):
             with ThreadPoolExecutor(max_workers=2) as pool:
                 tasks=[pool.submit(post,c) for c in (a,b)]
@@ -106,7 +113,7 @@ class GuestStaleRecoveryTests(unittest.TestCase):
         self.assertEqual(len(after-before),1)
 
     def test_valid_or_blocked_guest_cannot_reset_and_account_unaffected(self):
-        c=self.browser();c.get('/start/pom',follow_redirects=True);gid,token,sid=self.proof(c)
+        c=self.browser();self.start_guest(c);gid,token,sid=self.proof(c)
         with db_connection() as conn:alias=conn.execute('SELECT pseudo FROM guest_players WHERE id=?',(gid,)).fetchone()['pseudo']
         self.assertNotIn('Recommencer en invité',c.get('/compte').text)
         self.assertEqual(self.restart(c).status_code,409);self.assertEqual(self.proof(c),(gid,token,sid))

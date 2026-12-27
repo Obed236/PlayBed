@@ -37,7 +37,7 @@ class GuestIdentityTests(unittest.TestCase):
     def alias(self, client, name=None, **fields):
         self.assertEqual(client.get('/compte').status_code,200)
         with client.session_transaction() as state:token=state['social_token']
-        return client.post('/compte/invite',data={'token':token,'pseudo':name or '',**fields})
+        return client.post('/compte/invite',data={'token':token,'pseudo':name or ('guest'+self.nonce),**fields})
 
     def proof(self,client):
         with client.session_transaction() as state:
@@ -57,8 +57,21 @@ class GuestIdentityTests(unittest.TestCase):
             return bool(conn.execute('SELECT 1 FROM player_accounts WHERE handle=?',('@'+name,)).fetchone())
 
     def load_game(self,client,game='pom'):
-        result=client.get('/start/'+game,follow_redirects=True)
-        self.assertEqual(result.status_code,200)
+        target='/start/'+game
+        first=client.get(target)
+        if first.location and first.location.startswith('/compte/invite?'):
+            choice=client.get(first.location)
+            self.assertEqual(choice.status_code,200)
+            self.assertIn('name="pseudo"',choice.text)
+            self.assertNotIn('name="password"',choice.text)
+            with client.session_transaction() as state:
+                self.assertNotIn(gi.TOKEN_KEY,state)
+                self.assertNotIn('current_game',state)
+                token=state['social_token']
+            selected=client.post('/compte/invite',data={'token':token,'pseudo':'guest'+self.nonce,'next':target})
+            self.assertEqual(selected.status_code,302);self.assertEqual(selected.location,target)
+        result=client.get(target,follow_redirects=True)
+        self.assertEqual(result.status_code,200);self.assertFalse(result.request.path.startswith('/compte'))
         return result
 
     def score_pom(self,client):
@@ -78,7 +91,7 @@ class GuestIdentityTests(unittest.TestCase):
         other.set_cookie(name,cookie.value)
         return other
 
-    def test_auto_guest_entry_and_private_progress_no_identity_on_discovery(self):
+    def test_explicit_guest_entry_and_private_progress_no_identity_on_discovery(self):
         c=self.client()
         for path in ('/','/jeux','/classement','/jeux/pom','/health','/ready'):
             self.assertEqual(c.get(path).status_code,200)
@@ -89,7 +102,7 @@ class GuestIdentityTests(unittest.TestCase):
         self.assertNotIn(token,page.text); self.assertNotIn(gid,page.text)
         with db_connection() as conn:
             guest=conn.execute('SELECT pseudo,expires_at,created_at FROM guest_players WHERE id=?',(gid,)).fetchone()
-        self.assertRegex(guest['pseudo'],r'^invite_[0-9a-f]{8}$')
+        self.assertEqual(guest['pseudo'],'guest'+self.nonce)
         self.assertGreater(guest['expires_at'],guest['created_at'])
         self.assertFalse(self.account_exists(guest['pseudo']))
         with c.session_transaction() as state:self.assertNotIn('handle',state)

@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 import test_playbed
+from guest_discovery_fixture import enter_chosen_guest
 from catalog_routes import PAGE_SIZE, ARCHIVED_DRILLS, party_library
 from growth import NON_SCORED_GAMES
 from studio.originals import APPROVED, MANIFESTS
@@ -67,7 +68,7 @@ class ImprimerieRicochetsIntegration(unittest.TestCase):
                 guest = application.test_client()
                 guest.environ_base["REMOTE_ADDR"] = "198.51.100.231"
                 with guest:
-                    page = guest.get(base)
+                    page = enter_chosen_guest(self, guest, base, "origguestqa")
                     self.assertEqual(page.status_code, 200)
                     self.assertIn(games[slug]["name"], page.text)
                     self.assertIn("no-store", page.headers["Cache-Control"])
@@ -75,6 +76,7 @@ class ImprimerieRicochetsIntegration(unittest.TestCase):
                     from guest_identity import current_guest
                     proof = current_guest()
                     self.assertIsNotNone(proof)
+                    self.assertEqual(proof["pseudo"], "origguestqa")
                     self.assertNotIn(proof["id"], page.text)
                 with guest.session_transaction() as state:
                     self.assertIn("guest_token", state)

@@ -16,10 +16,11 @@ class GeneralGameRules(unittest.TestCase):
 
     def test_memory_sequence_authenticated_template(self):
         import test_playbed
+        from guest_discovery_fixture import enter_chosen_guest
         client=test_playbed.app.app.test_client()
         client.environ_base['REMOTE_ADDR']='192.0.2.232'
         path='/arcade/general/memoire-sequentielle'
-        guest=client.get(path)
+        guest=enter_chosen_guest(self, client, path, "sequenceguestqa")
         self.assertEqual(guest.status_code,200)
         self.assertIn('no-store',guest.headers['Cache-Control'])
         self.assertIn('strict-dynamic',guest.headers['Content-Security-Policy'])

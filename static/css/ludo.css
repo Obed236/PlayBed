@@ -179,3 +179,11 @@ body.pb-ludo-page:has(.ludo-table[data-phase="playing"][data-finished="false"]){
 }
 .ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield #ludo-controls{order:1}
 @media(max-width:780px){.ludo-focus-mode .ludo-table[data-phase="playing"][data-finished="false"]{width:100%;max-width:100%}}
+
+/* Fast taps on the board and its controls are game input, not a double-tap
+   zoom gesture. Keep native panning and deliberate two-finger zoom, including
+   in the full-screen layout. Do not change the document's zoom settings. */
+.ludo-table .ludo-playfield,
+.ludo-table .ludo-board,
+.ludo-table .ludo-board .ludo-piece,
+.ludo-table #ludo-controls button {touch-action:manipulation}

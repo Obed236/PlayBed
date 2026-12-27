@@ -22,6 +22,19 @@ class GuestGameGates(unittest.TestCase):
         return c
 
     def enter(self, client, path='/start/pom'):
+        with client.session_transaction() as state:
+            initial = 'guest_token' not in state
+        if initial:
+            first = client.get(path)
+            self.assertEqual(first.status_code,302)
+            self.assertEqual(urlsplit(first.location).path,'/compte/invite')
+            self.assertEqual(parse_qs(urlsplit(first.location).query).get('next'),[path])
+            form=client.get(first.location)
+            self.assertEqual(form.status_code,200);self.assertIn('name="pseudo"',form.text)
+            with client.session_transaction() as state:
+                self.assertNotIn('guest_token',state); token=state['social_token']
+            selected=client.post('/compte/invite',data={'token':token,'pseudo':'guest'+secrets.token_hex(4),'next':path})
+            self.assertEqual(selected.status_code,302);self.assertEqual(selected.location,path)
         with client:
             r = client.get(path, follow_redirects=True)
             self.assertEqual(r.status_code, 200, path)

@@ -1,12 +1,12 @@
 """Real phase-one guest flow on local SQLite, sandboxed mobile Chromium only."""
 import os
-import re
 from pathlib import Path
 import tempfile
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
 from sandboxed_chromium import launch
+from guest_browser_onboarding import choose_guest_on_page
 from werkzeug.serving import make_server
 
 
@@ -24,6 +24,10 @@ def check(browser, base, width):
     try:
         page.goto(base+'/jeux?collection=mini-defis&q=Plus%20ou%20Moins')
         page.locator('[data-game-slug="pom"] .tile-cover').tap()
+        alias=f'guestqa{width}'
+        page.wait_for_url(lambda url: urlsplit(url).path == '/compte/invite')
+        assert not page.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('pom')")
+        choose_guest_on_page(page,base,'/start/pom',alias)
         page.wait_for_url('**/play/pom')
         expect(page.locator('#guess')).to_be_visible()
         # Play legitimately by following the game's own feedback (at most seven guesses).
@@ -43,7 +47,7 @@ def check(browser, base, width):
         page.wait_for_function("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('pom')")
         page.locator('.guest-postgame').get_by_role('link',name='Mon profil invité').click()
         page.wait_for_url('**/profil')
-        expect(page.locator('h1')).to_contain_text('invite_')
+        expect(page.locator('h1')).to_have_text(alias)
         expect(page.get_by_role('heading',name='Mes derniers scores privés')).to_be_visible()
         expect(page.get_by_role('link',name='Mon profil public')).to_have_count(0)
         layout('.guest-profile .guest-action,.guest-alias-form input')
@@ -64,14 +68,14 @@ def check(browser, base, width):
         assert urlsplit(page.url).path=='/compte'
         assert parse_qs(urlsplit(page.url).query)['next']==[target]
         expect(page.locator('input[name=guest_login_confirm]')).to_have_count(1)
-        expect(page.locator('form').filter(has=page.locator('input[value=register]')).locator('input[name=handle]')).to_have_value(re.compile(r'^invite_[a-z0-9_]+$'))
+        expect(page.locator('form').filter(has=page.locator('input[value=register]')).locator('input[name=handle]')).to_have_value(alias)
         expect(page.get_by_role('link',name='Continuer à jouer en invité')).to_be_visible()
         assert not page.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('party-bingo')")
         layout('.guest-account-intro .guest-action,.party-grid button[type=submit],.party-grid button:not([type])')
         page.get_by_role('link',name='Continuer à jouer en invité').tap()
         page.wait_for_url('**/jeux')
         page.goto(base+'/profil')
-        alias=page.locator('#guest-alias').input_value()
+        expect(page.locator('#guest-alias')).to_have_value(alias)
         page.get_by_role('link',name='Créer mon compte',exact=True).first.tap()
         form=page.locator('form').filter(has=page.locator('input[value=register]'))
         expect(form.locator('input[name=handle]')).to_have_value(alias)

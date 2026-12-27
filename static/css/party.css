@@ -140,3 +140,9 @@
 .profile-hero > div:first-child{min-width:0}
 .profile-hero h1{overflow-wrap:anywhere}
 #compte{scroll-margin-top:90px}
+
+/* Simple guest entry: single field, readable touch controls and no password form. */
+.guest-pseudo-choice{max-width:520px;margin-inline:auto}
+.guest-pseudo-choice form,.party-invitation form{display:grid;gap:10px;min-width:0}
+.guest-pseudo-choice input,.party-invitation input[name=pseudo],.guest-restart-form input[name=pseudo]{min-width:0;min-height:44px;font-size:16px}
+.guest-pseudo-choice button,.party-invitation button{min-height:44px}
