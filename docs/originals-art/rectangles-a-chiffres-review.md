@@ -1,0 +1,5 @@
+# Rectangles à chiffres
+
+Adaptation du principe classique de partition rectangulaire ; aucune revendication d'invention des règles. Six grilles originales fixes, 4×4 puis 5×5 et 6×6. Progression par taille, quantité d'indices et ambiguïté locale ; difficulté humaine non mesurée. Chaque grille a une solution unique prouvée par l'oracle BigInt indépendant. Les rectangles valides mais incompatibles avec la solution sont permis : l'indice indique alors une impasse, l'annulation permet de corriger. Aucune pénalité ni chronomètre. La couverture illustrée est une partition valide de 16 cases (2+4+3+2+2+3) originale, sans source ou police externe.
+
+Test local : `python -m unittest discover -s tests -p test_rectangles_a_chiffres.py`. Navigateur réel préparé : `PYTHONPATH=tests python tests/rectangles_a_chiffres_browser.py`, sandbox obligatoire et serveur local, réseau extérieur bloqué. Pas de modification du registre, ni exécution par le SDK, ni publication. Le rendu mobile doit être validé en CI ; la géométrie source prévoit à 320 px six cibles de plus de 44 px.

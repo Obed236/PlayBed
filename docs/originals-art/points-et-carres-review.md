@@ -1,0 +1,22 @@
+# Points et carrés
+
+Candidat PlayBed Originals, jeu de stratégie classique des points et carrés, avec une mise en œuvre, des illustrations et des textes originaux pour PlayBed. Robot ou duel local sur un seul appareil, sans réseau, stockage, score global ni bibliothèque tierce. Ce manifeste ne vaut pas autorisation de publication.
+
+## Règles et choix de conception
+
+Deux formats, comptés pour un seul titre : 2 × 2 (12 traits, 4 carrés), 3 × 3 (24 traits, 9 carrés). Les deux joueurs utilisent le même plateau. Chaque coup ajoute un trait horizontal ou vertical entre deux points voisins. Le quatrième côté d'un carré rapporte un point au joueur qui l'a posé. Un trait partagé peut en fermer deux, et rapporte alors deux points. Dans les deux cas, le joueur garde la main ; sans fermeture, elle passe à l'adversaire. À la fin des traits, chacun possède ses carrés et le plus grand total gagne. Le petit plateau peut finir à 2–2, le grand total impair ne permet pas l'égalité. Le premier joueur s'inverse à chaque nouvelle manche/revanche. Toute action après la fin est refusée.
+
+Cette boucle est différente de Mosaïques rivales (agencement de carreaux), Signaux du port (inversion de lignes et colonnes), Duel des passages (courses et obstacles) ou Duel des dérives (déplacement simultané par vent). Aucun titre ni design déjà présent ne correspond aux traits partagés qui entraînent une fermeture et un tour supplémentaire.
+
+Le bot choisit par negamax : une fermeture ajoute ses points et conserve le même signe de perspective, sinon le signe s'inverse. Les positions ayant au plus 14 traits libres sont évaluées exactement, y compris tout le plateau 2 × 2. Au début du 3 × 3, chaque choix initial est exploré avec quatre réponses supplémentaires et un ensemble borné des meilleures options (captures, côtés dangereux, pression), puis une évaluation des fermetures possibles. Le bot n'a ni état caché ni bonus. Le 2 × 2 étant résolu, le départ peut déterminer le résultat optimal ; l'alternance de départ échange cet avantage sans promettre une égalité parfaite des chances dans une partie isolée.
+
+## Contrôles et interface
+
+Dans le plus grand format, le plateau alterne points, côtés et carrés sur une grille 7 × 7 de 44 px (308 px de largeur source à 320). Seuls les côtés sont des boutons interactifs. Ils restent distincts et ne se chevauchent pas même si leur dessin se prolonge jusqu'aux points voisins. Au clavier : Tab, Entrée/Espace et flèches vers un trait libre. Les traits libres sont en pointillés, les traits posés pleins et les carrés gagnés marqués A/B, sans dépendance exclusive à la couleur. Les annonces de score, du joueur suivant, des carrés gagnés et des fins de partie sont textuelles. Il n'y a pas de déplacement de cible lors des coups. Pendant la réponse du robot, les traits libres sont désactivés ; un callback périmé ne peut modifier la revanche. Arrière-plan : pause des réponses automatiques, reprise du seul tour légal au retour. Si le focus est sorti du plateau, la réponse du robot ne le déplace pas.
+
+## Preuves locales
+
+- Oracle géométrique indépendant nomme les côtés par paires de points et construit chaque carré par ses quatre sommets. Il énumère 4 096 masques 2 × 2 et 5 000 masques 3 × 3, compare 84 558 transitions, dont 616 doubles fermetures, et contrôle 4 159 choix exacts (tous masques 2 × 2 non terminaux et 64 fins 3 × 3). Les entrées invalides, les scores, les tours supplémentaires, les refus terminaux et l'immuabilité sont vérifiés.
+- Compétition synthétique déterministe : 20 parties par couple format/adversaire, en alternant les rôles et le départ. 2 × 2 contre hasard : 18 victoires/2 nulles/0 défaites ; contre glouton capture/sécurité : 13/7/0. 3 × 3 : 20/0/0 et 19/0/1. Ce sont des comparaisons de programmes, pas une mesure de difficulté humaine ou de vitesse sur téléphone. L'échantillon Node observé a pris jusqu'à 156 ms par choix dans un essai local (variable selon machine).
+- DOM modèle : véritables gestionnaires d'événements, trois issues en solo et en duo, clavier, focus, annulation et reprise du robot, revanche et fin. Tests de structure et couverture SVG intégrés à `tests/test_points_et_carres.py`.
+- `tests/points_et_carres_browser.py` prépare Chromium sandboxé, serveur loopback et quatre viewports 320/390/430/1280, géométrie des cibles, clavier et parties via l'interface sans injection d'état. Le navigateur n'est pas disponible localement ; ces mesures attendent la CI réelle.

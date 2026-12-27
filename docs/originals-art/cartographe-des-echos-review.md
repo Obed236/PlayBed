@@ -1,0 +1,9 @@
+# Cartographe des échos
+
+Candidat local, non publié. Catégorie Logique, solo, six cartes. Les stations signalent la distance en pas orthogonaux vers chaque balise, triée sans identifiant. Les balises ne peuvent jamais occuper une station. Le joueur choisit des sondes dans un budget limité, marque ses hypothèses, puis valide lorsque les échos identifient une seule combinaison. Le comptage des combinaisons facilite la lecture, l'indice de déduction est facultatif. Aucun capteur réel, compte, score distant, stockage, contenu tiers ni connexion.
+
+Les cartes offrent 1, 1, 2, 2, 2 et 3 balises sur des cartes de 5×5 ou 6×6. Le budget minimal de sondes supplémentaires vaut respectivement 1, 2, 2, 3, 2, 3. Chaque carte possède au moins un choix gagnant et un choix qui épuise les sondes sans isoler la solution. Valider des marques incorrectes après une déduction unique fait perdre. Annuler fonctionne sur les marques, sondes et validations, même au terminal. Un indice ne dépense aucune sonde.
+
+Distinct de Bataille navale (ni adversaire, ni tirs), du Sudoku (indices choisis au cours de la partie), du labyrinthe (pas de déplacement), des Ricochets du quai (aucune trajectoire physique) et de l'Atelier des aimants (pas de force sur des pièces). Règles et illustration originales PlayBed. Le joueur peut accéder aux stations et cases par Tab puis flèches et activer avec Entrée ou Espace ; un seul point de tabulation est maintenu dans la grille.
+
+L'oracle Node calcule chaque distance indépendamment par parcours en largeur sur la grille et énumère les combinaisons de balises et sous-ensembles de sondes. Le modèle DOM exécute les handlers du véritable jeu. Le test Chromium prévu passe par le lanceur sandboxé sur HTTP local pour 320, 390, 430 et 1280 px, vérifie la géométrie des commandes, le focus, les six fins et l'absence de requêtes externes. Le navigateur réel doit encore être exécuté en CI ; aucune mesure mobile physique n'a été effectuée dans cette copie.

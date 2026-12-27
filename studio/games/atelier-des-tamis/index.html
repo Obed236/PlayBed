@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Atelier des tamis | PlayBed Originals</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <small>PLAYBED ORIGINALS</small>
+  <h1>Atelier des tamis</h1>
+  <header>
+    <select id="niveau" aria-label="Niveau"></select>
+    <strong id="budget"></strong>
+  </header>
+  <p>Sélectionne une ligne ou une colonne, puis envoie tout le lot dans un bac. Ramène chaque compteur à zéro sans le dépasser.</p>
+  <div id="tamis" role="group" aria-label="Filtres et particules"></div>
+  <div id="bacs" role="group" aria-label="Besoins restants">
+    <button id="a" disabled></button>
+    <button id="b" disabled></button>
+  </div>
+  <footer>
+    <button id="reset">Recommencer</button>
+    <button id="suite" disabled>Suivant</button>
+  </footer>
+  <p id="etat" role="status" aria-atomic="true"></p>
+  <details>
+    <summary>Comment trier ?</summary>
+    <p>Les boutons de gauche filtrent par forme. Ceux du haut filtrent par couleur. Chaque petit motif représente une particule. Deux motifs dans une case partent ensemble.</p>
+    <p>Le bac A compte les formes, le bac B les couleurs. Un lot ne peut pas être partagé. Tu peux changer de filtre sans dépenser de passage avant de choisir le bac.</p>
+    <p>Au premier niveau, sélectionne la ligne Carré et envoie ses deux pièces dans A. Il ne reste que du bleu pour B.</p>
+    <p>Au clavier, déplace-toi avec Tab et valide avec Entrée ou Espace.</p>
+  </details>
+</main>
+</body>
+</html>

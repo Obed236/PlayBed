@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "rectangles-a-chiffres",
+  "title": "Rectangles à chiffres",
+  "category": "logique",
+  "design_id": "partition-rectangles-aires-indices-coins-exact-cover",
+  "objective": "Couvre une grille avec des rectangles non chevauchants qui contiennent chacun un indice égal à leur aire.",
+  "rules": [
+    "Choisis deux coins opposés pour tracer un rectangle. Chaque rectangle contient exactement un chiffre.",
+    "Le chiffre est le nombre de cases du rectangle, largeur multipliée par hauteur, chiffre compris.",
+    "Les rectangles ne se chevauchent pas. Couvre toutes les cases pour gagner.",
+    "Annule un choix ou le dernier rectangle, demande un indice ou recommence si tu es bloqué."
+  ],
+  "controls": [
+    "Touche deux coins, ou utilise Tab, les flèches et Entrée ou Espace. Échap annule le premier coin."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation originale du principe classique de partition rectangulaire; grilles, textes, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "20ae18f06ce51cf2cbe47c08f8683d8a36b3b101753b2c84daa0790d53516b38",
+    "index.html": "0093670848025aadce28dcfaf3404d89e6fb5653d2cbd366ce955dad677e098a",
+    "rules.js": "7346b49f529a854e06942dadd0bb10ddb360b99dd6d4c20472baed163e872581",
+    "style.css": "41e91a91a7be2f5c47475389a35af5bfd3bf7e995cf9e6a5d798c1c951046b05"
+  }
+}

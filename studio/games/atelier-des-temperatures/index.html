@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+  <title>Atelier des températures | PlayBed Originals</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <header><small>PLAYBED ORIGINALS</small><span id="budget"></span></header>
+  <h1>Atelier des températures</h1>
+  <label>Niveau <select id="niveau"></select></label>
+  <p>Choisis une impulsion, puis une case encadrée. Amène chaque valeur au nombre indiqué en dessous.</p>
+  <div class="modes" role="group" aria-label="Impulsion">
+    <button id="chaud" aria-pressed="true">Chauffer +4</button>
+    <button id="froid" aria-pressed="false">Refroidir -4</button>
+  </div>
+  <div id="grille" role="group" aria-label="Plaque thermique"></div>
+  <div class="actions">
+    <button id="reset">Recommencer</button>
+    <button id="suite" disabled>Suivant</button>
+  </div>
+  <p id="etat" role="status" aria-atomic="true"></p>
+  <details open>
+    <summary>Comment se diffuse la chaleur ?</summary>
+    <p>Après chaque impulsion, si deux cases voisines ont au moins 3 points d’écart, la plus chaude donne 1 point à la plus froide. Tous les échanges ont lieu en même temps, sans diagonales.</p>
+    <p>Au premier niveau, chauffe en haut à gauche. Sur les 4 points ajoutés, 2 restent et chaque voisine en reçoit 1.</p>
+    <p>Au clavier, utilise Tab puis Entrée ou Espace.</p>
+  </details>
+</main>
+</body>
+</html>

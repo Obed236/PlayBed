@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "cartographe-des-echos",
+  "title": "Cartographe des échos",
+  "category": "logique",
+  "design_id": "deduction-sondes-manhattan-distances-triees-balises",
+  "objective": "Déduis où sont les balises cachées à partir des distances émises par des stations, puis valide une carte unique.",
+  "rules": [
+    "Une balise se trouve sur une case libre. Les stations affichent les distances triées vers toutes les balises en déplacements horizontaux ou verticaux, sans diagonale.",
+    "Des stations initiales sont gratuites. Ouvrir une nouvelle station consomme une sonde. Relire un écho ne coûte rien. Marque les positions supposées sur les cases libres.",
+    "Valide uniquement quand une combinaison de balises est compatible avec tous les indices. Une carte incorrecte ou des sondes épuisées avec plusieurs combinaisons fait perdre.",
+    "Six cartes, de une à trois balises. Un indice propose une piste sans dépenser de sonde. Annule le dernier geste ou recommence. Aucun capteur réel n’est utilisé."
+  ],
+  "controls": [
+    "Touche les stations et les cases libres, puis les boutons d’action.",
+    "Clavier : Tab vers la carte, flèches pour naviguer, Entrée ou Espace pour jouer. Début et Fin rejoignent les extrémités de la carte."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception des six cartes, mécanique, programmation, textes et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "aad5dc6c36843205d42c0f4cafe73d9c7cc17e51b3e0eede4bb6c4102452ab11",
+    "index.html": "2561a9c456ea6059c9c8e27a5cd1fbd985552471468c8e7f61a3a61536d428fd",
+    "rules.js": "b65cd9354a5fa8715e33a04c38df2cf8221ef2a99088e2c75ed230dcceb5f86d",
+    "style.css": "9257f113ae0bdf54c73e827855058ff90ac701dc99a1f9e1888b8b3387936651"
+  }
+}

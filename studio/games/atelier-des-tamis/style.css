@@ -1,0 +1,62 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; background: #101e22; color: #f0f7ed;
+  font: 1rem/1.35 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+main { width: min(100%, 29rem); margin: auto; padding: 14px }
+small { font: bold .68rem monospace; letter-spacing: .14em; color: #98e3cf }
+h1 { margin: .15rem 0 .6rem; font-size: 1.65rem; letter-spacing: -.03em }
+header, footer { display: flex; align-items: center; gap: .5rem }
+header strong { flex: 0 0 7em; text-align: right; font-size: .88rem }
+button, select {
+  min-height: 46px; min-width: 44px; cursor: pointer; touch-action: manipulation;
+  border: 1px solid #799493; border-radius: 10px; padding: 4px;
+  background: #213639; color: inherit; font: 650 .9rem system-ui;
+}
+select, footer button { flex: 1 1 0 }
+button:disabled { cursor: default }
+button:enabled:hover { border-color: #fff }
+:focus-visible { outline: 3px solid #ffdd71; outline-offset: 2px; z-index: 1 }
+p { font-size: .9rem; margin: .65rem 0; color: #d3e2e1 }
+#tamis {
+  display: grid; gap: 5px; background: #0a161a; padding: 6px;
+  border-radius: 15px; grid-auto-rows: clamp(46px, 12vw, 60px);
+}
+.petit { grid-template-columns: repeat(4, minmax(0,1fr)) }
+.grand { grid-template-columns: repeat(5, minmax(0,1fr)) }
+#tamis button { padding: 0; font-size: clamp(.76rem, 3.5vw, .93rem) }
+#tamis button:disabled, #suite:disabled { color: #a7bebb; border-color: #3e5152 }
+#tamis [aria-pressed=true], #suite:enabled { color: #102323; background: #9de7c2 }
+.case {
+  display: flex; align-items: center; justify-content: center; gap: 3px;
+  background: #17292c; border-radius: 8px;
+}
+.case.lot { background: #304c49; outline: 2px solid #a6f1c2; outline-offset: -2px }
+.teinte0 { color: #ffd070 }
+.teinte1 { color: #80cbff }
+.teinte2 { color: #ff9cb2 }
+.teinte3 { color: #9aea91 }
+i { width: clamp(14px, 4.5vw, 21px); aspect-ratio: 1; background: currentColor }
+.forme0 { border-radius: 50% }
+.forme1 { border-radius: 2px }
+.forme2 { clip-path: polygon(50% 0, 100% 100%, 0 100%) }
+.forme3 { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%) }
+#bacs, footer { margin-top: .65rem }
+#bacs { display: grid; gap: .42rem }
+#bacs button {
+  display: grid; grid-template-columns: 24% repeat(4, minmax(0,1fr));
+  align-items: center; min-height: 56px; padding: 3px; font-size: .8rem;
+}
+.petit + #bacs button { grid-template-columns: 24% repeat(3, minmax(0,1fr)) }
+#bacs button:enabled { border-color: #a6f1c2; background: #284645 }
+#bacs span { font-size: clamp(.69rem, 3vw, .83rem) }
+#bacs b { display: block; font-size: 1.1rem }
+#bacs .plein { color: #a1ccbd }
+#bacs .trop { color: #ffadad }
+#etat { min-height: 2.8em; color: #acf1d2; text-align: center }
+summary { min-height: 44px; cursor: pointer; font-size: .9rem; padding: .8rem 0; border-top: 1px solid #536566 }
+@media (prefers-reduced-motion: no-preference) {
+  .case, button { transition: background-color .15s ease }
+  .lot i { animation: lever .18s ease-out }
+  @keyframes lever { 50% { transform: translateY(-3px) } }
+}

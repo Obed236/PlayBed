@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-label="Plan de rectangles numérotés">
+<rect width="320" height="180" rx="13" fill="#121c29"/>
+<path d="M0 142 122 20M0 174 156 18M182 180 320 42M217 180 320 77" stroke="#25364a" stroke-width="1"/>
+<rect x="84" y="14" width="152" height="152" rx="7" fill="#0c131d" stroke="#526478" stroke-width="2"/>
+<g stroke="#e1e9ee" stroke-width="1.7" stroke-linejoin="round">
+<rect x="93" y="23" width="67" height="33.5" fill="#2a6170"/><rect x="160" y="23" width="67" height="67" fill="#795436"/>
+<rect x="93" y="56.5" width="33.5" height="100.5" fill="#5d406a"/><rect x="126.5" y="56.5" width="33.5" height="67" fill="#345b4f"/>
+<rect x="160" y="90" width="67" height="33.5" fill="#2c526e"/><rect x="126.5" y="123.5" width="100.5" height="33.5" fill="#7a5a35"/>
+</g><g stroke="#d5e0e8" stroke-opacity=".35" stroke-width="1" fill="none"><path d="M126.5 23v33.5M193.5 23v67M160 56.5h67M93 90h33.5M93 123.5h33.5M126.5 90h33.5M193.5 90v33.5M160 123.5v33.5M193.5 123.5v33.5"/></g>
+<g fill="#f7f8fb" font-family="system-ui,sans-serif" font-size="17" font-weight="700" text-anchor="middle" dominant-baseline="central"><text x="110" y="40">2</text><text x="210" y="40">4</text><text x="110" y="107">3</text><text x="143" y="73">2</text><text x="177" y="107">2</text><text x="210" y="140">3</text></g>
+<path d="M96 26h8m-8 0v8M157 54h-8m8 0v-8" stroke="#ffda8a" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Cartographe des échos | PlayBed Originals</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head>
+<body><main><header><small>PLAYBED ORIGINALS / LOGIQUE</small><h1>Cartographe des échos</h1><p>Écoute les stations, déduis où sont les balises cachées et marque leur position.</p></header>
+<section class="panel" aria-label="Carte et sondes">
+<div class="setup"><label for="level">Carte</label><select id="level"></select></div>
+<div class="facts"><div><small>Sondes restantes</small><strong id="remaining"></strong></div><div><small>Balises marquées</small><strong id="marked"></strong></div><div><small>Hypothèses possibles</small><strong id="possible"></strong></div></div>
+<p class="intro">Une station affiche les distances triées, sans préciser quelle balise produit chaque écho.</p>
+<div id="board" class="board" role="group" aria-label="Carte des échos"></div>
+<div class="legend"><span>S = station</span><span>• = case libre</span><span>B = balise supposée</span></div>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><button id="validate" type="button">Valider la carte</button><button id="hint" type="button">Indice</button><button id="undo" type="button">Annuler</button></div>
+</section>
+<section id="result" class="panel result" data-state="playing"><p id="outcome"></p><div class="actions"><button id="reset" type="button">Recommencer</button><button id="next" type="button" disabled>Carte suivante</button></div></section>
+<details><summary>Règles et commandes</summary><ol>
+<li>Une balise se trouve sur une case libre, jamais sur une station. Un écho indique la distance en nombre de pas horizontaux ou verticaux, sans diagonale. Par exemple, de A1 à C2, la distance vaut 3.</li>
+<li>Les stations déjà ouvertes sont gratuites. Touche une station fermée pour révéler ses échos et dépenser une sonde. Une station ouverte ne dépense plus rien.</li>
+<li>Chaque station renvoie toutes les distances, dans l’ordre croissant. Compare les échos pour éliminer les positions impossibles. Marque les balises supposées en touchant les cases libres.</li>
+<li>Valide quand il reste une seule combinaison compatible et que tu as marqué toutes les balises. Une carte incorrecte ou la fin du budget avec plusieurs combinaisons fait perdre. Tu peux annuler le dernier geste.</li>
+<li>L’indice propose une piste sans dépenser de sonde. Au clavier : Tab jusqu’à la carte, flèches pour naviguer, Entrée ou Espace pour jouer.</li>
+</ol><p>Les stations et balises sont fictives. Aucun capteur, microphone ou renseignement de localisation n’est utilisé.</p></details>
+</main></body></html>

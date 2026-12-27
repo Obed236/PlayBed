@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="game-cover-art" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="at-bg" x2="1" y2="1"><stop stop-color="#263c54"/><stop offset="1" stop-color="#101724"/></linearGradient>
+    <linearGradient id="at-hot" x2="1" y2="1"><stop stop-color="#9e6347"/><stop offset="1" stop-color="#542d3e"/></linearGradient>
+    <linearGradient id="at-cold" x2="1" y2="1"><stop stop-color="#426f9a"/><stop offset="1" stop-color="#20395e"/></linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#at-bg)"/>
+  <rect x="16" y="16" width="192" height="148" rx="15" fill="#0a101d" stroke="#435b71" stroke-width="2"/>
+  <g stroke-width="2">
+    <rect x="26" y="26" width="54" height="39" rx="8" fill="url(#at-hot)" stroke="#ffd1a7"/>
+    <rect x="85" y="26" width="54" height="39" rx="8" fill="url(#at-hot)" stroke="#895c50"/>
+    <rect x="144" y="26" width="54" height="39" rx="8" fill="url(#at-cold)" stroke="#bce7ff"/>
+    <rect x="26" y="70" width="54" height="39" rx="8" fill="url(#at-hot)" stroke="#895c50"/>
+    <rect x="85" y="70" width="54" height="39" rx="8" fill="#253144" stroke="#d8e6e5"/>
+    <rect x="144" y="70" width="54" height="39" rx="8" fill="url(#at-cold)" stroke="#6885a5"/>
+    <rect x="26" y="114" width="54" height="39" rx="8" fill="#253144" stroke="#51617b"/>
+    <rect x="85" y="114" width="54" height="39" rx="8" fill="#253144" stroke="#51617b"/>
+    <rect x="144" y="114" width="54" height="39" rx="8" fill="#253144" stroke="#51617b"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="20" font-weight="750" text-anchor="middle" fill="#f7f5eb">
+    <text x="53" y="52">3</text><text x="112" y="52">1</text><text x="171" y="52">−2</text>
+    <text x="53" y="96">1</text><text x="112" y="96">0</text><text x="171" y="96">−1</text>
+    <text x="53" y="140">0</text><text x="112" y="140">0</text><text x="171" y="140">0</text>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <path d="M218 58h-14m5-5-5 5 5 5" stroke="#ffaf7c"/>
+    <path d="M218 118h-14m5-5-5 5 5 5" stroke="#93d6ff"/>
+  </g>
+  <rect x="224" y="39" width="76" height="39" rx="10" fill="#ffaf7c"/>
+  <rect x="224" y="99" width="76" height="39" rx="10" fill="#93d6ff"/>
+  <g font-family="system-ui,sans-serif" font-size="22" font-weight="800" text-anchor="middle"><text x="262" y="66" fill="#301812">+4</text><text x="262" y="126" fill="#081e35">−4</text></g>
+</svg>

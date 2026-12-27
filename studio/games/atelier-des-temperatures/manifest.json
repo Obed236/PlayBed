@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "atelier-des-temperatures",
+  "title": "Atelier des températures",
+  "category": "logique",
+  "design_id": "impulsions-signees-diffusion-simultanee-seuil",
+  "objective": "Règle les températures fictives de chaque plaque sur leurs cibles avant de manquer d’impulsions.",
+  "rules": [
+    "Ajoute ou retire quatre points sur une case encadrée.",
+    "Chaque voisine orthogonale plus froide d’au moins trois points reçoit un point. Les échanges sont simultanés.",
+    "Atteins toutes les cibles ensemble. Si la réserve est vide, recommence la plaque."
+  ],
+  "controls": [
+    "Choisis le signe puis touche une case encadrée. Au clavier utilise Tab puis Entrée ou Espace."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mécanique, interface et illustrations CSS conçues pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "707380edf456d4350ca69812391688e4a17ef17d45c7d5bf886bd256d4296ced",
+    "index.html": "b80a8d17ad05a818b32a1dcbda59812291f5b5ffa2db3204c75a92d6cc21068b",
+    "rules.js": "e4f7925bf5c59093abeb19389a2c074020f50b31c02ca350a53e075d701b8a1f",
+    "style.css": "38cbe7094b4b88c7327be7eb9812a5a6031075361b8987b39b08d89513654a16"
+  }
+}

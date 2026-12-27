@@ -1153,6 +1153,185 @@
   <g color="#5a426e"><use href="#fm-star" x="218" y="56"/></g>
   <g transform="translate(269 90)" stroke="#ffe2a5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-14-7h27l-6-6m6 6-6 6M14 8h-27l6-6m-6 6 6 6"/></g>
   <g transform="translate(48 90)" fill="none" stroke="#8edfe5" stroke-width="1.5" opacity=".85"><circle r="15"/><path d="M-10 0H10M0-10V10M-7-7 7 7M7-7-7 7"/></g>
+{% elif slug == 'jardin-des-saisons' %}
+  <defs>
+    <linearGradient id="jds-bg" x2="1" y2="1"><stop stop-color="#355d37"/><stop offset="1" stop-color="#12291c"/></linearGradient>
+    <g id="jds-bloom"><circle cx="0" cy="-5" r="5"/><circle cx="5" cy="0" r="5"/><circle cx="0" cy="5" r="5"/><circle cx="-5" cy="0" r="5"/><circle r="3" fill="#ffda87"/></g>
+    <g id="jds-sprout" stroke="#92d188" stroke-width="2" stroke-linecap="round" fill="none"><path d="M0 10V-2M0 3Q-9 3-10-5Q-1-6 0 3M0 1Q8 1 10-7Q1-7 0 1"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#jds-bg)"/>
+  <rect x="18" y="14" width="224" height="152" rx="13" fill="#142a1b" stroke="#698861" stroke-width="2"/>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#d5e9bb" font-weight="700" text-anchor="middle"><text x="92" y="32">P1</text><text x="148" y="32">P2</text><text x="204" y="32">P3</text><text x="42" y="59">S1</text><text x="42" y="89">S2</text><text x="42" y="119">S3</text><text x="42" y="149">S4</text></g>
+  <g fill="#203c28" stroke="#577953" stroke-width="1.3">
+    <rect x="65" y="40" width="51" height="26" rx="5"/><rect x="121" y="40" width="51" height="26" rx="5"/><rect x="177" y="40" width="51" height="26" rx="5"/>
+    <rect x="65" y="70" width="51" height="26" rx="5"/><rect x="121" y="70" width="51" height="26" rx="5"/><rect x="177" y="70" width="51" height="26" rx="5"/>
+    <rect x="65" y="100" width="51" height="26" rx="5"/><rect x="121" y="100" width="51" height="26" rx="5"/><rect x="177" y="100" width="51" height="26" rx="5"/>
+    <rect x="65" y="130" width="51" height="26" rx="5"/><rect x="121" y="130" width="51" height="26" rx="5"/><rect x="177" y="130" width="51" height="26" rx="5"/>
+  </g>
+  <use href="#jds-sprout" x="90" y="53"/><use href="#jds-bloom" x="90" y="83" fill="#ffd2e6"/><use href="#jds-bloom" x="90" y="113" fill="#ffd2e6"/>
+  <use href="#jds-sprout" x="146" y="83"/><use href="#jds-bloom" x="146" y="113" fill="#c7b5f2"/><use href="#jds-bloom" x="146" y="143" fill="#c7b5f2"/>
+  <use href="#jds-sprout" x="202" y="113"/><use href="#jds-bloom" x="202" y="143" fill="#ffcf80"/>
+  <g stroke="#f9d477" stroke-width="2.5" stroke-linecap="round"><circle cx="280" cy="49" r="15" fill="#f9d477"/><path d="M280 23v8m0 36v8m-26-26h8m36 0h8m-44-18 6 6m24 24 6 6m-36 0 6-6m24-24 6-6"/></g>
+  <path d="M280 96C270 109 264 117 264 129a16 16 0 0 0 32 0c0-12-6-20-16-33Z" fill="#9ad7e5" stroke="#bdebf4" stroke-width="2"/>
+  <path d="M272 130q0 8 7 11" fill="none" stroke="#e2f5ee" stroke-width="2.5" stroke-linecap="round"/>
+{% elif slug == 'atelier-des-temperatures' %}
+  <defs>
+    <linearGradient id="at-bg" x2="1" y2="1"><stop stop-color="#263c54"/><stop offset="1" stop-color="#101724"/></linearGradient>
+    <linearGradient id="at-hot" x2="1" y2="1"><stop stop-color="#9e6347"/><stop offset="1" stop-color="#542d3e"/></linearGradient>
+    <linearGradient id="at-cold" x2="1" y2="1"><stop stop-color="#426f9a"/><stop offset="1" stop-color="#20395e"/></linearGradient>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#at-bg)"/>
+  <rect x="16" y="16" width="192" height="148" rx="15" fill="#0a101d" stroke="#435b71" stroke-width="2"/>
+  <g stroke-width="2">
+    <rect x="26" y="26" width="54" height="39" rx="8" fill="url(#at-hot)" stroke="#ffd1a7"/>
+    <rect x="85" y="26" width="54" height="39" rx="8" fill="url(#at-hot)" stroke="#895c50"/>
+    <rect x="144" y="26" width="54" height="39" rx="8" fill="url(#at-cold)" stroke="#bce7ff"/>
+    <rect x="26" y="70" width="54" height="39" rx="8" fill="url(#at-hot)" stroke="#895c50"/>
+    <rect x="85" y="70" width="54" height="39" rx="8" fill="#253144" stroke="#d8e6e5"/>
+    <rect x="144" y="70" width="54" height="39" rx="8" fill="url(#at-cold)" stroke="#6885a5"/>
+    <rect x="26" y="114" width="54" height="39" rx="8" fill="#253144" stroke="#51617b"/>
+    <rect x="85" y="114" width="54" height="39" rx="8" fill="#253144" stroke="#51617b"/>
+    <rect x="144" y="114" width="54" height="39" rx="8" fill="#253144" stroke="#51617b"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="20" font-weight="750" text-anchor="middle" fill="#f7f5eb">
+    <text x="53" y="52">3</text><text x="112" y="52">1</text><text x="171" y="52">−2</text>
+    <text x="53" y="96">1</text><text x="112" y="96">0</text><text x="171" y="96">−1</text>
+    <text x="53" y="140">0</text><text x="112" y="140">0</text><text x="171" y="140">0</text>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <path d="M218 58h-14m5-5-5 5 5 5" stroke="#ffaf7c"/>
+    <path d="M218 118h-14m5-5-5 5 5 5" stroke="#93d6ff"/>
+  </g>
+  <rect x="224" y="39" width="76" height="39" rx="10" fill="#ffaf7c"/>
+  <rect x="224" y="99" width="76" height="39" rx="10" fill="#93d6ff"/>
+  <g font-family="system-ui,sans-serif" font-size="22" font-weight="800" text-anchor="middle"><text x="262" y="66" fill="#301812">+4</text><text x="262" y="126" fill="#081e35">−4</text></g>
+{% elif slug == 'atelier-des-aimants' %}
+  <defs>
+    <linearGradient id="aa-bg" x2="1" y2="1"><stop stop-color="#38504f"/><stop offset="1" stop-color="#14282f"/></linearGradient>
+    <radialGradient id="aa-steel" cx=".28" cy=".2" r=".8"><stop stop-color="#f0fffc"/><stop offset=".58" stop-color="#9dbdb8"/><stop offset="1" stop-color="#507476"/></radialGradient>
+    <pattern id="aa-grid" width="27" height="27" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="25" height="25" rx="4" fill="#243f42" stroke="#698a86" stroke-width="1"/></pattern>
+    <pattern id="aa-wall" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#3c5459"/><rect width="4" height="8" fill="#26383c"/></pattern>
+  </defs>
+  <rect width="320" height="180" rx="16" fill="url(#aa-bg)"/>
+  <path d="M0 148H320V180H0Z" fill="#11242b" opacity=".8"/>
+  <path d="M15 20h40m-20 15h20M265 150h40m-20-15h20" stroke="#b4c6a9" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+  <rect x="84" y="15" width="152" height="152" rx="13" fill="#11272b" stroke="#e4bd7b" stroke-width="3"/>
+  <rect x="92" y="23" width="135" height="135" fill="url(#aa-grid)"/>
+  <g fill="#e1c374" opacity=".18"><rect x="92" y="77" width="135" height="27" rx="4"/><rect x="146" y="23" width="27" height="135" rx="4"/></g>
+  <path d="M105.5 90.5H213.5M159.5 36.5V144.5" stroke="#f4d18c" stroke-width="2" stroke-dasharray="4 5" opacity=".75"/>
+  <rect x="148" y="25" width="23" height="23" rx="6" fill="#8b4249" stroke="#f0b4a1" stroke-width="2"/>
+  <path d="M153 36.5h13m-6.5-6.5v13" stroke="#ffead5" stroke-width="3" stroke-linecap="round"/>
+  <rect x="202" y="79" width="23" height="23" rx="6" fill="#285c78" stroke="#bce8ec" stroke-width="2"/>
+  <path d="M207 90.5h13" stroke="#ecfbff" stroke-width="3" stroke-linecap="round"/>
+  <rect x="121" y="133" width="23" height="23" rx="5" fill="#516377" stroke="#d3dcdb" stroke-width="2"/>
+  <path d="M126 141h13m-6.5-5v10M126 150h13" stroke="#ffdc96" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="94" y="105" width="23" height="23" rx="4" fill="url(#aa-wall)" stroke="#758b87" stroke-width="1.5"/>
+  <rect x="175" y="52" width="23" height="23" rx="4" fill="url(#aa-wall)" stroke="#758b87" stroke-width="1.5"/>
+  <g fill="none" stroke="#ffe0a2" stroke-width="2.4" stroke-dasharray="3 3"><circle cx="159.5" cy="63.5" r="10"/><circle cx="105.5" cy="90.5" r="10"/></g>
+  <g fill="url(#aa-steel)" stroke="#e1f3eb" stroke-width="1.7"><circle cx="159.5" cy="90.5" r="9.5"/><circle cx="186.5" cy="90.5" r="9.5"/></g>
+  <g fill="none" stroke="#ffdb88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M159.5 79v-7m-4 4 4-4 4 4"/><path d="M175 90.5h-7m4-4-4 4 4 4"/></g>
+  <circle cx="51" cy="90" r="20" fill="#233e42" stroke="#759e94" stroke-width="2"/><path d="M40 95V88Q51 72 62 88V95" fill="none" stroke="#d6b883" stroke-width="7" stroke-linecap="round"/><path d="M38 95h6m14 0h6" stroke="#c56c64" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="269" cy="90" r="20" fill="#233e42" stroke="#759e94" stroke-width="2"/><circle cx="269" cy="90" r="12" fill="url(#aa-steel)" stroke="#edf9ef" stroke-width="2"/><circle cx="269" cy="90" r="17" fill="none" stroke="#ffda8b" stroke-width="1.7" stroke-dasharray="4 3"/>
+{% elif slug == 'cartographe-des-echos' %}
+  <g transform="scale(.5)" fill="black" data-art="cartographe-des-echos">
+  <rect width="640" height="360" rx="18" fill="#102c36"/>
+  <path d="M0 278 82 237 157 266 225 214 307 234 388 177 463 209 535 169 640 218V360H0Z" fill="#143c45"/>
+  <path d="M0 325 80 288 160 311 235 276 310 295 402 248 480 282 570 239 640 264V360H0Z" fill="#194b52"/>
+  <rect x="163" y="24" width="314" height="312" rx="16" fill="#0c2430" stroke="#719a99" stroke-width="3"/>
+  <g stroke="#365d68" stroke-width="2">
+    <path d="M216 34V326M268 34V326M320 34V326M372 34V326M424 34V326"/>
+    <path d="M173 76H467M173 128H467M173 180H467M173 232H467M173 284H467"/>
+  </g>
+  <g stroke="#ffda8b" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M190 154H294V50H398" stroke-dasharray="7 7"/>
+    <path d="M450 258H346V154H294" opacity=".8" stroke-dasharray="7 7"/>
+  </g>
+  <g fill="#e1c17d" stroke="#ffe3a2" stroke-width="3">
+    <rect x="178" y="142" width="24" height="24" rx="5"/>
+    <rect x="438" y="246" width="24" height="24" rx="5"/>
+    <rect x="230" y="298" width="24" height="24" rx="5"/>
+  </g>
+  <g fill="none" stroke="#beddd3" stroke-width="3" opacity=".7">
+    <circle cx="190" cy="154" r="20"/><circle cx="190" cy="154" r="29" stroke-dasharray="3 7"/>
+    <circle cx="450" cy="258" r="20"/><circle cx="450" cy="258" r="29" stroke-dasharray="3 7"/>
+  </g>
+  <g fill="#236887" stroke="#d7f0ff" stroke-width="3">
+    <rect x="280" y="140" width="28" height="28" rx="6"/>
+    <rect x="384" y="36" width="28" height="28" rx="6"/>
+  </g>
+  <g fill="#e0f6ff"><path d="M294 144 303 154 294 164 285 154Z"/><path d="M398 40 407 50 398 60 389 50Z"/></g>
+  <g fill="#a5d7cf" opacity=".8">
+    <circle cx="242" cy="102" r="3"/><circle cx="346" cy="102" r="3"/><circle cx="398" cy="206" r="3"/>
+    <circle cx="294" cy="258" r="3"/><circle cx="346" cy="310" r="3"/><circle cx="450" cy="102" r="3"/>
+  </g>
+  <g transform="translate(79 75)" fill="none" stroke="#e0bd79" stroke-width="3">
+    <circle cx="0" cy="0" r="36"/><path d="M0-29V29M-29 0H29" opacity=".6"/>
+    <path d="M0-24 8 8 0 4-8 8Z" fill="#ffda8b"/><circle cx="0" cy="0" r="4" fill="#102c36"/>
+  </g>
+  <g transform="translate(549 89)" stroke="#82b8b2" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M0 0h8M14 0h15M35 0h19M0 15h15M21 15h8M35 15h19M0 30h25M31 30h23"/>
+  </g>
+  </g>
+{% elif slug == 'duel-de-nim' %}
+  <defs>
+    <linearGradient id="nim-bg" x2="1" y2="1"><stop stop-color="#33414a"/><stop offset="1" stop-color="#171d26"/></linearGradient>
+    <radialGradient id="nim-gold" cx=".3" cy=".24"><stop stop-color="#ffe4a0"/><stop offset=".7" stop-color="#c99e45"/><stop offset="1" stop-color="#96712a"/></radialGradient>
+    <pattern id="nim-lines" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20 20 0" stroke="#9caeb2" opacity=".1"/></pattern>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#nim-bg)"/><rect width="320" height="180" rx="14" fill="url(#nim-lines)"/>
+  <g transform="translate(32 20)">
+    <rect x="5" y="6" width="256" height="140" rx="13" fill="#0c1218" opacity=".72"/><rect width="256" height="140" rx="13" fill="#1d2b34" stroke="#7f9298" stroke-width="2"/>
+    <g fill="#30434b" stroke="#617780"><rect x="13" y="12" width="230" height="32" rx="7"/><rect x="13" y="54" width="230" height="32" rx="7"/><rect x="13" y="96" width="230" height="32" rx="7"/></g>
+    <rect x="13" y="54" width="230" height="32" rx="7" fill="none" stroke="#ffcf61" stroke-width="2.5"/>
+    <g fill="#d5e0dc" font-family="system-ui,sans-serif" font-size="15" font-weight="800"><text x="23" y="34">A</text><text x="23" y="76">B</text><text x="23" y="118">C</text></g>
+    <g fill="url(#nim-gold)" stroke="#ffe2a0" stroke-width="1.5">
+      <circle cx="58" cy="28" r="11"/><circle cx="85" cy="28" r="11"/><circle cx="112" cy="28" r="11"/>
+      <circle cx="58" cy="70" r="11"/><circle cx="85" cy="70" r="11"/>
+      <circle cx="58" cy="112" r="11"/><circle cx="85" cy="112" r="11"/><circle cx="112" cy="112" r="11"/><circle cx="139" cy="112" r="11"/><circle cx="166" cy="112" r="11"/>
+    </g>
+    <g fill="none" stroke="#a6e2bf" stroke-width="2" stroke-dasharray="3 3"><circle cx="112" cy="70" r="11"/><circle cx="139" cy="70" r="11"/></g>
+    <g fill="#ffcf61" font-family="ui-monospace,monospace" font-size="15" font-weight="850"><text x="218" y="34">3</text><text x="218" y="118">5</text></g>
+    <path d="M161 70h38m-9-8 9 8-9 8" fill="none" stroke="#a6e2bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="209" y="76" fill="#a6e2bf" font-family="ui-monospace,monospace" font-size="15" font-weight="850">−2</text>
+  </g>
+{% elif slug == 'points-et-carres' %}
+ <defs><linearGradient id="pc-fond" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#436b6d"/><stop offset="1" stop-color="#152e3a"/></linearGradient><linearGradient id="pc-or" x2="0" y2="1"><stop stop-color="#ffe3a2"/><stop offset="1" stop-color="#d7a45c"/></linearGradient><linearGradient id="pc-eau" x2="1" y2="1"><stop stop-color="#c6eeea"/><stop offset="1" stop-color="#72afb1"/></linearGradient></defs>
+ <rect width="320" height="180" rx="13" fill="url(#pc-fond)"/><rect x="77" y="12" width="166" height="156" rx="13" fill="#193e45" stroke="#81a9a7" stroke-width="2"/>
+ <g fill="none" stroke="#91b9b8" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"><path d="M94 30h132M94 70h132M94 110h132M94 150h132M94 30v120M138 30v120M182 30v120M226 30v120"/></g>
+ <rect x="97" y="33" width="38" height="34" rx="5" fill="url(#pc-or)"/><rect x="141" y="73" width="38" height="34" rx="5" fill="url(#pc-eau)"/><rect x="185" y="113" width="38" height="34" rx="5" fill="url(#pc-or)"/>
+ <g fill="none" stroke="#f7edce" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M94 30h44v40H94ZM138 70h44v40h-44ZM182 110h44v40h-44ZM138 30h44M94 70v40M182 70h44"/></g>
+ <path d="M138 110h44" stroke="#ffcf65" stroke-width="7" stroke-linecap="round"/>
+ <g fill="#f7f1df" stroke="#355b5f" stroke-width="2"><circle cx="94" cy="30" r="5"/><circle cx="138" cy="30" r="5"/><circle cx="182" cy="30" r="5"/><circle cx="226" cy="30" r="5"/><circle cx="94" cy="70" r="5"/><circle cx="138" cy="70" r="5"/><circle cx="182" cy="70" r="5"/><circle cx="226" cy="70" r="5"/><circle cx="94" cy="110" r="5"/><circle cx="138" cy="110" r="5"/><circle cx="182" cy="110" r="5"/><circle cx="226" cy="110" r="5"/><circle cx="94" cy="150" r="5"/><circle cx="138" cy="150" r="5"/><circle cx="182" cy="150" r="5"/><circle cx="226" cy="150" r="5"/></g>
+ <g fill="none" stroke="#294c52" stroke-width="3" stroke-linecap="round"><path d="m107 50 7 7 12-14M151 90l7 7 12-14M195 130l7 7 12-14"/></g>
+ <path d="M21 71h39m-9-9 9 9-9 9M299 109h-39m9-9-9 9 9 9" fill="none" stroke="#f3d09a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="41" cy="49" r="11" fill="url(#pc-or)"/><circle cx="279" cy="131" r="11" fill="url(#pc-eau)"/>
+{% elif slug == 'rectangles-a-chiffres' %}
+<g data-cover-design="rect-chiffres-cover" fill="black">
+<rect width="320" height="180" rx="13" fill="#121c29"/>
+<path d="M0 142 122 20M0 174 156 18M182 180 320 42M217 180 320 77" stroke="#25364a" stroke-width="1"/>
+<rect x="84" y="14" width="152" height="152" rx="7" fill="#0c131d" stroke="#526478" stroke-width="2"/>
+<g stroke="#e1e9ee" stroke-width="1.7" stroke-linejoin="round">
+<rect x="93" y="23" width="67" height="33.5" fill="#2a6170"/><rect x="160" y="23" width="67" height="67" fill="#795436"/>
+<rect x="93" y="56.5" width="33.5" height="100.5" fill="#5d406a"/><rect x="126.5" y="56.5" width="33.5" height="67" fill="#345b4f"/>
+<rect x="160" y="90" width="67" height="33.5" fill="#2c526e"/><rect x="126.5" y="123.5" width="100.5" height="33.5" fill="#7a5a35"/>
+</g><g stroke="#d5e0e8" stroke-opacity=".35" stroke-width="1" fill="none"><path d="M126.5 23v33.5M193.5 23v67M160 56.5h67M93 90h33.5M93 123.5h33.5M126.5 90h33.5M193.5 90v33.5M160 123.5v33.5M193.5 123.5v33.5"/></g>
+<g fill="#f7f8fb" font-family="system-ui,sans-serif" font-size="17" font-weight="700" text-anchor="middle" dominant-baseline="central"><text x="110" y="40">2</text><text x="210" y="40">4</text><text x="110" y="107">3</text><text x="143" y="73">2</text><text x="177" y="107">2</text><text x="210" y="140">3</text></g>
+<path d="M96 26h8m-8 0v8M157 54h-8m8 0v-8" stroke="#ffda8a" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+{% elif slug == 'atelier-des-tamis' %}
+<g data-cover-design="tamis-cover" fill="black">
+ <defs><linearGradient id="tam-bg" x2="1" y2="1"><stop stop-color="#29484a"/><stop offset="1" stop-color="#101e22"/></linearGradient><g id="tam-circle"><circle r="8"/></g><g id="tam-square"><rect x="-8" y="-8" width="16" height="16" rx="2"/></g><g id="tam-tri"><path d="M0-9 9 8H-9Z"/></g></defs>
+ <rect width="320" height="180" rx="18" fill="url(#tam-bg)"/>
+ <rect x="14" y="20" width="179" height="140" rx="13" fill="#0a161a" stroke="#58736f" stroke-width="2"/>
+ <g fill="#213639" stroke="#637c77"><rect x="24" y="30" width="36" height="27" rx="5"/><rect x="65" y="30" width="36" height="27" rx="5"/><rect x="106" y="30" width="36" height="27" rx="5"/><rect x="147" y="30" width="36" height="27" rx="5"/><rect x="24" y="62" width="36" height="27" rx="5"/><rect x="24" y="94" width="36" height="27" rx="5"/><rect x="24" y="126" width="36" height="24" rx="5"/></g>
+ <g fill="#17292c" stroke="#49615d"><rect x="65" y="62" width="36" height="27" rx="5"/><rect x="106" y="62" width="36" height="27" rx="5"/><rect x="147" y="62" width="36" height="27" rx="5"/><rect x="65" y="94" width="36" height="27" rx="5"/><rect x="106" y="94" width="36" height="27" rx="5"/><rect x="147" y="94" width="36" height="27" rx="5"/><rect x="65" y="126" width="36" height="24" rx="5"/><rect x="106" y="126" width="36" height="24" rx="5"/><rect x="147" y="126" width="36" height="24" rx="5"/></g>
+ <g fill="#d3e2e1" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" text-anchor="middle"><text x="83" y="47">Or</text><text x="124" y="47">Bleu</text><text x="165" y="47">Rose</text><text x="42" y="79">Rond</text><text x="42" y="111">Carré</text><text x="42" y="141">Tri.</text></g>
+ <use href="#tam-circle" x="83" y="75" fill="#ffd070"/><use href="#tam-circle" x="124" y="75" fill="#80cbff"/><use href="#tam-square" x="124" y="107" fill="#80cbff"/><use href="#tam-square" x="165" y="107" fill="#ff9cb2"/><use href="#tam-tri" x="83" y="138" fill="#ffd070"/>
+ <rect x="22" y="92" width="163" height="31" rx="7" fill="none" stroke="#a6f1c2" stroke-width="2.5"/>
+ <path d="M197 107h14m-5-5 5 5-5 5M211 107V48h8m-5-5 5 5-5 5M211 107v25h8m-5-5 5 5-5 5" fill="none" stroke="#a6f1c2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>
+ <g stroke="#82b3a5" stroke-width="2"><rect x="224" y="22" width="82" height="54" rx="10" fill="#284645"/><rect x="224" y="104" width="82" height="54" rx="10" fill="#284645"/></g>
+ <g font-family="system-ui,sans-serif" font-size="12" font-weight="750" fill="#f0f7ed" text-anchor="middle"><text x="265" y="39">A · Formes</text><text x="265" y="122">B · Couleurs</text></g>
+ <use href="#tam-circle" x="241" y="57" fill="#d8e9da"/><use href="#tam-square" x="265" y="57" fill="#d8e9da"/><use href="#tam-tri" x="289" y="57" fill="#d8e9da"/><g><circle cx="241" cy="142" r="8" fill="#ffd070"/><circle cx="265" cy="142" r="8" fill="#80cbff"/><circle cx="289" cy="142" r="8" fill="#ff9cb2"/></g>
+</g>
 {% elif slug == 'encre-vagabonde' %}
   <defs>
     <linearGradient id="ev-paper" x2="0" y2="1"><stop stop-color="#f9efce"/><stop offset="1" stop-color="#e1c99a"/></linearGradient>

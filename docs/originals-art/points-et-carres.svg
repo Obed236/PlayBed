@@ -1,0 +1,12 @@
+<svg class="game-cover-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" aria-hidden="true" focusable="false">
+ <defs><linearGradient id="pc-fond" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#436b6d"/><stop offset="1" stop-color="#152e3a"/></linearGradient><linearGradient id="pc-or" x2="0" y2="1"><stop stop-color="#ffe3a2"/><stop offset="1" stop-color="#d7a45c"/></linearGradient><linearGradient id="pc-eau" x2="1" y2="1"><stop stop-color="#c6eeea"/><stop offset="1" stop-color="#72afb1"/></linearGradient></defs>
+ <rect width="320" height="180" rx="13" fill="url(#pc-fond)"/><rect x="77" y="12" width="166" height="156" rx="13" fill="#193e45" stroke="#81a9a7" stroke-width="2"/>
+ <g fill="none" stroke="#91b9b8" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"><path d="M94 30h132M94 70h132M94 110h132M94 150h132M94 30v120M138 30v120M182 30v120M226 30v120"/></g>
+ <rect x="97" y="33" width="38" height="34" rx="5" fill="url(#pc-or)"/><rect x="141" y="73" width="38" height="34" rx="5" fill="url(#pc-eau)"/><rect x="185" y="113" width="38" height="34" rx="5" fill="url(#pc-or)"/>
+ <g fill="none" stroke="#f7edce" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M94 30h44v40H94ZM138 70h44v40h-44ZM182 110h44v40h-44ZM138 30h44M94 70v40M182 70h44"/></g>
+ <path d="M138 110h44" stroke="#ffcf65" stroke-width="7" stroke-linecap="round"/>
+ <g fill="#f7f1df" stroke="#355b5f" stroke-width="2"><circle cx="94" cy="30" r="5"/><circle cx="138" cy="30" r="5"/><circle cx="182" cy="30" r="5"/><circle cx="226" cy="30" r="5"/><circle cx="94" cy="70" r="5"/><circle cx="138" cy="70" r="5"/><circle cx="182" cy="70" r="5"/><circle cx="226" cy="70" r="5"/><circle cx="94" cy="110" r="5"/><circle cx="138" cy="110" r="5"/><circle cx="182" cy="110" r="5"/><circle cx="226" cy="110" r="5"/><circle cx="94" cy="150" r="5"/><circle cx="138" cy="150" r="5"/><circle cx="182" cy="150" r="5"/><circle cx="226" cy="150" r="5"/></g>
+ <g fill="none" stroke="#294c52" stroke-width="3" stroke-linecap="round"><path d="m107 50 7 7 12-14M151 90l7 7 12-14M195 130l7 7 12-14"/></g>
+ <path d="M21 71h39m-9-9 9 9-9 9M299 109h-39m9-9-9 9 9 9" fill="none" stroke="#f3d09a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="41" cy="49" r="11" fill="url(#pc-or)"/><circle cx="279" cy="131" r="11" fill="url(#pc-eau)"/>
+</svg>

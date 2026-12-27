@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Une grille d’atelier, deux aimants colorés, des pièces d’acier et une cible dorée traversée par les lignes du champ">
+  <defs>
+    <linearGradient id="aa-bg" x2="1" y2="1"><stop stop-color="#38504f"/><stop offset="1" stop-color="#14282f"/></linearGradient>
+    <radialGradient id="aa-steel" cx=".28" cy=".2" r=".8"><stop stop-color="#f0fffc"/><stop offset=".58" stop-color="#9dbdb8"/><stop offset="1" stop-color="#507476"/></radialGradient>
+    <pattern id="aa-grid" width="27" height="27" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="25" height="25" rx="4" fill="#243f42" stroke="#698a86" stroke-width="1"/></pattern>
+    <pattern id="aa-wall" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#3c5459"/><rect width="4" height="8" fill="#26383c"/></pattern>
+  </defs>
+  <rect width="320" height="180" rx="16" fill="url(#aa-bg)"/>
+  <path d="M0 148H320V180H0Z" fill="#11242b" opacity=".8"/>
+  <path d="M15 20h40m-20 15h20M265 150h40m-20-15h20" stroke="#b4c6a9" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+  <rect x="84" y="15" width="152" height="152" rx="13" fill="#11272b" stroke="#e4bd7b" stroke-width="3"/>
+  <rect x="92" y="23" width="135" height="135" fill="url(#aa-grid)"/>
+  <g fill="#e1c374" opacity=".18"><rect x="92" y="77" width="135" height="27" rx="4"/><rect x="146" y="23" width="27" height="135" rx="4"/></g>
+  <path d="M105.5 90.5H213.5M159.5 36.5V144.5" stroke="#f4d18c" stroke-width="2" stroke-dasharray="4 5" opacity=".75"/>
+  <rect x="148" y="25" width="23" height="23" rx="6" fill="#8b4249" stroke="#f0b4a1" stroke-width="2"/>
+  <path d="M153 36.5h13m-6.5-6.5v13" stroke="#ffead5" stroke-width="3" stroke-linecap="round"/>
+  <rect x="202" y="79" width="23" height="23" rx="6" fill="#285c78" stroke="#bce8ec" stroke-width="2"/>
+  <path d="M207 90.5h13" stroke="#ecfbff" stroke-width="3" stroke-linecap="round"/>
+  <rect x="121" y="133" width="23" height="23" rx="5" fill="#516377" stroke="#d3dcdb" stroke-width="2"/>
+  <path d="M126 141h13m-6.5-5v10M126 150h13" stroke="#ffdc96" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="94" y="105" width="23" height="23" rx="4" fill="url(#aa-wall)" stroke="#758b87" stroke-width="1.5"/>
+  <rect x="175" y="52" width="23" height="23" rx="4" fill="url(#aa-wall)" stroke="#758b87" stroke-width="1.5"/>
+  <g fill="none" stroke="#ffe0a2" stroke-width="2.4" stroke-dasharray="3 3"><circle cx="159.5" cy="63.5" r="10"/><circle cx="105.5" cy="90.5" r="10"/></g>
+  <g fill="url(#aa-steel)" stroke="#e1f3eb" stroke-width="1.7"><circle cx="159.5" cy="90.5" r="9.5"/><circle cx="186.5" cy="90.5" r="9.5"/></g>
+  <g fill="none" stroke="#ffdb88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M159.5 79v-7m-4 4 4-4 4 4"/><path d="M175 90.5h-7m4-4-4 4 4 4"/></g>
+  <circle cx="51" cy="90" r="20" fill="#233e42" stroke="#759e94" stroke-width="2"/><path d="M40 95V88Q51 72 62 88V95" fill="none" stroke="#d6b883" stroke-width="7" stroke-linecap="round"/><path d="M38 95h6m14 0h6" stroke="#c56c64" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="269" cy="90" r="20" fill="#233e42" stroke="#759e94" stroke-width="2"/><circle cx="269" cy="90" r="12" fill="url(#aa-steel)" stroke="#edf9ef" stroke-width="2"/><circle cx="269" cy="90" r="17" fill="none" stroke="#ffda8b" stroke-width="1.7" stroke-dasharray="4 3"/>
+</svg>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Duel de Nim | PlayBed Originals</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head>
+<body><main>
+<header><p class="eyebrow">PLAYBED ORIGINALS / STRATÉGIE</p><h1>Duel de Nim</h1><p>Un retrait, un seul tas. Prends le dernier jeton pour gagner le duel.</p></header>
+<section class="settings" aria-label="Configuration du duel"><label for="level">Table<select id="level"></select></label><label for="mode">Mode<select id="mode"><option value="solo">Contre le robot</option><option value="local">Duo local</option></select></label></section>
+<section class="game" aria-label="Partie de Nim">
+  <div class="gamebar"><div><small>Tour</small><strong id="turn"></strong><small id="starter"></small></div><div><small>Jetons restants</small><strong id="remaining">0</strong></div></div>
+  <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <h2>1. Choisis un tas</h2><div id="heaps" class="heaps" role="group" aria-label="Tas de jetons"></div>
+  <h2>2. Choisis le nombre de jetons</h2><div class="quantities" id="quantities" role="group" aria-label="Nombre à retirer"></div>
+  <p id="preview" class="preview"></p>
+  <button type="button" class="primary" id="take" aria-describedby="preview">Retirer les jetons</button>
+</section>
+<section id="result" class="result" data-state="playing" aria-label="Résultat du duel"><h2 id="result-title">Le duel est en cours.</h2><p id="last" class="last"></p><button id="reset" type="button">Rejouer</button></section>
+<details><summary>Règles et commandes</summary><ul>
+<li>À chaque tour, choisis un seul tas et retire au moins un jeton. Tu peux vider ce tas. Il est interdit de mélanger les tas ou de passer son tour.</li>
+<li>La personne qui prend le dernier jeton de la table gagne immédiatement. Il ne peut pas y avoir d'égalité.</li>
+<li>En solo, le robot joue stratégiquement. Il commence sur les tables équilibrées ; tu commences sur les autres. Une stratégie parfaite permet de gagner sur chacune.</li>
+<li>En duo local, vous jouez chacun votre tour sur le même appareil. Le départ s'inverse à chaque « Rejouer » ; changer de table ou de mode remet le joueur A en premier.</li>
+<li>Clavier : Tab, Entrée ou Espace. Les flèches haut/bas choisissent un tas non vide quand un tas est sélectionné ; les flèches et les chiffres 1 à 8 choisissent une quantité disponible quand une quantité est sélectionnée.</li>
+</ul></details>
+</main></body></html>

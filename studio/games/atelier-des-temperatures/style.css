@@ -1,0 +1,50 @@
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: #101724;
+  color: #f7f5eb;
+  font: 1rem/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { width: min(100%, 30rem); margin: auto; padding: 1rem }
+header, label, .modes, .actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem }
+small { font: bold .68rem monospace; letter-spacing: .1em; color: #8eddd5 }
+#budget { font-size: .85rem }
+h1 { margin: .45rem 0 .75rem; font-size: clamp(1.3rem, 5vw, 1.8rem); letter-spacing: -.035em }
+p { font-size: .93rem; color: #ccdaea; margin: .7rem 0 }
+button, select {
+  min-height: 46px; min-width: 44px; border: 1px solid #77889d; border-radius: .75rem;
+  color: inherit; background: #202c41; font: 600 .94rem system-ui; padding: .5rem;
+  cursor: pointer; touch-action: manipulation;
+}
+button { flex: 1 1 0; transition: background-color .18s ease }
+button:disabled { cursor: default }
+button:active:enabled { filter: brightness(1.15); box-shadow: inset 0 0 0 2px currentColor }
+:focus-visible { outline: 3px solid #ffe465; outline-offset: 3px }
+#chaud[aria-pressed=true] { color: #301812; background: #ffaf7c; border-color: #ffaf7c }
+#froid[aria-pressed=true] { color: #081e35; background: #93d6ff; border-color: #93d6ff }
+#grille {
+  display: grid; gap: .55rem; margin: 1rem auto 0; width: min(100%, 21rem);
+  background: #0a101d; padding: .6rem; border-radius: 1.25rem;
+}
+.deux { grid-template-columns: repeat(2, 1fr) }
+.trois { grid-template-columns: repeat(3, 1fr) }
+.case {
+  display: grid; align-content: center; justify-items: center; border-radius: .85rem;
+  background: #253144; color: #fff; padding: .2rem; min-height: 4.5rem;
+  height: clamp(4.5rem, 22vw, 6rem); font: 600 .8rem system-ui;
+}
+.case strong { font-size: 1.7rem }
+.case span { font-size: .82rem }
+.positive { background: linear-gradient(145deg,#773f31,#472333); color: #ffd1a7 }
+.negative { background: linear-gradient(145deg,#224e76,#172c53); color: #bce7ff }
+button.case { border: 2px solid currentColor; box-shadow: inset 0 -4px #0003 }
+button.case:enabled:hover { filter: brightness(1.22) }
+#etat { text-align: center; font-weight: 650; color: #a0ead7; min-height: 2.8em; margin: .5rem 0 0 }
+#suite { background: #9ae4ce; color: #0e2d2b }
+#suite:disabled { background: #202c41; color: #acbbcd; border-color: transparent }
+details { margin: 1rem 0; border-top: 1px solid #44526a }
+summary { min-height: 44px; padding: .8rem 0; cursor: pointer; font-size: .9rem }
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none }
+}
