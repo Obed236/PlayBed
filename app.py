@@ -145,8 +145,7 @@ DATABASE_OPTIONAL_ENDPOINTS = {
     "static",
     "home",
     "games_catalog",
-    "studio_public",
-    "creator_legacy",
+    "studio_retired",
     "catalogue_metadata",
 
     "about_page",
@@ -165,7 +164,6 @@ DATABASE_OPTIONAL_ENDPOINTS = {
     "platform_news",
     "platform_contact",
     "platform_legal",
-    "creator_page",
     "site_map_page",
     "pwa_manifest",
     "pwa_service_worker",

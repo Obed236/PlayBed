@@ -11,10 +11,10 @@ NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 # Explicit public information routes. Do not infer indexability from Flask's
 # URL map: account, room, game, admin and API routes may also accept GET.
 PUBLIC_PAGES = (
-    "home", "about_page", "creator_page", "how_to_play_page", "faq_page",
+    "home", "about_page", "how_to_play_page", "faq_page",
     "site_map_page", "leaderboard", "platform_guides", "platform_news",
     "platform_contact", "platform_legal", "privacy_page", "terms_page",
-    "games_catalog", "studio_public",
+    "games_catalog",
 )
 
 

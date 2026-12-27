@@ -28,7 +28,11 @@
     author.textContent=message.name;
     body.textContent=message.text;
     toast.append(author,body);
-    toastTimer=setTimeout(nextToast,4500);
+    // Give short messages eight seconds. Longer ones get up to twelve,
+    // counting Unicode code points; the full text stays in room history.
+    const length=Array.from(message.text).length;
+    const duration=Math.min(12000,8000+1000*Math.ceil(Math.max(0,length-60)/50));
+    toastTimer=setTimeout(nextToast,duration);
   }
   function flashMessages(rows) {
     if(root.querySelector(".ludo-table")?.dataset.phase!=="playing"||!rows.length)return;

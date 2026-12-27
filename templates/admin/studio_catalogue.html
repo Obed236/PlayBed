@@ -1,0 +1,40 @@
+{% extends 'admin/base.html' %}
+{% block title %}Catalogue complet | PlayBed Studio{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/studio-portal.css') }}">{% endblock %}
+{% block content %}
+<article class="studio-portal studio-admin studio-catalogue">
+    <header class="studio-admin-hero"><div><p class="studio-eyebrow">Administration · Atelier</p><h1>PlayBed <span>Studio</span></h1><p>Tous les jeux recensés dans le catalogue et les archives de cette version.</p></div></header>
+    <nav class="studio-nav" aria-label="Navigation console Studio"><a href="{{ url_for('admin_creator_page') }}">Créateur</a><a href="{{ url_for('admin_studio', tab='catalogue') }}" aria-current="page">Catalogue complet</a><a href="{{ url_for('admin_studio') }}#studio-inventory">Inventaire des paquets</a><a href="{{ url_for('admin_studio') }}#studio-sdk">SDK</a><a href="{{ url_for('admin_studio') }}#studio-limits">Périmètre</a></nav>
+    <p class="studio-notice"><strong>Lecture seule.</strong> Le catalogue comptabilise chaque titre une fois, quel que soit le nombre de modes. Les accès indiquent les permissions prévues, après choix du pseudo ou connexion. Ils ne constituent pas une mesure de disponibilité en direct. Les réglages de désactivation individuels sont distincts et les activités Party n’en possèdent pas.</p>
+    <section class="studio-stats" aria-label="Synthèse du catalogue">
+        {% for key,label in [('public','Jeux publics'),('originals','Originals intégrés'),('party','Activités Party'),('direct','Publics accessibles en invité'),('invitation','Publics sur invitation'),('account','Publics compte requis'),('disabled','Publics désactivés'),('archive','Mini-défis archivés'),('archive_direct','Archives accessibles en invité')] %}
+        <div><strong id="studio-catalogue-{{ key }}">{{ summary[key] }}</strong><span>{{ label }}</span></div>
+        {% endfor %}
+    </section>
+    <section class="studio-section" aria-labelledby="studio-catalogue-title">
+        <div class="studio-section-head"><div><p class="studio-eyebrow">Catalogue et archives</p><h2 id="studio-catalogue-title">Répertoire des jeux</h2><p>Les jeux hors Studio ne sont pas déclarés originaux ni certifiés par l’inventaire SDK. Les archives sont comptées séparément des jeux publics.</p></div></div>
+        <form class="studio-filter studio-catalogue-filter" method="get" action="{{ url_for('admin_studio') }}#studio-catalogue-title" aria-label="Filtrer le catalogue">
+            <input type="hidden" name="tab" value="catalogue">
+            <label for="studio-catalogue-search">Rechercher<input id="studio-catalogue-search" name="q" type="search" value="{{ query }}" maxlength="80" placeholder="Nom ou identifiant"></label>
+            {% for key,label in [('collection','Collection'),('category','Catégorie'),('mode','Mode'),('access','Accès'),('state','Réglage individuel')] %}
+            <label for="studio-catalogue-filter-{{ key }}">{{ label }}<select id="studio-catalogue-filter-{{ key }}" name="{{ key }}">{% for value,text in options[key] %}<option value="{{ value }}"{% if selected[key] == value %} selected{% endif %}>{{ text }}</option>{% endfor %}</select></label>
+            {% endfor %}
+            <button type="submit" class="studio-button studio-primary">Rechercher</button><a class="studio-button studio-reset" href="{{ url_for('admin_studio', tab='catalogue') }}#studio-catalogue-title">Réinitialiser</a>
+        </form>
+        <p class="studio-count" role="status">{{ matches }} titre{{ 's' if matches != 1 else '' }} trouvé{{ 's' if matches != 1 else '' }}</p>
+        {% for key,title,rows in sections %}
+        <section class="studio-section" aria-labelledby="studio-catalogue-section-{{ key }}">
+            <h3 id="studio-catalogue-section-{{ key }}">{{ title }} ({{ rows|length }})</h3>
+            {% if rows %}
+            <p class="studio-scroll-note" id="studio-catalogue-help-{{ key }}">Sur petit écran, défile horizontalement dans le tableau pour voir toutes les colonnes.</p>
+            <div class="table-wrap studio-table-wrap" tabindex="0" role="region" aria-label="{{ title }}" aria-describedby="studio-catalogue-help-{{ key }}">
+                <table class="studio-table"><thead><tr><th scope="col">Jeu</th><th scope="col">Collection</th><th scope="col">Catégorie</th><th scope="col">Modes</th><th scope="col">Accès invité</th><th scope="col">Réglage individuel</th></tr></thead><tbody>
+                {% for row in rows %}<tr data-studio-catalogue="{{ row.slug }}" data-collection="{{ row.collection }}" data-access="{{ row.access }}" data-state="{{ row.state }}"><th scope="row"><strong>{{ row.title }}</strong><small>{{ row.slug }}</small></th><td>{{ labels.collection[row.collection] }}</td><td>{{ row.category }}</td><td>{{ row.mode_label }}<small class="studio-mode-tags">{% for mode in row.modes %}{{ labels.mode.get(mode,mode) }}{% if not loop.last %}, {% endif %}{% endfor %}</small></td><td>{{ labels.access[row.access] }}{% if row.access == 'direct' and 'online' in row.modes %}<small class="studio-mode-tags">Mode en ligne réservé aux comptes.</small>{% endif %}</td><td>{{ labels.state[row.state] }}</td></tr>{% endfor %}
+                </tbody></table>
+            </div>
+            {% else %}<p class="studio-empty">Aucun titre dans cette section avec les filtres choisis.</p>{% endif %}
+        </section>
+        {% endfor %}
+    </section>
+</article>
+{% endblock %}

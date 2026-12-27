@@ -103,8 +103,48 @@ def check_chat(browser, base, connected_audio=True):
             expect(page.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
             expect(page.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
             assert page.evaluate("window.testMicrophones.length === 0")
+        def toast_layout(page):
+            # Measure the actual row, board and interactive controls, not CSS strings.
+            page.evaluate("""() => {window.scrollTo(0,0);document.querySelector('.ludo-shell').scrollTop=0;}""")
+            result=page.evaluate("""() => {
+              const ids=['ludo-board','ludo-controls','ludo-chat-toast','ludo-roll','ludo-chat-toggle','ludo-voice-toggle'];
+              const els=ids.map(id=>document.getElementById(id));
+              const rect=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height];};
+              const hit=e=>{const r=e.getBoundingClientRect(),at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!at&&e.contains(at);};
+              const t=els[2],body=t.querySelector('span'),style=body&&getComputedStyle(body);
+              return {rects:els.map(rect),hits:[els[0],els[3],els[4],els[5]].map(hit),
+                row:t.parentElement===els[1],pointer:getComputedStyle(t).pointerEvents,
+                atomic:t.getAttribute('aria-atomic'),width:innerWidth,height:innerHeight,
+                overflow:document.documentElement.scrollWidth>innerWidth,
+                font:style&&parseFloat(style.fontSize),clamp:style&&style.webkitLineClamp,
+                message:body?body.textContent:'',clipped:!!body&&body.scrollHeight>body.clientHeight};
+            }""")
+            board,controls,toast,die,chat,mic=result['rects']
+            assert result['row'] and result['pointer']=='none' and result['atomic']=='true' and not result['overflow'],result
+            assert min(result['hits']) and board[1]+board[3]<=toast[1]+.5, result
+            assert toast[1]+toast[3]<=min(die[1],chat[1],mic[1])+.5,result
+            assert toast[2]>=controls[2]-22 and toast[3]>=58,result
+            assert all(x>=-1 and x+w<=result['width']+1 and y>=-1 and y+h<=result['height']+2 for x,y,w,h in [die,chat,mic]),result
+            if result['font'] is not None:
+                assert result['font']>=14 and result['clamp']=='2',result
+            return result
+
+        def same_layout(page, previous, message=None, replenish=None):
+            current=toast_layout(page)
+            if message is not None and current['message'] != message:
+                # A slow viewport/fullscreen change may outlast the real 12 s
+                # timer. Refill through the actual chat, not a DOM override.
+                assert current['message']=='' and replenish is not None,current
+                replenish(page,message)
+                current=toast_layout(page)
+            if message is not None:
+                # The text and geometry come from the very same DOM snapshot.
+                assert current['message']==message and current['clipped'],current
+            assert all(abs(a-b)<=1 for before,after in zip(previous['rects'],current['rects']) for a,b in zip(before,after)),(previous,current)
+
         # Incoming messages appear on the game screen, without opening history
         # or moving the grid. The sender receives the same safe notification.
+        empty_layout={page:toast_layout(page) for page in (host,guest)}
         board_y=host.locator("#ludo-board").evaluate("el=>el.getBoundingClientRect().top+scrollY")
         expect(host.locator("#ludo-chat-panel")).to_be_hidden()
         guest.locator("#ludo-chat-toggle").click()
@@ -119,11 +159,50 @@ def check_chat(browser, base, connected_audio=True):
             expect(page.locator("#ludo-chat-toast")).to_contain_text("<i>Bien joué Camille !</i>")
             assert page.locator("#ludo-chat-toast i").count()==0
             expect(page.locator("#ludo-chat-panel")).to_be_hidden()
+            same_layout(page,empty_layout[page])
         assert abs(host.locator("#ludo-board").evaluate("el=>el.getBoundingClientRect().top+scrollY")-board_y)<2
         for page in (host, guest):
-            expect(page.locator("#ludo-chat-toast")).to_contain_text("Deuxième message",timeout=7000)
+            expect(page.locator("#ludo-chat-toast")).to_contain_text("Deuxième message",timeout=13000)
         for page in (host, guest):
-            expect(page.locator("#ludo-chat-toast")).to_be_empty(timeout=8500)
+            expect(page.locator("#ludo-chat-toast")).to_be_empty(timeout=15000)
+            same_layout(page,empty_layout[page])
+        # Reserve the same row at phone widths, landscape and focus mode.
+        sizes=((320,844),(390,844),(430,844),(844,390))
+        layouts={}
+        def send_long(page, text):
+            page.locator("#ludo-chat-toggle").click()
+            page.locator("#ludo-chat-message").fill(text)
+            page.get_by_role("button",name="Envoyer",exact=True).click()
+            expect(page.locator("#ludo-chat-message")).to_have_value("")
+            expect(page.locator("#ludo-chat-log")).to_contain_text(text)
+            page.locator("#ludo-chat-toggle").click()
+            expect(page.locator("#ludo-chat-toast span")).to_have_text(text)
+
+        def visit_layouts(message=None):
+            for width,height in sizes:
+                guest.set_viewport_size({"width":width,"height":height})
+                for full in (False,True):
+                    if full:
+                        guest.locator("#ludo-fullscreen").click()
+                        expect(guest.locator("#ludo-fullscreen")).to_have_attribute("aria-pressed","true")
+                    if message is not None:same_layout(guest,layouts[(width,height,full)],message,send_long)
+                    else:
+                        layouts[(width,height,full)]=toast_layout(guest)
+                        assert layouts[(width,height,full)]['message']==''
+                    if full:
+                        guest.keyboard.press("Escape")
+                        expect(guest.locator("#ludo-fullscreen")).to_have_attribute("aria-pressed","false")
+            guest.set_viewport_size({"width":320,"height":844})
+        visit_layouts()
+        # Long message is clamped visually, retained in full text and chat log.
+        long_text="Message long " + "A"*267
+        assert len(long_text)==280
+        send_long(guest,long_text)
+        for page in (host,guest):
+            expect(page.locator("#ludo-chat-toast span")).to_have_text(long_text)
+            same_layout(page,empty_layout[page],long_text)
+        assert guest.locator("#ludo-chat-toast span").evaluate("e=>e.scrollHeight>e.clientHeight")
+        visit_layouts(long_text)
         for page in (host, guest):
             deadline=time.monotonic()+15
             while not page.evaluate("""() => window.testPeers.length===1 &&

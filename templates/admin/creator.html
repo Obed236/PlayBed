@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block title %}Créateur | PlayBed Studio{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/studio-portal.css') }}">{% endblock %}
+{% block content %}
+<article class="studio-portal studio-admin studio-creator">
+    <nav class="studio-nav" aria-label="Navigation console Studio">
+        <a href="{{ url_for('admin_studio', tab='catalogue') }}">Catalogue complet</a>
+        <a href="{{ url_for('admin_studio') }}#studio-inventory">Inventaire des paquets</a>
+        <a href="{{ url_for('admin_studio') }}#studio-sdk">SDK</a>
+        <a href="{{ url_for('admin_creator_page') }}" aria-current="page">Créateur</a>
+    </nav>
+    <p class="studio-notice"><strong>Espace privé.</strong> Visible uniquement depuis l’administration.</p>
+    <section class="studio-panel" aria-labelledby="creator-title">
+        <p class="studio-eyebrow">PlayBed Studio</p>
+        <h1 id="creator-title">Créateur de PlayBed</h1>
+        <p>PlayBed est une plateforme indépendante de jeux accessibles depuis un navigateur. Son développement réunit la programmation, les interfaces, les bases de données, la sécurité et le déploiement.</p>
+        <h2>Responsabilités du créateur</h2>
+        <p>Concevoir les jeux, assurer leur qualité, maintenir le catalogue et veiller au fonctionnement de la plateforme.</p>
+        <p>Les informations personnelles ne sont pas enregistrées dans cette rubrique.</p>
+        <div class="studio-actions"><a class="studio-button studio-primary" href="{{ url_for('admin_studio') }}">Retour à Studio</a></div>
+    </section>
+</article>
+{% endblock %}

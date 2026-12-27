@@ -30,6 +30,7 @@
                 <div id="ludo-pieces" class="ludo-pieces"></div>
             </div>
             <div id="ludo-controls" hidden>
+                {% if room.mode == 'online' %}<div id="ludo-chat-toast" class="ludo-chat-toast" role="status" aria-live="polite" aria-atomic="true"></div>{% endif %}
                 <div class="ludo-turn-card"><span>Tour de</span><p class="ludo-kicker" id="ludo-turn"></p></div>
                 <button class="ludo-primary ludo-roll-die" type="button" id="ludo-roll" aria-label="Lancer le dé"><span id="ludo-dice" class="ludo-dice" role="img" aria-label="Dé" data-face="0"></span><span class="ludo-roll-label">Lancer</span></button>
                 <div class="ludo-assistive-status"><p id="ludo-instruction">Lance le dé</p><p id="ludo-message" aria-live="polite"></p></div>

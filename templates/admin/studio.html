@@ -3,8 +3,8 @@
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/studio-portal.css') }}">{% endblock %}
 {% block content %}
 <article class="studio-portal studio-admin">
-    <header class="studio-admin-hero"><div><p class="studio-eyebrow">Administration · Atelier</p><h1>PlayBed <span>Studio</span></h1><p>Inventaire des jeux, état de leur intégration et outillage de développement.</p></div><a class="studio-button" href="{{ url_for('studio_public') }}">Voir le portail public</a></header>
-    <nav class="studio-nav" aria-label="Navigation console Studio"><a href="#studio-inventory">Inventaire</a><a href="#studio-sdk">SDK</a><a href="#studio-limits">Périmètre</a></nav>
+    <header class="studio-admin-hero"><div><p class="studio-eyebrow">Administration · Atelier</p><h1>PlayBed <span>Studio</span></h1><p>Inventaire des jeux, état de leur intégration et outillage de développement.</p></div></header>
+    <nav class="studio-nav" aria-label="Navigation console Studio"><a href="{{ url_for('admin_creator_page') }}">Créateur</a><a href="{{ url_for('admin_studio', tab='catalogue') }}">Catalogue complet</a><a href="#studio-inventory" aria-current="page">Inventaire des paquets</a><a href="#studio-sdk">SDK</a><a href="#studio-limits">Périmètre</a></nav>
     <p class="studio-notice" id="studio-limits"><strong>Lecture seule.</strong> Le registre intégré et l’inventaire proviennent du code et des fichiers embarqués. Ce n’est pas l’état en direct de GitHub, de la CI ni des agents. Aucun candidat n’est exécuté ou publié depuis cette console.</p>
     {% if not inventory_ok %}<p class="studio-notice studio-warning" role="status">L’instantané d’inventaire est indisponible. Les données non connues sont indiquées comme telles, sans reconstituer un état fictif.</p>{% endif %}
     <section class="studio-stats" aria-label="Synthèse de l’inventaire">
