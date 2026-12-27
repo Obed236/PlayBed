@@ -156,6 +156,26 @@ for (const [i, level] of R.levels.entries()) {
     "aucun scale sur les cibles pendant les animations");
   const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
   assert.ok(!/https?:\/\//.test(html), "aucune ressource externe");
+  // HOLD visuel Dot (2026-12-27) : commandes avant l'annonce,
+  // donc #info (six lignes à 320 px en défaite récupérable) ne
+  // déplace jamais les boutons ; slot Suivant toujours présent ;
+  // goal réservé par paliers ; gamebar figée (budget nowrap,
+  // select rétrécissable sans débordement).
+  assert.ok(html.indexOf('class="controls"') <
+            html.indexOf('id="info"'),
+    "commandes avant annonce #info");
+  assert.ok(/id="next" disabled>Suivant</.test(html) &&
+            !/id="next"[^>]*hidden/.test(html),
+    "slot Suivant réservé, jamais masqué");
+  assert.ok(/role="status" aria-live="polite"/.test(html),
+    "annonce aria-live conservée");
+  for (const reserve of ["min-height:4.35em", "min-height:5.8em",
+                         "min-height:7.25em", "min-height:8.7em"])
+    assert.ok(css.includes(reserve), `réserve goal ${reserve}`);
+  assert.ok(/\.budget small\{[^}]*white-space:nowrap/.test(css),
+    "récupération gamebar sur une ligne");
+  assert.ok(/\.level-label select\{min-width:0\}/.test(css),
+    "select niveau rétrécissable");
 }
 // Régressions QA Dot (2026-12-27).
 {

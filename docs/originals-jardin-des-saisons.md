@@ -99,6 +99,21 @@ par arithmétique CSS exacte et largeurs de texte mesurées
 (DejaVu/Noto Bold) : aucun débordement, colonne 51,1 px à
 320 px ; pas de navigateur headless utilisable dans ce sandbox,
 revue navigateur/visuelle et suite Flask laissées à Dot/CI.
+Correction du HOLD visuel de Dot (2026-12-27, 06h38) :
+commandes placées avant l'annonce `#info` dans la carte
+résultat, donc l'annonce de défaite récupérable (six lignes à
+320 px, contre 3em réservés avant) grandit vers le bas sans
+jamais déplacer les boutons, slot « Suivant » toujours réservé ;
+`#info` garde `role=status aria-live` et reste hors tabulation.
+Emplacement `goal` réservé par paliers (6 lignes à 320 px, 5 à
+390/430, 3 à 1280) pour que ni le niveau ni l'eau utilisée ne
+fassent sauter la suite ; `gamebar` figée (budget en `nowrap`,
+select rétrécissable). Rects `gamebar`/`goal`/`#info`/`.controls`
+contrôlés à 320/390/430/1280 par arithmétique CSS exacte et
+métriques de texte PIL (DejaVu/Noto Bold, plus larges que
+system-ui), aucun navigateur headless utilisable dans ce
+sandbox : positions des commandes identiques entre annonce
+courte et défaite récupérable à chaque largeur.
 Aucun merge, aucun
 déploiement, aucune dépense ; workflows, SDK et protections
 non touchés.

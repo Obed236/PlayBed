@@ -8,17 +8,24 @@ h1{margin:.16em 0;font-size:clamp(1.9rem,6vw,2.9rem);line-height:1.12;letter-spa
 p{color:var(--muted);margin:7px 0 0}
 .fieldboard{background:#16281a;border:1px solid var(--line);border-radius:20px;padding:clamp(10px,3vw,20px);box-shadow:0 12px 30px #00000088}
 .gamebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
-.level-label{font-weight:700;display:flex;align-items:center;gap:8px}
-.budget{text-align:right}
+.level-label{font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}
+.level-label select{min-width:0}
+.budget{text-align:right;flex:0 0 auto}
 .budget strong{display:block;color:var(--accent);font-size:clamp(1.4rem,6vw,2.2rem);line-height:1.15;font-variant-numeric:tabular-nums}
-.budget small{display:block;color:var(--muted);font-size:.72rem;font-weight:650;min-height:1.2em}
+.budget small{display:block;color:var(--muted);font-size:.72rem;font-weight:650;min-height:1.2em;white-space:nowrap}
 button,select,summary{font:inherit;font-weight:650;cursor:pointer;min-height:46px;min-width:44px;touch-action:manipulation}
 button,select{color:var(--paper);background:#16281a;border:1px solid var(--line);border-radius:11px;padding:8px 13px}
 button:enabled:hover,select:hover{border-color:var(--accent)}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 button:disabled{opacity:.55;cursor:default}
 .primary{background:var(--accent);color:#101722;border-color:var(--accent)}
-.goal{font-weight:700;color:var(--paper);margin:0 0 10px}
+/* Emplacement goal réservé : hauteur du niveau le plus long
+   (6 lignes à 320, 5 à 390/430, 3 à 1280, line-height 1.45),
+   donc ni l'eau utilisée ni le niveau ne font sauter la suite. */
+.goal{font-weight:700;color:var(--paper);margin:0 0 10px;min-height:4.35em}
+@media(max-width:559px){.goal{min-height:5.8em}}
+@media(max-width:449px){.goal{min-height:7.25em}}
+@media(max-width:349px){.goal{min-height:8.7em}}
 .bank-label{margin:0 0 8px;font-size:.9rem}
 .species{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .seed{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;flex:1 1 140px;text-align:left}
@@ -36,7 +43,10 @@ button:disabled{opacity:.55;cursor:default}
 .result[data-state="won"]{background:#2c2a1a;border-color:#a88b36;animation:rise .45s ease-out}
 .result[data-state="lost"]{background:#33202a;border-color:#aa6775}
 @keyframes rise{from{opacity:.35}to{opacity:1}}
-#info{min-height:3em;font-weight:650;font-size:.87rem;margin:0 0 10px;color:var(--paper)}
+/* Après .controls : grandit vers le bas sans déplacer les
+   boutons ; min-height garde deux lignes pour les annonces
+   courtes. */
+#info{min-height:3em;font-weight:650;font-size:.87rem;margin:10px 0 0;color:var(--paper)}
 .controls{display:flex;gap:8px;flex-wrap:wrap}
 .controls button{font-size:.85rem;flex:1 1 auto}
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}

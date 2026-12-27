@@ -23,7 +23,10 @@
 <div class="species" id="species" role="group" aria-labelledby="bank-label"></div>
 <div class="calendar" id="calendar" role="group" aria-label="Calendrier des parterres par semaine"></div>
 <div class="result" id="result" data-state="playing">
-<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<!-- Commandes avant l'annonce : la longueur de #info (jusqu'à
+     six lignes à 320 px en défaite récupérable) ne déplace
+     jamais les boutons, slot Suivant compris. #info reste
+     role=status aria-live, hors ordre de tabulation. -->
 <div class="controls">
 <button type="button" class="primary" id="check">Valider</button>
 <button type="button" id="hint">Indice</button>
@@ -31,6 +34,7 @@
 <button type="button" id="reset">Recommencer</button>
 <button type="button" id="next" disabled>Suivant</button>
 </div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
 </div>
 </div>
 <details><summary>Règles et commandes</summary><ul>
