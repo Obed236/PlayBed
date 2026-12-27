@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "slug": "sablier-de-brume",
+  "title": "Sabliers en relais",
+  "category": "arcade",
+  "design_id": "flux-partage-vannes-coupes",
+  "objective": "Répartis un stock commun entre trois coupes en temps limité : deux vannes en relais, flux partagé, chaque coupe dans sa zone malgré la brume.",
+  "rules": [
+    "Cinq manches chronométrées : trois coupes à remplir dans leur zone cible, avec un stock de sable commun limité.",
+    "Au plus deux vannes ouvertes en même temps. Le flux se divise entre elles, mais à deux le total coule plus vite qu'en solo.",
+    "Servir les coupes une par une ne suffit pas : sans relais simultané, le temps manque pour les trois zones.",
+    "La brume masque les coupes par moments. Les vannes restent toujours visibles et utilisables.",
+    "Une coupe pleine qui reçoit encore du sable déborde et fait perdre des points.",
+    "Chaque coupe dans sa zone rapporte 300 points, plus 100 si les trois y sont.",
+    "Il faut 4 500 points sur 5 000 pour gagner : sans relais, le score reste en dessous."
+  ],
+  "controls": [
+    "Boutons de vanne tactiles ou touches 1, 2 et 3.",
+    "Espace lance, valide ou continue, sauf si un bouton ou un lien est sélectionné."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "7178889ed7f122a219505ac0c5f4cb02ab929e7ba780e2cf989bd59d3695a392",
+    "index.html": "1561eb1b9298c324e959746e4d97029b654cfa4f8f4d8e8b7ca820c1cce7f6a9",
+    "rules.js": "b78f0d681e961a206df11800f08247dd21831ab87ee70785a0e30f39a73529cf",
+    "style.css": "273b86638f0a3d7fd81dbb181f14ae79d05dd224e0aed548d467ef39f38326ae"
+  }
+}

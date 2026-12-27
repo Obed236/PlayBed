@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Sabliers en relais | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Sabliers en relais</h1><p>Trois coupes, un stock de sable commun, un temps limité. Ouvre deux vannes en relais : le flux se partage et chaque coupe doit finir dans sa zone cible.</p></header>
+<div class="fieldboard">
+<div class="gamebar"><div><span class="eyebrow">Manche</span><strong class="round" id="round"></strong></div>
+<div class="budget"><span class="eyebrow">Score</span><strong id="score"></strong></div></div>
+<p class="goal" id="goal"></p>
+<div class="stockbar" aria-hidden="true"><div class="stockfill" id="stockfill"></div></div>
+<p class="stock-note" id="stock-note"></p>
+<div class="stage" id="stage" data-state="ready">
+<div class="cups" id="cups"></div>
+<div class="veil" id="veil" aria-hidden="true"></div>
+</div>
+<p class="veil-note" id="veil-note"></p>
+<button type="button" class="primary big" id="action"></button>
+<ol class="chips" id="chips" aria-label="Résultats des manches"></ol>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls"><button type="button" id="undo">Retenter la manche</button><button type="button" id="reset">Recommencer</button></div>
+</div>
+</div>
+<details><summary>Règles et commandes</summary><ul><li>Cinq manches chronométrées : trois coupes à remplir dans leur zone cible, avec un stock de sable commun limité.</li><li>Au plus deux vannes ouvertes en même temps. Le flux se divise entre elles, mais à deux vannes le total coule plus vite qu'avec une seule.</li><li>Servir les coupes une par une ne suffit pas : sans relais simultané, le temps manque pour atteindre les trois zones. Attendre sans vanne ouverte perd aussi du temps.</li><li>La brume masque les coupes et les niveaux par moments, de plus en plus souvent au fil des manches. Les vannes restent toujours visibles et utilisables.</li><li>Une coupe pleine qui reçoit encore du sable déborde et fait perdre des points. Les niveaux affichés sont tronqués au centième : dans la zone à l'écran, dans la zone au score, aux deux bornes.</li><li>Chaque coupe dans sa zone rapporte 300 points, plus 100 points si les trois y sont. La manche se termine au temps écoulé, au stock épuisé ou quand tu valides. Il faut 4 500 points sur 5 000 pour gagner : sans relais simultané, le score reste en dessous.</li><li>Commandes : boutons de vanne tactiles ou touches 1, 2 et 3. Espace lance, valide ou passe à la manche suivante, sauf quand un bouton ou un lien est sélectionné : dans ce cas, Espace active cet élément. Si l'onglet passe en arrière-plan pendant une manche, elle est annulée sans pénalité.</li></ul></details>
+</main>
+</body>
+</html>
