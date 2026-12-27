@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 66,
+  "candidate_count": 67,
   "candidates": [
     {
       "bytes": 28345,
@@ -342,6 +342,17 @@
       "slug": "grand-plongeon",
       "status": "preflight-only",
       "title": "Grand Plongeon"
+    },
+    {
+      "bytes": 11647,
+      "category": "logique",
+      "design_id": "equilibre-bits-sans-triples-rangees-distinctes",
+      "origin": "original",
+      "package_sha256": "19dc452afde39a6f95f8aeb1ac8cccf2e549079018535e67940d8b2264faed00",
+      "publication_allowed": false,
+      "slug": "grille-binaire",
+      "status": "preflight-only",
+      "title": "Grille binaire"
     },
     {
       "bytes": 18488,

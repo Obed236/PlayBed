@@ -1,0 +1,45 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; background: #111623; color: #f1f3fb;
+  font: 1rem/1.4 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+main { margin: auto; width: min(100%, 28rem); padding: 14px 12px }
+small { color: #90e2d0; font: bold .68rem monospace; letter-spacing: .14em }
+h1 { margin: .15rem 0 .6rem; font-size: 1.65rem; letter-spacing: -.03em }
+header { display: flex; align-items: center; justify-content: space-between }
+#compte { width: 6rem; text-align: right; color: #a9dccf }
+button, select {
+  min-height: 46px; min-width: 0; padding: 5px;
+  color: inherit; background: #222c41; border: 1px solid #71829f;
+  border-radius: 10px; cursor: pointer; touch-action: manipulation;
+  font: 650 .92rem system-ui;
+}
+select { flex: 1 }
+p { color: #cdd7ee; font-size: .9rem; margin: .7rem 0 }
+#plateau { display: grid; gap: 5px; margin: .9rem auto }
+.quatre { grid-template-columns: repeat(4,1fr); max-width: 17rem }
+.six { grid-template-columns: repeat(6,1fr); max-width: 23rem }
+#plateau button {
+  aspect-ratio: 1; width: 100%; padding: 0; min-height: 44px;
+  font: bold clamp(1.35rem,6vw,1.8rem) ui-monospace, monospace;
+  border: 2px solid transparent;
+}
+#plateau .vide { border-color: #50607d; background: #1c2537 }
+#plateau .v0 { background: #95decd; color: #0b3434 }
+#plateau .v1 { background: #ffd59b; color: #462808 }
+#plateau .fixe {
+  color: #f3f5ff; background: #333e55; text-decoration: underline;
+  text-underline-offset: .15em; cursor: default;
+}
+#plateau .erreur { border-color: #ff6a84; box-shadow: inset 0 0 0 2px #641a30 }
+#plateau .cible { border: 3px dashed #bb79ff }
+button:disabled { cursor: default }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem }
+.actions button:disabled { color: #a4b2cc; border-color: #414f68 }
+#suite:enabled { color: #102a24; background: #97e4c8 }
+:focus-visible { outline: 3px solid #fff; outline-offset: 1px; z-index: 1 }
+#etat { color: #b7f4e4; min-height: 4.2em; margin-bottom: 0 }
+summary { padding: .8rem 0; border-top: 1px solid #41506c; font-size: .9rem; cursor: pointer }
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color .13s ease }
+}

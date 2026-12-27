@@ -226,7 +226,7 @@ class StudioPortalTests(unittest.TestCase):
         self.assertEqual({row['slug'] for row in public if row['access']=='invitation'},set())
         self.assertEqual({row['slug'] for row in public if row['access']=='account'},set())
         self.assertEqual({row['slug'] for row in public if row['access']=='direct'}, {row['slug'] for row in public})
-        self.assertEqual(ctx['summary']['direct'],166)
+        self.assertEqual(ctx['summary']['direct'],100+len(APPROVED))
         self.assertEqual(ctx['summary']['archive_direct'],6)
         self.assertEqual(ctx['summary']['invitation'],0)
         self.assertEqual(ctx['summary']['account'],0)
