@@ -11,13 +11,16 @@ button:disabled{opacity:.55;cursor:default}
 button:enabled:hover{border-color:white}
 :focus-visible{outline:3px solid #ffce7b;outline-offset:3px}
 #suite{background:#ffcf80;color:#181827}
-#etat{text-align:center;font-weight:600;color:#ffdb9d}
+.bar:last-child{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:4px}
+.bar:last-child button{font-size:14px;padding:6px 2px}
+#suite[hidden]{display:block;visibility:hidden}
+#etat{min-height:3em;white-space:pre-line;text-align:center;font-weight:600;color:#ffdb9d}
 #zone{position:relative;margin:12px auto;width:min(100%,390px);aspect-ratio:1}
 #zone{display:flex;flex-direction:column;gap:4px;aspect-ratio:auto}
 .ligne{display:flex;gap:4px}
-.ligne span{flex:1;aspect-ratio:1;border-radius:12%;background:#c2e8e5;color:#103645;font:bold 22px Georgia;display:grid;place-items:center;box-shadow:inset 0 -4px #80afa9}
+.ligne span{flex:1;min-width:0;aspect-ratio:1;border-radius:12%;background:#c2e8e5;color:#103645;font:bold 22px Georgia;display:grid;place-items:center;box-shadow:inset 0 -4px #80afa9}
 .ligne .vide{background:#07162255;box-shadow:none}
 .ligne .porte{background:#437684;color:white}
-.ligne .de{background:#ffda8b;color:#212333;box-shadow:inset 0 -5px #bf8547;border:2px solid #fff}
+.ligne .de{background:#ffda8b;color:#212333;box-shadow:inset 0 -5px #bf8547;outline:2px solid #fff;outline-offset:-2px}
 .ligne .fin{background:#9befbe}
 #touches button{font-size:21px}

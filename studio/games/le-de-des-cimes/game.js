@@ -7,7 +7,11 @@ function afficher(){
   el("compteur").textContent="Coups : "+(historique.length-1);
   el("retour").disabled=historique.length===1;
   gagne=dessiner(courant);
-  el("suite").hidden=!gagne || niveau===5;
+  const suivant=gagne && niveau<5;
+  el("suite").hidden=!suivant;
+  el("suite").disabled=!suivant;
+  el("reset").textContent=gagne?"Rejouer":"Recommencer";
+  if(gagne)el(suivant?"suite":"reset").focus();
   if(gagne)el("etat").textContent=niveau===5?"Dernier niveau réussi !":"Niveau réussi !";
 }
 function debut(){
@@ -18,16 +22,24 @@ function debut(){
 }
 for(let i=0;i<6;i++)el("niveau").add(new Option(i+1,i));
 el("niveau").onchange=el("reset").onclick=debut;
-el("suite").onclick=()=>{el("niveau").value=String(niveau+1);debut();};
+el("suite").onclick=()=>{
+  if(!gagne || niveau>=5)return;
+  el("niveau").value=String(niveau+1);
+  debut();
+  el("niveau").focus();
+};
 el("retour").onclick=()=>{if(historique.length>1)historique.pop();selection=null;afficher();};
 const directions={N:["↑","Nord"],O:["←","Ouest"],S:["↓","Sud"],E:["→","Est"]};
 function initial(){return depart();}
+function orientation(p){
+  return "Dessus "+p.faces[0]+" · Nord "+p.faces[1]+" · Est "+p.faces[2];
+}
 function jouer(d){
   if(gagne)return;
   const p=historique.at(-1);
   const q=avancer(sommets[niveau],p,d);
   if(!q){
-    el("etat").textContent="Passage fermé. Face prévue : "+rouler(p.faces,d)[0]+".";
+    el("etat").textContent=orientation(p)+"\nPassage fermé. Face prévue : "+rouler(p.faces,d)[0]+".";
     return;
   }
   historique.push(q);
@@ -49,8 +61,10 @@ function dessiner(p){
     });
     zone.append(rang);
   });
-  el("etat").textContent="Dessus "+p.faces[0]+" · Nord "+p.faces[1]+" · Est "+p.faces[2];
-  return carte[p.y][p.x]==="F";
+  el("etat").textContent=orientation(p);
+  const fin=carte[p.y][p.x]==="F";
+  for(const bouton of el("touches").children)bouton.disabled=fin;
+  return fin;
 }
 for(const [d,[fleche,nom]] of Object.entries(directions)){
   const b=document.createElement("button");

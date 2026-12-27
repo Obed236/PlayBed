@@ -19,9 +19,9 @@
     "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
   },
   "files": {
-    "game.js": "4eff98bd0f4ae74cd92f5dd32ce58aaa0f290df81dfb9501e62ef64fcc5b3551",
+    "game.js": "31d00e3c6528c42a4ebad251de801ed7eb8d5fde0f1523b444fb716bad5c24f2",
     "index.html": "f7f8f25b25688b75fa6ce09a2353e6ea4413d2117373236d4a7be6d3c9ef2c34",
     "rules.js": "f3da1ec135119a70c8a8e0dbf0bc0c9104cb708c860a9057f06b4f143d4d8503",
-    "style.css": "ee2e5ceb47f8547bbf734b47fdad5df8a93379077888cc4e7b0424c82f88b7fb"
+    "style.css": "0b0c4ee20a262021f1d19d6980e4188b4f712f36c28f1df49230dafdd4780a3a"
   }
 }

@@ -212,11 +212,11 @@
       "title": "Fabrique des mots"
     },
     {
-      "bytes": 7683,
+      "bytes": 8144,
       "category": "reflexion",
       "design_id": "permutation-circulaire-etoiles-cordes-fixes",
       "origin": "original",
-      "package_sha256": "d5966dffb2b1ed87cceacf717bde08f0329800432b0e05fe8c43c91b7c26db07",
+      "package_sha256": "f95b31d1a2703d46a274e4605c3d7f43e0e69536e6060f5fb44cb02b1f4ff258",
       "publication_allowed": false,
       "slug": "fils-de-minuit",
       "status": "preflight-only",
@@ -289,11 +289,11 @@
       "title": "La Veine bleue"
     },
     {
-      "bytes": 5989,
+      "bytes": 6612,
       "category": "logique",
       "design_id": "cube-oriente-portes-sommets",
       "origin": "original",
-      "package_sha256": "521a9eafca568b15bf09b8299011d53436b1e46bbdb45179b52fa09f8ab09ac2",
+      "package_sha256": "693f1ad3318cd0dd7eeb7939bf4946988c701cea41a7832998468dc0ba3d7b1b",
       "publication_allowed": false,
       "slug": "le-de-des-cimes",
       "status": "preflight-only",

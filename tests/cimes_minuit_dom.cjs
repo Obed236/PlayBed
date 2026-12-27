@@ -3,11 +3,12 @@ const vm = require("node:vm");
 const fs = require("node:fs");
 const path = require("node:path");
 
+let focus;
 class Element {
   children = [];
   classList = {toggle(){},add(){},remove(){}};
   setAttribute(){}
-  focus(){}
+  focus(){focus=this;}
   append(child){ this.children.push(child); }
   add(option){
     if (!this.children.length) this.value=option.value;
@@ -33,6 +34,15 @@ function ouvrir(slug){
   for(const fichier of ["rules.js","game.js"]) vm.runInContext(lire(fichier),contexte);
   return elements;
 }
+function verifierFin(jeu,commandes){
+  assert.ok(commandes.every(b=>b.disabled));
+  const dernier=jeu.niveau.value==="5";
+  assert.equal(focus,dernier?jeu.reset:jeu.suite);
+  if(!dernier)jeu.suite.click();
+  const valeur=jeu.niveau.value;
+  jeu.suite.onclick();
+  assert.equal(jeu.niveau.value,valeur);
+}
 const de=ouvrir("le-de-des-cimes");
 for(const chemin of ["EESSSE","ESOSEESESE","SSENONESEESSSE","EEESENOOOSSEESES","SSSSEENNNEEESSS","SSEESSOSONEESEEE"]){
   for(const d of chemin)de.touches.children["NOSE".indexOf(d)].click();
@@ -40,7 +50,7 @@ for(const chemin of ["EESSSE","ESOSEESESE","SSENONESEESSSE","EEESENOOOSSEESES","
   de.retour.click();
   assert.doesNotMatch(de.etat.textContent,/réussi/);
   de.touches.children["NOSE".indexOf(chemin.at(-1))].click();
-  if(!de.suite.hidden)de.suite.click();
+  verifierFin(de,de.touches.children);
 }
 const f=ouvrir("fils-de-minuit");
 const {cartes}=require("../studio/games/fils-de-minuit/rules.js");
@@ -55,6 +65,6 @@ for(const carte of cartes){
     [ordre[i],ordre[j]]=[ordre[j],ordre[i]];
   }
   assert.match(f.etat.textContent,/réussi/);
-  if(!f.suite.hidden)f.suite.click();
+  verifierFin(f,f.zone.children.slice(1));
 }
 console.log("12 niveaux terminés en simulation DOM");
