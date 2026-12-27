@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 70,
+  "candidate_count": 71,
   "candidates": [
     {
       "bytes": 28345,
@@ -166,6 +166,17 @@
       "slug": "courrier-des-iles",
       "status": "preflight-only",
       "title": "Courrier des îles"
+    },
+    {
+      "bytes": 21768,
+      "category": "cartes",
+      "design_id": "cribbage-six-quatre-jeu-31-decompte-121",
+      "origin": "original",
+      "package_sha256": "825914e27862ce016ddb8ec74f5b696a64e81f655a7b5aab7343e6ba38e5f3cd",
+      "publication_allowed": false,
+      "slug": "cribbage",
+      "status": "preflight-only",
+      "title": "Cribbage"
     },
     {
       "bytes": 22768,

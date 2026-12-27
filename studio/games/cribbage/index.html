@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Cribbage</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head>
+<body><main>
+<header><p class="eyebrow">Cartes · PlayBed Originals</p><h1>Cribbage</h1><p>Le premier à 121 points gagne. Sans mise, ni argent.</p></header>
+<div class="toolbar"><label for="mode">Mode</label><select id="mode"><option value="solo">Solo contre le robot</option><option value="duel">Duo sur le même écran</option></select><button id="restart">Nouvelle partie</button></div>
+<section class="scoreboard" aria-label="Scores de la partie">
+  <article><h2 id="name0">Toi</h2><strong id="score0">0 / 121</strong><span id="dealer0"></span></article>
+  <article><h2 id="name1">Robot</h2><strong id="score1">0 / 121</strong><span id="dealer1"></span></article>
+</section>
+<p id="round" class="round">Manche 1</p>
+<p id="status" role="status" aria-live="polite"></p>
+<section class="table" aria-label="Table">
+  <div class="table-top"><div><span>Coupe</span><strong id="cut">Cachée</strong></div><div><span>Total de la série</span><strong id="count">0 / 31</strong></div></div>
+  <p id="sequence" aria-label="Cartes de la série"></p>
+</section>
+<section class="hand-panel" aria-label="Main du joueur">
+  <h2 id="hand-title">Ta main</h2>
+  <div id="hand" class="hand">
+    <button class="card" data-index="0"></button><button class="card" data-index="1"></button><button class="card" data-index="2"></button>
+    <button class="card" data-index="3"></button><button class="card" data-index="4"></button><button class="card" data-index="5"></button>
+  </div>
+  <button id="action" class="primary">Donner 2 cartes</button>
+</section>
+<section class="result" aria-label="Dernier événement et décompte"><p id="event"></p><p id="revealed" aria-label="Décompte public"></p></section>
+<details id="rules"><summary>Règles et décompte</summary>
+  <p>Le donneur alterne à chaque manche. Chacun reçoit six cartes et en choisit deux pour le crib (main supplémentaire du donneur). Une carte de coupe commune est ensuite dévoilée ; un Valet rapporte deux points au donneur.</p>
+  <p>Le non-donneur commence le jeu des cartes. Pose une carte à ton tour, sans dépasser 31. As = 1, figures = 10. Quand l'autre ne peut plus jouer, tu peux continuer. Si personne ne peut jouer, le dernier reçoit un point et la série repart de zéro. Un total exact de 31 donne deux points, sans point de dernière carte.</p>
+  <p>Pendant le jeu des cartes : 15 vaut 2 points ; une paire consécutive vaut 2, trois cartes de même rang 6, quatre 12 ; les dernières cartes formant une suite (même en désordre) valent sa longueur.</p>
+  <p>Décompte automatique et détaillé : main du non-donneur, main du donneur, crib. Avec la coupe : chaque combinaison de 15 vaut 2, chaque paire 2, toutes les suites maximales valent leur longueur. Quatre cartes de main de même famille (pique, cœur, trèfle ou carreau) valent 4 (5 avec la coupe) ; le crib exige cinq cartes de même famille. Un Valet de la famille de la coupe vaut 1. Le premier à 121 gagne immédiatement.</p>
+  <p>En duo, passe l'écran : la main reste cachée jusqu'à « Afficher ma main ». Le robot choisit selon ses cartes et les informations visibles. La série abrège les familles : P (pique), Cœ (cœur), T (trèfle), Ca (carreau). Utilise Tab, les flèches dans la main, puis Entrée ou Espace.</p>
+</details>
+</main></body></html>

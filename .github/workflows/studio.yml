@@ -127,6 +127,8 @@ jobs:
           python tests/archipel_des_lagunes_oracle.py
           node tests/archipel_des_lagunes.cjs
           node tests/archipel_des_lagunes_dom.cjs
+          node tests/cribbage_logic.cjs
+          node tests/cribbage_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -167,6 +169,7 @@ jobs:
               boucle_des_perles_browser.py
               sdk_browser.py
               archipel_des_lagunes_browser.py
+              cribbage_browser.py
           - shard: B
             scripts: >-
               safari_des_cimes_moving_browser.py
