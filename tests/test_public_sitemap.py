@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 import test_playbed
+from guest_discovery_fixture import enter_chosen_guest
 from catalog_routes import ARCHIVED_DRILLS, party_library
 from platform_routes import GAME_CONTENT, GUIDES
 from sitemap_routes import ORIGIN, NAMESPACE, PUBLIC_PAGES
@@ -86,7 +87,7 @@ class PublicSitemapTests(unittest.TestCase):
         self.assertEqual(blocked.status_code,302)
         self.assertTrue(blocked.location.startswith("/compte"))
         with self.client.session_transaction() as state:self.assertNotIn("guest_token",state)
-        game=self.client.get("/start/ludo",follow_redirects=True)
+        game=enter_chosen_guest(self,self.client,"/start/ludo","sitemapguestqa")
         self.assertEqual(game.status_code,200)
         self.assertEqual(game.request.path,"/ludo")
         self.assertIn('no-store',game.headers['Cache-Control'])

@@ -8,7 +8,7 @@ from flask import Blueprint, abort, redirect, render_template, request, session,
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from core import current_pseudo, GAMES
-from identity_policy import safe_return
+from identity_policy import safe_return, safe_guest_return
 import guest_identity
 from database import db_connection
 from party import load, role_of
@@ -113,6 +113,29 @@ def account():
     return account_page()
 
 
+def guest_choice_page(error="", status=200):
+    target = safe_guest_return(request.form.get("next") if request.method == "POST" else request.args.get("next"))
+    selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
+    if not target and selected in GAMES:
+        target = safe_guest_return(url_for("start_game", game=selected))
+    guest = guest_identity.current_guest()
+    if "social_token" not in session:
+        session["social_token"] = secrets.token_urlsafe(24)
+    return render_template("guest_choice.html", error=error, next_url=target,
+                           old_alias=guest["pseudo"] if guest else "",
+                           alias_value=request.form.get("pseudo", "")[:18] if request.method == "POST" else "",
+                           restartable=guest_identity.restartable_guest(),
+                           unavailable=guest_identity.TOKEN_KEY in session and not guest), status
+
+
+@social.get("/invite")
+def guest_choice():
+    target = safe_guest_return(request.args.get("next"))
+    if session.get("handle") or (guest_identity.current_guest() and not guest_identity.alias_required()):
+        return redirect(target or url_for("platform_profile"))
+    return guest_choice_page()
+
+
 @social.post("/invite")
 def guest_alias():
     if session.get("handle"):
@@ -120,18 +143,24 @@ def guest_alias():
     alias = request.form.get("pseudo", "").strip()
     restart = request.form.get("restart_guest") == "1"
     try:
-        guest = guest_identity.ensure_guest(None if restart else alias or None, explicit=True, restart=restart)
+        # Keep stale and blocked sessions fail-closed, even for an empty alias.
+        if restart and not guest_identity.restartable_guest():
+            raise guest_identity.GuestError("Cette session invitée ne peut pas être remplacée ainsi.")
+        if not alias:
+            raise guest_identity.GuestError("Choisis ton pseudo pour jouer en invité.")
+        guest = guest_identity.ensure_guest(alias, explicit=True, restart=restart)
         if not guest:
-            return account_page("Ta session invitée n’est plus disponible. Connecte-toi ou quitte cette session pour recommencer.", 409)
-        if not restart and alias and alias.lower() != guest["pseudo"]:
+            return guest_choice_page("Ta session invitée n’est plus disponible.", 409)
+        if not restart and (guest_identity.alias_required(guest) or alias.lower() != guest["pseudo"]):
             guest_identity.rename_guest(alias)
     except guest_identity.GuestError as exc:
-        return account_page(str(exc), 409 if restart else 400)
-    target = safe_return(request.form.get("next"))
+        return guest_choice_page(str(exc), 409 if restart else 400)
+    target = safe_guest_return(request.form.get("next"))
     selected = request.form.get("jeu")
     if target:
         return redirect(target)
-    return redirect(url_for("start_game", game=selected) if selected in GAMES else url_for("platform_profile"))
+    target = safe_guest_return(url_for("start_game", game=selected)) if selected in GAMES else None
+    return redirect(target or url_for("platform_profile"))
 
 
 def back():

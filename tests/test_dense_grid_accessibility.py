@@ -2,6 +2,7 @@
 import unittest
 
 import test_playbed
+from guest_discovery_fixture import enter_chosen_guest
 
 application = test_playbed.app.app
 
@@ -24,8 +25,8 @@ class DenseGridAccessibilityTests(unittest.TestCase):
                 "/static/js/puzzle-plus.js", "moveFocus",
             ),
         }
-        for path, (markers, asset, script_marker) in paths.items():
-            response = client.get(path)
+        for index, (path, (markers, asset, script_marker)) in enumerate(paths.items()):
+            response = enter_chosen_guest(self, client, path, "denseguestqa") if index == 0 else client.get(path)
             self.assertEqual(response.status_code, 200)
             self.assertIn("no-store", response.headers["Cache-Control"])
             self.assertIn("strict-dynamic", response.headers["Content-Security-Policy"])

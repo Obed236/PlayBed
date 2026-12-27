@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import test_playbed
+from guest_discovery_fixture import enter_chosen_guest
 from studio.originals import SLUG, reviewed_files
 
 
@@ -14,8 +15,10 @@ class OriginalTests(unittest.TestCase):
                 reviewed_files()
 
     def assert_guest_page(self, client, base, slug, manifest):
+        with client.session_transaction() as state:
+            already_guest = bool(state.get("guest_token"))
         with client:
-            page = client.get(base)
+            page = client.get(base) if already_guest else enter_chosen_guest(self, client, base, "originalsqa")
             self.assertEqual(page.status_code, 200)
             self.assertEqual(page.request.path, base)
             self.assertIn("game-motion.js", page.text)
@@ -25,6 +28,7 @@ class OriginalTests(unittest.TestCase):
             from guest_identity import current_guest
             proof = current_guest()
             self.assertIsNotNone(proof)
+            self.assertEqual(proof["pseudo"], "originalsqa")
             self.assertNotIn(proof["id"], page.text)
         with client.session_transaction() as state:
             self.assertIn("guest_token", state)

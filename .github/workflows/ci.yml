@@ -142,6 +142,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.lock playwright
       - run: python -m playwright install --with-deps chromium
+      - run: PYTHONPATH=. python tests/ludo_touch_zoom_browser.py
       - run: PYTHONPATH=. python tests/browser_smoke.py
       - run: PYTHONPATH=. python tests/pwa_cache_privacy_browser.py
       - run: PYTHONPATH=. python tests/account_policy_browser.py

@@ -74,6 +74,14 @@ def check(browser, base):
         destination=snake.get_attribute("href")
         assert destination=="/start/snake"
         snake.click()
+        assert urlsplit(mobile.url).path=="/compte/invite"
+        assert parse_qs(urlsplit(mobile.url).query)["next"]==[destination]
+        choice=mobile.locator('form[action="/compte/invite"]')
+        expect(choice.locator('input[name="pseudo"]')).to_be_visible()
+        assert choice.locator('input[name="password"]').count()==0
+        assert mobile.evaluate("localStorage.getItem('playbed-recent-v1')") is None
+        choice.locator('input[name="pseudo"]').fill("mobileguestqa")
+        choice.get_by_role("button",name="Jouer en invité").click()
         expect(mobile.locator("#aaCanvas")).to_be_visible()
         mobile.wait_for_function("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('snake')")
         # An abandoned account prompt for an online-only title must not invent a recent game.
@@ -155,6 +163,7 @@ def check(browser, base):
             phone.goto(invitation)
             expect(phone.get_by_role("button",name="Continuer sans compte")).to_be_visible()
             assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            phone.locator('input[name="pseudo"]').fill("partyguest"+str(phones.index(phone)))
             phone.get_by_role("button",name="Continuer sans compte").click()
             phone.get_by_role("button",name="Rejoindre en invité").click()
             expect(phone.locator('main[data-role="player"]')).to_be_visible()
@@ -170,6 +179,7 @@ def check(browser, base):
         expect(mobile.locator("#next")).to_be_enabled(timeout=12000)
         phones[0].reload();expect(phones[0].locator('main[data-role="player"]')).to_be_visible()
         late=device(320);late.goto(invitation)
+        late.locator('input[name="pseudo"]').fill("lateguestqa")
         late.get_by_role("button",name="Continuer sans compte").click()
         late.get_by_role("button",name="Rejoindre en invité").click()
         expect(late.get_by_role("alert").filter(has_text="Salon indisponible")).to_be_visible()

@@ -94,10 +94,11 @@ def invite_page(code, error="", status=200):
     # This generic page does not load any room; code knowledge is not membership.
     guest = guest_identity.current_guest()
     fresh = not session.get("handle") and guest_identity.TOKEN_KEY not in session
-    if fresh:
+    needs_alias = bool(guest and guest_identity.alias_required(guest))
+    if fresh or needs_alias:
         session.setdefault("social_token", secrets.token_urlsafe(24))
     return render_template("party_invite.html", code=code, guest=guest and guest["pseudo"], fresh=fresh,
-                           error=error, party_token=csrf_token()), status
+                           needs_alias=needs_alias, error=error, party_token=csrf_token()), status
 
 
 
@@ -219,6 +220,8 @@ def guest_join():
         if key in room["players"] and guest_identity._blocked(conn, room["players"][key]["name"]):
             abort(403)
         if key not in room["players"]:
+            if guest_identity.alias_required(guest):
+                return invite_page(code, "Choisis ton pseudo avant de rejoindre un nouveau salon.", 409)
             if room.get("started_once") or room["turn"] or len(room["players"]) >= CAPACITY:
                 return invite_page(code, "Salon indisponible.", 409)
             if any(p["name"].casefold().removeprefix("@") == guest["pseudo"] for p in room["players"].values()):

@@ -15,7 +15,7 @@ PUBLIC_ENDPOINTS = frozenset({
     "platform_news", "platform_contact", "contact_administrator", "public_report",
     "platform_legal", "creator_page", "site_map_page", "pwa_manifest", "pwa_service_worker",
     "leaderboard", "platform_period_leaderboard", "growth_public_profile",
-    "social.account", "social.access", "social.recover", "social.guest_alias", "set_pseudo", "clear_pseudo",
+    "social.account", "social.access", "social.recover", "social.guest_choice", "social.guest_alias", "set_pseudo", "clear_pseudo",
 })
 
 # Polling/API endpoints cannot replay a game mutation via a login redirect.
@@ -142,6 +142,72 @@ def account_required():
     return response
 
 
+def safe_guest_return(value):
+    """Only a guest-eligible GET can follow explicit alias selection."""
+    target = safe_return(value)
+    if not target:
+        return None
+    try:
+        endpoint, args = current_app.url_map.bind("localhost").match(unquote(urlsplit(target).path), method="GET")
+    except (ValueError, HTTPException):
+        return None
+    if endpoint == "party.invite" or endpoint == "platform_profile":
+        return target
+    if endpoint in GAME_DISPATCH or endpoint in FIXED_GAME_PAGES:
+        if guest_game_allowed(endpoint, args.get("game")):
+            return target
+    if endpoint == "ludo.room" and not re.fullmatch(r"[0-9]{5}", args.get("code", "")):
+        return target
+    return None
+
+
+def guest_choice_required(target=None):
+    target = safe_guest_return(target)
+    location = url_for("social.guest_choice", next=target)
+    if request.endpoint in API_ENDPOINTS or request.is_json:
+        response = jsonify(error="Choisis ton pseudo dans ton profil avant de commencer une nouvelle partie.", login_url=location)
+        response.status_code = 401
+    else:
+        response = redirect(location, code=302 if request.method in {"GET", "HEAD"} else 303)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+# Old guests with generated aliases may finish their existing matches. The
+# server entry/mutation checks below only prevent starting another match.
+EXTRA_SESSIONS = {"extra_calcul":"extra_calcul", "extra_melange":"extra_melange", "extra_suite":"extra_suite",
+                  "extra_pair":"extra_pair", "extra_chrono":"extra_chrono"}
+NATIVE_RESUME = {"strategy_game":"strategy_", "classics_game":"classics_", "naval_cards_game":"naval_",
+                 "board_plus_game":"board_plus_", "abstract_game":"abstract_"}
+
+
+def legacy_guest_new_entry(endpoint, game):
+    if endpoint == "ludo.create":
+        return request.form.get("mode") in ("solo", "local")
+    if endpoint in {"start_game", "restart_game", "ludo.home", "av_home"}:
+        return True
+    if endpoint == "play_game":
+        extra = EXTRA_SESSIONS.get("extra_" + (game or ""))
+        if extra:
+            return not bool(session.get(extra))
+        state = session.get("current_game")
+        return not isinstance(state, dict) or state.get("game") != game
+    if endpoint in EXTRA_SESSIONS:
+        return not bool(session.get(EXTRA_SESSIONS[endpoint]))
+    if endpoint == "av_local":
+        return not session.get("av_local") or request.form.get("action") in {"setup", "reset"}
+    if endpoint in GAME_PAGES:
+        prefix = NATIVE_RESUME.get(endpoint)
+        return not (prefix and session.get(prefix + (game or "")))
+    if endpoint in GAME_APIS and request.method == "POST":
+        data = request.get_json(silent=True)
+        return isinstance(data, dict) and (data.get("action") == "rematch" or (data.get("action") == "create" and data.get("mode") in {"solo", "local"}))
+    if endpoint == "ludo.state" and request.method == "POST":
+        data = request.get_json(silent=True)
+        return isinstance(data, dict) and data.get("action") in {"rematch", "restart"}
+    return False
+
+
 def enforce():
     endpoint = request.endpoint
     if endpoint is None or endpoint in PUBLIC_ENDPOINTS or admin_endpoint(endpoint) or is_account():
@@ -151,13 +217,13 @@ def enforce():
     game = (request.view_args or {}).get("game")
     if not guest_game_allowed(endpoint, game):
         return account_required()
-    if is_guest():
+    from guest_identity import TOKEN_KEY, current_guest, alias_required
+    guest = current_guest()
+    if guest:
+        if alias_required(guest) and legacy_guest_new_entry(endpoint, game):
+            target = request.full_path.rstrip("?") if request.method in {"GET", "HEAD"} else url_for("start_game", game=game) if game else url_for("ludo.home") if endpoint.startswith("ludo.") else None
+            return guest_choice_required(target)
         return None
-    # A deliberate GET to an actual playable game creates an identity. Never
-    # bootstrap guests from assets, polling, writes, invitations or arbitrary
-    # endpoint names. A stale/invalid proof is handled by the identity helper.
-    if request.method == "GET" and (endpoint in GAME_ENTRY_POINTS or endpoint in FIXED_GAME_PAGES):
-        from guest_identity import ensure_guest
-        if ensure_guest():
-            return None
+    if TOKEN_KEY not in session and request.method == "GET" and (endpoint in GAME_DISPATCH or endpoint in FIXED_GAME_PAGES):
+        return guest_choice_required(request.full_path.rstrip("?"))
     return account_required()

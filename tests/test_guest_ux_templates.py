@@ -50,8 +50,10 @@ class GuestUxTemplateTests(unittest.TestCase):
         client.environ_base['REMOTE_ADDR']='192.0.2.227'
         self.alias='inviteux'+secrets.token_hex(4) if 'social.guest_alias' in app.view_functions else 'invite_uxqa'
         if 'social.guest_alias' in app.view_functions:
-            self.assertEqual(client.get('/start/pom',follow_redirects=True).status_code,200)
-            self.assertEqual(client.get('/profil').status_code,200)
+            prompt=client.get('/start/pom',follow_redirects=True)
+            self.assertEqual(prompt.request.path,'/compte/invite')
+            self.assertIn('name="pseudo"',prompt.text)
+            self.assertNotIn('name="password"',prompt.text)
             with client.session_transaction() as state:token=state['social_token']
             self.assertEqual(client.post('/compte/invite',data={'token':token,'pseudo':self.alias,'next':'/profil'},follow_redirects=True).status_code,200)
         else:

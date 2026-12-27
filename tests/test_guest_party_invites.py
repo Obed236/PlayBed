@@ -33,7 +33,7 @@ class GuestPartyInviteTests(unittest.TestCase):
     def invite(self,c,code):return c.get('/party/invite/'+code)
     def guest(self,code,alias=None):
         c=self.client();r=self.invite(c,code);self.assertEqual(r.status_code,200)
-        r=c.post('/compte/invite',data={'token':self.token(c,'social_token'),'pseudo':alias or '', 'next':'/party/invite/'+code})
+        r=c.post('/compte/invite',data={'token':self.token(c,'social_token'),'pseudo':alias or ('party'+secrets.token_hex(4)), 'next':'/party/invite/'+code})
         self.assertEqual(r.status_code,302);self.assertEqual(r.location,'/party/invite/'+code)
         self.assertEqual(c.get(r.location).status_code,200);return c
     def join(self,c,code,**extra):return c.post('/party/invite/join',data={'code':code,'party_token':self.token(c),**extra})
@@ -49,7 +49,7 @@ class GuestPartyInviteTests(unittest.TestCase):
         h,code=self.host();c=self.client()
         with patch.object(party,'load',side_effect=AssertionError('Invitation must not load room')):
             for k in (code,'ABCDEF'):
-                r=self.invite(c,k);self.assertEqual(r.status_code,200);self.assertIn('Continuer sans compte',r.text)
+                r=self.invite(c,k);self.assertEqual(r.status_code,200);self.assertIn('Continuer sans compte',r.text);self.assertIn('name="pseudo"',r.text)
                 self.assertIn('no-store',r.headers['Cache-Control']);self.assertEqual(r.headers['Referrer-Policy'],'no-referrer')
         with c.session_transaction() as state:self.assertNotIn(gi.TOKEN_KEY,state)
         self.assertEqual(self.state(c,code).status_code,401)
