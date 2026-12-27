@@ -286,6 +286,38 @@ def check_chat(browser, base, connected_audio=True):
             expect(host.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1",timeout=25000)
         host.goto(base+"/ludo")
         expect(guest.locator("#ludo-voice-count")).to_have_text("1 connecté", timeout=30000)
+        # Browser restores two already-rendered resume pages after the game ends.
+        # Dispatch a persisted PageTransitionEvent to exercise the real handler;
+        # actual Safari BFCache behavior is not claimed from this Chromium test.
+        import json
+        from database import db_connection
+        room_url=guest.url
+        code=room_url.rsplit('/',1)[1]
+        state_url=room_url+'/state'
+        home=host.context.new_page()
+        home.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+        try:
+            home.goto(base+'/')
+            for stale in (home,host):
+                expect(stale.locator('[data-ludo-resume]')).to_be_visible()
+                stale.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:false}))")
+                expect(stale.locator('[data-ludo-resume]')).to_be_visible()
+            with db_connection() as conn:
+                room=json.loads(conn.execute('SELECT state FROM ludo_rooms WHERE code=?',(code,)).fetchone()['state'])
+                room['game'].update(pieces=[[56,56,56,55],[-1]*4],turn=0,die=1,winner=None,ranking=[])
+                conn.execute('UPDATE ludo_rooms SET state=? WHERE code=?',(json.dumps(room),code))
+            prior=host.request.get(state_url).json()
+            token=host.locator('.ludo-shell').get_attribute('data-token')
+            final=host.request.post(state_url,headers={'X-Ludo-Token':token},data={'action':'move','revision':prior['revision'],'piece':3})
+            assert final.status==200 and final.json()['winner']==0
+            for stale in (home,host):
+                with stale.expect_navigation(wait_until='domcontentloaded'):
+                    stale.evaluate("setTimeout(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})),0)")
+                expect(stale.locator('[data-ludo-resume]')).to_have_count(0)
+                expect(stale.locator('script[src*="ludo-resume.js"]')).to_have_count(0)
+            assert host.request.get(base+'/ludo/reprendre',max_redirects=0).headers['location']=='/ludo'
+        finally:
+            home.close()
         assert not errors, errors
     except Exception:
         for page in (host, guest):

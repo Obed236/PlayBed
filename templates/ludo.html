@@ -5,6 +5,7 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ludo.css') }}">
 <script defer src="{{ url_for('static', filename='js/ludo.js') }}"></script>
+{% if resume and not room %}<script defer src="{{ url_for('static', filename='js/ludo-resume.js') }}"></script>{% endif %}
 {% if room and room.mode == 'online' %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ludo-chat.css') }}">
 <script defer src="{{ url_for('static', filename='js/ludo-chat.js') }}"></script>
@@ -65,7 +66,7 @@
     <header class="ludo-hero"><div><p class="ludo-kicker">PLAYBED / CLASSIQUE 01</p><h1>Ludo<span>.</span></h1><p>Quatre pions. Un dé. Des décisions qui changent tout. Crée ta table et sois le premier à terminer la course.</p><a href="#ludo-modes" class="ludo-primary">Choisir mon mode</a></div>
         <div class="ludo-preview" aria-hidden="true"><div class="ludo-preview-grid"><i></i><i></i><i></i><i></i><b> L </b></div></div>
     </header>
-    {% if resume %}<a class="ludo-primary ludo-resume" href="{{ url_for('ludo.resume') }}">Reprendre ma partie en cours</a>{% endif %}
+    {% if resume %}<a class="ludo-primary ludo-resume" data-ludo-resume href="{{ url_for('ludo.resume') }}">Reprendre ma partie en cours</a>{% endif %}
     <div id="ludo-modes" class="ludo-modes">
         {% for mode, title, caption in [('solo','Contre les robots','Un à trois adversaires stratégiques.'),('local','En local','Partage le même écran avec tes proches.'),('online','En ligne','Un salon privé accessible par un code.')] if mode != 'online' or not verified_guest %}
         <form class="ludo-card" method="post" action="{{ url_for('ludo.create') }}">

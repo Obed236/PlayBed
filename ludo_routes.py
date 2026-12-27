@@ -168,13 +168,16 @@ def resumable_code(include_lobby=False):
         return None
     with db_connection() as conn:
         room = load(conn, code)
-    if room and room["mode"] == "online" and member(room, identity()) is not None:
-        # A lobby or completed match isn't an in-progress game. Retain the
-        # room pointer for an eventual kickoff/rematch in the same room, but
-        # never show a resume link until a match is actually underway.
+    seat = member(room, identity()) if room and room["mode"] == "online" else None
+    if seat is not None:
+        # A player who has finished their own pawns is a spectator, even if
+        # other seats are still playing for positions. Retain the room pointer
+        # for a future rematch, and preserve explicit lobby access.
         if room["game"] is None:
             return code if include_lobby else None
-        return code if room["game"]["winner"] is None else None
+        game = engine(room)
+        finished = seat in game.ranking or all(piece == game.finish for piece in game.pieces[seat])
+        return code if game.winner is None and not finished else None
     session.pop("ludo_last_room", None)
     return None
 
