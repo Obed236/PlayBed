@@ -179,6 +179,11 @@ class LudoVoiceResumeCueTests(unittest.TestCase):
                        check=True, timeout=30)
 
     @unittest.skipUnless(shutil.which("node"), "Node required for DOM model")
+    def test_partial_voice_recovery(self):
+        subprocess.run(["node", str(Path(__file__).with_name("ludo_voice_partial_dom.cjs"))],
+                       check=True, timeout=15)
+
+    @unittest.skipUnless(shutil.which("node"), "Node required for DOM model")
     def test_background_cue_and_muted_resume(self):
         subprocess.run(["node", str(Path(__file__).with_name("ludo_voice_resume_dom.cjs"))],
                        check=True, timeout=15)

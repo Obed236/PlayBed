@@ -56,8 +56,9 @@
 #ludo-controls #ludo-chat-anchor #ludo-chat-voice-mini{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #ludo-controls #ludo-chat-anchor .ludo-chat-badge{width:18px;min-width:18px;height:15px;padding:0 2px;font-size:.62rem}
 #ludo-controls #ludo-chat-anchor .ludo-chat-badge[hidden]{display:inline-flex!important;visibility:hidden}
-#ludo-controls #ludo-chat-anchor .ludo-voice-retry:not([hidden]){position:absolute;right:6px;bottom:calc(100% + 3px);z-index:20}
+#ludo-controls #ludo-chat-anchor .ludo-voice-retry:not([hidden]){position:absolute;right:6px;bottom:calc(100% + 3px);z-index:31;width:max-content;max-width:min(90%,260px);height:44px;white-space:normal;text-align:center}
 #ludo-controls #ludo-chat-anchor .ludo-voice-status:not(.is-routine):not(:empty){position:absolute;right:4px;bottom:calc(100% + 2px);max-width:min(90%,260px);background:#242932;padding:6px!important;border-radius:8px;z-index:20}
+#ludo-controls #ludo-chat-anchor .ludo-chat-bar:has(#ludo-voice-listen:not([hidden])) + .ludo-voice-status:not(.is-routine):not(:empty){bottom:calc(100% + 50px);z-index:31}
 #ludo-controls #ludo-chat-anchor .ludo-chat-panel:not([hidden]){top:auto;bottom:calc(100% + 4px);right:0;left:auto;width:min(100%,300px);max-height:min(37dvh,230px)}
 @media(max-width:360px){#ludo-controls #ludo-chat-anchor .ludo-chat-toggle,#ludo-controls #ludo-chat-anchor .ludo-voice-toggle{padding:4px;min-width:32px}#ludo-controls #ludo-chat-anchor .ludo-chat-title{font-size:.7rem;gap:2px}}
 
