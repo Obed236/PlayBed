@@ -5,13 +5,15 @@
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/versus.css') }}">{% endblock %}
 {% block content %}
 <main class="content-shell versus-shell">
-    <nav class="breadcrumb"><a href="{{ url_for('versus_home') }}">Défis</a><span>›</span><span>{{ match.id }}</span></nav>
+    <nav class="breadcrumb" aria-label="Navigation du défi"><a href="{{ url_for('versus_home') }}">Retour aux défis</a></nav>
 
     <section class="content-card versus-match-card">
         <div class="versus-match-top">
-            <div><span class="eyebrow">DÉFI PRIVÉ</span><h1>{{ meta.emoji }} {{ meta.name }}</h1><p>Code du défi : <strong>{{ match.id }}</strong></p></div>
-            <div class="versus-pot"><span>Pot total</span><strong>{{ match.stake * 2 }} pts</strong><small>{{ match.stake }} pts par joueur</small></div>
+            <div><span class="eyebrow">DÉFI PRIVÉ</span><h1>{{ meta.name }}</h1><p>Code du défi : <strong>{{ match.id }}</strong></p><span class="versus-match-status">{% if match.status == 'waiting' %}En attente{% elif match.status == 'playing' %}En cours{% elif match.status == 'finished' %}Terminé{% else %}Annulé{% endif %}</span></div>
+            <div class="versus-pot"><span>Total du défi</span><strong>{{ match.stake * 2 }} pts</strong><small>{{ match.stake }} pts par joueur</small></div>
         </div>
+
+        <p class="versus-safety-note">Points virtuels uniquement. Aucun argent réel : ils ne peuvent pas être achetés, retirés, convertis en argent ou échangés contre un bien réel.</p>
 
         <div class="versus-versus">
             <article class="versus-player {% if role == 'creator' %}you{% endif %}"><span>Joueur 1</span><strong>{{ match.creator_name }}</strong><small>{% if match.creator_score is not none %}Score : {{ match.creator_score }}{% elif match.status == 'playing' %}Pas encore terminé{% else %}Créateur{% endif %}</small></article>
@@ -26,7 +28,7 @@
 
         {% if match.status == 'waiting' %}
             {% if role == 'creator' %}
-                <div class="versus-share"><h2>Invite ton adversaire</h2><p>Envoie-lui ce lien. Il devra avoir au moins {{ match.stake }} points de défi pour accepter.</p><div class="share-row"><input id="versusShareUrl" value="{{ share_url }}" readonly><button class="secondary-button" type="button" onclick="navigator.clipboard.writeText(document.getElementById('versusShareUrl').value);this.textContent='Copié '">Copier le lien</button></div></div>
+                <div class="versus-share"><h2>Invite ton adversaire</h2><p>Envoie-lui ce lien. Il devra avoir au moins {{ match.stake }} points de défi pour accepter.</p><div class="share-row"><input aria-label="Lien du défi" id="versusShareUrl" value="{{ share_url }}" readonly><button class="secondary-button" type="button" onclick="navigator.clipboard.writeText(document.getElementById('versusShareUrl').value);this.textContent='Copié '">Copier le lien</button></div></div>
                 <form method="post" action="{{ url_for('versus_cancel', match_id=match.id) }}"><button class="danger-link" type="submit">Annuler et récupérer mes {{ match.stake }} points</button></form>
             {% elif pseudo %}
                 <div class="versus-callout"><h2>{{ match.creator_name }} te défie.</h2><p>Si tu acceptes, {{ match.stake }} points seront retirés de ton solde. Le gagnant recevra le pot de {{ match.stake * 2 }} points.</p>{% if wallet %}<p>Ton solde : <strong>{{ wallet.balance }} pts</strong></p>{% endif %}<form method="post" action="{{ url_for('versus_accept', match_id=match.id) }}"><button class="primary-button" type="submit" {% if not game_enabled or (wallet and wallet.balance < match.stake) %}disabled{% endif %}>Accepter le défi</button></form></div>
@@ -57,11 +59,10 @@
             {% if role and wallet %}<p class="versus-balance-inline">Ton nouveau solde : <strong>{{ wallet.balance }} pts</strong></p>{% endif %}
             <a class="primary-button" href="{{ url_for('versus_home', jeu=match.game) }}">Créer un autre défi</a>
         {% else %}
-            <div class="versus-result"><span>↩</span><h2>Défi annulé.</h2><p>Les mises ont été rendues aux joueurs concernés.</p></div>
+            <div class="versus-result"><h2>Défi annulé.</h2><p>Les mises ont été rendues aux joueurs concernés.</p></div>
             <a class="primary-button" href="{{ url_for('versus_home') }}">Retour aux défis</a>
         {% endif %}
     </section>
 
-    <section class="content-card versus-safety"><h2>Points virtuels uniquement</h2><p>Les points de défi servent uniquement dans PlayBed. Ils ne peuvent pas être achetés, retirés, convertis en argent ou échangés contre un bien réel.</p></section>
 </main>
 {% endblock %}

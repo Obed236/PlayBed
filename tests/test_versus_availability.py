@@ -263,3 +263,34 @@ class VersusAvailabilityTests(unittest.TestCase):
         self.assertIn('indisponible=1',result.location); self.assertEqual(self.setting(),'0')
         self.assertEqual(self.balances(),[900,1000]); self.assertEqual(versus.get_match(match_id)['status'],'waiting')
         a.post(path+'/annuler'); self.assertEqual(self.balances(),[1000,1000])
+
+    def test_virtual_points_disclosure_and_compact_room_actions(self):
+        a,b=self.player(0),self.player(1)
+        self.toggle(True)
+        home=a.get('/affronter?jeu=memory').text
+        disclosure='Points virtuels uniquement. Aucun argent réel'
+        self.assertIn(disclosure,home)
+        self.assertLess(home.index(disclosure),home.index('id="versusStake"'))
+        self.assertRegex(home,r'id="versusStake"[^>]+step="10" value="100" required')
+        self.assertIn('remboursée si personne ne l’accepte ou si le défi est annulé avant le début',home)
+        self.assertIn('<summary>Règles du défi</summary>',home)
+        path=self.create(a).location
+        for client in (a,b):
+            page=client.get(path)
+            self.assertEqual(page.status_code,200)
+            self.assertIn(disclosure,page.text)
+            self.assertIn('100 pts par joueur',page.text)
+            self.assertIn('En attente',page.text)
+        self.assertIn('aria-label="Lien du défi" id="versusShareUrl"',a.get(path).text)
+        self.assertNotIn('id="versusShareUrl"',b.get(path).text)
+        self.assertIn('Accepter le défi',b.get(path).text)
+        self.assertEqual(self.balances(),[900,1000])
+        self.assertEqual(b.post(path+'/accepter').status_code,302)
+        self.assertIn('En cours',a.get(path).text)
+        self.assertNotIn('id="versusShareUrl"',a.get(path).text)
+        self.assertIn('Jouer ma manche',b.get(path).text)
+        self.assertEqual(self.balances(),[900,900])
+        self.assertEqual(b.post(path+'/annuler').status_code,302)
+        self.assertIn('Les mises ont été rendues',a.get(path).text)
+        self.assertEqual(self.balances(),[1000,1000])
+        self.assertIn(path,a.get('/affronter').text)

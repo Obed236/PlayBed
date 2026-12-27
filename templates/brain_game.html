@@ -5,10 +5,11 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/brain-games.css') }}">
 <script defer src="{{ url_for('static', filename='js/brain-games.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/board-puzzle-chrome.css') }}">
 {% endblock %}
 {% block content %}
 <main class="brain-shell brain-{{ game }}" data-brain="{{ game }}">
-  <header class="brain-header"><a class="brain-back" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a><div><p>PLAYBED / LOGIQUE</p><h1>{{ meta.name }}</h1></div><button id="brain-reset" class="brain-button" type="button">Rejouer</button></header>
+  <header class="brain-header"><a class="brain-back" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a><div><h1>{{ meta.name }}</h1></div><button id="brain-reset" class="brain-button" type="button">Rejouer</button></header>
   {% if game != 'mahjong' %}
   <div class="brain-toolbar"><label class="sr-only" for="brain-level">Niveau</label><select id="brain-level"></select><button id="brain-undo" type="button" class="brain-button" disabled>Annuler</button>{% if game == 'nonogramme' %}<button id="brain-mark" type="button" class="brain-button" aria-pressed="false">Croix</button>{% endif %}</div>
   {% else %}

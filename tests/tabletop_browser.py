@@ -4,6 +4,7 @@ from pathlib import Path
 from threading import Thread
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_checks import check_game_chrome
 from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'tabletop.db'),SECRET_KEY='test-tabletop',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
@@ -27,6 +28,7 @@ try:
             page.goto(base+'/arcade/tabletop/'+game)
             page.locator('[data-mode=solo]').click()
             page.locator('#tt-hand button').first.wait_for()
+            check_game_chrome(page,'.tabletop-shell','.tt-header a,.tt-actions button,#tt-reveal,#tt-restart,#tt-count,#tt-hand button,.tt-panel summary')
             if game=='dominos':
                 page.locator('#tt-hand button').first.click()
                 page.get_by_role('button',name='Poser à gauche').click()
@@ -40,6 +42,7 @@ try:
                 page.get_by_role('button',name='Jouer la sélection').click()
             page.wait_for_timeout(800)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            check_game_chrome(page,'.tabletop-shell','.tt-header a,.tt-actions button,#tt-reveal,#tt-restart,#tt-count,#tt-hand button,.tt-panel summary')
             if game!='rami':
                 page.locator('#tt-back').click()
                 page.locator('[data-mode=local]').click()

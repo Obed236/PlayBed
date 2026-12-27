@@ -1,0 +1,102 @@
+/* Only the two historical game templates use this shell. Game boards and
+   state hooks remain intact; use the existing PlayBed theme tokens. */
+.play-shell {
+    width: min(720px, calc(100% - 24px));
+    margin: 0 auto;
+    min-height: 0;
+    padding: 8px 0 24px;
+}
+.play-shell .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    margin: 0 0 4px;
+    padding: 4px 8px;
+    color: var(--text);
+}
+.play-shell .play-card { padding: clamp(12px, 3vw, 22px); border-radius: 14px; }
+.play-shell .play-title {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 12px;
+    margin: 0 0 12px;
+}
+.play-shell .play-card h1 {
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(1.45rem, 5vw, 2.15rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+.play-shell .play-title p {
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    font-size: .85rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+.play-shell .message {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: .94rem;
+}
+.play-shell :is(.stat-row,.memory-toolbar) {
+    grid-template-columns: repeat(auto-fit,minmax(min(88px,100%),1fr));
+    gap: 8px;
+    margin: 12px 0;
+}
+.play-shell :is(.stat-row,.memory-toolbar) > div {
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 10px;
+}
+.play-shell :is(.stat-row,.memory-toolbar) span { margin-bottom: 3px; }
+.play-shell .memory-toolbar strong span { display: inline; margin: 0; font: inherit; color: inherit; }
+.play-shell .game-form { margin-top: 12px; gap: 8px; }
+.play-shell .game-form input {
+    min-height: 44px; padding: 8px 12px; font-size: 16px; border-radius: 10px;
+}
+.play-shell .game-form input:focus { border-color: var(--primary); }
+.play-shell :is(.primary-button,.choice-button,.secondary-button,.guest-action) {
+    min-width: 44px; min-height: 44px; padding: 8px 12px;
+    white-space: normal; overflow-wrap: anywhere; border-radius: 10px;
+}
+.play-shell .primary-button {
+    background: var(--gold); color: var(--ink); border: 1px solid var(--ink);
+}
+.play-shell .choice-button {
+    color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+}
+.play-shell .choice-button:hover { border-color: var(--primary); }
+.play-shell .question-box { padding: 12px 0; font-size: clamp(1.1rem, 4vw, 1.55rem); overflow-wrap: anywhere; }
+.play-shell .word-display { padding: 14px 0 8px; font-size: clamp(1.35rem, 6vw, 2.45rem); }
+.play-shell :is(.choice-grid,.quiz-grid) { gap: 8px; }
+.play-shell .choice-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.play-shell .memory-grid { gap: 6px; margin-top: 12px; }
+.play-shell .memory-card { min-width: 44px; min-height: 44px; border-radius: 10px; }
+.play-shell .memory-card:hover { transform: none; }
+.play-shell :is(.points-earned,.memory-result) { margin-top: 12px; padding: 10px; border-radius: 10px; }
+.play-shell .play-actions { display: grid; gap: 8px; margin-top: 14px; padding-top: 10px; }
+.play-shell .play-actions > a { justify-self: start; }
+.play-shell .play-secondary-actions { min-width: 0; }
+.play-shell .play-secondary-actions summary {
+    display: list-item; min-height: 44px; padding: 12px 8px; cursor: pointer;
+    color: var(--muted); font-weight: 700;
+}
+.play-shell .play-secondary-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.play-shell .guest-postgame { margin: 12px 0; padding: 10px; }
+.play-shell :is(a,button,input,summary):focus-visible {
+    outline: 3px solid var(--primary); outline-offset: 2px;
+}
+.play-shell :is(.primary-button,.choice-button,.secondary-button):hover {
+    transform: none;
+}
+.play-shell .play-card:has(.pb-game-result) .play-actions > a {
+    background: var(--gold); color: var(--ink); border-color: var(--ink);
+}

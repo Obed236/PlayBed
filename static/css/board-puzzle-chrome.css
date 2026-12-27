@@ -1,0 +1,68 @@
+/* Presentation controls only, loaded by six board/puzzle families.
+   No board, piece, cell, grid, input game logic or animation dimensions. */
+:is(.classic-shell,.plus-shell,.brain-shell,.puzzle-shell) :is(.classic-header,.plus-header,.brain-header,.puzzle-header){
+  grid-template-columns:minmax(44px,auto) minmax(0,1fr) minmax(44px,auto);gap:8px;margin-bottom:10px;
+}
+:is(.classic-header,.plus-header,.brain-header,.puzzle-header)>div{min-width:0}
+:is(.classic-header,.plus-header,.brain-header,.puzzle-header,.ag-head,.bp-head) h1{
+  color:var(--text);font-size:clamp(1.35rem,4.6vw,2.1rem);line-height:1.15;letter-spacing:-.03em;margin:0;font-weight:850;overflow-wrap:anywhere;
+}
+:is(.classic-header,.plus-header,.brain-header,.puzzle-header,.ag-head,.bp-head)>a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:4px;
+  color:var(--text);font-size:.86rem;line-height:1.15;text-decoration:underline;text-underline-offset:3px;font-weight:750;
+}
+:is(.classic-header,.plus-header,.brain-header,.puzzle-header,.ag-head,.bp-head)>a:focus-visible{
+  outline:2px solid var(--primary);outline-offset:2px;border-radius:5px;
+}
+:is(.classic-header,.plus-header,.brain-header,.puzzle-header)>button{
+  min-height:44px;min-width:44px;padding-inline:9px;font-size:.86rem;white-space:nowrap;
+}
+.puzzle-shell :is(.puzzle-action,.puzzle-primary,.puzzle-controls button,.puzzle-difficulty select){min-height:44px}
+:is(.classic-bar,.plus-toolbar,.brain-toolbar,.puzzle-difficulty) select{font-size:16px}
+:is(.classic-scorebar,.plus-score,.brain-stats,.puzzle-scorebar,.bp-score,.ag-score)>div{
+  background:var(--surface-solid);
+}
+:is(.classic-scorebar,.plus-score,.brain-stats,.puzzle-scorebar)>div>span{
+  white-space:normal;overflow-wrap:anywhere;font-size:.78rem;line-height:1.3;
+}
+:is(.classic-scorebar,.plus-score,.brain-stats,.puzzle-scorebar)>div>strong{
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--text);
+}
+:is(.classic-hint,.plus-hint,.brain-hint,.puzzle-hint){
+  margin:8px 0;font-size:.85rem;line-height:1.45;overflow-wrap:anywhere;
+}
+:is(.classic-keypad,.plus-keypad) button{
+  /* Gold on pale theme surfaces had insufficient contrast. */
+  color:var(--primary);min-height:44px;
+}
+:is(.classic-shell,.plus-shell,.brain-shell,.puzzle-shell) :is(
+  .classic-button,.classic-primary,.classic-keypad button,.classic-bar select,
+  .plus-button,.plus-primary,.plus-keypad button,.plus-toolbar select,
+  .brain-button,.brain-primary,.brain-arrows button,.brain-toolbar select,
+  .puzzle-action,.puzzle-primary,.puzzle-controls button,.puzzle-difficulty select
+):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+:is(.classic-shell,.plus-shell,.brain-shell,.puzzle-shell) :is(.classic-overlay,.plus-overlay,.brain-overlay,.puzzle-overlay) button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+:is(.classic-primary,.plus-primary,.brain-primary,.puzzle-primary){background:var(--gold);color:var(--ink);border-color:var(--ink)}
+/* The number pad is outside the puzzle grid. Like Sudoku, it reflows
+   rather than shrinking the 44px targets for narrow phones. */
+@media(max-width:452px){
+  .plus-shell .plus-keypad{grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px}
+}
+.ag-shell .ag-head,.bp-shell .bp-head{
+  display:grid;grid-template-columns:minmax(44px,auto) minmax(0,1fr);justify-content:start;gap:12px;margin-bottom:10px;
+}
+:is(.ag-shell,.bp-shell) :is(.ag-menu,.bp-menu){
+  background:var(--surface-solid);padding:14px;border-radius:14px;
+}
+:is(.ag-shell,.bp-shell) :is(.ag-banner,.bp-banner){height:96px;justify-content:center}
+:is(.ag-menu,.bp-menu) h2{margin:12px 0 4px;font-size:1.2rem;line-height:1.25}
+:is(.ag-menu,.bp-menu)>p{font-size:.92rem;line-height:1.42;margin:4px 0 10px}
+:is(.ag-menu,.bp-menu) details{margin-top:8px}
+:is(.ag-menu,.bp-menu) summary{min-height:44px;line-height:1.3;display:flex;align-items:center;gap:7px;cursor:pointer}
+:is(.ag-menu,.bp-menu) summary::before{content:"▸";flex-shrink:0}
+:is(.ag-menu,.bp-menu) details[open] summary::before{content:"▾"}
+:is(.ag-menu,.bp-menu) summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:5px}
+:is(.ag-shell,.bp-shell) :is(.ag-modes,.bp-modes) button{min-height:58px;padding:9px 10px}
+:is(.ag-shell,.bp-shell) :is(.ag-modes,.bp-modes) button:first-child,
+:is(.ag-shell,.bp-shell) :is(.ag-rematch,.bp-rematch){background:var(--gold);color:var(--ink);border-color:var(--ink)}
+:is(.ag-shell,.bp-shell) :is(.ag-status,.bp-message){overflow-wrap:anywhere}

@@ -3,6 +3,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_checks import check_game_chrome
 TEMP=tempfile.TemporaryDirectory();os.environ.update(PLAYBED_SQLITE_PATH=str(pathlib.Path(TEMP.name)/'general.db'),SECRET_KEY='general-test',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
@@ -20,6 +21,7 @@ def main():
                 page=browser.new_page(viewport={'width':width,'height':844});page.on('pageerror',lambda e:errors.append(str(e)));page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
                 def go(slug):
                     assert page.goto(base+'/arcade/general/'+slug).status==200;assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    check_game_chrome(page,'.gg-shell','.gg-button,.gg-primary,.gg-clues button,.gg-controls button,.gg-slider input,.gg-sequence-mode select,.gg-rules summary')
                 go('mots-croises');assert page.locator('#gg-clues button').count()>=5;page.locator('#gg-clues button').first.click();selected=page.locator('.gg-cross-cell.selected input');expect(selected).to_have_count(5)
                 for i,c in enumerate('ARBRE'):selected.nth(i).fill(c)
                 page.locator('#gg-check').click();expect(page.locator('.gg-cross-cell.correct')).to_have_count(5)
