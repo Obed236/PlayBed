@@ -28,7 +28,12 @@
     { name: "Dernier relais", stock: 88, time: 7.5,
       zones: [[22, 27], [28, 33], [28, 33]], fogPeriod: 4, fogOn: 2.4 }
   ];
-  const WIN_POINTS = 3200;
+  // Seuil de victoire au-dessus du maximum solo démontrable :
+  // en une vanne à la fois, le temps de manche borne le sable
+  // livré et le score total reste sous 4 300 même en répartissant
+  // au mieux (borne prouvée dans les tests). Le relais à deux
+  // vannes, lui, peut mettre les trois coupes en zone et gagner.
+  const WIN_POINTS = 4500;
   function roundAt(index) {
     if (!Number.isInteger(index) || !ROUNDS[index])
       throw new RangeError("Manche inconnue");
@@ -46,10 +51,12 @@
     return ["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA", "SUMMARY"]
       .includes(String(tagName || "").toUpperCase());
   }
-  // Affichage tronqué, jamais arrondi au supérieur : un niveau
-  // affiché dans la zone y est vraiment, et le bonus suit.
+  // Affichage tronqué au centième, jamais arrondi : 23,96 ne
+  // s'affiche pas 24 et 32,04 ne s'affiche pas 32, donc un
+  // niveau affiché dans la zone y est vraiment, aux deux bornes,
+  // et le bonus suit.
   function displayLevel(level) {
-    return Math.floor(level * 10) / 10;
+    return Math.floor(level * 100) / 100;
   }
   function cupPoints(level, zone) {
     const low = zone[0], high = zone[1];

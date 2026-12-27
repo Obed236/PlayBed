@@ -108,11 +108,14 @@ assert.strictEqual(R.cupPoints(0, [24, 32]), 0);
   assert.strictEqual(spilled.points, 950);
 }
 
-// Affichage tronqué : 23,96 ne s'affiche jamais 24, donc jamais
-// « dans la zone » à l'écran sans le bonus au score.
-assert.strictEqual(R.displayLevel(23.96), 23.9);
+// Affichage tronqué au centième : 23,96 ne s'affiche jamais 24
+// et 32,04 ne s'affiche jamais 32, donc jamais « dans la zone »
+// à l'écran sans le bonus au score, aux deux bornes.
+assert.strictEqual(R.displayLevel(23.96), 23.96);
 assert.strictEqual(R.displayLevel(24), 24);
-assert.strictEqual(R.displayLevel(32.04), 32);
+assert.strictEqual(R.displayLevel(32.04), 32.04);
+assert.ok(R.displayLevel(32.04) > 32, "borne haute honnête");
+assert.strictEqual(R.scoreRound(0, [32.04, 28, 28], 0).allIn, false);
 assert.strictEqual(R.scoreRound(0, [23.96, 28, 28], 0).allIn, false);
 assert.strictEqual(R.scoreRound(0, [24, 28, 28], 0).allIn, true);
 
@@ -170,6 +173,23 @@ function playSequentially() {
   const s = playSequentially();
   assert.strictEqual(s.status, "finished");
   assert.ok(s.total < 5000, "le solo ne fait pas le parfait");
+  assert.strictEqual(R.verdict(s).won, false,
+    "le solo coupe par coupe perd la partie");
+}
+// Preuve que même le solo optimal perd : en une vanne à la fois,
+// le sable livré par manche est borné par SOLO_FLOW * temps.
+// Les points d'une coupe valent au plus 300 moins 15 par unité
+// manquante sous le bas de sa zone (arrondis compris, +2), donc
+// le total solo est borné manche par manche, sous le seuil.
+{
+  let soloBound = 0;
+  for (const r of R.ROUNDS) {
+    const lowSum = r.zones.reduce((sum, z) => sum + z[0], 0);
+    const delivered = R.SOLO_FLOW * r.time;
+    soloBound += Math.min(900, 900 - 15 * (lowSum - delivered)) + 2;
+  }
+  assert.ok(soloBound < R.WIN_POINTS,
+    `solo optimal borné à ${soloBound} < seuil ${R.WIN_POINTS}`);
 }
 {
   const s = playCarefully();
@@ -251,8 +271,12 @@ assert.strictEqual(R.isInteractiveTarget("BODY", false), false);
     "vannes au-dessus de la brume, visibles et utilisables");
   assert.ok(css.includes("height:calc(100% - 72px)"),
     "la brume ne recouvre pas la rangée des vannes");
-  assert.ok(css.includes(".stage{position:relative;height:300px"),
-    "scène à hauteur fixe, la brume ne déplace rien");
+  assert.ok(css.includes(".stage{position:relative;height:340px"),
+    "scène à hauteur fixe tenant à 320 px, la brume ne déplace rien");
+  assert.ok(css.includes(".cup-label{min-height:4.4em}"),
+    "libellés de coupe réservés à 320 px, commandes fixes");
+  assert.ok(game.includes("els.action.focus()"),
+    "focus rendu au bouton principal en fin de manche");
   assert.ok(game.includes("isInteractiveTarget"),
     "le clavier respecte l'élément sélectionné");
   assert.ok(game.includes("displayLevel"),

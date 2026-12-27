@@ -37,7 +37,11 @@ jamais arrondis au supérieur, pour rester alignés sur le
 score. Chaque coupe dans sa zone rapporte 300 points
 (proximité sinon), plus 100 points si les trois y sont ; la
 manche se termine au temps écoulé, au stock épuisé ou quand le
-joueur valide ; 3 200 points sur 5 000 font gagner la partie.
+joueur valide ; 4 500 points sur 5 000 font gagner la partie,
+seuil placé au-dessus du maximum solo démontrable (moins de
+4 300 points même en répartissant au mieux une vanne à la
+fois) pour que le relais simultané soit nécessaire à la
+victoire elle-même, pas seulement au bonus.
 « Retenter la manche » annule la dernière manche jouée ; un
 onglet passé en arrière-plan annule la manche en cours sans
 pénalité.
@@ -58,7 +62,11 @@ alignée sur le score de la manche ; brume limitée aux coupes,
 vannes toujours visibles au-dessus ; manche chronométrée et
 relais à deux vannes plus rapide au total, pour que le parfait
 exige la gestion simultanée ; niveaux affichés tronqués ;
-règles du manifeste scindées en phrases courtes.
+règles du manifeste scindées en phrases courtes ; seuil de
+victoire au-dessus du maximum solo prouvé ; niveaux affichés
+au centième tronqué (32,04 ne s'affiche plus 32 hors zone) ;
+scène de 340 px tenant à 320 px de large ; focus rendu au
+bouton principal en fin de manche.
 
 ## Garanties
 
@@ -93,7 +101,9 @@ règles du manifeste scindées en phrases courtes.
   meilleure manche au score, régressions de revue (vannes
   au-dessus de la brume, règles du manifeste de 200 caractères
   au plus, Espace sur bouton sélectionné, cible tactile fixe,
-  scène à hauteur fixe, aucun long tiret visible).
+  scène à hauteur fixe tenant à 320 px, focus de fin de
+  manche, borne haute du score solo optimal sous le seuil de
+  victoire, aucun long tiret visible).
 
 Suite Flask/Python, tests navigateur et revue visuelle
 (320/390/430/1280 px) laissés à Dot/CI. Aucun merge, aucun

@@ -143,6 +143,9 @@
       if (out.result) {
         els.info.textContent = describe(out.result, out.reason);
         render();
+        // Les vannes se désactivent : le focus revient au bouton
+        // principal (Manche suivante ou Rejouer), jamais perdu.
+        els.action.focus();
         return;
       }
     }
@@ -181,6 +184,7 @@
       state = out.state;
       els.info.textContent = describe(out.result, out.reason);
       render();
+      els.action.focus();
     } else if (state.status === "between") {
       state = R.next(state).state;
       els.info.textContent = "Manche " + (state.round + 1) +

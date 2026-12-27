@@ -12,7 +12,7 @@
     "La brume masque les coupes par moments. Les vannes restent toujours visibles et utilisables.",
     "Une coupe pleine qui reçoit encore du sable déborde et fait perdre des points.",
     "Chaque coupe dans sa zone rapporte 300 points, plus 100 si les trois y sont.",
-    "Il faut 3 200 points sur 5 000 pour gagner la partie."
+    "Il faut 4 500 points sur 5 000 pour gagner : sans relais, le score reste en dessous."
   ],
   "controls": [
     "Boutons de vanne tactiles ou touches 1, 2 et 3.",
@@ -24,9 +24,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "4f88cf6eaceb3fe38284107fbdf1b26ec48a2a66fb5b07754c9c071e382777a5",
-    "index.html": "202e9ef744ee9c56ddc012bdcba3265b17307d492577808b232624a185768ec0",
-    "rules.js": "ceaa74ff7834f8b69ec5b6899a07b787d7661e400677d414cf900179f19a8cf7",
-    "style.css": "8a85fcdd319c1c14af0b8d78b7b03f16585a7a082ff2f5bc2c229401faa10fd3"
+    "game.js": "7178889ed7f122a219505ac0c5f4cb02ab929e7ba780e2cf989bd59d3695a392",
+    "index.html": "1561eb1b9298c324e959746e4d97029b654cfa4f8f4d8e8b7ca820c1cce7f6a9",
+    "rules.js": "b78f0d681e961a206df11800f08247dd21831ab87ee70785a0e30f39a73529cf",
+    "style.css": "273b86638f0a3d7fd81dbb181f14ae79d05dd224e0aed548d467ef39f38326ae"
   }
 }
