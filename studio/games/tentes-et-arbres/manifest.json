@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "tentes-et-arbres",
+  "title": "Tentes et arbres",
+  "category": "logique",
+  "design_id": "bivouac-couplage-orthogonal-quotas-sans-contact",
+  "objective": "Installe une tente pour chaque arbre sans que deux tentes se touchent.",
+  "rules": [
+    "Chaque tente doit avoir son propre arbre voisin par un côté. Elle peut en côtoyer plusieurs, mais chaque arbre ne peut être attribué qu’une fois.",
+    "Deux tentes ne se touchent jamais, même en diagonale.",
+    "Les nombres indiquent combien de tentes placer dans chaque ligne et chaque colonne. Les marques d’herbe sont facultatives."
+  ],
+  "controls": [
+    "Touche une case pour alterner tente, herbe et case vide. Utilise les flèches puis T, H ou Suppr au clavier.",
+    "Indice suggère une action sans modifier la grille. Annuler revient sur le coup précédent."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation du casse-tête classique Tentes et arbres. Six grilles, dessins CSS, textes et code créés pour PlayBed."
+  },
+  "files": {
+    "game.js": "cd67b0f987993c4a9097aff634823fdc7a50cdb8844011830b136e591b9d2dd2",
+    "index.html": "67f1d607d7ad80c833bca95fc0ed0ec3a576839c6e3c007fb4d2ed204b2fb199",
+    "rules.js": "8b34271dad7e44b67cc21ce2118fba59f1cfafc4f4da7866be77b666692725cc",
+    "style.css": "04f0f6c927652b68d5558f18729d7369ab10cd2e68c061d01ef52eafbe168d87"
+  }
+}

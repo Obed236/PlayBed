@@ -120,6 +120,10 @@ jobs:
           node tests/boucle_des_perles_dom.cjs
           node tests/grille_binaire.cjs
           node tests/grille_binaire_dom.cjs
+          node tests/golf_des_cartes_logic.cjs
+          node tests/golf_des_cartes_dom.cjs
+          node tests/tentes_et_arbres.cjs
+          node tests/tentes_et_arbres_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -183,6 +187,7 @@ jobs:
               la_veine_bleue_browser.py
               orbite_fugace_browser.py
               col_azur_browser.py
+              tentes_et_arbres_browser.py
           - shard: C
             scripts: >-
               mosaiques_rivales_browser.py
@@ -207,6 +212,7 @@ jobs:
               cimes_minuit_browser.py
               muse6_a11y_browser.py
               grille_binaire_browser.py
+              golf_des_cartes_browser.py
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

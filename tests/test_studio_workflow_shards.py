@@ -16,8 +16,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/studio.yml').read_text(encoding='utf-8')
-BROWSER_SHA256 = '3578ccf95502fd3bb3721d4a3f170ae8ddd886cbc22e184b77fc3af0e0808dda'
-NODE_SHA256 = '9076e963c0d3c9e07e8ae5126c4b70be75293b27f3afd08e32128e9cf2cd5d3f'
+BROWSER_SHA256 = 'b2277be4ce2a9f3885f0a372dd8edfafe28d4a340b9e0e18858e81e4ee2eb573'
+NODE_SHA256 = '789a69711269afe2a0e24e17038c5d560657dfe1ffad2ba326879a85a43ac8c2'
 
 
 def digest(names):
@@ -37,14 +37,14 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         names = re.findall(r'^ {14}(\w+_browser\.py)$', browser, re.M)
         groups = re.findall(r'^ {10}- shard: ([ABC])\n {12}scripts: >-\n((?: {14}\w+_browser\.py\n)+)', browser, re.M)
         self.assertEqual([label for label,_ in groups], list('ABC'))
-        self.assertEqual([len(re.findall(r'\w+_browser\.py',group)) for _,group in groups], [21,22,22])
-        self.assertEqual(len(names),65)
-        self.assertEqual(len(set(names)),65)
+        self.assertEqual([len(re.findall(r'\w+_browser\.py',group)) for _,group in groups], [21,23,23])
+        self.assertEqual(len(names),67)
+        self.assertEqual(len(set(names)),67)
         self.assertEqual(digest(names), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),97)
-        self.assertEqual(len(set(node)),97)
+        self.assertEqual(len(node),101)
+        self.assertEqual(len(set(node)),101)
         self.assertEqual(digest(node), NODE_SHA256)
         for name in names+node:
             self.assertTrue((ROOT/'tests'/name).is_file(),name)

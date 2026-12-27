@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "slug": "golf-des-cartes",
+  "title": "Golf des cartes",
+  "category": "cartes",
+  "design_id": "six-cartes-score-minimal-paires-verticales",
+  "objective": "Dévoile et échange tes six cartes pour finir la manche avec le plus petit score, comme au golf.",
+  "rules": [
+    "Grille 2 × 3 par joueur, deux cartes dévoilées au départ.",
+    "Pioche ou prends la défausse, puis échange avec une carte de ta grille, ou défausse la carte piochée et dévoile une carte cachée.",
+    "Une carte prise à la défausse doit être échangée.",
+    "Fin : tout dévoilé donne un dernier tour à l'autre, pioche épuisée sans finisseur termine aussitôt, borne 48 tours. Dernier tour 48e joué ; finisseur au 48e, limite aussitôt.",
+    "Score minimal : Roi = 0, As = 1, 2 = −2, Valet et Dame = 10, autres cartes = leur valeur.",
+    "Une paire verticale de même valeur s'annule : 0 pour les deux cartes.",
+    "Solo contre le robot ou duel local à tour de rôle. Aucun argent en jeu."
+  ],
+  "controls": [
+    "Touche la pioche ou la défausse, puis une de tes cartes. Bouton Action pour basculer entre échanger et défausser + dévoiler.",
+    "Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, flèches dans ta grille."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation des règles classiques du golf de cartes. Code, interface, textes et cartes CSS créés pour PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "75d9596e6104580049b9b180e3258e74f2924bbe08c092da7a8f2fa5608d5208",
+    "index.html": "38099a22d54394572579d6eb8c3b082ecc453492bd5631ec4f66808dbcdb3eb7",
+    "rules.js": "e97cb9839ce9a7b75b96a31a7840f2bcc4c0fb7caac5db70af55e37c519b4393",
+    "style.css": "6f5461f3af04c411554348c520a72019d5e9d51bb8b9cf3cfb8c6c94017385ff"
+  }
+}
