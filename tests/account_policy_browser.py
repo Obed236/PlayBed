@@ -141,7 +141,39 @@ def check(browser, base):
         expect(fresh.locator("#support-category")).to_be_visible()
         assert fresh.request.get(base+"/ludo/12345/state").status==401
         assert fresh.request.post(base+"/api/strategy/puissance4",data={"action":"create","name":"@fake"}).status==401
-        print("Production account gate : public catalog/support, 320px signup, game return, room selection/invitation, authenticated join and API protection OK")
+        # Guest Party: opt-in from central room chooser, two independent phones.
+        mobile.goto(base+"/salles?jeu=party&party_game=solo")
+        party_form=mobile.locator('form[data-create="party"]')
+        party_form.locator('select[name="game"]').select_option("solo")
+        party_form.locator('input[name="guest_invites"]').check()
+        party_form.get_by_role("button",name="Générer le code").click()
+        link=mobile.get_by_role("link",name="Lien d’invitation sans compte")
+        expect(link).to_be_visible(); invitation=base+link.get_attribute("href")
+        party_room=mobile.url
+        phones=[device(320),device(390)]
+        for phone in phones:
+            phone.goto(invitation)
+            expect(phone.get_by_role("button",name="Continuer sans compte")).to_be_visible()
+            assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            phone.get_by_role("button",name="Continuer sans compte").click()
+            phone.get_by_role("button",name="Rejoindre en invité").click()
+            expect(phone.locator('main[data-role="player"]')).to_be_visible()
+            assert phone.url==party_room
+            assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        expect(mobile.locator("#next")).to_be_enabled(timeout=12000)
+        mobile.locator("#next").click()
+        expect(link).to_be_hidden()
+        for phone in phones:
+            expect(phone.locator("#keys button").first).to_be_visible(timeout=12000)
+        phones[0].locator("#keys button").first.click()
+        phones[1].locator("#keys button").nth(1).click()
+        expect(mobile.locator("#next")).to_be_enabled(timeout=12000)
+        phones[0].reload();expect(phones[0].locator('main[data-role="player"]')).to_be_visible()
+        late=device(320);late.goto(invitation)
+        late.get_by_role("button",name="Continuer sans compte").click()
+        late.get_by_role("button",name="Rejoindre en invité").click()
+        expect(late.get_by_role("alert").filter(has_text="Salon indisponible")).to_be_visible()
+        print("Production account gate : public catalog/support, 320px signup, game return, room selection/invitation, authenticated join, Party guest opt-in and API protection OK")
     finally:
         for page in pages:
             page.context.close()

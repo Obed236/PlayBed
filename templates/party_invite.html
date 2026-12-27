@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Invitation Party | PlayBed{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/party.css') }}">{% endblock %}
+{% block content %}
+<main class="party"><section class="party-box"><h1>Invitation PlayBed Party</h1><p>Rejoins une partie privée si l’hôte a autorisé les invités. Code : <strong>{{ code }}</strong>.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if guest %}<p>Tu joues avec <strong>{{ guest }}</strong>. Ta place reste liée à cette session, pas au pseudo.</p><form method="post" action="{{ url_for('party.guest_join') }}"><input type="hidden" name="party_token" value="{{ party_token }}"><input type="hidden" name="code" value="{{ code }}"><button>Rejoindre en invité</button></form>
+{% elif session.handle %}<form method="post" action="{{ url_for('party.join') }}"><input type="hidden" name="party_token" value="{{ party_token }}"><input type="hidden" name="code" value="{{ code }}"><button>Rejoindre avec mon compte</button></form>
+{% elif fresh %}<form method="post" action="{{ url_for('social.guest_alias') }}"><input type="hidden" name="token" value="{{ session.social_token }}"><input type="hidden" name="next" value="{{ url_for('party.invite',code=code) }}"><button>Continuer sans compte</button></form>
+{% else %}<p>Ta session invitée n’est plus disponible.</p>{% endif %}
+{% if guest %}<p><a href="{{ url_for('platform_profile', party_invite=code, _anchor='guest-name-title') }}">Modifier mon pseudo invité</a> (tu reviendras à cette invitation après modification).</p>{% endif %}
+{% if not session.handle %}<a href="{{ url_for('social.account',next=url_for('party.invite',code=code)) }}">Mon compte</a>{% endif %}
+<p>Les nouvelles places ferment au début de la partie. Le salon peut expirer.</p><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a></section></main>
+{% endblock %}

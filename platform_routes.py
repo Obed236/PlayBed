@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
-from flask import redirect, url_for, render_template, session
+from flask import redirect, url_for, render_template, session, request
 import guest_identity
 import os
 
@@ -289,8 +289,14 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
                 recent = [dict(row) for row in conn.execute("""SELECT game,points,created_at
                     FROM guest_scores WHERE guest_id=? ORDER BY created_at DESC LIMIT 12""",
                     (guest["id"],)).fetchall() if row["game"] in games]
+            # Only a well-formed Party code may carry a return destination.
+            # This does not look up a room or grant membership.
+            from party import CODE_RE
+            invite_code = request.args.get("party_invite", "")
+            invitation = url_for("party.invite", code=invite_code) if CODE_RE.fullmatch(invite_code) else None
             return render_template("guest_profile.html", guest={"pseudo":guest["pseudo"]},
-                                   pseudo=pseudo, stats=stats, by_game=by_game, recent=recent, games=games)
+                                   pseudo=pseudo, stats=stats, by_game=by_game, recent=recent, games=games,
+                                   party_invitation=invitation)
         if guest_identity.TOKEN_KEY in session:
             return redirect(url_for("social.account"))
         with db_connection() as conn:
