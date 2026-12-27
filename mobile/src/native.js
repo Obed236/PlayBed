@@ -96,18 +96,24 @@ if(cardGrid){
 function favorites(){const value=read('favorites',[]);return Array.isArray(value)?value:[];}
 function node(tag,text,className){const el=document.createElement(tag);if(text!==null)el.textContent=text;if(className)el.className=className;return el;}
 function gameLink(game, text){const link=node('a',text);link.href=game.href;link.dataset.play=game.slug;if(!game.offline)link.dataset.online='';return link;}
+function compactBadge(parent, text, accessibleText, className){
+  const visual=node('span',text,className);visual.setAttribute('aria-hidden','true');
+  parent.append(visual,node('span',accessibleText,'sr-only '+className+'-label'));
+}
 function card(game, fav){
   const article=node('article',null,'card');Object.assign(article.dataset,{slug:game.slug,name:game.name,tag:game.tag,offline:String(game.offline),onlineMode:String(game.online_mode)});
   const cover=gameLink(game,null);cover.className='cover';cover.setAttribute('aria-label','Jouer à '+game.name);
   const image=node('img',null,'game-cover-art');image.src='covers/'+game.cover;image.alt='';image.loading='lazy';image.decoding='async';image.width=320;image.height=180;cover.append(image);
   const copy=node('div',null,'card-copy');const title=node('h3',null);title.append(gameLink(game,game.name));
   const active=fav.has(game.slug), button=node('button',active?'★':'+','favorite');button.type='button';button.dataset.favorite=game.slug;button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',(active?'Retirer ':'Ajouter ')+game.name+(active?' des favoris':' aux favoris'));
-  const badges=node('div',null,'badges');badges.append(node('span',game.offline?'Hors ligne':'Internet requis',game.offline?'badge-offline':'badge-online'));
-  if(game.online_mode)badges.append(node('span','Multijoueur en ligne'));
+  const badges=node('div',null,'badges');
+  if(game.offline)badges.append(node('span','Hors ligne','badge-offline'));
+  else compactBadge(badges,'En ligne','En ligne, Internet requis','badge-online');
+  if(game.online_mode)compactBadge(badges,'Multijoueur','Multijoueur en ligne','badge-multiplayer');
   if(game.access==='invitation')badges.append(node('span','Invitation sur le site'));
   else if(game.access==='account')badges.append(node('span','Compte requis sur le site'));
   else badges.append(node('span','Invité sur le site','access-direct'));
-  if(game.studio_credit)badges.append(node('span','Développé par PlayBed Studio','studio-credit'));
+  if(game.studio_credit)compactBadge(badges,'PlayBed Studio','Développé par PlayBed Studio','studio-credit');
   if(game.offline){const web=gameLink(game,'Jouer sur le site');web.href=game.online_url;web.dataset.online='';web.className='web-choice';badges.append(web);}
   copy.append(title,button,node('p',game.short),badges);article.append(cover,copy);return article;
 }
