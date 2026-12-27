@@ -171,6 +171,7 @@ def decorate_catalog(games):
 
 def party_library():
     from party_games import PARTY_GAMES
+    from party_guide import GUIDE_SLUG
     from party_social_games import SOCIAL
     from party_extra_games import EXTRA_PARTY
     try:
@@ -183,7 +184,7 @@ def party_library():
         entries['party-' + slug] = dict(name=info[0], emoji=f'P{i:02d}', tag='Soirée',
             description=info[3], short=info[3], modes=['online','groupe'],
             mode_label=f'{info[1]} à 25 joueurs', new_release=slug in SOCIAL or slug in GROUP_GAMES or slug in EXTRA_PARTY,
-            curated=True, play_url=url, rules_url=url, rules_label='Salon')
+            curated=True, play_url=url, rules_url=url_for('platform_guide_detail', slug=GUIDE_SLUG, _anchor='party-' + slug), rules_label='Règles')
     return entries
 
 

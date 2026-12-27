@@ -154,6 +154,7 @@ jobs:
       - run: PYTHONPATH=. python tests/mobile_dock_polish_browser.py
       - run: PYTHONPATH=. python tests/game_launch_browser.py
       - run: PYTHONPATH=. python tests/library_browser.py
+      - run: PYTHONPATH=. python tests/party_guide_browser.py
       - run: PYTHONPATH=. python tests/studio_portal_browser.py
       - run: PYTHONPATH=. python tests/game_covers_browser.py
       - run: PYTHONPATH=. python tests/muse_originals_integration_browser.py

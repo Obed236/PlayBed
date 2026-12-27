@@ -1,0 +1,28 @@
+/* Loaded only on this guide. Fragment navigation is immediate, not animated. */
+html { scroll-behavior: auto; }
+.party-guide { max-width: 860px; line-height: 1.65; }
+.party-guide .party-guide-heading { margin-bottom: 24px; }
+.party-guide .party-guide-heading h1 { font-size: clamp(2rem, 7vw, 3.8rem); line-height: 1.13; overflow-wrap: anywhere; }
+.party-guide .party-guide-kicker { color: var(--text); font-weight: 800; font-size: .82rem; letter-spacing: .06em; margin: 0 0 8px; }
+.party-guide .content-card { min-width: 0; padding: clamp(16px, 3vw, 28px); }
+.party-guide .party-guide-intro h2, .party-guide .party-guide-toc h2, .party-guide .party-guide-group > h2 { font-size: clamp(1.35rem, 4vw, 1.8rem); margin: 0 0 14px; }
+.party-guide .party-guide-intro p, .party-guide .party-guide-activity p { color: var(--text); margin: 0 0 14px; overflow-wrap: anywhere; }
+.party-guide .party-guide-access-note { border-left: 3px solid var(--primary); padding-left: 12px; }
+.party-guide .party-guide-toc, .party-guide .party-guide-activity { scroll-margin-top: 100px; }
+.party-guide .party-guide-toc:focus-visible, .party-guide .party-guide-activity:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.party-guide .party-guide-toc-group h3 { font-size: 1rem; margin: 20px 0 6px; }
+.party-guide .party-guide-toc-group ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.party-guide .party-guide-toc-group a, .party-guide .party-guide-link, .party-guide .party-guide-play { min-height: 44px; min-width: 44px; padding: 8px 12px; color: var(--text); display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 10px; text-decoration: underline; text-underline-offset: .17em; font-weight: 700; overflow-wrap: anywhere; }
+.party-guide .party-guide-toc-group a { display: flex; width: 100%; }
+.party-guide .party-guide-toc-group a:focus-visible, .party-guide .party-guide-link:focus-visible, .party-guide .party-guide-play:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.party-guide .party-guide-group { margin: 36px 0 0; }
+.party-guide .party-guide-activity { margin: 12px 0; }
+.party-guide .party-guide-activity h3 { font-size: clamp(1.2rem, 4vw, 1.5rem); margin: 0 0 10px; }
+.party-guide .party-guide-badges { display: flex; flex-wrap: wrap; gap: 6px; font-size: .83rem; }
+.party-guide .party-guide-badges span { border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px; padding: 3px 8px; color: var(--text); }
+.party-guide .party-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+.party-guide .party-guide-play { background: var(--surface-2); border-color: var(--primary); }
+@media (max-width: 480px) {
+    .party-guide .party-guide-toc-group ul { grid-template-columns: 1fr; }
+    .party-guide .party-guide-actions > a { flex: 1 1 100%; }
+}

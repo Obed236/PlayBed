@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from flask import redirect, url_for, render_template, session, request
 import guest_identity
+from party_guide import GUIDE_SLUG, GUIDE_META, GUIDE_GROUPS, GUIDE_RULES, guide_duration
 import os
 
 PARIS_TZ = ZoneInfo("Europe/Paris")
@@ -191,6 +192,8 @@ GUIDES = {
     },
 }
 
+GUIDES[GUIDE_SLUG] = GUIDE_META
+
 ACHIEVEMENTS = [
     ("premiere-partie", "01", "Première partie", "Terminer au moins une partie", lambda s: s["games_played"] >= 1),
     ("habitude", "02", "Habitué", "Terminer au moins 10 parties", lambda s: s["games_played"] >= 10),
@@ -247,6 +250,20 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
         guide = GUIDES.get(slug)
         if not guide:
             return render_template("404.html", pseudo=current_pseudo()), 404
+        if slug == GUIDE_SLUG:
+            from party import GUEST_GAMES, CAPACITY
+            from party_games import PARTY_GAMES
+            from action_verite import PARTY_GAMES as CLASS_GAMES
+            # Use real registry metadata instead of a second access policy.
+            groups = [(title, [dict(slug=key, name=PARTY_GAMES[key][0], minimum=PARTY_GAMES[key][1],
+                                    guest=key in GUEST_GAMES, classroom=key in CLASS_GAMES,
+                                    duration=guide_duration(key, PARTY_GAMES[key][2]),
+                                    rules=GUIDE_RULES[key][0], tip=GUIDE_RULES[key][1])
+                               for key in keys if key in PARTY_GAMES]) for title, keys in GUIDE_GROUPS]
+            return render_template("party_guide.html", guide=guide, groups=groups,
+                                   party_capacity=CAPACITY, guest_count=len(set(PARTY_GAMES) & GUEST_GAMES),
+                                   class_count=len(set(PARTY_GAMES) & set(CLASS_GAMES)),
+                                   activity_count=len(PARTY_GAMES), pseudo=current_pseudo())
         return render_template("guide_detail.html", guide=guide, games=games, pseudo=current_pseudo())
 
     @app.route("/nouveautes")
