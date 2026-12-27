@@ -243,3 +243,7 @@ jobs:
       - name: Compact game launch menus
         if: matrix.pack == 'strategy'
         run: PYTHONPATH=. python tests/launch_menus_compact_browser.py
+
+      - name: Generalist home visual checks
+        if: matrix.pack == 'puzzles'
+        run: PYTHONPATH=. python tests/home_generalist_browser.py
