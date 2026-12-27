@@ -8,6 +8,7 @@ import time
 
 from flask import abort, jsonify, render_template, request, session
 import identity_policy
+import guest_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 
@@ -189,7 +190,7 @@ def public_state(room,key,code):
     ready=len(room["players"])==2
     can_play=ready and room["winner"] is None and (room["mode"]=="local" or room["turn"]==seat)
     state={k:room[k] for k in ("game","mode","board","turn","winner","wins","revision","changed","passed")}
-    state.update(code=code,seat=seat,ready=ready,players=[p["name"] for p in room["players"]],
+    state.update(code=code,seat=seat,ready=ready,players=[guest_identity.local_player_label(p,key,room["mode"]) for p in room["players"]],
                  legal=legal(room["game"],room["board"],room["turn"]) if can_play else [])
     return state
 

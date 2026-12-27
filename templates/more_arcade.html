@@ -6,7 +6,7 @@
 <script defer src="{{ url_for('static', filename='js/more-arcade.js') }}"></script>
 {% endblock %}
 {% block content %}
-<main class="ma" id="moreArcade" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+<main class="ma" id="moreArcade" data-game="{{ game }}" data-player="{{ guest_display_name or pseudo or 'Joueur 1' }}">
     <div class="ma-top"><a href="{{ url_for('games_catalog') }}">Tous les jeux</a><span>PLAYBED / ARCADE</span></div>
     <header class="ma-head"><div><h1>{{ meta.name }}</h1><p>{{ 'Sept points pour gagner.' if game == 'pong' else 'Libère des lignes avant de manquer de place.' }}</p></div>
         {% if game == 'pong' %}
@@ -15,7 +15,7 @@
     </header>
     {% if game == 'pong' %}
     <div class="ma-difficulty" id="maDifficulty" role="group" aria-label="Difficulté"><button data-difficulty="easy" type="button" aria-pressed="false">Facile</button><button class="selected" data-difficulty="normal" type="button" aria-pressed="true">Normal</button><button data-difficulty="hard" type="button" aria-pressed="false">Expert</button></div>
-    <div class="ma-stats ma-pongstats"><div><span id="maTopName">Ordinateur</span><strong id="maTopScore">0</strong></div><div class="ma-rally"><span>Échanges</span><strong id="maRally">0</strong></div><div><span id="maBottomName">{{ pseudo or 'Joueur 1' }}</span><strong id="maBottomScore">0</strong></div></div>
+    <div class="ma-stats ma-pongstats"><div><span id="maTopName">Ordinateur</span><strong id="maTopScore">0</strong></div><div class="ma-rally"><span>Échanges</span><strong id="maRally">0</strong></div><div><span id="maBottomName">{{ guest_display_name or pseudo or 'Joueur 1' }}</span><strong id="maBottomScore">0</strong></div></div>
     {% else %}
     <div class="ma-stats"><div><span>Score</span><strong id="maScore">0</strong></div><div><span>Record local</span><strong id="maBest">0</strong></div><div><span>Lignes</span><strong id="maLines">0</strong></div><div><span>Niveau</span><strong id="maLevel">1</strong></div></div>
     {% endif %}

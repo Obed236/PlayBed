@@ -100,3 +100,10 @@ html[data-theme="light"] .studio-public{--st-bg:#f3f2ef;--st-panel:#fff;--st-tex
 .studio-creator h1{font-size:clamp(24px,4vw,36px);line-height:1.2;margin:8px 0 16px}
 .studio-creator h2{font-size:1.3rem;margin-top:22px}
 .studio-creator p{margin:8px 0}
+
+.studio-creator-form{display:grid;gap:14px;max-width:680px;margin-top:12px}
+.studio-creator-form label{display:grid;gap:6px;min-width:0;font-weight:650}
+.studio-creator-form input,.studio-creator-form textarea,.studio-creator-form select{width:100%;min-width:0;min-height:44px;background:var(--st-bg);color:var(--st-text);border:1px solid var(--st-line);border-radius:8px;padding:10px;font:inherit;font-size:16px}
+.studio-creator-form textarea{resize:vertical}
+.studio-creator-form textarea:focus-visible,.studio-creator-form select:focus-visible{outline:3px solid var(--st-focus);outline-offset:3px}
+.studio-creator-form .studio-button{justify-self:start}

@@ -9,6 +9,7 @@ import time
 from flask import Blueprint, abort, g, jsonify, redirect, render_template, request, session, url_for
 
 import identity_policy
+import guest_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from ludo_engine import Ludo, FINISH, TRACK_STEPS, RULES_VERSION
@@ -127,14 +128,20 @@ def view(room, key):
     bot_turn = bool(playable and room["players"][game.turn]["bot"])
     can_play = bool(playable and not bot_turn and
                     (room["mode"] == "local" and host or game.turn == index))
+    labels = [guest_identity.local_player_label(p, key, room["mode"]) for p in room["players"]]
+    message = room["message"]
+    for raw, label in zip(room["players"], labels):
+        if label != raw["name"] and message.startswith(raw["name"] + " "):
+            message = label + message[len(raw["name"]):]
+            break
     return dict(mode=room["mode"], capacity=room["capacity"], revision=room["revision"],
-                players=[dict(name=p["name"], bot=p["bot"], avatar=p.get("avatar")) for p in room["players"]],
+                players=[dict(name=label, bot=p["bot"], avatar=p.get("avatar")) for p,label in zip(room["players"], labels)],
                 you=index, host=host, started=game is not None, starting=starting, start_remaining_ms=remaining_ms,
                 pieces=game.pieces if game else [],
                 turn=game.turn if game else None, die=game.die if game else 0,
                 last_die=room["last_die"], winner=game.winner if game else None,
                 legal=game.legal() if can_play else [], can_play=can_play,
-                can_bot=bool(host and bot_turn), message=room["message"],
+                can_bot=bool(host and bot_turn), message=message,
                 wins=room.get("wins", []), finish=game.finish if game else FINISH,
                 track_steps=game.track_steps if game else TRACK_STEPS,
                 slots=[game.slot(i) for i in range(len(room["players"]))] if game else [],

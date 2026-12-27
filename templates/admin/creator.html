@@ -16,8 +16,36 @@
         <p>PlayBed est une plateforme indépendante de jeux accessibles depuis un navigateur. Son développement réunit la programmation, les interfaces, les bases de données, la sécurité et le déploiement.</p>
         <h2>Responsabilités du créateur</h2>
         <p>Concevoir les jeux, assurer leur qualité, maintenir le catalogue et veiller au fonctionnement de la plateforme.</p>
-        <p>Les informations personnelles ne sont pas enregistrées dans cette rubrique.</p>
+        <p>Tu peux ajouter une présentation de travail facultative. Ce texte est enregistré dans la base PlayBed et visible par les super-administrateurs autorisés. Il n’est jamais affiché sur une page de jeu.</p>
+        <p>N’indique ni mot de passe, ni adresse privée, ni lien de profil externe.</p>
         <div class="studio-actions"><a class="studio-button studio-primary" href="{{ url_for('admin_studio') }}">Retour à Studio</a></div>
+    </section>
+    <section class="studio-section studio-panel" aria-labelledby="creator-profile-title">
+        <h2 id="creator-profile-title">Présentation privée</h2>
+        {% if invalid %}<p role="alert" class="studio-notice studio-warning">Le texte ne respecte pas le format autorisé. Rien n’a été modifié.</p>{% endif %}
+        {% if saved %}<p role="status" class="studio-notice">Présentation enregistrée.</p>{% endif %}
+        <form class="studio-creator-form" method="post" action="{{ url_for('admin_creator_page') }}">
+            <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
+            <label for="creator-display-label">Nom de travail privé (facultatif, 64 caractères max.)<input type="text" id="creator-display-label" name="display_label" maxlength="64" value="{{ profile.display_label }}" autocomplete="off"></label>
+            <label for="creator-bio">Présentation (facultative, 500 caractères max.)<textarea id="creator-bio" name="bio" maxlength="500" rows="6" autocomplete="off">{{ profile.bio }}</textarea></label>
+            <p>Pour effacer la présentation de la base active, vide les deux champs puis enregistre. Les sauvegardes techniques éventuelles suivent leur propre durée de conservation.</p>
+            <button type="submit" class="studio-button studio-primary">Enregistrer</button>
+        </form>
+    </section>
+    <section class="studio-section studio-panel" aria-labelledby="founder-credit-title">
+        <h2 id="founder-credit-title">Crédit public du fondateur</h2>
+        <p>Cette attribution est indépendante de la présentation privée. Seul le nom choisi ci-dessous pourra apparaître sur la page À propos, comme fondateur de PlayBed et de PlayBed Studio, sans lien vers Studio ni les comptes.</p>
+        <p>Un nom publié peut être indexé ou copié par des tiers. Le masquer retire le crédit du site lors d’une nouvelle consultation, mais ne supprime pas les copies externes.</p>
+        {% if credit_invalid %}<p role="alert" class="studio-notice studio-warning">Le nom ou la visibilité ne respecte pas le format autorisé. Rien n’a été modifié.</p>{% endif %}
+        {% if credit_saved %}<p role="status" class="studio-notice">Crédit fondateur enregistré.</p>{% endif %}
+        <p>État actuel : <strong>{{ 'Publié sur À propos' if credit.published else 'Non publié' }}</strong>.</p>
+        <form class="studio-creator-form" method="post" action="{{ url_for('admin_founder_credit') }}">
+            <input type="hidden" name="csrf_token" value="{{ admin_csrf_token() }}">
+            <label for="credit-display-name">Nom public ou pseudonyme (64 caractères max.)<input type="text" id="credit-display-name" name="credit_display_name" maxlength="64" value="{{ credit.display_name }}" autocomplete="off"></label>
+            <label for="credit-visibility">Visibilité<select id="credit-visibility" name="credit_visibility"><option value="private" {% if not credit.published %}selected{% endif %}>Ne pas publier</option><option value="public" {% if credit.published %}selected{% endif %}>Publier sur À propos</option></select></label>
+            <p>Pour retirer le crédit, sélectionne « Ne pas publier » puis enregistre. Pour effacer également le nom de la base active, vide le champ avant d’enregistrer. Ton choix prend le pas sur toute configuration initiale.</p>
+            <button type="submit" class="studio-button studio-primary">Enregistrer le crédit</button>
+        </form>
     </section>
 </article>
 {% endblock %}

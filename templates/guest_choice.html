@@ -1,16 +1,26 @@
 {% extends "base.html" %}
 {% block title %}Choisir mon pseudo | PlayBed{% endblock %}
 {% block robots %}noindex,nofollow{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/party.css') }}">{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static',filename='css/party.css') }}"><script defer src="{{ url_for('static',filename='js/guest-choice.js') }}"></script>{% endblock %}
 {% block content %}
 <main class="party social"><section class="party-box guest-pseudo-choice" aria-labelledby="guest-choice-title">
 <h1 id="guest-choice-title">Choisis ton pseudo</h1>
-<p>Pas besoin de compte ni de mot de passe. Choisis un pseudo pour jouer en invité sur cet appareil.</p>
+<p>Pas besoin de compte ni de mot de passe. Choisis un pseudo pour jouer en invité sur cet appareil, même si un compte utilise le même nom. Tu seras identifié comme invité.</p>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
 {% if old_alias %}<p>Ton pseudo actuel est <strong>{{ old_alias }}</strong>. Confirme-le ou choisis un autre pseudo. Tes scores enregistrés restent à toi.</p>{% endif %}
 {% if not unavailable or restartable %}
 {% if unavailable %}<p>Ta session précédente n’est plus disponible. Choisis un nouveau pseudo pour recommencer. Ses anciens scores ne seront pas transférés automatiquement.</p>{% endif %}
-<form method="post" action="{{ url_for('social.guest_alias') }}">
+{% if suggested_alias %}
+<form id="guest-suggested-form" class="guest-suggestion" method="post" action="{{ url_for('social.guest_alias') }}">
+<input type="hidden" name="token" value="{{ session.social_token }}">
+<input type="hidden" name="pseudo" value="{{ suggested_alias }}">
+{% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+{% if restartable %}<input type="hidden" name="restart_guest" value="1">{% endif %}
+<p>Tu peux jouer tout de suite sans compte avec ce pseudo proposé, ou en choisir un autre.</p>
+<button type="submit" id="guest-suggested-button">Jouer avec {{ suggested_alias }}</button>
+</form>
+{% endif %}
+<form id="guest-pseudo-form" method="post" action="{{ url_for('social.guest_alias') }}">
 <input type="hidden" name="token" value="{{ session.social_token }}">
 {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
 {% if restartable %}<input type="hidden" name="restart_guest" value="1">{% endif %}
@@ -19,8 +29,8 @@
 <button type="submit">Jouer en invité</button>
 </form>
 {% else %}<p>Cette session invitée ne peut pas être remplacée. Connecte-toi ou contacte le support.</p>{% endif %}
-<p>Tu pourras créer un compte plus tard pour rattacher tes scores vérifiables.</p>
-<a class="guest-action" href="{{ url_for('social.account', next=next_url) }}">Se connecter ou créer un compte</a>
-<p><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a></p>
+<p>Le compte est facultatif. Tu pourras rattacher tes scores vérifiables plus tard après vérification de ton compte ou en créant un compte depuis cette session.</p>
+<a class="guest-action guest-account-link" id="guest-account-link" href="{{ url_for('social.account', next=next_url, pseudo=account_alias, _anchor='connexion') }}">Se connecter ou créer un compte</a>
+<p><a class="guest-choice-return" href="{{ url_for('games_catalog') }}">Retour aux jeux</a></p>
 </section></main>
 {% endblock %}

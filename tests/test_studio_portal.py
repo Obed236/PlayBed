@@ -112,7 +112,7 @@ class StudioPortalTests(unittest.TestCase):
         page=c.get('/admin/studio/createur');self.assertEqual(page.status_code,200)
         self.assertIn('Créateur de PlayBed',page.text)
         self.assertIn('Responsabilités du créateur',page.text)
-        self.assertIn('Les informations personnelles ne sont pas enregistrées',page.text)
+        self.assertIn('Présentation privée',page.text)
         self.assertIn('href="/admin/studio?tab=catalogue"',page.text)
         # No profile picture, personal details, external profile links or JSON-LD.
         self.assertNotIn('application/ld+json',page.text)
@@ -126,7 +126,7 @@ class StudioPortalTests(unittest.TestCase):
         self.assertEqual(c.get('/admin/studio/createur/portrait').status_code,404)
         self.assertFalse(any(Path(app.root_path,'data').glob('*.jpg')))
         with c.session_transaction() as state:self.assertEqual(state.sid,sid);self.assertEqual(state['admin_csrf'],csrf)
-        self.assertEqual(c.post('/admin/studio/createur').status_code,405)
+        self.assertEqual(c.post('/admin/studio/createur').status_code,400)
         root=ET.fromstring(c.get('/sitemap.xml').data);urls=[e.text for e in root.findall('.//{*}loc')]
         self.assertEqual(len(urls),len(set(urls)))
         self.assertFalse(any('/studio' in url or '/createur' in url or '/admin' in url for url in urls))
@@ -148,6 +148,7 @@ class StudioPortalTests(unittest.TestCase):
                 self.assertEqual(delegated.get('/admin/studio').status_code,403)
                 self.assertEqual(delegated.get('/admin/studio?tab=catalogue').status_code,403)
                 self.assertEqual(delegated.get('/admin/studio/createur').status_code,403)
+                self.assertEqual(delegated.post('/admin/studio/createur',data={'display_label':'Fixture','bio':'Fixture'}).status_code,403)
             self.assertNotIn('href="/admin/studio"',delegated.get('/admin/jeux').text)
         finally:
             with db_connection() as conn:conn.execute('DELETE FROM admin_accounts WHERE id=?',(aid,))
@@ -314,3 +315,56 @@ class StudioPortalTests(unittest.TestCase):
                     if previous[key]:
                         conn.execute("INSERT INTO admin_settings(key,value,updated_at) VALUES (?,?,?)",
                                      (key, previous[key]["value"], previous[key]["updated_at"]))
+
+    def test_optional_private_creator_text_and_authorization(self):
+        from studio import creator_profile
+        from werkzeug.datastructures import MultiDict
+        with db_connection() as conn:
+            self.assertIsNone(conn.execute('SELECT id FROM studio_creator_profile WHERE id=1').fetchone())
+        c=self.admin(); visitor=self.client()
+        label='Atelier fictif QA'; bio='Texte de test <script>fixture()</script> & accents é.'
+        try:
+            empty=c.get('/admin/studio/createur');self.assertEqual(empty.status_code,200)
+            self.assertIn('name="display_label" maxlength="64" value=""',empty.text)
+            with c.session_transaction() as state:token=state['admin_csrf'];sid=state.sid;username=state['playbed_admin']
+            data={'csrf_token':token,'display_label':label,'bio':bio}
+            # Unauthorized writes never reach the table. Origin and CSRF stay enforced.
+            self.assertEqual(visitor.post('/admin/studio/createur',data=data).status_code,302)
+            self.assertEqual(c.post('/admin/studio/createur',data={**data,'csrf_token':'bad-token'}).status_code,400)
+            self.assertEqual(c.post('/admin/studio/createur',data=data,headers={'Origin':'https://example.invalid'}).status_code,403)
+            self.assertEqual(creator_profile.read_profile(),{'display_label':'','bio':''})
+            good=c.post('/admin/studio/createur',data=data)
+            self.assertEqual(good.status_code,303);self.assertEqual(good.location,'/admin/studio/createur')
+            self.assertIn('no-store',good.headers['Cache-Control'])
+            saved=c.get(good.location);self.assertEqual(saved.status_code,200)
+            self.assertIn(label,saved.text);self.assertIn('&lt;script&gt;fixture()&lt;/script&gt;',saved.text);self.assertNotIn('<script>fixture()</script>',saved.text)
+            self.assertIn('Présentation enregistrée.',saved.text)
+            self.assertIn('no-store',saved.headers['Cache-Control']);self.assertIn('noindex',saved.headers['X-Robots-Tag'])
+            self.assertNotIn('Présentation enregistrée.',c.get(good.location).text)
+            self.assertNotIn('Présentation enregistrée.',c.get(good.location+'?saved=1').text)
+            self.assertEqual(creator_profile.read_profile(),{'display_label':label,'bio':bio})
+            # Reopen through another authorized admin browser, not a player identity.
+            other=self.client();other.get('/admin/login')
+            with other.session_transaction() as state:login_token=state['admin_login_token']
+            self.assertEqual(other.post('/admin/login',data={'username':username,'password':'fictitious-studio-admin-password','login_token':login_token}).status_code,302)
+            self.assertIn(label,other.get(good.location).text)
+            for path in ('/','/jeux','/a-propos','/studio','/studio/createur','/createur','/admin/studio','/admin/studio?tab=catalogue','/admin/parametres','/admin/journal'):
+                for client in (visitor,other):
+                    if path.startswith('/admin') and client is visitor:continue
+                    result=client.get(path);self.assertNotIn(label,result.text);self.assertNotIn('fixture()',result.text)
+            # Rejected payloads never corrupt stored values, no extra fields, duplicate inputs or active links.
+            for bad in ({**data,'bio':'x'*501},{**data,'display_label':'x'*65},{**data,'display_label':'bad\nline'},
+                        {**data,'bio':'https://example.invalid'},{**data,'bio':'a\u0000b'}, {**data,'profile_url':'fixture'},
+                        {'csrf_token':token,'bio':'fixture'},
+                        MultiDict(list(data.items())+[('bio','duplicate')])):
+                r=c.post('/admin/studio/createur',data=bad);self.assertEqual(r.status_code,400)
+                self.assertEqual(creator_profile.read_profile(),{'display_label':label,'bio':bio})
+            with c.session_transaction() as state:self.assertEqual(state.sid,sid);self.assertEqual(state['admin_csrf'],token)
+            # An intentional empty submission removes the active row, including repeated deletes.
+            for _ in range(2):
+                result=c.post('/admin/studio/createur',data={'csrf_token':token,'display_label':'','bio':''})
+                self.assertEqual(result.status_code,303)
+            with db_connection() as conn:self.assertIsNone(conn.execute('SELECT id FROM studio_creator_profile WHERE id=1').fetchone())
+            self.assertNotIn(label,other.get(good.location).text)
+        finally:
+            with db_connection() as conn:conn.execute('DELETE FROM studio_creator_profile WHERE id=1')

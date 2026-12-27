@@ -136,6 +136,7 @@ class GuestUxTemplateTests(unittest.TestCase):
                 response=c.get('/compte?next=/start/memory');self.assertEqual(response.status_code,200)
                 self.assertIn('Continuer à jouer en invité',response.text)
                 self.assertIn('name="guest_login_confirm" value="1" required',response.text)
+                self.assertIn('name="guest_login_confirm" value="merge" required',response.text)
                 self.assertIn('name="next" value="/start/memory"',response.text)
                 self.assertIn(f'name="handle" value="{self.alias}"',response.text)
                 self.assertLess(response.text.index('name="mode" value="register"'),response.text.index('name="mode" value="login"'))

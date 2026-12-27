@@ -6,6 +6,7 @@ import json
 import time
 from flask import abort, jsonify, render_template, request, session
 import identity_policy
+import guest_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from strategy_games import identity, load, save, rate_limit, clean_name, LIFETIME
@@ -125,7 +126,7 @@ def state_for(room,key,code):
     seat=member(room,key)
     if seat is None: abort(404)
     view={k:room[k] for k in ("game","mode","phase","turn","winner","wins","revision","last","capacity")}
-    view.update(code=code,seat=seat,players=[p["name"] for p in room["players"]])
+    view.update(code=code,seat=seat,players=[guest_identity.local_player_label(p,key,room["mode"]) for p in room["players"]])
     if room["phase"]=="lobby": return view
     if room["game"]=="bataille-navale":
         view.update(fleet=room["fleets"][seat], ready=room["placed"], incoming=room["shots"][1-seat], shots=room["shots"][seat])

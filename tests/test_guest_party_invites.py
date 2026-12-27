@@ -123,6 +123,32 @@ class GuestPartyInviteTests(unittest.TestCase):
         self.assertEqual(r.status_code,200);self.assertEqual(self.state(a,code).status_code,403)
         self.assertEqual(len(self.room(code)['players']),1)
 
+    def test_same_account_alias_guest_party_label_and_same_room_collision(self):
+        owner=self.client();name=self.auth(owner)
+        host,code=self.host('duel');guest=self.guest(code,name);other=self.guest(code)
+        self.assertIn(name+' (invité)',self.invite(guest,code).text)
+        self.assertEqual(self.join(guest,code).status_code,302)
+        self.invite(owner,code)
+        self.assertEqual(owner.post('/party/join',data={'code':code,'party_token':self.token(owner)}).status_code,409)
+        self.assertEqual(self.state(owner,code).status_code,403)
+        self.assertEqual(self.join(other,code).status_code,302)
+        stored=self.room(code);self.assertEqual({p['name'] for p in stored['players'].values()},{name,next(p['name'] for p in stored['players'].values() if p['name']!=name)})
+        self.assertIn(name+' (invité)',[p['name'] for p in self.state(host,code).json['players']])
+        self.assertEqual(self.action(host,code,'next').status_code,200)
+        view=self.state(other,code).json
+        self.assertIn(name+' (invité)',view['secret'])
+        stale=guest.post('/party/'+code+'/state',json={'action':'vote','match':-1,'turn':-1,'number':1},headers={'X-Party-Token':self.token(guest)})
+        self.assertEqual(stale.status_code,409);self.assertIn(name+' (invité)',[p['name'] for p in stale.json['players']])
+        after=self.room(code);self.assertTrue(all(' (invité)' not in p['name'] for p in after['players'].values()))
+        for key in after['players']:self.assertNotIn(key,self.state(other,code).text)
+        # Same base nickname remains disallowed within a single room even
+        # when the account holder arrived first. No membership by name.
+        host2,code2=self.host();self.invite(owner,code2)
+        self.assertEqual(owner.post('/party/join',data={'code':code2,'party_token':self.token(owner)}).status_code,302)
+        self.invite(guest,code2);self.assertEqual(self.join(guest,code2).status_code,409)
+        self.assertEqual(self.state(guest,code2).status_code,404)
+        self.assertEqual([p['name'] for p in self.state(owner,code2).json['players']],['@'+name])
+
     def test_account_mix_and_every_allowed_game(self):
         for game in sorted(party.GUEST_GAMES):
             with self.subTest(game=game):
@@ -137,7 +163,9 @@ class GuestPartyInviteTests(unittest.TestCase):
                 self.assertIn('@'+name,[p['name'] for p in self.state(a,code).json['players']])
                 room=self.room(code)
                 for key in room['players']:
-                    if key.startswith('guest:'):self.assertNotIn(key,self.state(b,code).text)
+                    if key.startswith('guest:'):
+                        self.assertNotIn(key,self.state(b,code).text)
+                        self.assertIn(room['players'][key]['name']+' (invité)',[p['name'] for p in self.state(b,code).json['players']])
                 if game=='bingo':
                     self.assertIsNone(self.state(h,code).json['bingo_card'])
                     self.assertEqual(len(self.state(a,code).json['bingo_card']),9)

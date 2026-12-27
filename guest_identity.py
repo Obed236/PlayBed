@@ -5,7 +5,7 @@ import re
 import secrets
 import time
 
-from flask import current_app, g, request, session
+from flask import current_app, g, has_request_context, request, session
 from werkzeug.exceptions import Conflict, TooManyRequests
 
 from database import db_connection
@@ -20,11 +20,16 @@ CREATION_LIMIT = 30
 RATE_WINDOW = 3600
 RETENTION_GRACE = 7 * 86400
 CLEANUP_LIMIT = 50
+SUGGESTION_ATTEMPTS = 8
 SCORED_SESSION_KEYS = ("current_game", "extra_calcul", "extra_melange", "extra_suite", "extra_pair", "extra_chrono")
 
 
 class GuestError(ValueError):
     """A visible, recoverable guest identity error."""
+
+
+class GuestNameUnavailable(GuestError):
+    """A generic moderation refusal, without account-existence information."""
 
 
 def _now():
@@ -88,6 +93,19 @@ def guest_pseudo():
     return guest["pseudo"] if guest else None
 
 
+def display_alias(alias):
+    """Presentation only: the suffix is never stored as an alias or credential."""
+    return f"{alias} (invité)"
+
+
+def local_player_label(player, key, mode):
+    """Only the verified guest's own native seat, never a robot or other player."""
+    if (mode in ("solo", "local") and player["id"] == key
+            and has_request_context() and current_guest()):
+        return display_alias(player["name"])
+    return player["name"]
+
+
 def _begin_write(conn):
     if not conn.postgres:
         conn.execute("BEGIN IMMEDIATE")
@@ -114,9 +132,28 @@ def _validate_name(conn, value):
     alias = value.strip().lower() if isinstance(value, str) else ""
     if not NAME_RE.fullmatch(alias):
         raise GuestError("Choisis 3 à 18 lettres sans accent, chiffres ou _, sans @.")
-    if _blocked(conn, alias) or conn.execute("SELECT 1 FROM player_accounts WHERE handle=?", ("@" + alias,)).fetchone():
-        raise GuestError("Ce pseudo est indisponible. Choisis-en un autre.")
+    if _blocked(conn, alias):
+        raise GuestNameUnavailable("Ce pseudo n’est pas disponible en mode invité. Choisis un autre pseudo pour jouer sans compte.")
     return alias
+
+
+def suggest_alias(excluded=None):
+    """A read-only, bounded suggestion, not a reservation or identity proof."""
+    with db_connection() as conn:
+        for _ in range(SUGGESTION_ATTEMPTS):
+            candidate = f"joueur_{secrets.randbelow(10000):04d}"
+            if candidate == excluded:
+                continue
+            try:
+                _validate_name(conn, candidate)
+            except GuestNameUnavailable:
+                continue
+            # Keep generated alternatives neutral, rather than deliberately
+            # suggesting an existing account name. Manual choices need no
+            # account-name lookup and never establish account ownership.
+            if not conn.execute("SELECT 1 FROM player_accounts WHERE handle=?", ("@" + candidate,)).fetchone():
+                return candidate
+    return None
 
 
 def _cleanup_expired(conn, now):
@@ -227,8 +264,9 @@ def lock_guest_for_claim(conn):
 
 def claim_guest_scores(conn, guest, handle):
     """Move only proof-owned results. Account insert, claim, move and SID deletion commit together."""
-    claimed = conn.execute("UPDATE guest_players SET claimed_handle=?,claimed_at=? WHERE id=? AND claimed_handle IS NULL",
-                           (handle, _now(), guest["id"]))
+    now = _now()
+    claimed = conn.execute("UPDATE guest_players SET claimed_handle=?,claimed_at=? WHERE id=? AND claimed_handle IS NULL AND expires_at>?",
+                           (handle, now, guest["id"], now))
     if claimed.rowcount != 1:
         raise GuestError("Cette progression invitée a déjà été rattachée.")
     conn.execute("""INSERT INTO scores(pseudo,game,points,created_at,guest_owner)

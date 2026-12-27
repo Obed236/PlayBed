@@ -150,25 +150,54 @@ class GuestIdentityTests(unittest.TestCase):
         self.assertEqual(claimed,'@'+alt)
         self.assertEqual(self.public('@renamed'+self.nonce),[])
 
-    def test_csrf_reserved_names_and_existing_login_never_merges(self):
+    def test_csrf_same_account_alias_and_existing_login_never_merges(self):
         name='known'+self.nonce;alias='local'+self.nonce
         account=self.client(); self.assertEqual(self.auth(account,name).status_code,200)
         g=self.client(); self.assertEqual(g.post('/compte/invite',data={'pseudo':alias}).status_code,403)
         g.get('/compte')
         with g.session_transaction() as s:csrf=s['social_token']
         self.assertEqual(g.post('/compte/invite',data={'token':csrf,'pseudo':alias},headers={'Origin':'https://example.invalid'}).status_code,403)
-        for invalid in ('@'+name,name,'x y','éxample'):
+        for invalid in ('@'+name,'x y','éxample'):
             self.assertEqual(self.alias(g,invalid).status_code,400)
             with g.session_transaction() as state:self.assertNotIn(gi.TOKEN_KEY,state)
-        self.assertEqual(self.alias(g,alias).status_code,302)
-        gid,_,_=self.proof(g);self.score_pom(g);before=self.private(gid)
+        self.score_pom(account);account_before=self.public('@'+name)
+        self.assertTrue(account_before)
+        self.assertEqual(self.alias(g,name).status_code,302)
+        gid,token,sid=self.proof(g);self.score_pom(g);before=self.private(gid)
+        self.assertEqual(len(before),1);self.assertEqual(self.public('@'+name),account_before)
+        self.assertIn(name+' (invité)',g.get('/profil').text)
+        self.assertNotIn('Mon avatar',g.get('/profil').text)
+        self.assertEqual(self.auth(g,name,'register').status_code,400)
+        self.assertEqual(self.proof(g),(gid,token,sid));self.assertEqual(self.private(gid),before)
         self.assertEqual(self.auth(g,name,'login').status_code,400)
         self.assertEqual(self.private(gid),before)
         self.assertEqual(self.auth(g,name,'login',guest_login_confirm='1').status_code,302)
-        self.assertEqual(self.public('@'+name),[])
+        self.assertEqual(self.public('@'+name),account_before)
         self.assertEqual(self.private(gid),before)
         with g.session_transaction() as state:
             self.assertEqual(state['handle'],'@'+name);self.assertNotIn(gi.TOKEN_KEY,state)
+
+    def test_same_name_guest_proofs_independent_and_explicit_account_switch(self):
+        owner=self.client();name='same'+self.nonce;self.assertEqual(self.auth(owner,name).status_code,200)
+        first,second=self.client(),self.client()
+        for c in (first,second):self.assertEqual(self.alias(c,name).status_code,302)
+        aid,_,_=self.proof(first);bid,_,_=self.proof(second);self.assertNotEqual(aid,bid)
+        self.score_pom(first);self.assertEqual(len(self.private(aid)),1);self.assertEqual(self.private(bid),[])
+        self.assertEqual(self.public('@'+name),[])
+        # A distinct available account can still claim only the verified guest proof.
+        new='new'+self.nonce
+        self.assertEqual(self.auth(first,new).status_code,200)
+        self.assertEqual(len(self.public('@'+new)),1);self.assertEqual(self.private(aid),[])
+        self.assertEqual(self.public('@'+name),[]);self.assertEqual(self.private(bid),[])
+        # An authenticated browser cannot become a guest by visiting or posting
+        # guest choice. It must explicitly sign out, then choose a guest alias.
+        self.assertEqual(owner.get('/compte/invite?next=/start/pom').location,'/start/pom')
+        with owner.session_transaction() as state:csrf=state['social_token']
+        self.assertEqual(owner.post('/compte/invite',data={'token':csrf,'pseudo':name}).status_code,302)
+        with owner.session_transaction() as state:self.assertEqual(state.get('handle'),'@'+name);self.assertNotIn(gi.TOKEN_KEY,state)
+        self.assertEqual(owner.post('/compte/sortir',data={'token':csrf}).status_code,302)
+        self.assertEqual(self.alias(owner,name).status_code,302)
+        with owner.session_transaction() as state:self.assertNotIn('handle',state);self.assertIn(gi.TOKEN_KEY,state)
 
     def test_same_proof_two_signup_attempts_claim_once(self):
         a=self.client();self.assertEqual(self.alias(a,'race'+self.nonce).status_code,302)

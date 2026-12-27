@@ -146,3 +146,22 @@
 .guest-pseudo-choice form,.party-invitation form{display:grid;gap:10px;min-width:0}
 .guest-pseudo-choice input,.party-invitation input[name=pseudo],.guest-restart-form input[name=pseudo]{min-width:0;min-height:44px;font-size:16px}
 .guest-pseudo-choice button,.party-invitation button{min-height:44px}
+
+/* Account alternative on the guest-pseudo page only. Explicit contrast is
+   independent of the global theme and the party-card inherited text color. */
+.social .guest-pseudo-choice .guest-account-link{background:#fff6e3;color:#18171b;border:2px solid #6f6556;text-decoration:none;min-height:44px;width:100%;font-weight:750}
+.social .guest-pseudo-choice .guest-account-link:hover{background:#fff;color:#18171b}
+.social .guest-pseudo-choice .guest-account-link:focus-visible{outline:3px solid #18171b;outline-offset:3px;box-shadow:0 0 0 5px #fff}
+.social .guest-pseudo-choice .guest-choice-return{display:inline-flex;align-items:center;min-height:44px;padding-block:6px;color:inherit}
+.social #connexion{scroll-margin-top:16px}
+
+/* Prioritize playing immediately; the account link stays optional. */
+.social .guest-pseudo-choice .guest-suggestion{padding:12px;border:1px solid #9a7734;border-radius:12px;background:#fff2cf;min-width:0}
+.social .guest-pseudo-choice .guest-suggestion p{color:#18171b;font-size:.95rem}
+.social .guest-pseudo-choice #guest-suggested-button{background:#f5ce70;color:#18171b;border:2px solid #9a7734;margin-top:0;min-height:44px;font-size:1rem;overflow-wrap:anywhere;white-space:normal}
+.social .guest-pseudo-choice #guest-suggested-button:focus-visible{outline:3px solid #18171b;outline-offset:3px;box-shadow:0 0 0 5px #fff}
+
+/* Explicit, mutually exclusive guest score choices; labels are touch targets. */
+.social .guest-login-options{display:grid;gap:8px;min-width:0;margin:0;padding:12px;border:1px solid currentColor;border-radius:12px}
+.social .guest-login-options legend{font-weight:750;padding-inline:4px}
+.social .guest-login-options .guest-login-confirm{min-width:0;max-width:100%;overflow-wrap:anywhere;cursor:pointer}

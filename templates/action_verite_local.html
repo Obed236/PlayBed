@@ -6,6 +6,7 @@
 {% block content %}
 <main class="content-shell av-shell">
     <nav class="breadcrumb"><a href="{{ url_for('av_home') }}">Action ou Vérité</a><span>›</span><span>Partie locale</span></nav>
+    {% if verified_guest %}<p>Session : <strong>{{ guest_display_name }}</strong>. Les noms des joueurs locaux ne sont pas liés à des comptes.</p>{% endif %}
     {% if not state %}
     <section class="content-card av-setup-card"><span class="eyebrow">PARTIE LOCALE</span><h1>Qui joue ?</h1><p>Ajoute entre 2 et 5 joueurs. Chaque majeur choisit son niveau : Classique, Osé ou Très osé. Après la configuration, PlayBed garde seulement « mineur / majeur » et le niveau choisi, pas l’âge exact.</p>{% if error %}<p class="av-error">{{ error }}</p>{% endif %}
         <form method="post" class="av-setup-form" data-av-local-form>

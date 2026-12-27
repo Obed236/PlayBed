@@ -103,6 +103,12 @@ def begin(room, now):
 
 
 def snapshot(room, now, key):
+    # Presentation-only shallow projection. All game actions, membership,
+    # moderation and stored names use the original room and opaque keys.
+    if isinstance(room.get("guest_nonce"), str) and len(room["guest_nonce"]) == 43:
+        from guest_identity import display_alias
+        room = dict(room, players={k: dict(p, name=display_alias(p["name"])) if k.startswith("guest:") else p
+                                   for k,p in room["players"].items()})
     game = room.get("game", "solo")
     title, minimum, _, rule = ALL_GAMES[game]
     if game in GROUP:

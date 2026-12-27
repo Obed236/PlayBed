@@ -3,6 +3,7 @@ import re
 import hashlib
 import secrets
 import time
+from datetime import datetime, timezone
 
 from flask import Blueprint, abort, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -85,7 +86,9 @@ def account_context():
 
 @social.app_context_processor
 def verified_guest_context():
-    return {"verified_guest": bool(guest_identity.current_guest())}
+    guest = guest_identity.current_guest()
+    return {"verified_guest": bool(guest),
+            "guest_display_name": guest_identity.display_alias(guest["pseudo"]) if guest else ""}
 
 
 @social.app_context_processor
@@ -113,7 +116,7 @@ def account():
     return account_page()
 
 
-def guest_choice_page(error="", status=200):
+def guest_choice_page(error="", status=200, name_unavailable=False):
     target = safe_guest_return(request.form.get("next") if request.method == "POST" else request.args.get("next"))
     selected = request.form.get("jeu") if request.method == "POST" else request.args.get("jeu")
     if not target and selected in GAMES:
@@ -121,11 +124,25 @@ def guest_choice_page(error="", status=200):
     guest = guest_identity.current_guest()
     if "social_token" not in session:
         session["social_token"] = secrets.token_urlsafe(24)
+    submitted_alias = request.form.get("pseudo", "") if request.method == "POST" else ""
+    account_alias = submitted_alias.strip().lower()
+    account_alias = account_alias if guest_identity.NAME_RE.fullmatch(account_alias) else None
+    restartable = guest_identity.restartable_guest()
+    unavailable = guest_identity.TOKEN_KEY in session and not guest
+    suggested_alias = None
+    if name_unavailable and (not unavailable or restartable):
+        try:
+            suggested_alias = guest_identity.suggest_alias(excluded=account_alias)
+        except Exception:
+            # Cosmetic assistance must never stop manual guest entry. A
+            # failed lookup is not permission to offer an unchecked name.
+            suggested_alias = None
     return render_template("guest_choice.html", error=error, next_url=target,
                            old_alias=guest["pseudo"] if guest else "",
-                           alias_value=request.form.get("pseudo", "")[:18] if request.method == "POST" else "",
-                           restartable=guest_identity.restartable_guest(),
-                           unavailable=guest_identity.TOKEN_KEY in session and not guest), status
+                           account_alias=account_alias,
+                           alias_value=submitted_alias[:18],
+                           suggested_alias=suggested_alias,
+                           restartable=restartable, unavailable=unavailable), status
 
 
 @social.get("/invite")
@@ -154,7 +171,8 @@ def guest_alias():
         if not restart and (guest_identity.alias_required(guest) or alias.lower() != guest["pseudo"]):
             guest_identity.rename_guest(alias)
     except guest_identity.GuestError as exc:
-        return guest_choice_page(str(exc), 409 if restart else 400)
+        return guest_choice_page(str(exc), 409 if restart else 400,
+                                 name_unavailable=isinstance(exc, guest_identity.GuestNameUnavailable))
     target = safe_guest_return(request.form.get("next"))
     selected = request.form.get("jeu")
     if target:
@@ -243,41 +261,67 @@ def access():
     signup = request.form.get("mode") == "register"
     has_guest_proof = guest_identity.TOKEN_KEY in session
     active_guest = guest_identity.current_guest() if has_guest_proof else None
-    if not signup and active_guest and request.form.get("guest_login_confirm") != "1":
-        return account_page("La progression invitée ne sera pas transférée à un compte existant. Confirme ce choix ou crée un compte pour la conserver.", 400)
-    with db_connection() as conn:
-        claim = guest_identity.lock_guest_for_claim(conn) if signup and has_guest_proof else None
-        if signup and has_guest_proof and not claim:
-            return account_page("Cette session invitée n’est plus disponible. Connecte-toi ou quitte-la avant de créer un autre compte.", 409)
-        if conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo) IN (?,?)",
-                        (handle, name)).fetchone():
-            abort(403)
-        if signup:
-            code = new_code()
-            result = conn.execute("""INSERT INTO player_accounts(handle,password_hash,avatar,recovery_hash)
-                VALUES (?,?,0,?) ON CONFLICT DO NOTHING""", (handle, generate_password_hash(password), digest(code)))
-            failed = not result.rowcount
-            avatar = 0
-        else:
-            row = conn.execute("SELECT password_hash,avatar,auth_version FROM player_accounts WHERE handle=?",
-                               (handle,)).fetchone()
-            failed = not row or not check_password_hash(row["password_hash"], password)
-            avatar = row["avatar"] if row else 0
-        if not failed:
-            if claim:
-                # The verified active guest row is locked before account insert.
-                # A different available account name is allowed; names are not
-                # used as proof. Claim and score movement share this transaction.
-                guest_identity.claim_guest_scores(conn, claim, handle)
-            elif not has_guest_proof:
-                # Preserve the pre-upgrade migration contract for old sessions,
-                # but never interpret a new guest alias as historical ownership.
-                guest = session.get("pseudo")
-                owner = session.get("guest_progress")
-                if owner and guest and guest.lower() == name:
-                    conn.execute("""UPDATE scores SET pseudo=?, guest_owner=NULL
-                        WHERE guest_owner=? AND pseudo=?""", (handle, owner, guest))
-            conn.execute("DELETE FROM web_sessions WHERE sid=?", (session.sid,))
+    login_choices = request.form.getlist("guest_login_confirm")
+    merge = not signup and login_choices == ["merge"]
+    if (login_choices and login_choices not in (["1"], ["merge"])) or (signup and login_choices == ["merge"]):
+        return account_page("Choisis une seule option de connexion.", 400)
+    if merge and not has_guest_proof:
+        return account_page("Cette session invitée n’est plus disponible. Aucun score n’a été rattaché.", 409)
+    if not signup and active_guest and not login_choices:
+        return account_page("Choisis de rattacher les scores de cette session au compte du même pseudo ou de te connecter sans les transférer.", 400)
+    try:
+        with db_connection() as conn:
+            # Serialize all transitions originating in a guest proof, including
+            # an explicit no-merge login racing with a merge of the same SID.
+            claim = guest_identity.lock_guest_for_claim(conn) if has_guest_proof else None
+            if (signup and has_guest_proof or merge) and not claim:
+                raise guest_identity.GuestError("Cette session invitée n’est plus disponible. Aucun score n’a été rattaché.")
+            if conn.execute("SELECT 1 FROM admin_blocked_pseudos WHERE LOWER(pseudo) IN (?,?)",
+                            (handle, name)).fetchone():
+                abort(403)
+            if signup:
+                code = new_code()
+                result = conn.execute("""INSERT INTO player_accounts(handle,password_hash,avatar,recovery_hash)
+                    VALUES (?,?,0,?) ON CONFLICT DO NOTHING""", (handle, generate_password_hash(password), digest(code)))
+                failed = not result.rowcount
+                avatar = 0
+            else:
+                # During a merge, authenticate the actual account row while
+                # locked so a credential change cannot interleave with claim.
+                lock = " FOR UPDATE" if merge and conn.postgres else ""
+                row = conn.execute("SELECT password_hash,avatar,auth_version FROM player_accounts WHERE handle=?" + lock,
+                                   (handle,)).fetchone()
+                failed = not row or not check_password_hash(row["password_hash"], password)
+                avatar = row["avatar"] if row else 0
+            if not failed:
+                if merge and claim["pseudo"] != name:
+                    raise guest_identity.GuestError("Pour rattacher tes scores invités, utilise le compte du même pseudo. Tu peux te connecter à un autre compte sans transfert.")
+                if has_guest_proof:
+                    # Consume the still-active source session once, in this
+                    # transaction. Any claim or account insert rolls back if
+                    # another request has already rotated/revoked that SID.
+                    consumed = conn.execute("DELETE FROM web_sessions WHERE sid=? AND expires_at>?",
+                                            (session.sid, datetime.now(timezone.utc).isoformat()))
+                    if consumed.rowcount != 1:
+                        raise guest_identity.GuestError("Cette session a déjà été renouvelée. Aucun score n’a été rattaché par cette demande.")
+                if claim and (signup or merge):
+                    # Account creation or verified same-alias login; never
+                    # infer score ownership from the displayed nickname.
+                    guest_identity.claim_guest_scores(conn, claim, handle)
+                elif not has_guest_proof:
+                    # Preserve the pre-upgrade migration contract for old sessions,
+                    # but never interpret a new guest alias as historical ownership.
+                    guest = session.get("pseudo")
+                    owner = session.get("guest_progress")
+                    if owner and guest and guest.lower() == name:
+                        conn.execute("""UPDATE scores SET pseudo=?, guest_owner=NULL
+                            WHERE guest_owner=? AND pseudo=?""", (handle, owner, guest))
+                if not has_guest_proof:
+                    conn.execute("DELETE FROM web_sessions WHERE sid=?", (session.sid,))
+    except guest_identity.GuestError as exc:
+        # Catch outside the transaction, so an unsuccessful merge/claim must
+        # not commit a partial account, score transfer or SID consumption.
+        return account_page(str(exc), 409)
     if failed:
         return account_page("Identifiant déjà pris." if signup else "Identifiant ou mot de passe incorrect.", 400)
     session.clear()
