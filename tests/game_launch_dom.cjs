@@ -40,6 +40,11 @@ phase("waiting");assert.equal(s.cards().length,0);phase("playing");assertCard(s)
 phase("finished");assert.equal(s.cards().length,0);phase("playing");assertCard(s);s.event("pagehide");phase("playing");assert.equal(s.cards().length,0);
 s=setup({mode:"room"});phase=s.window.PlayBedLaunch.phase;phase("playing");assert.equal(s.cards().length,0); // reconnect online
 s=setup({mode:"room"});s.window.PlayBedLaunch.phase("playing",true);assertCard(s);
+// The authorized creation HTML passes true once; a normal revisit passes
+// false even when the previous match is active, while a genuine rematch works.
+s=setup({mode:"room"});phase=s.window.PlayBedLaunch.phase;phase("playing",false);assert.equal(s.cards().length,0);
+phase("finished",false);phase("playing",false);assertCard(s);
+
 s=setup({mode:"room",nav:"reload"});s.window.PlayBedLaunch.phase("playing",true);assert.equal(s.cards().length,0);
 s=setup({mode:"room",nav:"reload"});phase=s.window.PlayBedLaunch.phase;
 phase("playing",false,true);assertCard(s);s.window.PlayBedLaunch.reset();assert.equal(s.cards().length,0);

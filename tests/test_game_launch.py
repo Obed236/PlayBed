@@ -1,5 +1,7 @@
 """Game signature coverage on real authenticated and chosen-guest Flask routes."""
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import json
 import re
 import secrets
 import subprocess
@@ -11,6 +13,7 @@ from guest_discovery_fixture import enter_chosen_guest
 import test_guest_party_invites as party_fixture
 from studio.originals import APPROVED
 from catalog_routes import ARCHIVED_DRILLS
+from database import db_connection
 
 app=test_playbed.app.app
 games=test_playbed.app.GAMES
@@ -83,6 +86,8 @@ class GameLaunchTests(unittest.TestCase):
             r=h.post('/ludo/create',data={'mode':mode,'capacity':2,'token':token})
             self.assertEqual(r.status_code,302)
             page=h.get(r.location);self.mode(page,'room')
+            self.assertEqual('data-ludo-fresh="true"' in page.text,mode!='online')
+            self.assertNotIn('data-ludo-fresh="true"',h.get(r.location).text)
             state=h.get(r.location+'/state')
             self.assertEqual(state.status_code,200)
             self.assertEqual(state.json['started'],mode!='online')
@@ -98,6 +103,72 @@ class GameLaunchTests(unittest.TestCase):
         self.assertEqual(fixture.action(host,code,'next').status_code,200)
         self.assertEqual(fixture.state(a,code).json['phase'],'vote')
         self.assertNotIn(MARKER,fixture.state(a,code).text)
+
+    def test_local_creation_marker_consumed_once_without_room_changes(self):
+        account=self.account(14);guest=self.client(15)
+        enter_chosen_guest(self,guest,'/start/pom','launchlocalqa')
+        outsider=self.account(16)
+        def record(code):
+            with db_connection() as conn:
+                row=conn.execute('SELECT state,expires_at FROM ludo_rooms WHERE code=?',(code,)).fetchone()
+                return json.loads(row['state']),row['expires_at']
+        for player,mode in ((account,'local'),(guest,'solo')):
+            self.mode(player.get('/ludo'),None)
+            with player.session_transaction() as state:token=state['ludo_token']
+            made=player.post('/ludo/create',data={'mode':mode,'capacity':2,'token':token})
+            self.assertEqual(made.status_code,302);room=made.location;code=room.rsplit('/',1)[1]
+            before,expiry=record(code);self.assertIs(before.pop('launch_pending'),True)
+            state=player.get(room+'/state');self.assertEqual(state.status_code,200)
+            self.assertNotIn('launch_pending',state.json)
+            self.assertEqual(outsider.get(room).status_code,404)
+            self.assertIs(record(code)[0]['launch_pending'],True)
+            head=player.head(room);self.assertEqual(head.status_code,200);self.assertEqual(head.data,b'')
+            self.assertIs(record(code)[0]['launch_pending'],True)
+            options=player.options(room);self.assertEqual(options.status_code,200);self.assertIn('GET',options.headers['Allow'])
+            self.assertIs(record(code)[0]['launch_pending'],True)
+            # Same authorized session, two GETs can race. Only one must show
+            # the decorative signature; even a read of game state cannot consume it.
+            sibling=self.client(17);cookie=player.get_cookie(app.config['SESSION_COOKIE_NAME'])
+            sibling.set_cookie(app.config['SESSION_COOKIE_NAME'],cookie.value)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results=list(pool.map(lambda c:c.get(room),(player,sibling)))
+            for response in results:self.mode(response,'room')
+            self.assertEqual(sum('data-ludo-fresh="true"' in r.text for r in results),1)
+            after,after_expiry=record(code);self.assertEqual(after,before);self.assertEqual(after_expiry,expiry)
+            self.assertNotIn('data-ludo-fresh="true"',player.get(room).text)
+            self.assertNotIn('data-ludo-fresh="true"',sibling.get(room).text)
+            self.assertEqual(player.get(room+'/state').json,state.json)
+        # If a client has already played via the real API before ever
+        # rendering the page, the stale marker must not announce a new match.
+        account.get('/ludo')
+        with account.session_transaction() as state:token=state['ludo_token']
+        made=account.post('/ludo/create',data={'mode':'local','capacity':2,'token':token})
+        room=made.location;code=room.rsplit('/',1)[1]
+        api=account.get(room+'/state').json
+        advanced=account.post(room+'/state',json={'action':'roll','revision':api['revision']},
+                              headers={'X-Ludo-Token':token})
+        self.assertEqual(advanced.status_code,200)
+        prior,expiry=record(code);self.assertGreater(prior['revision'],0)
+        self.assertIs(prior.pop('launch_pending'),True)
+        self.assertNotIn('data-ludo-fresh="true"',account.get(room).text)
+        self.assertEqual(record(code),(prior,expiry))
+        # Online rooms never get the local marker or the special update.
+        account.get('/ludo')
+        with account.session_transaction() as state:token=state['ludo_token']
+        online=account.post('/ludo/create',data={'mode':'online','capacity':2,'token':token})
+        room=online.location;code=room.rsplit('/',1)[1];before=record(code)
+        self.assertNotIn('launch_pending',before[0])
+        self.assertNotIn('data-ludo-fresh="true"',account.get(room).text)
+        self.assertEqual(record(code),before)
+
+    def test_standalone_timed_game_signature_before_start(self):
+        c=self.account(18)
+        r=c.get('/start/sablier-de-brume',follow_redirects=True)
+        self.mode(r,'entry')
+        self.assertIn('id="stage" data-state="ready"',r.text)
+        self.assertIn('id="action"',r.text)
+        # The approved package is unchanged; signature never starts its clock.
+        self.assertNotIn('PlayBedLaunch',c.get('/arcade/originals/sablier-de-brume/game.js').text)
 
     def test_av_local_phase_without_launch_on_setup_or_turn_update(self):
         c=self.account(6)

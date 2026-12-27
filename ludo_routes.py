@@ -148,9 +148,10 @@ def view(room, key):
                 palette=room.get("palette", [0,1,2,3]), ranking=game.ranking if game else [], events=room.get("events", []))
 
 
-def page(error="", status=200, code="", room=None, resume=False):
+def page(error="", status=200, code="", room=None, resume=False, fresh_local_launch=False):
     return render_template("ludo.html", pseudo=current_pseudo(), token=token(),
-                           code=code, room=room, error=error, resume=resume), status
+                           code=code, room=room, error=error, resume=resume,
+                           fresh_local_launch=fresh_local_launch), status
 
 
 def player_name():
@@ -219,6 +220,8 @@ def create():
             room["players"].append(player("bot:" + str(i) if bot else "local:" + str(i),
                                           ("Robot " if bot else "Joueur ") + str(i if bot else i + 1), bot))
         start(room)
+        # One decorative launch for this new private local room. No identity data.
+        room["launch_pending"] = True
     now = int(time.time())
     with db_connection() as conn:
         if not guest_name_allowed(conn, name):
@@ -263,7 +266,21 @@ def room(code):
     g.ludo_voice_allowed = data["mode"] == "online"
     if unfinished_online(data) and session.get("ludo_last_room") != code:
         session["ludo_last_room"] = code
-    return page(code=code, room=view(data, key))
+    fresh_local_launch = False
+    if request.method == "GET" and data["mode"] in ("solo", "local") and data.get("launch_pending") is True:
+        # Consume only for the already-authorized member, under the same row
+        # lock used by game actions. Two tabs cannot consume the same marker.
+        # Do not change the game revision, expiry, scores or session.
+        with db_connection() as conn:
+            current = load(conn, code, write=True)
+            if not current or current["mode"] not in ("solo", "local") or member(current, key) is None:
+                return identity_policy.account_required() if guest else abort(404)
+            pending_launch = current.pop("launch_pending", False) is True
+            if pending_launch:
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(current), code))
+                fresh_local_launch = current["revision"] == 0
+            data = current
+    return page(code=code, room=view(data, key), fresh_local_launch=fresh_local_launch)
 
 
 @ludo.post("/join")

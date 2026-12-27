@@ -12,7 +12,7 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-<main class="ludo-shell" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}">
+<main class="ludo-shell" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}"{% if fresh_local_launch %} data-ludo-fresh="true"{% endif %}>
     <a class="ludo-back ludo-exit" href="{{ url_for('ludo.home') if room else url_for('games_catalog') }}">
         <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
         {{ 'Quitter la partie' if room else 'Retour aux jeux' }}

@@ -78,16 +78,33 @@ def direct(browser,base,width,height=844,reduced="no-preference"):
         page.goto(base+"/jeux");count(page,0)
         page.go_back()
         expect(page.locator(".pb-game-launch")).to_have_count(0)
-        # Genuine local/solo Ludo: exactly one signature, no clock gate.
-        page.goto(base+"/ludo");count(page,0)
-        form=page.locator("form").filter(has=page.locator('input[value=local]'))
-        form.locator('select').select_option("2")
-        form.locator('button').click()
-        page.wait_for_url(re.compile(r"/ludo/[A-HJ-NP-Z2-9]{8}$"))
-        expect(page.locator('main[data-ludo-room]')).to_have_attribute("data-ludo-room",urlsplit(page.url).path.rsplit("/",1)[1])
-        expect(page.locator("#ludo-roll")).to_be_enabled();count(page,expected)
-        page.locator("#ludo-roll").click()
-        assert page.evaluate("launchRecords.length")==expected
+        # Standalone timed SDK introduction appears before the deliberate
+        # start, never again when the timer actually begins.
+        if width==390:
+            page.goto(base+"/start/sablier-de-brume")
+            expect(page.locator("#stage")).to_have_attribute("data-state","ready");count(page,expected)
+            page.get_by_role("button",name="Lancer la manche",exact=True).click()
+            expect(page.locator("#stage")).to_have_attribute("data-state","running")
+            count(page,expected);expect(page.locator(".pb-game-launch")).to_have_count(0)
+        # Genuine local/solo Ludo: one signature on creation only. A normal
+        # navigation to the saved URL (not a browser reload) must stay silent.
+        for mode in ("local","solo"):
+            page.goto(base+"/ludo");count(page,0)
+            form=page.locator("form").filter(has=page.locator(f'input[value={mode}]'))
+            form.locator('select').select_option("2")
+            form.locator('button').click()
+            page.wait_for_url(re.compile(r"/ludo/[A-HJ-NP-Z2-9]{8}$"))
+            room=page.url
+            expect(page.locator('main[data-ludo-room]')).to_have_attribute("data-ludo-room",urlsplit(room).path.rsplit("/",1)[1])
+            expect(page.locator('main[data-ludo-room]')).to_have_attribute("data-ludo-fresh","true")
+            expect(page.locator("#ludo-roll")).to_be_enabled();count(page,expected)
+            page.locator("#ludo-roll").click()
+            assert page.evaluate("launchRecords.length")==expected
+            page.goto(base+"/ludo");count(page,0)
+            page.goto(room);expect(page.locator("#ludo-board")).to_be_visible()
+            assert page.locator('main[data-ludo-room]').get_attribute("data-ludo-fresh") is None
+            count(page,0)
+            page.reload();expect(page.locator("#ludo-board")).to_be_visible();count(page,0)
         assert not errors,errors
     finally:page.context.close()
 
