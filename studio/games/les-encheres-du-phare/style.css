@@ -27,3 +27,7 @@ strong{display:block;font: bold clamp(17px,4vw,27px) Georgia}
 #suite{font-size:14px;color:#b9e8ef}
 button,select{background:#223653}
 #passer{display:block;margin:auto}
+
+#piste{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;margin-top:8px}
+#piste div{background:#304862;padding:7px 0;white-space:pre-line;font-size:14px;border-radius:8px}
+#piste div:first-child{background:#ffd995;color:#302516}

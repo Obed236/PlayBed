@@ -3,10 +3,17 @@ const el=id=>document.getElementById(id);
 const types=["Lentille","Huile","Mèche"];
 let partie, duo, premier, robot, noms, actif;
 function dessiner(){
-  const t=partie.tour, lot=partie.lots[t];
-  el("tour").textContent=lot?"Lot "+(t+1)+" / 9":"Vente terminée";
-  el("lot").textContent=lot?types[lot.type]+" · "+lot.points+" pt"+(lot.points>1?"s":""):"Bilan";
-  el("suite").textContent=lot?"Priorité : "+noms[partie.priorite]+(t<8?" · Ensuite : "+types[partie.lots[t+1].type]+" ("+partie.lots[t+1].points+")":""):"";
+  const t=partie.tour, lots=partie.lots[t];
+  el("tour").textContent=lots?"Tour "+(t+1)+" / 9":"Vente terminée";
+  el("lot").textContent=lots?"Départ : "+types[t%3]:"Bilan";
+  el("suite").textContent=lots?"Priorité : "+noms[partie.priorite]:"";
+  el("piste").replaceChildren();
+  if(lots) for(let i=0;i<3;i++){
+    const lot=lots[(t+i)%3];
+    const caseLot=document.createElement("div");
+    caseLot.textContent=i+" / "+types[lot.type]+"\n"+lot.points+" pts";
+    el("piste").append(caseLot);
+  }
   el("joueurs").replaceChildren();
   partie.joueurs.forEach((j,i)=>{
     const carte=document.createElement("div");
@@ -41,8 +48,8 @@ el("valider").onclick=()=>{
   const r=partie.jouer(a,b);
   if(!r) return;
   const ligne=document.createElement("li");
-  const lot=partie.lots[partie.tour-1];
-  ligne.textContent=types[lot.type]+" ("+a+" contre "+b+") pour "+noms[r.gagnant]+(r.bonus?" (+5 pour le trio)":"")+".";
+  const lot=r.lot;
+  ligne.textContent=a+" + "+b+" = "+(a+b)+", case "+((a+b)%3)+" : "+types[lot.type]+" pour "+noms[r.gagnant]+(r.bonus?" (+5 pour le trio)":"")+".";
   el("journal").append(ligne);
   dessiner();
   actif=0;

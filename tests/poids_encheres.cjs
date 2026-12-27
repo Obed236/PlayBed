@@ -25,10 +25,12 @@ for(let i=0;i<1000;i++){
     assert.equal(v.jouer(0,b.solde+1),null);
     const m=Math.floor(hasard()*(a.solde+1)), r=v.robot();
     const attendu=m===r?v.priorite:Number(r>m);
-    assert.equal(v.jouer(m,r).gagnant,attendu);
+    const resultat=v.jouer(m,r);
+    assert.equal(resultat.gagnant,attendu);
+    assert.equal(resultat.lot.type,(t+m+r)%3);
     assert.equal(v.priorite,1-attendu);
     depense[attendu]+=[m,r][attendu];
-    points[attendu]+=v.lots[t].points;
+    points[attendu]+=resultat.lot.points;
     v.joueurs.forEach((j,k)=>{
       assert.equal(j.solde,18-depense[k]);
       assert.equal(j.score,points[k]+5*Math.min(...j.stock));
@@ -38,3 +40,10 @@ for(let i=0;i<1000;i++){
   assert.equal(v.robot(),null);
 }
 console.log("9 solutions et 1 000 ventes validées");
+
+for(let a=0;a<3;a++){
+  const v=vente(hasard);
+  const r=v.jouer(a,3);
+  assert.equal(r.gagnant,1);
+  assert.equal(r.lot.type,a);
+}

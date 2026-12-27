@@ -289,11 +289,11 @@
       "title": "Le poids du doute"
     },
     {
-      "bytes": 7991,
+      "bytes": 9034,
       "category": "strategie",
-      "design_id": "offres-cachees-trios-priorite-perdant",
+      "design_id": "faisceau-circulaire-pilote-par-somme-des-mises",
       "origin": "original",
-      "package_sha256": "95ae4a9630baf0a4115fb4aa5235ce0e38c9282b1b0fedeb1b618bc5a694c084",
+      "package_sha256": "bd82a59582a0a0544327f9aa6a9fd6c3b64e291ee7e9291d43ad7b560243407f",
       "publication_allowed": false,
       "slug": "les-encheres-du-phare",
       "status": "preflight-only",

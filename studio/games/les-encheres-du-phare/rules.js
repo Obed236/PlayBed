@@ -1,20 +1,33 @@
 "use strict";
 function vente(alea = Math.random) {
-  const lots = Array.from({length:9}, (_,i)=>({type:i%3, points:1+Math.floor(i/3)}));
-  for (let i=8;i>0;i--) {
-    const j = Math.floor(alea()*(i+1));
-    [lots[i],lots[j]]=[lots[j],lots[i]];
+  const lots = Array.from({length:9}, (_,t) =>
+    [0,1,2].map(type=>({type, points:1+(type+t)%3})));
+  function cible(a,b) {
+    return lots[tour][(tour+a+b)%3];
   }
   const joueurs = [0,1].map(()=>({solde:18,stock:[0,0,0],score:0}));
   let tour = 0, priorite = Math.floor(alea()*2);
   function robot() {
-    const lot = lots[tour], moi = joueurs[1], autre = joueurs[0];
-    if (!lot) return null;
-    const rare = j => j.stock[lot.type] === Math.min(...j.stock);
-    const valeur = lot.points + (rare(moi)?2:0) + (rare(autre)?1:0);
-    const plafond = autre.solde + (priorite===1 ? 0 : 1);
-    const cible = tour===8 ? moi.solde : Math.floor(valeur*moi.solde/(9-tour)/4 + alea()*2);
-    return Math.min(moi.solde,plafond,cible);
+    if (tour===9) return null;
+    const [autre,moi]=joueurs;
+    // Le gardien évalue chaque mise sans connaître celle de son adversaire.
+    const limite = tour===8 ? autre.solde : Math.min(autre.solde, Math.ceil(2*autre.solde/(9-tour)));
+    let meilleure=0, maximum=-Infinity;
+    for(let b=0;b<=moi.solde;b++){
+      let total=0;
+      for(let a=0;a<=limite;a++){
+        const gagne=b>a || (a===b && priorite===1);
+        const j=gagne?moi:autre;
+        const lot=cible(a,b);
+        const stock=j.stock;
+        const trio=stock.every((v,k)=>k===lot.type || v>stock[lot.type]);
+        const cout=tour===8?0:(gagne?b:a)*0.63;
+        total+=(gagne?1:-1)*(lot.points+(trio?5:0)-cout);
+      }
+      const note=total/(limite+1)+alea()*0.32;
+      if(note>maximum){maximum=note;meilleure=b;}
+    }
+    return meilleure;
   }
   return {
     joueurs, lots, robot,
@@ -23,14 +36,15 @@ function vente(alea = Math.random) {
     jouer(a,b) {
       if (tour===9 || ![a,b].every((v,i)=>Number.isInteger(v)&&v>=0&&v<=joueurs[i].solde)) return null;
       const gagnant = a===b ? priorite : Number(b>a);
-      const j = joueurs[gagnant], lot = lots[tour++];
+      const j = joueurs[gagnant], lot = cible(a,b);
+      tour++;
       const avant = Math.min(...j.stock);
       j.solde -= [a,b][gagnant];
       j.stock[lot.type]++;
       const bonus = 5*(Math.min(...j.stock)-avant);
       j.score += lot.points + bonus;
       priorite = 1-gagnant;
-      return {gagnant,bonus};
+      return {gagnant,bonus,lot};
     }
   };
 }
