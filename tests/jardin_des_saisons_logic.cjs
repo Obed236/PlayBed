@@ -1,0 +1,161 @@
+"use strict";
+// Tests indépendants Jardin des saisons : oracle de planification
+// réimplémenté ici (énumération des plantations candidates et
+// recherche par demande non satisfaite), résolubilité des six
+// niveaux, rejeu gagnant, refus, indice, annulation, défaite.
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const R = require("../studio/games/jardin-des-saisons/rules.js");
+
+// Oracle indépendant : ne réutilise pas solveFrom.
+function oracleSolve(level) {
+  const candidates = [];
+  for (const [key, sp] of Object.entries(R.SPECIES)) {
+    if (!(key in level.seeds)) continue;
+    for (let bed = 0; bed < level.beds; bed++)
+      for (let start = 0; start < level.weeks; start++) {
+        const bs = start + sp.growth, be = bs + sp.bloom - 1;
+        if (be >= level.weeks) continue;
+        let light = true;
+        for (let w = bs; w <= be; w++)
+          if (level.light[w] < sp.light[0] ||
+              level.light[w] > sp.light[1]) light = false;
+        if (light) candidates.push({ species: key, bed, start, bs, be });
+      }
+  }
+  const chosen = [];
+  function counts() {
+    const c = Array(level.weeks).fill(0);
+    for (const p of chosen)
+      for (let w = p.bs; w <= p.be; w++) c[w]++;
+    return c;
+  }
+  function legal(p) {
+    if (chosen.filter(q => q.species === p.species).length >=
+        level.seeds[p.species]) return false;
+    const water = chosen.reduce(
+      (s, q) => s + R.SPECIES[q.species].water, 0);
+    if (water + R.SPECIES[p.species].water > level.water) return false;
+    return !chosen.some(q => q.bed === p.bed &&
+      !(p.be < q.start || q.be < p.start));
+  }
+  function search() {
+    const c = counts();
+    const unmet = Object.entries(level.requests)
+      .find(([w, n]) => c[Number(w)] < n);
+    if (!unmet) return true;
+    const week = Number(unmet[0]);
+    for (const p of candidates) {
+      if (week < p.bs || week > p.be || !legal(p)) continue;
+      chosen.push(p);
+      if (search()) return true;
+      chosen.pop();
+    }
+    return false;
+  }
+  return search() ? chosen.slice() : null;
+}
+
+assert.strictEqual(R.levels.length, 6, "six niveaux");
+for (const [i, level] of R.levels.entries()) {
+  const solution = oracleSolve(level);
+  assert.ok(solution, `niveau ${i + 1} (${level.name}) résoluble (oracle)`);
+  // Rejeu gagnant par l'API publique.
+  let state = R.start(i);
+  for (const p of solution) {
+    const out = R.plant(state, p.species, p.bed, p.start);
+    assert.strictEqual(out.reason, "planted",
+      `niveau ${i + 1} : plantation ${p.species} acceptée`);
+    state = out.state;
+  }
+  assert.ok(R.requestsMet(state), `niveau ${i + 1} : demandes satisfaites`);
+  assert.strictEqual(R.check(state).reason, "won",
+    `niveau ${i + 1} : validation gagnante`);
+  // L'oracle du moteur trouve aussi une solution depuis zéro.
+  const completion = R.solveFrom(R.start(i));
+  assert.ok(completion && completion.length,
+    `niveau ${i + 1} : solveFrom trouve un complément`);
+  // Suivre les indices gagne.
+  let guided = R.start(i), guard = 0;
+  while (!R.requestsMet(guided) && guard++ < 30) {
+    const h = R.hint(guided);
+    assert.ok(h && h.type === "plant",
+      `niveau ${i + 1} : indice de plantation`);
+    guided = R.plant(guided, h.species, h.bed, h.start).state;
+  }
+  assert.strictEqual(R.check(guided).reason, "won",
+    `niveau ${i + 1} : indices gagnants`);
+}
+
+// Refus : lumière, chevauchement, graines, eau, calendrier.
+{
+  let s = R.start(0);
+  // Tulipe plantée semaine 1 : floraison semaines 3-4, lumière 2-2 OK ;
+  // plantée semaine 4 : floraison 6-7, lumière 3-3 OK ; semaine 5 :
+  // floraison 7-8 hors calendrier (8 semaines, indices 0..7).
+  assert.strictEqual(R.plant(s, "tulipe", 0, 5).why, "calendar");
+  // Perce-neige plantée semaine 4 : floraison 5-6, lumière 3-3,
+  // hors fenêtre 1-2.
+  assert.strictEqual(R.plant(s, "perce", 0, 4).why, "light");
+  s = R.plant(s, "perce", 0, 0).state;
+  assert.strictEqual(R.plant(s, "tulipe", 0, 1).why, "overlap");
+  s = R.plant(s, "perce", 1, 0).state;
+  assert.strictEqual(R.plant(s, "perce", 1, 0).why, "seed");
+  // Eau : niveau 1, budget 5 ; deux perce (1+1) + tulipe (2) = 4,
+  // une deuxième tulipe (2) dépasserait.
+  s = R.plant(s, "tulipe", 0, 3).state;
+  assert.strictEqual(R.usedWater(s), 4);
+  assert.strictEqual(R.plant(s, "tulipe", 1, 3).why, "water");
+  // Retrait et annulation.
+  const removed = R.removeAt(s, 0, 1);
+  assert.strictEqual(removed.reason, "removed");
+  assert.strictEqual(removed.state.plantings.length, 2);
+  const undone = R.undo(removed.state);
+  assert.strictEqual(undone.plantings.length, 3);
+  assert.strictEqual(R.removeAt(s, 1, 7).reason, "refused");
+}
+// Défaite : trois validations ratées, puis annulation rouvre.
+{
+  let s = R.start(0);
+  assert.strictEqual(R.check(s).reason, "wrong");
+  s = R.check(s).state;
+  s = R.check(s).state;
+  const lost = R.check(s);
+  assert.strictEqual(lost.reason, "lost");
+  assert.strictEqual(R.plant(lost.state, "perce", 0, 0).why, "finished");
+}
+// Indice de retrait quand le plan est impossible.
+{
+  let s = R.start(0);
+  // Gaspiller l'eau : deux tulipes tardives bloquent le budget.
+  s = R.plant(s, "tulipe", 0, 3).state;
+  s = R.plant(s, "tulipe", 1, 3).state;
+  const h = R.hint(s);
+  assert.ok(h && (h.type === "remove" || h.type === "plant"),
+    "indice donné sur plan contraint");
+}
+// Manifeste scellé et règles courtes.
+{
+  const dir = path.join(__dirname, "..", "studio", "games",
+                        "jardin-des-saisons");
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
+  assert.strictEqual(manifest.slug, "jardin-des-saisons");
+  for (const rule of manifest.rules)
+    assert.ok(rule.length <= 200, "règle du manifeste ≤ 200 caractères");
+  for (const [file, hash] of Object.entries(manifest.files)) {
+    const actual = crypto.createHash("sha256")
+      .update(fs.readFileSync(path.join(dir, file))).digest("hex");
+    assert.strictEqual(actual, hash, `empreinte ${file}`);
+  }
+  const css = fs.readFileSync(path.join(dir, "style.css"), "utf8");
+  assert.ok(/min-height:44px/.test(css), "cibles tactiles ≥44px");
+  assert.ok(!/transform:scale/.test(css),
+    "aucun scale sur les cibles pendant les animations");
+  const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
+  assert.ok(!/https?:\/\//.test(html), "aucune ressource externe");
+}
+console.log("jardin_des_saisons_logic: OK (6 niveaux résolubles, " +
+            "rejeux gagnants, indices, refus, défaite, manifeste)");

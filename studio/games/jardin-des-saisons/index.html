@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Jardin des saisons | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Jardin des saisons</h1><p>Planifie tes plantations sur le calendrier : chaque graine met du temps à fleurir, la lumière change avec les saisons, et les demandes indiquent combien de fleurs doivent être ouvertes chaque semaine.</p></header>
+<div class="fieldboard">
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="budget"><span class="eyebrow">Validations</span><strong id="left"></strong></div>
+</div>
+<p class="goal" id="goal"></p>
+<p class="bank-label" id="bank-label">Choisis une graine, puis touche un parterre à la semaine de plantation. Touche une plante pour la retirer.</p>
+<div class="species" id="species" role="group" aria-labelledby="bank-label"></div>
+<div class="calendar" id="calendar" role="group" aria-label="Calendrier des parterres par semaine"></div>
+<div class="result" id="result" data-state="playing">
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="controls">
+<button type="button" class="primary" id="check">Valider le jardin</button>
+<button type="button" id="hint">Indice</button>
+<button type="button" id="undo">Annuler</button>
+<button type="button" id="reset">Recommencer</button>
+<button type="button" id="next" hidden>Niveau suivant</button>
+</div>
+</div>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Chaque niveau est un calendrier de semaines et de parterres. Les demandes, à gauche de certaines semaines, disent combien de fleurs doivent être ouvertes cette semaine-là.</li>
+<li>Chaque graine a une durée de croissance, une durée de floraison, une fenêtre de lumière et un coût en eau, affichés sur son bouton.</li>
+<li>Une fleur ne s'ouvre que si la lumière de chaque semaine de floraison est dans sa fenêtre. La lumière de chaque semaine est affichée à gauche.</li>
+<li>Un parterre ne porte qu'une plante à la fois, de la semaine de plantation à la fin de la floraison. Graines et eau sont limitées.</li>
+<li>Valide quand toutes les demandes sont satisfaites. Trois validations ratées font perdre le niveau ; tu peux annuler ou recommencer.</li>
+<li>Commandes : touche une graine puis une case du calendrier, ou touches 1 à 6 pour les graines, flèches pour te déplacer dans le calendrier, Entrée pour planter ou retirer, Ctrl+Z pour annuler.</li>
+</ul></details>
+</main>
+</body>
+</html>

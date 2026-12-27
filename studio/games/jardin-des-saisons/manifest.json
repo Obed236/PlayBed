@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "slug": "jardin-des-saisons",
+  "title": "Jardin des saisons",
+  "category": "strategie",
+  "design_id": "planification-floraisons-calendrier",
+  "objective": "Planifie tes plantations sur le calendrier pour que les fleurs soient ouvertes les semaines demandées, avec graines et eau limitées.",
+  "rules": [
+    "Six niveaux : parterres, semaines, lumière saisonnière, graines et eau limitées.",
+    "Chaque graine pousse puis fleurit pendant une durée propre à son espèce.",
+    "La floraison exige une lumière dans la fenêtre de l'espèce, chaque semaine.",
+    "Un parterre ne porte qu'une plante à la fois, jusqu'à la fin de la floraison.",
+    "Les demandes disent combien de fleurs ouvrir certaines semaines.",
+    "Trois validations ratées font perdre le niveau ; annuler reste possible."
+  ],
+  "controls": [
+    "Touche une graine puis une case du calendrier, ou touches 1 à 6.",
+    "Flèches dans le calendrier, Entrée pour planter ou retirer, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
+  },
+  "files": {
+    "game.js": "c51454156ea5e02bb1ec53ecdd44e6a8055fef65030d3a9bac76bfde6f909316",
+    "index.html": "ef6c844ab64283bf4d173fbf57986e770926cf4d8f14360faea3745502bcc076",
+    "rules.js": "8410dcf44443dd87420f037380506e475c77692d3556cd7104047721f7ef9389",
+    "style.css": "160d30b0de5cdc479ddbc8e39eb6fa1ce9a0ea931b534dbf8c95d739e2684fe4"
+  }
+}
