@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "le-de-des-cimes",
+  "title": "Le dé des cimes",
+  "category": "logique",
+  "design_id": "cube-oriente-portes-sommets",
+  "objective": "Fais rouler le dé vers le sommet en franchissant les portes numérotées.",
+  "rules": [
+    "Le dé bascule d’un quart de tour à chaque déplacement. Deux faces opposées totalisent sept.",
+    "Pour franchir une porte, la face du dessus doit correspondre au chiffre après le déplacement.",
+    "Évite les trous et rejoins F. Six parcours sont disponibles."
+  ],
+  "controls": [
+    "Utilise les flèches du clavier ou les quatre boutons. Annule le dernier coup ou recommence."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "b7f465fb12644129f350b71df1b3f982cd373059b32a7cdee58fae0e509933f0",
+    "index.html": "a01d9663122ef7c55cd6918eea635422536b458f910795c43277a1ab47d66046",
+    "rules.js": "49dc14776792d5c14e4c88a48c7e9365b1d9b227756e43d3e7062344aed7ba11",
+    "style.css": "33a094bda01d4e5d1df7e61f8a97ff9e183ce7dd8c08fdafdd5bdfe6cab436c1"
+  }
+}

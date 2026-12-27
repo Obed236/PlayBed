@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 50,
+  "candidate_count": 52,
   "candidates": [
     {
       "bytes": 28345,
@@ -212,6 +212,17 @@
       "title": "Fabrique des mots"
     },
     {
+      "bytes": 7683,
+      "category": "reflexion",
+      "design_id": "permutation-circulaire-etoiles-cordes-fixes",
+      "origin": "original",
+      "package_sha256": "d5966dffb2b1ed87cceacf717bde08f0329800432b0e05fe8c43c91b7c26db07",
+      "publication_allowed": false,
+      "slug": "fils-de-minuit",
+      "status": "preflight-only",
+      "title": "Fils de minuit"
+    },
+    {
       "bytes": 17606,
       "category": "strategie",
       "design_id": "moules-sequentiels-bonus-alterne",
@@ -276,6 +287,17 @@
       "slug": "la-veine-bleue",
       "status": "preflight-only",
       "title": "La Veine bleue"
+    },
+    {
+      "bytes": 5989,
+      "category": "logique",
+      "design_id": "cube-oriente-portes-sommets",
+      "origin": "original",
+      "package_sha256": "521a9eafca568b15bf09b8299011d53436b1e46bbdb45179b52fa09f8ab09ac2",
+      "publication_allowed": false,
+      "slug": "le-de-des-cimes",
+      "status": "preflight-only",
+      "title": "Le dé des cimes"
     },
     {
       "bytes": 16143,
