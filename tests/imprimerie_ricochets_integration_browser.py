@@ -71,6 +71,7 @@ def main():
                     page.goto(base+"/compte?next="+destination)
                     page.wait_for_url(lambda url: "/compte?next=" in url)
                     assert page.evaluate("!JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('imprimerie-des-mots')")
+                    page.locator("[data-account-view=register]").click()
                     form = page.locator("form").filter(has=page.locator('input[value="register"]'))
                     form.locator("[name=handle]").fill("impricobrowserqa")
                     form.locator("[name=password]").fill("test-only-password-456")

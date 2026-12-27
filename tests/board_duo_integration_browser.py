@@ -45,6 +45,7 @@ def main():
                     assert destination=="/start/solitaire-de-billes"
                     page.goto(base+"/compte?next="+destination)
                     page.wait_for_url(lambda url: "/compte?next=" in url)
+                    page.locator("[data-account-view=register]").click()
                     form = page.locator("form").filter(has=page.locator('input[value="register"]'))
                     form.locator("[name=handle]").fill("boardduobrowserqa")
                     form.locator("[name=password]").fill("test-only-password-456")

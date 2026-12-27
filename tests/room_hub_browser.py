@@ -37,6 +37,8 @@ def main():
                         continue
                     page.goto(base+'/compte')
                     mode='register' if pair_no==1 else 'login'
+                    if mode=='register':
+                        page.locator("[data-account-view=register]").click()
                     form=page.locator('form').filter(has=page.locator(f'input[value="{mode}"]'))
                     form.locator('[name=handle]').fill(('HubHost','HubGuest')[index])
                     form.locator('[name=password]').fill('room-hub-test-only')

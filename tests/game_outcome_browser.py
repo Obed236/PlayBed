@@ -25,6 +25,7 @@ def main():
                     page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
                     page.add_init_script('''window.resultAnimations=0; const animate=Element.prototype.animate; Element.prototype.animate=function(...args){if(this.classList.contains('pb-game-result'))window.resultAnimations++;return animate.apply(this,args);};''')
                     page.goto(base+'/compte')
+                    page.locator("[data-account-view=register]").click()
                     form=page.locator('form').filter(has=page.locator('input[value=register]'))
                     form.locator('[name=handle]').fill(name);form.locator('[name=password]').fill('browser-result-test')
                     form.get_by_role('button',name='Créer un compte').click()

@@ -16,6 +16,7 @@ def check(browser, base):
     page.on("pageerror", lambda e: errors.append(str(e)))
     def register(handle):
         page.goto(base+"/compte")
+        page.locator("[data-account-view=register]").click()
         form = page.locator("form").filter(has=page.locator('input[value="register"]'))
         form.locator("[name=handle]").fill(handle)
         form.locator("[name=password]").fill("pwa-test-only-" + handle)

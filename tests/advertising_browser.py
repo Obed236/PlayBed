@@ -92,6 +92,7 @@ def main():
                         page.locator("footer [data-ad-privacy-link]").click()
                     assert page.evaluate("revocationRequests") == 1
                 page.goto(base+"/compte")
+                page.locator("[data-account-view=register]").click()
                 form=page.locator("form").filter(has=page.locator('input[value="register"]'))
                 form.locator("[name=handle]").fill(f"ads_test_{width}")
                 form.locator("[name=password]").fill("ads-test-only-password")

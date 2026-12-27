@@ -196,3 +196,36 @@
 .guest-choice-decoration{width:min(100%,360px);height:clamp(0px,calc(100vh - 566px),166px);height:clamp(0px,calc(100svh - 566px),166px);margin-inline:auto;background:url("../icons/guest-entry-art.svg") center/contain no-repeat;opacity:.86;pointer-events:none}
 html[data-theme=light] .guest-choice-decoration{opacity:.94}
 .guest-choice-shell:has(.guest-choice-help[open], [role=alert], .guest-suggestion) .guest-choice-decoration{display:none}
+
+/* One auth task per screen, using the same palette as guest entry. */
+.party.account-shell{width:min(92%,480px);margin:clamp(16px,4vw,36px) auto 7rem}
+.social .account-card{background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:clamp(18px,5vw,30px);gap:12px}
+.social .account-card + .account-card{margin-top:12px}
+.social .account-heading{display:grid;gap:6px}
+.social .account-heading span{font-size:.72rem;letter-spacing:.09em;font-weight:800;color:var(--primary)}
+.social .account-heading h1{font:850 clamp(1.65rem,6vw,2.25rem)/1.12 system-ui;letter-spacing:-.04em;margin:0}
+.social .account-heading p,.social .account-card .account-note,.social .account-legal{font-size:.85rem;color:var(--muted)}
+.social .account-card form{display:grid;gap:10px;min-width:0}
+.social .account-card label{font-size:.9rem;font-weight:750;display:grid;gap:6px}
+.social .account-card input:not([type=hidden]):not([type=radio]){background:var(--bg);color:var(--text);border:1px solid var(--border);padding:11px 12px;min-width:0;min-height:48px;font-size:16px}
+.social .account-card .account-primary{background:var(--gold);color:var(--ink);border:1px solid var(--ink);margin:3px 0 0;min-height:48px;font-size:1rem}
+.social .account-card .account-secondary,.social .account-card .account-switch a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--text);font-size:.9rem}
+.social .account-card .guest-account-link{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;text-decoration:none}
+.social .account-card .account-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:.88rem;color:var(--muted);max-width:none}
+.social .account-card .account-switch a{color:var(--primary);font-weight:750}
+.social .account-card :is(input,button,a,summary):focus-visible{outline:3px solid var(--primary);outline-offset:3px;box-shadow:none}
+.social .account-card .guest-login-options{border-color:var(--border)}
+.social .account-card .guest-login-confirm{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;line-height:1.35}
+.social .account-card .guest-login-confirm input{flex:0 0 auto;width:20px;height:20px;accent-color:var(--primary)}
+.social .account-help{border-top:1px solid var(--border);padding-top:2px;color:var(--muted)}
+.social .account-help summary{display:flex;align-items:center;min-height:44px;font-size:.83rem;font-weight:700;gap:8px;list-style:none;cursor:pointer}
+.social .account-help summary::-webkit-details-marker{display:none}
+.social .account-help summary::after{content:"+";margin-left:auto;font-size:1.1rem}
+.social .account-help[open] summary::after{content:"−"}
+.social .account-help p{font-size:.86rem;line-height:1.5;margin:0 0 8px;max-width:none}
+.social .account-card .account-legal a{text-decoration:underline}
+/* The same quiet artwork fills spare space only, never extending error or recovery panels. */
+.account-shell .guest-choice-decoration{height:clamp(0px,calc(100vh - 660px),132px);height:clamp(0px,calc(100svh - 660px),132px)}
+.account-shell:has(#inscription) .guest-choice-decoration{height:clamp(0px,calc(100vh - 720px),132px);height:clamp(0px,calc(100svh - 720px),132px)}
+.account-shell:has(.guest-login-options) .guest-choice-decoration{height:clamp(0px,calc(100vh - 830px),132px);height:clamp(0px,calc(100svh - 830px),132px)}
+.account-shell:has(.account-help[open]) .guest-choice-decoration{display:none}

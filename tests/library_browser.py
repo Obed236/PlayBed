@@ -94,6 +94,7 @@ def main():
                 expect(page.locator('form[data-create=party] select[name=game]')).to_have_value('bingo')
                 # Recents require a real authenticated game view, even in this legacy fixture.
                 page.goto(base+'/compte')
+                page.locator("[data-account-view=register]").click()
                 form=page.locator('form').filter(has=page.locator('input[value="register"]'))
                 form.locator('[name=handle]').fill(f'libraryqa{width}')
                 form.locator('[name=password]').fill('Library-test-only-password')

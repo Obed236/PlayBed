@@ -131,7 +131,12 @@ class GuestAliasChoiceTests(unittest.TestCase):
             before["guest_players"]+=1
             login=visitor.get("/compte",query_string={"pseudo":alias,"next":target});self.assertEqual(login.status_code,200)
             self.assertIn('id="connexion"',login.text);self.assertIn(f'name="handle" value="{alias}"',login.text)
-            self.assertIn('Mot de passe oublié ?',login.text);self.assertIn('name="code"',login.text)
+            self.assertIn('Mot de passe oublié ?',login.text);self.assertNotIn('name="code"',login.text)
+            recovery=visitor.get('/compte',query_string={'oubli':1,'pseudo':alias,'next':target})
+            self.assertEqual(recovery.status_code,200);self.assertIn('id="oubli"',recovery.text)
+            self.assertIn('name="code"',recovery.text);self.assertNotIn('id="connexion"',recovery.text)
+            self.assertIn(f'name="handle" value="{alias}"',recovery.text)
+            self.assertIn('name="next" value="'+target+'"',recovery.text)
             self.assertIn('name="next" value="'+target+'"',login.text)
             attempt={'token':self.token(visitor),'mode':'login','handle':alias,'password':'wrong-password','next':target}
             incorrect=visitor.post('/compte/acces',data=attempt);self.assertEqual(incorrect.status_code,400)

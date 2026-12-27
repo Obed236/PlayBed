@@ -103,8 +103,19 @@ def profile_account():
 
 
 def account_page(error="", status=200, recovery=None):
+    # A single public endpoint keeps old links and safe return handling intact.
+    # A failed POST renders the view that actually submitted the credentials.
+    view = "login"
+    if request.endpoint == "social.recover":
+        view = "login" if recovery else "recover"
+    elif request.endpoint == "social.access":
+        view = "register" if request.form.get("mode") == "register" else "login"
+    elif request.args.get("oubli") == "1" or request.args.get("vue") == "recuperation":
+        view = "recover"
+    elif request.args.get("vue") == "inscription":
+        view = "register"
     return render_template("account.html", pseudo=current_pseudo(), recovery=recovery,
-                           error=error, **account_context()), status
+                           error=error, account_view=view, **account_context()), status
 
 
 @social.get("")

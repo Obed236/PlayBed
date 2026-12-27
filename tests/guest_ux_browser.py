@@ -75,15 +75,18 @@ def check(browser, base, width):
         expect(page.locator('input[name=guest_login_confirm]')).to_have_count(2)
         expect(page.locator('input[name=guest_login_confirm][value=merge]')).not_to_be_checked()
         expect(page.locator('input[name=guest_login_confirm][value="1"]')).not_to_be_checked()
-        expect(page.locator('form').filter(has=page.locator('input[value=register]')).locator('input[name=handle]')).to_have_value(alias)
+        expect(page.locator('#connexion input[name=handle]')).to_have_value(alias)
+        expect(page.locator('#inscription')).to_have_count(0)
         expect(page.get_by_role('link',name='Continuer à jouer en invité')).to_be_visible()
         assert not page.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1')||'[]').includes('party-bingo')")
-        layout('.guest-account-intro .guest-action,.party-grid button[type=submit],.party-grid button:not([type]),.guest-login-options label')
+        layout('.account-card .guest-action,.account-card button[type=submit],.account-card button:not([type]),.guest-login-options label,.account-switch a')
         page.get_by_role('link',name='Continuer à jouer en invité').tap()
         page.wait_for_url('**/salles?jeu=party&party_game=bingo')
         page.goto(base+'/profil')
         expect(page.locator('#guest-alias')).to_have_value(alias)
         page.get_by_role('link',name='Rattacher mes scores',exact=True).first.tap()
+        page.locator('[data-account-view=register]').tap()
+        expect(page.locator('#connexion')).to_have_count(0)
         form=page.locator('form').filter(has=page.locator('input[value=register]'))
         expect(form.locator('input[name=handle]')).to_have_value(alias)
         # Explicit registration comes only after playing; unique alias per browser.
@@ -97,12 +100,76 @@ def check(browser, base, width):
     finally:page.close()
 
 
+def check_auth_views(browser,base):
+    """One form at a time, actual links, real browser styles and focus."""
+    from urllib.parse import quote
+    target='/salles?jeu=party&party_game=bingo'
+    for width in (320,390,1280):
+        for theme in ('dark','light'):
+            page=browser.new_page(viewport={'width':width,'height':844},is_mobile=width<700,has_touch=width<700,reduced_motion='reduce')
+            errors=[]
+            page.on('pageerror',lambda error:errors.append(str(error)))
+            page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+            page.add_init_script(f"localStorage.setItem('playbed-theme','{theme}')")
+            try:
+                page.goto(base+'/compte?next='+quote(target,safe='')+'&pseudo=fixtureqa')
+                def verify(view,title):
+                    expect(page.locator('#account-title')).to_have_text(title)
+                    expect(page.locator('html')).to_have_attribute('data-theme',theme)
+                    assert parse_qs(urlsplit(page.url).query)['next']==[target]
+                    for marker in ('connexion','inscription','oubli'):
+                        expect(page.locator('#'+marker)).to_have_count(int(marker==view))
+                    expect(page.locator('.account-card form')).to_have_count(1)
+                    art=page.locator('.guest-choice-decoration')
+                    expect(art).to_have_count(int(view!='oubli'))
+                    if view!='oubli':
+                        expect(art).to_have_attribute('aria-hidden','true')
+                        assert art.evaluate("e=>!e.textContent.trim() && e.tabIndex===-1 && getComputedStyle(e).pointerEvents==='none'")
+                        assert 'guest-entry-art.svg' in art.evaluate("e=>getComputedStyle(e).backgroundImage")
+                        if view=='inscription':
+                            help=page.locator('.account-help summary')
+                            help.click()
+                            expect(art).not_to_be_visible()
+                            help.click()
+                    expect(page.locator('.account-card input[name=handle]')).to_have_value('fixtureqa')
+                    expect(page.locator('.account-card input[name=next]')).to_have_value(target)
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    controls=page.locator('.account-card input:not([type=hidden]),.account-card button,.account-card [data-account-view],.account-card .guest-account-link,.account-card summary')
+                    for control in controls.all():
+                        if not control.is_visible():continue
+                        control.evaluate("e=>e.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})")
+                        rect=control.bounding_box()
+                        assert rect and min(rect['width'],rect['height'])>=44-.01,(width,theme,view,rect)
+                    contrast=page.locator('.account-primary').evaluate(r"""e=>{const s=getComputedStyle(e),lum=c=>{const rgb=c.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}); return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};const a=lum(s.color),b=lum(s.backgroundColor);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05)}""")
+                    assert contrast>=4.5,(width,theme,view,contrast)
+                    page.locator('.account-card input[name=handle]').focus()
+                    page.keyboard.press('Tab')
+                    password=page.locator('.account-card input[type=password]').first
+                    if view=='oubli':
+                        expect(page.locator('.account-card input[name=code]')).to_be_focused()
+                        page.keyboard.press('Tab')
+                    expect(password).to_be_focused()
+                    assert password.evaluate("e=>getComputedStyle(e).outlineStyle")!='none'
+                verify('connexion','Se connecter')
+                page.locator('[data-account-view=register]').click()
+                verify('inscription','Créer un compte')
+                page.locator('[data-account-view=login]').click()
+                verify('connexion','Se connecter')
+                page.locator('[data-account-view=recover]').click()
+                verify('oubli','Récupérer mon compte')
+                page.locator('[data-account-view=login]').click()
+                verify('connexion','Se connecter')
+                assert not errors,errors
+            finally:page.context.close()
+
+
 def check_existing_name(browser,base):
     owner=browser.new_page()
     alias='linkedbrowserqa';password='fictitious-existing-browser-password'
     owner.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
     try:
         owner.goto(base+'/compte')
+        owner.locator('[data-account-view=register]').click()
         registration=owner.locator('form').filter(has=owner.locator('input[value=register]'))
         registration.locator('input[name=handle]').fill(alias)
         registration.locator('input[name=password]').fill(password)
@@ -219,7 +286,8 @@ def check_existing_name(browser,base):
                 assert urlsplit(page.url).path=='/compte' and parse_qs(urlsplit(page.url).query)['next']==[target]
                 expect(page.locator('#connexion input[name=handle]')).to_have_value(blocked)
                 page.locator('#connexion').get_by_role('link',name='Mot de passe oublié ?').click()
-                expect(page.locator('#oubli')).to_have_attribute('open','')
+                expect(page.locator('#oubli')).to_be_visible()
+                expect(page.locator('#connexion')).to_have_count(0)
                 expect(page.locator('#oubli input[name=handle]')).to_have_value(blocked)
                 expect(page.locator('#oubli input[name=code]')).to_be_visible()
                 # A fresh collision can be resolved immediately without login.
@@ -249,6 +317,7 @@ def check_existing_account_merge(browser,base):
         page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
     try:
         owner.goto(base+'/compte')
+        owner.locator('[data-account-view=register]').click()
         form=owner.locator('form').filter(has=owner.locator('input[value=register]'))
         form.locator('input[name=handle]').fill(alias);form.locator('input[name=password]').fill(password)
         form.get_by_role('button',name='Créer un compte').click()
@@ -308,6 +377,7 @@ def main():
                 browser=launch(pw)
                 try:
                     for width in (320,390):check(browser,f'http://127.0.0.1:{server.server_port}',width)
+                    check_auth_views(browser,f'http://127.0.0.1:{server.server_port}')
                     check_existing_name(browser,f'http://127.0.0.1:{server.server_port}')
                     check_existing_account_merge(browser,f'http://127.0.0.1:{server.server_port}')
                 finally:browser.close()
