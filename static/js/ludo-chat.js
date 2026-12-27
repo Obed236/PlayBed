@@ -11,8 +11,8 @@
   let toastTimer = null;
   const toastQueue = [];
   let voiceId = null, stream = null, micOn = false, generation = 0, joining = false, joinPromise = null, speakingPending = false, permissionPending = false;
-  let iceServers = [], after = 0, voiceRoster = [], reconnectNotice = false, autoplayBlocked = false;
-  let retryingVoice=false,lastVoiceRetry=0;
+  let iceServers = [], after = 0, voiceRoster = [];
+  let retryingVoice=false,lastVoiceRetry=-Infinity,playingRetry=false;
   const peers = new Map();
   const connectionState = pc => pc.connectionState || (pc.iceConnectionState === "completed" ? "connected" : pc.iceConnectionState);
   const status = (node, text) => {
@@ -113,12 +113,25 @@
     log.scrollTop = wasBottom ? log.scrollHeight : oldScroll;
   }
 
+  const repairNeeded = () => [...peers.values()].some(p => p.repairReady);
+  const autoplayBlocked = () => [...peers.values()].some(p => p.playBlocked);
+  const disconnected = () => [...peers.values()].some(p => connectionState(p.pc)==="disconnected");
+  const linkIssue = () => repairNeeded() || autoplayBlocked() || disconnected();
+  function linkNotice() {
+    if(repairNeeded())status(voice("status"),"Lien vocal perdu. Réessayer coupe brièvement le vocal et le micro.");
+    else if(autoplayBlocked())status(voice("status"),"Son bloqué. Touche le plateau ou réessaie le son.");
+    else if(disconnected())status(voice("status"),"Un lien vocal est en cours de reconnexion.");
+    else status(voice("status"),micOn?"Micro actif. Tu peux parler.":"Écoute active. Micro coupé.");
+  }
   function updateVoiceUI() {
     voice("toggle").disabled = speakingPending || retryingVoice || stopped;
     voice("toggle").setAttribute("aria-label", micOn ? "Couper mon micro" : "Activer mon micro");
     voice("toggle").setAttribute("aria-pressed", String(micOn));
-    chat("voice-mini").textContent = speakingPending ? "Micro…" : micOn ? "Micro actif" : voiceId ? "Écoute active" : "Micro coupé";
-    voice("listen").hidden = !voiceId || !autoplayBlocked;
+    const repair=repairNeeded();
+    chat("voice-mini").textContent = speakingPending ? "Micro…" : micOn ? "Micro actif" : voiceId ? repair ? "Lien vocal perdu" : autoplayBlocked() ? "Son bloqué" : disconnected() ? "Écoute partielle" : "Écoute active" : "Micro coupé";
+    voice("listen").hidden = !voiceId || (!autoplayBlocked() && !repair);
+    voice("listen").disabled = retryingVoice || speakingPending;
+    voice("listen").textContent = repair ? "Réessayer la connexion vocale" : "Réessayer le son";
     const connected = [...peers.values()].filter(p => connectionState(p.pc) === "connected").length;
     voice("count").textContent = voiceRoster.length + (voiceRoster.length > 1 ? " connectés" : " connecté")
       + (voiceId && connected ? " · " + connected + " lien" + (connected > 1 ? "s audio" : " audio") : "");
@@ -137,6 +150,7 @@
     if (!p) return;
     peers.delete(seat);
     clearTimeout(p.watch);
+    clearTimeout(p.disconnectWatch);
     p.pc.ontrack = p.pc.onicecandidate = p.pc.onconnectionstatechange = p.pc.oniceconnectionstatechange = null;
     p.pc.close();
     if (p.audio) { p.audio.srcObject = null; p.audio.remove(); }
@@ -152,8 +166,7 @@
     permissionPending = false;
     micOn = false;
     after = 0;
-    reconnectNotice = false;
-    autoplayBlocked = false;
+    playingRetry = false;
     if (stream) { stream.getTracks().forEach(track => track.stop()); stream = null; }
     [...peers.keys()].forEach(removePeer);
     voice("listen").hidden = true;
@@ -188,20 +201,18 @@
     } catch (error) {
       if (voiceId !== activeId || peers.get(peer.seat) !== peer) return;
       if (error.message !== "peer_inactive") {
-        reconnectNotice = true;
-        status(voice("status"), "La connexion vocale rencontre un problème. Quitte puis rejoins le vocal pour réessayer.");
+        if(connectionState(peer.pc)!=="connected")status(voice("status"),"Le lien vocal rencontre un problème.");
       }
     }
   }
 
   function makePeer(entry) {
     const pc = new RTCPeerConnection({iceServers});
-    const p = {seat: entry.seat, id: entry.id, pc, pending: [], audio: null, watch: null};
+    const p = {seat: entry.seat, id: entry.id, pc, pending: [], audio: null, watch: null, disconnectWatch: null, repairReady: false, playBlocked: false, disconnected: false};
     peers.set(entry.seat, p);
     p.watch = setTimeout(() => {
       if (peers.get(p.seat) === p && connectionState(pc) !== "connected") {
-        reconnectNotice = true;
-        status(voice("status"), "Le lien audio ne s'établit pas. Un relais TURN peut être nécessaire sur ce réseau.");
+        p.repairReady=true;linkNotice();updateVoiceUI();
       }
     }, 16000);
     p.sender = null;
@@ -225,7 +236,9 @@
       if (!p.audio.srcObject || p.audio.srcObject.getAudioTracks()[0] !== track) {
         p.audio.srcObject = new MediaStream([track]);
       }
-      p.audio.play().catch(() => { if(voiceId && peers.get(p.seat)===p){autoplayBlocked=true;updateVoiceUI();} });
+      p.audio.play().then(()=>{
+        if(voiceId && peers.get(p.seat)===p && p.playBlocked){p.playBlocked=false;linkNotice();updateVoiceUI();}
+      },()=>{if(voiceId && peers.get(p.seat)===p){p.playBlocked=true;linkNotice();updateVoiceUI();}});
     };
     // A silent peer has a receiver before its sender has a track. Attach it
     // proactively so later replaceTrack() is audible without renegotiation.
@@ -233,15 +246,24 @@
     p.attachRemoteAudio=attachRemoteAudio;
     const connectionChanged = () => {
       if (peers.get(p.seat) !== p) return;
-      if (connectionState(pc) === "failed") {
-        reconnectNotice = true;
-        status(voice("status"), "Lien audio impossible pour un joueur. Un relais TURN peut être nécessaire sur ce réseau.");
-      } else if (connectionState(pc) === "connected") {
-        clearTimeout(p.watch);
-        if ([...peers.values()].every(peer => connectionState(peer.pc) === "connected")) {
-          reconnectNotice = false;
-          status(voice("status"), micOn ? "Micro actif. Tu peux parler." : "Écoute active. Micro coupé.");
-        }
+      const state=connectionState(pc), hadIssue=p.repairReady||p.disconnected;
+      p.disconnected=state==="disconnected";
+      if(state==="failed"){
+        clearTimeout(p.disconnectWatch);p.disconnectWatch=null;
+        p.repairReady=true;linkNotice();
+      }else if(state==="disconnected"){
+        linkNotice();
+        // Both state listeners can fire; start one five-second grace period.
+        if(!p.repairReady && p.disconnectWatch===null)p.disconnectWatch=setTimeout(()=>{
+          p.disconnectWatch=null;
+          if(peers.get(p.seat)===p && connectionState(pc)==="disconnected"){
+            p.repairReady=true;linkNotice();updateVoiceUI();
+          }
+        },5000);
+      }else{
+        clearTimeout(p.disconnectWatch);p.disconnectWatch=null;
+        if(state==="connected"){clearTimeout(p.watch);p.repairReady=false;}
+        if(hadIssue||repairNeeded()||[...peers.values()].every(peer=>connectionState(peer.pc)==="connected"))linkNotice();
       }
       updateVoiceUI();
     };
@@ -268,6 +290,7 @@
 
   function syncPeers(roster) {
     if (!voiceId) return;
+    const hadIssue=linkIssue();
     const others = roster.filter(p => p.seat !== you && p.id);
     for (const [seat, p] of peers) {
       if (!others.some(entry => entry.seat === seat && entry.id === p.id)) removePeer(seat);
@@ -278,6 +301,7 @@
         catch { status(voice("status"), "Impossible de créer un lien audio sur ce navigateur."); }
       }
     }
+    if(hadIssue&&!linkIssue())linkNotice();
   }
 
   async function applySignal(signal) {
@@ -442,7 +466,7 @@
     if(stream){stream.getTracks().forEach(track=>{track.enabled=false;track.stop();});stream=null;}
     for(const peer of peers.values())peer.sender?.replaceTrack(null).catch(()=>{});
     updateVoiceUI();
-    status(voice("status"),message);
+    if(message==="Écoute active. Micro coupé." && linkIssue())linkNotice();else status(voice("status"),message);
     if(activeId&&notify)request({action:"mute",voice:activeId,muted:true}).catch(()=>{});
   }
 
@@ -486,8 +510,8 @@
       const currentTrack=()=>stream?.getAudioTracks()[0]===track;
       track.addEventListener("ended",()=>{if(currentTrack())stopSpeaking(true,"Microphone déconnecté. Tu continues à écouter.");},{once:true});
       track.addEventListener("mute",()=>{if(currentTrack())status(voice("status"),"Micro temporairement interrompu par ton appareil.");});
-      track.addEventListener("unmute",()=>{if(currentTrack()&&micOn)status(voice("status"),"Micro actif. Tu peux parler.");});
-      status(voice("status"),"Micro actif. Tu peux parler.");
+      track.addEventListener("unmute",()=>{if(currentTrack()&&micOn)linkNotice();});
+      linkNotice();
     }catch(error){
       if(media)media.getTracks().forEach(track=>track.stop());
       const explanation = {
@@ -504,9 +528,10 @@
   });
 
   async function retryFailedVoice() {
-    // A genuine game gesture may rebuild a dead connection. The microphone
-    // stays off until a new explicit activation, even if it was open before.
-    if(retryingVoice||speakingPending||!voiceId||Date.now()-lastVoiceRetry<8000)return;
+    // An explicit retry rebuilds the voice epoch: the current signaling
+    // protocol cannot request a pair restart from either seat. No capture.
+    if(retryingVoice||speakingPending||!voiceId||!repairNeeded())return;
+    if(Date.now()-lastVoiceRetry<8000){status(voice("status"),"Patiente quelques secondes avant de réessayer le vocal.");return;}
     const old=voiceId;
     lastVoiceRetry=Date.now();
     retryingVoice=true;
@@ -520,31 +545,33 @@
     updateVoiceUI();
   }
 
-  // User's first real tap on the active game establishes a silent listener.
-  // Never request microphone permission from this path.
-  root.addEventListener("pointerdown",event=>{
-    if(!event.isTrusted||event.target.closest?.("#ludo-voice-toggle"))return;
+  // A trusted click follows touch activation and covers keyboard buttons.
+  // Healthy links remain intact until the explicit retry button is chosen.
+  root.addEventListener("click",event=>{
+    if(!event.isTrusted||event.target.closest?.("#ludo-voice-toggle, #ludo-voice-listen"))return;
     const controls=document.getElementById("ludo-controls");
     if(!controls||controls.hidden)return;
     if(event.target.closest?.(".ludo-board, #ludo-controls")){
-      const links=[...peers.values()];
-      if(voiceId&&reconnectNotice&&links.length&&links.every(peer=>["failed","disconnected","new"].includes(connectionState(peer.pc)))){
-        retryFailedVoice();
-      }else if (voiceId && autoplayBlocked) retryPlayback();
+      if(voiceId && autoplayBlocked())retryPlayback();
       else if(!retryingVoice)enterVoice();
     }
-  });
+  },true);
 
-  async function retryPlayback() {
-    if (!voiceId || !autoplayBlocked) return;
-    const activeId = voiceId;
-    const audio = [...peers.values()].filter(p => p.audio).map(p => p.audio);
-    const results = await Promise.allSettled(audio.map(element => element.play()));
-    if (voiceId !== activeId) return;
-    autoplayBlocked = results.some(r => r.status === "rejected");
-    updateVoiceUI();
+  async function retryPlayback(){
+    if(!voiceId || !autoplayBlocked() || playingRetry)return;
+    const activeId=voiceId;
+    playingRetry=true;
+    const audio=[...peers.values()].filter(p=>p.audio&&p.playBlocked);
+    const results=await Promise.allSettled(audio.map(p=>p.audio.play()));
+    if(voiceId!==activeId)return;
+    playingRetry=false;
+    results.forEach((result,i)=>{const p=audio[i];if(peers.get(p.seat)===p)p.playBlocked=result.status==="rejected";});
+    linkNotice();updateVoiceUI();
   }
-  voice("listen").addEventListener("click", retryPlayback);
+  voice("listen").addEventListener("click",event=>{
+    if(!event.isTrusted)return;
+    if(repairNeeded())retryFailedVoice();else retryPlayback();
+  });
 
   window.addEventListener("online",()=>{if(!stopped)schedule(0);});
   window.addEventListener("pagehide", () => {
@@ -562,7 +589,7 @@
   // Stop transmitting as soon as the user backgrounds the game. A new
   // explicit click is necessary to return to the vocal.
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && (voiceId || joining) && !(permissionPending && !micOn)) {
+    if (document.hidden && (voiceId || joining || retryingVoice) && !(permissionPending && !micOn)) {
       stopVoice(true, "Vocal en pause. Touche le plateau pour écouter.");
     }
   });

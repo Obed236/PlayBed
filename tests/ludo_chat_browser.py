@@ -18,7 +18,7 @@ def check_chat(browser, base, connected_audio=True):
     def screen(width):
         # Explicit contexts permit a second page sharing the host's session
         # while host and guest remain entirely separate browser identities.
-        context = browser.new_context(viewport={"width": width, "height": 844})
+        context = browser.new_context(viewport={"width": width, "height": 844}, has_touch=(width==320))
         page = context.new_page()
         page.set_default_timeout(15000)
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
@@ -104,7 +104,10 @@ def check_chat(browser, base, connected_audio=True):
             expect(page.locator("#ludo-chat-panel")).to_be_visible()
             assert abs(page.locator("#ludo-board").bounding_box()["width"] - board["width"]) < 2
             page.locator("#ludo-chat-toggle").click()
-            page.locator("#ludo-grid").click(position={"x":30,"y":30},force=True)
+            if page is guest:
+                page.locator("#ludo-grid").tap(position={"x":30,"y":30},force=True)
+            else:
+                page.locator("#ludo-grid").click(position={"x":30,"y":30},force=True)
             expect(page.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
             expect(page.locator("#ludo-voice-toggle")).to_have_attribute("aria-pressed","false")
             assert page.evaluate("window.testMicrophones.length === 0")
@@ -244,14 +247,27 @@ def check_chat(browser, base, connected_audio=True):
             expect(speaker.locator("#ludo-chat-voice-mini")).to_have_text("Écoute active")
             if connected_audio:expect(speaker.locator("#ludo-chat")).to_have_attribute("data-voice-connected","1")
             speaker.locator("#ludo-chat-toggle").click()
-        # Simulate the failure notification from a browser ICE transport. A
-        # physical game gesture rebuilds both peers but not the microphone.
+        # Simulate a failure notification from a real ICE transport.
+        # Ordinary game gestures leave the voice epoch intact; explicit retry
+        # rebuilds it with no microphone capture.
         host.evaluate("""() => {
             const peer=window.testPeers.at(-1);
             Object.defineProperty(peer,"connectionState",{configurable:true,get:()=>"failed"});
             peer.dispatchEvent(new Event("connectionstatechange"));
         }""")
+        expect(host.locator("#ludo-voice-listen")).to_have_text("Réessayer la connexion vocale")
+        expect(host.locator("#ludo-voice-status")).to_contain_text("coupe brièvement le vocal et le micro")
         host.locator("#ludo-grid").click(position={"x":30,"y":30},force=True)
+        assert host.evaluate("window.testPeers.length===1 && window.testPeers[0].signalingState !== 'closed'")
+        retry=host.locator("#ludo-voice-listen")
+        for width in (320,390,1280):
+            host.set_viewport_size({"width":width,"height":844})
+            expect(retry).to_be_visible()
+            status=host.locator("#ludo-voice-status")
+            rect=retry.bounding_box();cue=status.bounding_box()
+            assert rect and cue and rect['height']>=44 and rect['x']>=0 and rect['x']+rect['width']<=width+.25
+            assert cue['y']+cue['height'] <= rect['y']+.25,(width,cue,rect)
+        retry.focus();retry.press("Enter")
         deadline=time.monotonic()+15
         while not host.evaluate("window.testPeers.length >= 2"):
             assert time.monotonic()<deadline,"Le geste ne relance pas le vocal interrompu."

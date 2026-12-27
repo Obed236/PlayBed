@@ -27,8 +27,8 @@ const boardTarget={closest:selector=>selector==='.ludo-board, #ludo-controls'?tr
 async function flush(){for(let i=0;i<20;i++)await Promise.resolve();}
 (async()=>{
   assert.equal(mic.attrs['aria-pressed'],'false');assert.equal(tracks.length,0);
-  root.handlers.pointerdown({isTrusted:false,target:boardTarget});await flush();assert.equal(calls.length,0);
-  root.handlers.pointerdown({isTrusted:true,target:boardTarget});await flush();
+  root.handlers.click({isTrusted:false,target:boardTarget});await flush();assert.equal(calls.length,0);
+  root.handlers.click({isTrusted:true,target:boardTarget});await flush();
   assert.equal(mini.textContent,'Écoute active');assert.equal(tracks.length,0);
   assert.equal(calls[0].body.action,'join');assert.equal(calls[0].body.muted,true);
   await mic.handlers.click();assert.equal(tracks.length,1);assert.equal(tracks[0].enabled,true);assert.equal(mic.attrs['aria-pressed'],'true');
@@ -37,7 +37,7 @@ async function flush(){for(let i=0;i<20;i++)await Promise.resolve();}
   assert.equal(status.textContent,'Vocal en pause. Touche le plateau pour écouter.');assert.equal(status.classes.has('is-routine'),false);
   assert.equal(mini.textContent,'Micro coupé');assert.equal(calls.at(-1).body.action,'leave');
   doc.hidden=false;doc.handlers.visibilitychange();await flush();assert.equal(calls.at(-1).body.action,'leave');assert.equal(tracks.length,1);
-  root.handlers.pointerdown({isTrusted:true,target:boardTarget});await flush();
+  root.handlers.click({isTrusted:true,target:boardTarget});await flush();
   assert.equal(mini.textContent,'Écoute active');assert.equal(mic.attrs['aria-pressed'],'false');assert.equal(tracks.length,1);
   assert.equal(calls.at(-1).body.action,'join');assert.equal(calls.at(-1).body.muted,true);
   assert.notEqual(calls[0].body.voice,calls.at(-1).body.voice);
