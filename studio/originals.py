@@ -69,6 +69,9 @@ APPROVED = {
     "les-encheres-du-phare": "fd302f56b162a07e960490694bc7e8e74fd92634c9a3cdf4b93c53d536d78dbe",
     "le-de-des-cimes": "1372f18242b831c659f8b87e0aee513ae3c1c67f9c606e721b80c543b068d7dc",
     "fils-de-minuit": "7753d1741cc2940cb8d5f9eec66a9c923d886c5586b812e2ca0da0899a210334",
+    "encre-vagabonde": "83252983fc2984fee3d856d8a2d643abd1f4b798e68aa53716b0d05b64a70074",
+    "duel-des-deux-rives": "d460d0d7a076440831ffac923f0de3d4c0c11d0264d8d7c77d07f2bcc6898736",
+    "sablier-de-brume": "4a6f834cd6a4b1f27aaced7350d37b024964cde30d677a4d54398068de4c70ad",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -129,6 +132,9 @@ EDITORIAL = {
     "les-encheres-du-phare": dict(headline="Deux mises orientent le faisceau.", scoring="Neuf ventes à offres secrètes, 18 pièces virtuelles chacun. La somme des mises déplace le faisceau sur trois lots ; la plus forte mise gagne le lot éclairé et seul le gagnant paie. Chaque trio lentille, huile et mèche ajoute 5 points. Solo contre le gardien ou duel local, égalité possible. Aucun pari ni achat réel. Les résultats restent sur cet écran.", tips=["Même une offre perdante peut détourner le faisceau.", "Surveille les trios que ton rival peut compléter."], skills="Stratégie, anticipation et calcul."),
     "le-de-des-cimes": dict(headline="Un dé, six sommets à atteindre.", scoring="Fais basculer le dé vers F. Pour franchir une porte numérotée, la face du dessus doit correspondre au chiffre après le mouvement. Évite les trous ; annule ou recommence si nécessaire. Six parcours. Les résultats restent sur cet écran.", tips=["Observe les faces du dessus, du nord et de l’est pour prévoir le prochain résultat.", "Un détour peut donner la bonne orientation pour franchir une porte."], skills="Logique spatiale et anticipation."),
     "fils-de-minuit": dict(headline="Des étoiles à échanger, des fils à démêler.", scoring="Échange deux étoiles mobiles sans déplacer le pôle A. Les fils restent attachés aux mêmes étoiles. Supprime tous les croisements, signalés en pointillés. Six cartes. Les résultats restent sur cet écran.", tips=["Choisis d’abord les étoiles reliées à plusieurs voisins.", "Utilise la seconde sélection sur la même étoile pour annuler un choix."], skills="Réflexion et organisation spatiale."),
+    "encre-vagabonde": dict(headline="Huit dessins, un trait continu.", scoring="Depuis le point plein, parcours chaque trait une seule fois et termine sur le carré. Tu peux revoir un point plusieurs fois. Annule une étape si tu es bloqué ; l’indice garde un chemin possible. Les résultats restent sur cet écran.", tips=["Observe les branches qui pourraient rester isolées.", "L’indice propose un prochain point permettant de terminer le dessin."], skills="Logique, observation et planification."),
+    "duel-des-deux-rives": dict(headline="Douze jetons, deux extrémités, une inversion.", scoring="Prends un jeton à gauche ou à droite. Chaque joueur peut inverser une seule fois le signe de sa prise. Le meilleur total après douze prises gagne, égalité possible. La revanche reprend la même file avec l’autre joueur en premier ; Nouvelle file mélange les jetons. Solo contre le robot ou duo local. Les résultats restent sur cet écran.", tips=["Compare les deux bouts et les jetons qui deviendront accessibles.", "Garde ton inversion pour modifier une prise décisive."], skills="Stratégie, calcul et anticipation."),
+    "sablier-de-brume": dict(headline="Trois coupes, un stock de sable commun.", scoring="Remplis trois coupes dans leur zone pendant cinq manches chronométrées. Deux vannes ouvertes au maximum : le débit total est plus rapide en relais. Évite le débordement et vise 4 500 points sur 5 000. La brume masque les niveaux, pas les commandes. Les résultats restent sur cet écran.", tips=["Ouvre deux vannes pour gagner du temps.", "Les mentions Trop bas, En zone et Trop haut indiquent l’appartenance exacte à la zone."], skills="Précision, gestion de ressources et anticipation."),
 }
 
 
@@ -194,7 +200,11 @@ def register_originals(app):
         except (ValueError, OSError, UnicodeError):
             abort(404)
         motion = url_for("static", filename="js/game-motion.js")
-        scripts = f'<script defer src="{motion}"></script>'
+        launch_css = url_for("static", filename="css/game-launch.css")
+        launch_js = url_for("static", filename="js/game-launch.js")
+        scripts = (f'<script defer src="{motion}"></script>'
+                   f'<link rel="stylesheet" href="{launch_css}">'
+                   f'<script defer src="{launch_js}" data-launch-mode="entry"></script>')
         from guest_identity import guest_pseudo
         if session.get("handle") or guest_pseudo():
             recents = url_for("static", filename="js/recent-games.js")

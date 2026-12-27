@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Duel des deux rives | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<small>PLAYBED ORIGINALS / STRATÉGIE</small>
+<h1>Duel des deux rives</h1>
+<div class="barre"><select id="mode" aria-label="Mode de jeu"><option value="solo">Contre le robot</option><option value="duo">Duo local</option></select><button id="reset" disabled>Revanche</button><button id="nouveau">Nouvelle file</button></div>
+<p>Prends un jeton à gauche ou à droite. Une fois par partie, chaque joueur peut changer le signe du jeton qu’il prend.</p>
+<div id="scores"></div>
+<section aria-label="Jetons restants">
+<svg viewBox="0 0 400 72" aria-hidden="true">
+<circle cx="269" cy="33" r="26" fill="#ffb57d"/>
+<path d="M0 54L50 12L84 42L136 21L200 55L255 49L310 29L351 45L400 14V72H0Z" fill="#357887"/>
+<path d="M0 31L93 61L176 48L222 59L304 52L355 57L400 36V72H0Z" fill="#143a4e"/>
+<path d="M0 66H400M233 61H298M66 58H101" stroke="#81cec7" stroke-width="2"/>
+</svg>
+<div id="file"></div>
+</section>
+<p id="etat" role="status"></p>
+<div id="actions">
+<button id="inverse" aria-pressed="false">Inverser le signe</button>
+<div class="barre"><button id="g">Gauche</button><button id="d">Droite</button></div>
+</div>
+<details><summary>Règles et historique</summary>
+<p>Les jetons se lisent de gauche à droite, ligne par ligne. Les deux bouts accessibles sont encadrés. Le plus grand total après douze prises gagne. Une égalité est possible. La revanche reprend la même file en inversant le premier joueur. Nouvelle file mélange les jetons et fait repartir le joueur 1.</p>
+<ol id="journal"></ol>
+</details>
+</main></body></html>

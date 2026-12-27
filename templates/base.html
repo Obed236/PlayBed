@@ -13,6 +13,26 @@
     {% endif %}
 {% endif %}
 {% set recent_party = (session.handle or verified_guest) and role in ('host','captain','player') and (request.blueprint == 'party' or request.endpoint == 'av_room') %}
+{# Only actual game entry pages and real match state, never public discovery.
+    Server-rendered room snapshots use phase words, not identities or codes. #}
+{% set launch_mode = none %}
+{% set launch_kind = none %}
+{% set launch_phase = none %}
+{% if ludo_page and room %}
+    {% set launch_mode = 'room' %}
+{% elif role in ('host','captain','player') and code and (request.blueprint == 'party' or request.endpoint == 'av_room') %}
+    {% set launch_mode = 'room' %}
+{% elif request.endpoint == 'av_local' %}
+    {% set launch_mode = 'server-room' %}{% set launch_kind = 'av-local' %}{% set launch_phase = 'playing' if state else 'waiting' %}
+{% elif request.endpoint == 'av_room' and room and member %}
+    {% set launch_mode = 'server-room' %}{% set launch_kind = 'av-room' %}{% set launch_phase = 'playing' if room.status == 'playing' else 'waiting' if room.status == 'waiting' else 'finished' %}
+{% elif request.endpoint == 'im_room' and room and member %}
+    {% set launch_mode = 'server-room' %}{% set launch_kind = 'imposteur' %}{% set launch_phase = 'playing' if room.status in ('playing','voting') else 'waiting' if room.status == 'waiting' else 'finished' %}
+{% elif request.method == 'GET' and game is string and request.endpoint in ('strategy_game','classics_game','naval_cards_game') %}
+    {% set launch_mode = 'room' %}
+{% elif request.method == 'GET' and game is string and request.endpoint in ('play_game','extra_calcul','extra_melange','extra_suite','extra_pair','extra_chrono','puzzle_play','action_arcade_game','classic_puzzle_game','more_arcade_game','casual_game','sports_arcade_game','brain_game','tabletop_game','word_logic_game','board_plus_game','card_classic_game','sport_classic_game','puzzle_plus_game','abstract_game','general_game') and not (state and state.finished) %}
+    {% set launch_mode = 'entry' %}
+{% endif %}
 {% set home_active = request.path == '/' %}
 {% set entry_page = request.endpoint in ('home', 'games_catalog') %}
 {# Catalogue details are Jeux; actual room/versus screens are Salles. #}
@@ -35,7 +55,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/platform.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/engagement.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/growth.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/app-layout.css') }}">
 <style>.site-announcements{display:grid;gap:8px;padding:10px max(16px,calc((100vw - 1180px)/2));background:#07111f;color:#eaf2ff}.site-announcement{border:1px solid rgba(125,170,255,.35);border-radius:12px;padding:10px 14px;background:rgba(42,94,170,.13);color:#eaf2ff;font-size:14px;line-height:1.5}.site-announcement strong{margin-right:6px;color:#fff}.site-announcement[data-kind="success"]{border-color:rgba(68,201,138,.45);background:rgba(35,130,88,.12)}.site-announcement[data-kind="warning"]{border-color:rgba(255,200,87,.45);background:rgba(180,120,25,.12)}@media(max-width:650px){.site-announcement{font-size:15px;padding:12px 14px}}</style>
 <script defer src="{{ url_for('static', filename='js/main.js') }}"></script><script defer src="{{ url_for('static', filename='js/platform.js') }}"></script><script defer src="{{ url_for('static', filename='js/pwa.js') }}"></script><script defer src="{{ url_for('static', filename='js/growth.js') }}"></script>{% if recent_game or recent_party %}<script defer src="{{ url_for('static', filename='js/recent-games.js') }}"{% if recent_game %} data-recent-game="{{ recent_game }}"{% elif recent_party %} data-recent-party="{{ party_games|join(' ') }}"{% endif %}></script>{% endif %}<script defer src="{{ url_for('static', filename='js/navigation-swipe.js') }}"></script><script defer src="{{ url_for('static', filename='js/mobile-drawer.js') }}"></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://playbed.fr/#website","name":"PlayBed","url":"https://playbed.fr/","inLanguage":"fr","description":"Plateforme gratuite de mini-jeux en ligne avec niveaux, missions, défis, classements et profils joueurs."}</script><script defer src="{{ url_for('static', filename='js/game-motion.js') }}"></script>{% block head_extra %}{% endblock %}{% if request.blueprint == 'social' or request.endpoint == 'platform_profile' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/password-visibility.css') }}"><script defer src="{{ url_for('static', filename='js/password-visibility.js') }}"></script>{% endif %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://playbed.fr/#website","name":"PlayBed","url":"https://playbed.fr/","inLanguage":"fr","description":"Plateforme gratuite de mini-jeux en ligne avec niveaux, missions, défis, classements et profils joueurs."}</script><script defer src="{{ url_for('static', filename='js/game-motion.js') }}"></script>{% if launch_mode %}<link rel="stylesheet" href="{{ url_for('static',filename='css/game-launch.css') }}"><script defer src="{{ url_for('static',filename='js/game-launch.js') }}" data-launch-mode="{{ launch_mode }}"{% if launch_kind %} data-launch-kind="{{ launch_kind }}" data-launch-phase="{{ launch_phase }}"{% endif %}></script>{% endif %}{% block head_extra %}{% endblock %}{% if request.blueprint == 'social' or request.endpoint == 'platform_profile' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/password-visibility.css') }}"><script defer src="{{ url_for('static', filename='js/password-visibility.js') }}"></script>{% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/arcade.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/game-motion.css') }}">
 </head><body class="{% if immersive_page %}pb-immersive-page{% endif %}{% if ludo_page %} pb-ludo-page{% endif %}{% if request.endpoint in ('home','games_catalog','rooms_catalog') %} pb-library-page{% endif %}" data-ads-page="{{ 'true' if ads_slot else 'false' }}">{% if entry_page %}{% include 'partials/entry_screen.html' %}{% endif %}<a class="skip-link" href="#main-content">Aller au contenu principal</a>

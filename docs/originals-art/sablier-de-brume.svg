@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Trois coupes graduées, un stock de sable commun, deux vannes ouvertes en relais et de la brume sur les coupes">
+  <defs>
+    <linearGradient id="ser-bg" x2="0" y2="1"><stop stop-color="#254651"/><stop offset="1" stop-color="#102029"/></linearGradient>
+    <linearGradient id="ser-sand" x2="0" y2="1"><stop stop-color="#ffde8d"/><stop offset="1" stop-color="#c89040"/></linearGradient>
+    <linearGradient id="ser-metal" x2="0" y2="1"><stop stop-color="#a4ccd5"/><stop offset="1" stop-color="#4c7b8d"/></linearGradient>
+    <linearGradient id="ser-mist" x2="1" y2="0"><stop stop-color="#a9d8e1" stop-opacity=".05"/><stop offset=".65" stop-color="#d6edf0" stop-opacity=".72"/><stop offset="1" stop-color="#a9d8e1" stop-opacity=".15"/></linearGradient>
+    <g id="ser-cup-outline"><path d="M0 0H63l-5 51q-2 13-16 13H21Q7 64 5 51Z" fill="#142a34" stroke="#85bed0" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 5h47" stroke="#c2e6e9" stroke-width="2" stroke-linecap="round" opacity=".55"/></g>
+    <g id="ser-valve"><circle r="15" fill="#162c36" stroke="currentColor" stroke-width="2.8"/><rect x="-10" y="-3" width="20" height="6" rx="3" fill="currentColor"/><circle r="3" fill="#12303c" stroke="currentColor" stroke-width="1"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#ser-bg)"/>
+  <g stroke="#668f9a" stroke-opacity=".15" stroke-width="1"><path d="M12 32H308M12 60H308M12 88H308M12 116H308M12 144H308"/><path d="M34 12v156M76 12v156M118 12v156M160 12v156M202 12v156M244 12v156M286 12v156"/></g>
+  <!-- Shared finite sand reservoir, with a visible remaining amount. -->
+  <path d="M110 12H210L194 42q-3 6-12 6h-44q-9 0-12-6Z" fill="#142c37" stroke="#a5d3dd" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M118 23q18-4 42 0t42 0l-11 20H129Z" fill="url(#ser-sand)"/>
+  <path d="M116 17h88" stroke="#e1eef0" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <rect x="147" y="48" width="26" height="7" rx="3.5" fill="url(#ser-metal)"/>
+  <!-- The manifold connects the same stock to each of the three cups. -->
+  <path d="M160 55v8H70v12m90-12v12m0-12h90v12" stroke="#6e9faf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M160 55v8H70v12m90-12v12" stroke="#f2cb78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="160" cy="63" r="4" fill="#ffe3a2"/>
+  <g transform="translate(39 79)">
+    <use href="#ser-cup-outline"/>
+    <path d="M4 23h55l-3 27q-2 11-14 11H21Q9 61 7 50Z" fill="url(#ser-sand)"/>
+    <path d="M4 18H59M5 34h53" fill="none" stroke="#aff0db" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 3"/>
+    <path d="M31.5 0v23" stroke="#ffdf8a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="31.5" cy="27" r="3" fill="#fbe3ad"/>
+  </g>
+  <g transform="translate(129 79)">
+    <use href="#ser-cup-outline"/>
+    <path d="M4 15h55l-3 35q-2 11-14 11H21Q9 61 7 50Z" fill="url(#ser-sand)"/>
+    <path d="M3 9H60M5 26h53" fill="none" stroke="#aff0db" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 3"/>
+    <path d="M31.5 0v15" stroke="#ffdf8a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="31.5" cy="19" r="3" fill="#fbe3ad"/>
+  </g>
+  <g transform="translate(219 79)">
+    <use href="#ser-cup-outline"/>
+    <path d="M6 38h51l-1 12q-2 11-14 11H21Q9 61 7 50Z" fill="url(#ser-sand)"/>
+    <path d="M4 26H59M5 44h53" fill="none" stroke="#aff0db" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 3"/>
+  </g>
+  <!-- Mist drifts over the cups, stopping above the visible control row. -->
+  <path d="M176 88q16-10 33-4t35-5q15-9 30-3t25 5l-1 21q-12-7-25 1t-34 2q-15-5-32 4t-31-1Z" fill="url(#ser-mist)"/>
+  <path d="M183 115q15-7 32-2t35-4q15-8 42-1l-1 14q-21-5-34 1t-36 0q-19-4-38 4Z" fill="url(#ser-mist)" opacity=".8"/>
+  <!-- Two open controls (gold), one closed control (cool, rotated). -->
+  <g color="#ffcf70"><use href="#ser-valve" x="70" y="158"/><use href="#ser-valve" x="160" y="158"/></g>
+  <g transform="translate(250 158) rotate(90)" color="#7ea8ba"><use href="#ser-valve"/></g>
+  <path d="M49 158H34m142 0h15" stroke="#f1cd80" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  <path d="M94 158h42m48 0h42" stroke="#84b7c3" stroke-width="1.5" stroke-dasharray="3 4" opacity=".55"/>
+</svg>

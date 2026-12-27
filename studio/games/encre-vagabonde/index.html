@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Encre vagabonde | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<small>PLAYBED ORIGINALS / DESSIN</small>
+<h1>Encre vagabonde</h1>
+<p>Trace chaque trait une seule fois. Tu peux repasser par un point. Rejoins le carré à la fin.</p>
+<div class="barre"><select aria-label="Dessin" id="dessin"></select><strong id="compte"></strong></div>
+<div id="papier">
+<svg viewBox="0 0 300 300" aria-hidden="true" id="traits"></svg>
+<div id="points"></div>
+</div>
+<p role="status" id="etat"></p>
+<div class="barre"><button id="retour">Annuler</button><button id="aide">Indice</button><button id="reset">Rejouer</button><button id="suite" hidden>Suivant</button></div>
+</main></body></html>

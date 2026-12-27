@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "duel-des-deux-rives",
+  "title": "Duel des deux rives",
+  "category": "strategie",
+  "design_id": "file-signee-prise-extremites-inversion-unique",
+  "objective": "Prends les jetons aux deux bouts de la file et garde ton inversion pour le bon moment.",
+  "rules": [
+    "À tour de rôle, prends le premier ou le dernier jeton. Les douze valeurs sont visibles dès le départ.",
+    "Une fois par joueur, inverse le signe de ta prise. Le bouton affiche alors les gains modifiés. Seule la prise consomme le pouvoir.",
+    "Le meilleur total gagne après douze prises. Une égalité est possible. La revanche reprend la même file avec le premier joueur inversé. Nouvelle file mélange les jetons."
+  ],
+  "controls": [
+    "Choisis le robot ou le duo local. Utilise les boutons à l’écran, ou Tab et Entrée."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "3e18aa7523a199e97b0727ca951f12b823adb639360306e0e8531d86b276758a",
+    "index.html": "f99c18fd49823155b4abe3ef3430f46e5824bb228a0252c68d5125c7c4378228",
+    "rules.js": "a6e7a69b071bdbe8ac91ba25b338056a400f059bc27587a1089a6687a5762f86",
+    "style.css": "eeff5f0285d04c15c18db6e0da80a813a91d134a9bbbb8d613c6eed024f1d402"
+  }
+}

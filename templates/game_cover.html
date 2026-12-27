@@ -1153,6 +1153,136 @@
   <g color="#5a426e"><use href="#fm-star" x="218" y="56"/></g>
   <g transform="translate(269 90)" stroke="#ffe2a5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-14-7h27l-6-6m6 6-6 6M14 8h-27l6-6m-6 6 6 6"/></g>
   <g transform="translate(48 90)" fill="none" stroke="#8edfe5" stroke-width="1.5" opacity=".85"><circle r="15"/><path d="M-10 0H10M0-10V10M-7-7 7 7M7-7-7 7"/></g>
+{% elif slug == 'encre-vagabonde' %}
+  <defs>
+    <linearGradient id="ev-paper" x2="0" y2="1"><stop stop-color="#f9efce"/><stop offset="1" stop-color="#e1c99a"/></linearGradient>
+    <linearGradient id="ev-ink" x2="0" y2="1"><stop stop-color="#307f7e"/><stop offset="1" stop-color="#11474f"/></linearGradient>
+    <pattern id="ev-grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r=".75" fill="#c9b894"/></pattern>
+    <g id="ev-point"><circle r="8" fill="#fff8e4" stroke="#8c795d" stroke-width="2"/><circle r="2.6" fill="#8c795d"/></g>
+    <g id="ev-visited"><circle r="8" fill="#edf2da" stroke="#126364" stroke-width="2.2"/><circle r="2.7" fill="#126364"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="#bba576"/>
+  <rect x="11" y="10" width="298" height="160" rx="13" fill="url(#ev-paper)" stroke="#9c8156" stroke-width="1.5"/>
+  <rect x="17" y="16" width="286" height="148" rx="10" fill="url(#ev-grid)" opacity=".8"/>
+  <path d="M208 22v137" stroke="#b49a68" stroke-width="1.4" stroke-dasharray="3 4" opacity=".65"/>
+  <!-- Actual Le moulin 3×3 motif, partly drawn along 7,6,4,0,1,2. -->
+  <g transform="translate(0 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M167 35V90L115 145H167L167 90 115 35" stroke="#908775" stroke-width="3.5" stroke-dasharray="6 5"/>
+    <path d="M115 145H63L115 90 63 35H115 167" stroke="#c2b790" stroke-width="9" opacity=".5"/>
+    <path d="M115 145H63L115 90 63 35H115 167" stroke="#126364" stroke-width="5.5"/>
+  </g>
+  <g><use href="#ev-visited" x="63" y="35"/><use href="#ev-visited" x="115" y="90"/><use href="#ev-visited" x="63" y="145"/><use href="#ev-visited" x="115" y="145"/><use href="#ev-point" x="167" y="90"/><use href="#ev-point" x="167" y="145"/></g>
+  <rect x="106" y="26" width="18" height="18" rx="3" fill="#fff8e4" stroke="#b2512b" stroke-width="2.5"/>
+  <rect x="109" y="29" width="12" height="12" rx="1" fill="none" stroke="#b2512b" stroke-width="1"/>
+  <circle cx="167" cy="35" r="13" fill="#d5e7d6" stroke="#126364" stroke-width="2"/>
+  <circle cx="167" cy="35" r="8" fill="#126364"/><circle cx="167" cy="35" r="3" fill="#fff8e4"/>
+  <g transform="translate(252 60) rotate(34)">
+    <path d="M-8-36H8L12 12 0 33-12 12Z" fill="#f2d794" stroke="#7c5631" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="-8" y="-36" width="16" height="42" rx="5" fill="url(#ev-ink)" stroke="#265852" stroke-width="1.5"/>
+    <path d="M-10 10 0 32 10 10Z" fill="#e9c779" stroke="#805e31" stroke-width="1.5"/>
+    <path d="M0 13v19" stroke="#6e4f2c" stroke-width="1.5"/><circle cy="12" r="2.8" fill="#4d4432"/>
+    <circle cx="0" cy="34" r="2.5" fill="#126364"/>
+  </g>
+  <g transform="translate(254 130)">
+    <ellipse cx="0" cy="25" rx="31" ry="6" fill="#947a4d" opacity=".35"/>
+    <path d="M-17-10H17L25 1V20Q25 25 20 25H-20Q-25 25-25 20V1Z" fill="url(#ev-ink)" stroke="#315b54" stroke-width="2"/>
+    <rect x="-15" y="-19" width="30" height="9" rx="3" fill="#80694a" stroke="#5d4e39" stroke-width="1.5"/>
+    <path d="M-15 2Q0-3 15 2" stroke="#7bb1a2" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M-11 13q11 6 22 0" stroke="#e9d8a8" stroke-width="2" stroke-linecap="round" fill="none"/>
+  </g>
+{% elif slug == 'duel-des-deux-rives' %}
+  <defs>
+    <linearGradient id="ddr-sky" x2="0" y2="1"><stop stop-color="#234c62"/><stop offset="1" stop-color="#153343"/></linearGradient>
+    <linearGradient id="ddr-water" x2="0" y2="1"><stop stop-color="#286171"/><stop offset="1" stop-color="#123448"/></linearGradient>
+    <g id="ddr-plus"><circle r="16" fill="#a5e3c9" stroke="#49867d" stroke-width="2"/><circle r="12.5" fill="none" stroke="#c8f2d9" stroke-width=".8"/><path d="M-5-7H5M0-12V-2" stroke="#225b56" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="ddr-minus"><circle r="16" fill="#ffc4a0" stroke="#b66551" stroke-width="2"/><circle r="12.5" fill="none" stroke="#ffe0bd" stroke-width=".8"/><path d="M-5-7H5" stroke="#8d4339" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="ddr-p2"><circle cx="-3" cy="3" r="1.5"/><circle cx="3" cy="3" r="1.5"/></g>
+    <g id="ddr-p3"><use href="#ddr-p2"/><circle cy="8" r="1.5"/></g>
+    <g id="ddr-p4"><use href="#ddr-p2"/><circle cx="-3" cy="8" r="1.5"/><circle cx="3" cy="8" r="1.5"/></g>
+    <g id="ddr-p5"><use href="#ddr-p4"/><circle cy="5.5" r="1.4"/></g>
+    <g id="ddr-p6"><circle cx="-5.5" cy="2" r="1.3"/><circle cy="2" r="1.3"/><circle cx="5.5" cy="2" r="1.3"/><circle cx="-5.5" cy="7" r="1.3"/><circle cy="7" r="1.3"/><circle cx="5.5" cy="7" r="1.3"/></g>
+    <g id="ddr-p7"><use href="#ddr-p6"/><circle cy="11" r="1.3"/></g>
+    <g id="ddr-p8"><use href="#ddr-p6"/><circle cx="-3" cy="11" r="1.2"/><circle cx="3" cy="11" r="1.2"/></g>
+    <g id="ddr-p9"><use href="#ddr-p6"/><circle cx="-5.5" cy="11" r="1.3"/><circle cy="11" r="1.3"/><circle cx="5.5" cy="11" r="1.3"/></g>
+    <g id="ddr-p10"><use href="#ddr-p9"/><circle cx="-8.5" cy="4.5" r="1.2"/></g>
+    <g id="ddr-p12"><use href="#ddr-p9"/><circle cx="-8.5" cy="4.5" r="1.2"/><circle cx="8.5" cy="4.5" r="1.2"/><circle cy="-2" r="1.2"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#ddr-sky)"/>
+  <circle cx="260" cy="36" r="24" fill="#efb287"/>
+  <path d="M0 92 42 46 66 66 101 35 133 74 167 49 204 82 250 55 274 74 320 39V180H0Z" fill="#397483"/>
+  <path d="M0 98q35-16 70 0t70 0 70 0 110-12v94H0Z" fill="url(#ddr-water)"/>
+  <path d="M14 156h53m-42 9h118m33-13h62m-31 16h92" stroke="#6da5a6" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+  <!-- The twelve-token queue, read left to right, then the second row. -->
+  <rect x="28" y="54" width="264" height="95" rx="13" fill="#183b4e" stroke="#6fa4ac" stroke-width="1.5"/>
+  <path d="M42 102H278" stroke="#587d86" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <g transform="translate(51 78)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p2"/></g>
+  <g transform="translate(94 78)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p4"/></g>
+  <g transform="translate(137 78)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p9"/></g>
+  <g transform="translate(180 78)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p2"/></g>
+  <g transform="translate(223 78)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p7"/></g>
+  <g transform="translate(266 78)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p10"/></g>
+  <g transform="translate(51 124)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p5"/></g>
+  <g transform="translate(94 124)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p12"/></g>
+  <g transform="translate(137 124)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p3"/></g>
+  <g transform="translate(180 124)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p8"/></g>
+  <g transform="translate(223 124)" fill="#225b56"><use href="#ddr-plus"/><use href="#ddr-p12"/></g>
+  <g transform="translate(266 124)" fill="#8d4339"><use href="#ddr-minus"/><use href="#ddr-p6"/></g>
+  <!-- The only two legal ends. -->
+  <circle cx="51" cy="78" r="20" fill="none" stroke="#fff0c1" stroke-width="2.7"/><circle cx="266" cy="124" r="20" fill="none" stroke="#fff0c1" stroke-width="2.7"/>
+  <path d="M8 78h17m-6-5 6 5-6 5m293 41h-17m6-5-6 5 6 5" fill="none" stroke="#fff0c1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Single-use sign inversion motif. -->
+  <g transform="translate(160 29)">
+    <circle r="19" fill="#203c47" stroke="#f2bd84" stroke-width="1.7"/>
+    <path d="M-10-10H0V10H-10a10 10 0 0 1 0-20Z" fill="#a5e3c9"/><path d="M0-10h10a10 10 0 0 1 0 20H0Z" fill="#ffc4a0"/>
+    <path d="M-9-3v6m-3-3h6m12 0h6M-18 0a18 18 0 0 1 19-18l-3-4m3 4-5 2M18 0A18 18 0 0 1-1 18l3 4m-3-4 5-2" fill="none" stroke="#fff0c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+{% elif slug == 'sablier-de-brume' %}
+  <defs>
+    <linearGradient id="ser-bg" x2="0" y2="1"><stop stop-color="#254651"/><stop offset="1" stop-color="#102029"/></linearGradient>
+    <linearGradient id="ser-sand" x2="0" y2="1"><stop stop-color="#ffde8d"/><stop offset="1" stop-color="#c89040"/></linearGradient>
+    <linearGradient id="ser-metal" x2="0" y2="1"><stop stop-color="#a4ccd5"/><stop offset="1" stop-color="#4c7b8d"/></linearGradient>
+    <linearGradient id="ser-mist" x2="1" y2="0"><stop stop-color="#a9d8e1" stop-opacity=".05"/><stop offset=".65" stop-color="#d6edf0" stop-opacity=".72"/><stop offset="1" stop-color="#a9d8e1" stop-opacity=".15"/></linearGradient>
+    <g id="ser-cup-outline"><path d="M0 0H63l-5 51q-2 13-16 13H21Q7 64 5 51Z" fill="#142a34" stroke="#85bed0" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 5h47" stroke="#c2e6e9" stroke-width="2" stroke-linecap="round" opacity=".55"/></g>
+    <g id="ser-valve"><circle r="15" fill="#162c36" stroke="currentColor" stroke-width="2.8"/><rect x="-10" y="-3" width="20" height="6" rx="3" fill="currentColor"/><circle r="3" fill="#12303c" stroke="currentColor" stroke-width="1"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#ser-bg)"/>
+  <g stroke="#668f9a" stroke-opacity=".15" stroke-width="1"><path d="M12 32H308M12 60H308M12 88H308M12 116H308M12 144H308"/><path d="M34 12v156M76 12v156M118 12v156M160 12v156M202 12v156M244 12v156M286 12v156"/></g>
+  <!-- Shared finite sand reservoir, with a visible remaining amount. -->
+  <path d="M110 12H210L194 42q-3 6-12 6h-44q-9 0-12-6Z" fill="#142c37" stroke="#a5d3dd" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M118 23q18-4 42 0t42 0l-11 20H129Z" fill="url(#ser-sand)"/>
+  <path d="M116 17h88" stroke="#e1eef0" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <rect x="147" y="48" width="26" height="7" rx="3.5" fill="url(#ser-metal)"/>
+  <!-- The manifold connects the same stock to each of the three cups. -->
+  <path d="M160 55v8H70v12m90-12v12m0-12h90v12" stroke="#6e9faf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M160 55v8H70v12m90-12v12" stroke="#f2cb78" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="160" cy="63" r="4" fill="#ffe3a2"/>
+  <g transform="translate(39 79)">
+    <use href="#ser-cup-outline"/>
+    <path d="M4 23h55l-3 27q-2 11-14 11H21Q9 61 7 50Z" fill="url(#ser-sand)"/>
+    <path d="M4 18H59M5 34h53" fill="none" stroke="#aff0db" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 3"/>
+    <path d="M31.5 0v23" stroke="#ffdf8a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="31.5" cy="27" r="3" fill="#fbe3ad"/>
+  </g>
+  <g transform="translate(129 79)">
+    <use href="#ser-cup-outline"/>
+    <path d="M4 15h55l-3 35q-2 11-14 11H21Q9 61 7 50Z" fill="url(#ser-sand)"/>
+    <path d="M3 9H60M5 26h53" fill="none" stroke="#aff0db" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 3"/>
+    <path d="M31.5 0v15" stroke="#ffdf8a" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="31.5" cy="19" r="3" fill="#fbe3ad"/>
+  </g>
+  <g transform="translate(219 79)">
+    <use href="#ser-cup-outline"/>
+    <path d="M6 38h51l-1 12q-2 11-14 11H21Q9 61 7 50Z" fill="url(#ser-sand)"/>
+    <path d="M4 26H59M5 44h53" fill="none" stroke="#aff0db" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 3"/>
+  </g>
+  <!-- Mist drifts over the cups, stopping above the visible control row. -->
+  <path d="M176 88q16-10 33-4t35-5q15-9 30-3t25 5l-1 21q-12-7-25 1t-34 2q-15-5-32 4t-31-1Z" fill="url(#ser-mist)"/>
+  <path d="M183 115q15-7 32-2t35-4q15-8 42-1l-1 14q-21-5-34 1t-36 0q-19-4-38 4Z" fill="url(#ser-mist)" opacity=".8"/>
+  <!-- Two open controls (gold), one closed control (cool, rotated). -->
+  <g color="#ffcf70"><use href="#ser-valve" x="70" y="158"/><use href="#ser-valve" x="160" y="158"/></g>
+  <g transform="translate(250 158) rotate(90)" color="#7ea8ba"><use href="#ser-valve"/></g>
+  <path d="M49 158H34m142 0h15" stroke="#f1cd80" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  <path d="M94 158h42m48 0h42" stroke="#84b7c3" stroke-width="1.5" stroke-dasharray="3 4" opacity=".55"/>
 {% elif slug == 'balancier-acier' %}
   <rect width="320" height="180" fill="#192b3e"/>
   <defs><pattern id="balancier-cover-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#719eab" stroke-opacity=".16"/></pattern><linearGradient id="balancier-cover-steel" x2="0" y2="1"><stop stop-color="#6e99a3"/><stop offset="1" stop-color="#27424f"/></linearGradient></defs>

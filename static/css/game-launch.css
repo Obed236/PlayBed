@@ -1,0 +1,49 @@
+/* A short, non-interactive brand lockup. No backdrop or layout changes. */
+.pb-game-launch {
+    position: fixed !important;
+    top: max(10px, env(safe-area-inset-top)) !important;
+    left: 50% !important;
+    z-index: 1450 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: max-content !important;
+    max-width: calc(100vw - 24px) !important;
+    min-height: 60px !important;
+    box-sizing: border-box !important;
+    padding: 9px 16px 9px 10px !important;
+    border: 1px solid #e8bc4e !important;
+    border-radius: 14px !important;
+    background: #141417 !important;
+    color: #ffda6d !important;
+    box-shadow: 0 6px 26px #0006 !important;
+    font: 800 16px/1.1 system-ui,sans-serif !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    transform: translateX(-50%);
+    animation: pb-launch-signature 1.05s ease both;
+}
+.pb-game-launch, .pb-game-launch * { pointer-events:none !important; }
+.pb-game-launch .pb-game-launch-mark {
+    display:grid !important;place-items:center !important;
+    width:38px !important;height:38px !important;flex:0 0 38px !important;
+    border-radius:10px !important;background:#ffcf39 !important;color:#161616 !important;
+    font:900 29px/1 system-ui,sans-serif !important;
+}
+.pb-game-launch .pb-game-launch-words { display:grid !important;gap:4px !important; }
+.pb-game-launch strong {
+    color:#ffda6d !important;
+    font:900 17px/1 system-ui,sans-serif !important;
+    letter-spacing:.12em !important;
+}
+.pb-game-launch small {
+    color:#f1eee5 !important;
+    font:750 10px/1 system-ui,sans-serif !important;
+    letter-spacing:.32em !important;
+}
+@keyframes pb-launch-signature {
+    0% { opacity:0; transform:translate(-50%,-6px) scale(.96); }
+    14%,72% { opacity:1; transform:translate(-50%,0) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-4px) scale(.99); }
+}
+@media (prefers-reduced-motion:reduce) { .pb-game-launch { display:none !important; animation:none !important; } }

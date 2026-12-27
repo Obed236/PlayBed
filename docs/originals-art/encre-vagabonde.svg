@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Un tracé d’encre turquoise relie plusieurs points, les traits restants sont en pointillés jusqu’au carré final">
+  <defs>
+    <linearGradient id="ev-paper" x2="0" y2="1"><stop stop-color="#f9efce"/><stop offset="1" stop-color="#e1c99a"/></linearGradient>
+    <linearGradient id="ev-ink" x2="0" y2="1"><stop stop-color="#307f7e"/><stop offset="1" stop-color="#11474f"/></linearGradient>
+    <pattern id="ev-grid" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r=".75" fill="#c9b894"/></pattern>
+    <g id="ev-point"><circle r="8" fill="#fff8e4" stroke="#8c795d" stroke-width="2"/><circle r="2.6" fill="#8c795d"/></g>
+    <g id="ev-visited"><circle r="8" fill="#edf2da" stroke="#126364" stroke-width="2.2"/><circle r="2.7" fill="#126364"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="#bba576"/>
+  <rect x="11" y="10" width="298" height="160" rx="13" fill="url(#ev-paper)" stroke="#9c8156" stroke-width="1.5"/>
+  <rect x="17" y="16" width="286" height="148" rx="10" fill="url(#ev-grid)" opacity=".8"/>
+  <path d="M208 22v137" stroke="#b49a68" stroke-width="1.4" stroke-dasharray="3 4" opacity=".65"/>
+  <!-- Actual Le moulin 3×3 motif, partly drawn along 7,6,4,0,1,2. -->
+  <g transform="translate(0 0)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M167 35V90L115 145H167L167 90 115 35" stroke="#908775" stroke-width="3.5" stroke-dasharray="6 5"/>
+    <path d="M115 145H63L115 90 63 35H115 167" stroke="#c2b790" stroke-width="9" opacity=".5"/>
+    <path d="M115 145H63L115 90 63 35H115 167" stroke="#126364" stroke-width="5.5"/>
+  </g>
+  <g><use href="#ev-visited" x="63" y="35"/><use href="#ev-visited" x="115" y="90"/><use href="#ev-visited" x="63" y="145"/><use href="#ev-visited" x="115" y="145"/><use href="#ev-point" x="167" y="90"/><use href="#ev-point" x="167" y="145"/></g>
+  <rect x="106" y="26" width="18" height="18" rx="3" fill="#fff8e4" stroke="#b2512b" stroke-width="2.5"/>
+  <rect x="109" y="29" width="12" height="12" rx="1" fill="none" stroke="#b2512b" stroke-width="1"/>
+  <circle cx="167" cy="35" r="13" fill="#d5e7d6" stroke="#126364" stroke-width="2"/>
+  <circle cx="167" cy="35" r="8" fill="#126364"/><circle cx="167" cy="35" r="3" fill="#fff8e4"/>
+  <g transform="translate(252 60) rotate(34)">
+    <path d="M-8-36H8L12 12 0 33-12 12Z" fill="#f2d794" stroke="#7c5631" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="-8" y="-36" width="16" height="42" rx="5" fill="url(#ev-ink)" stroke="#265852" stroke-width="1.5"/>
+    <path d="M-10 10 0 32 10 10Z" fill="#e9c779" stroke="#805e31" stroke-width="1.5"/>
+    <path d="M0 13v19" stroke="#6e4f2c" stroke-width="1.5"/><circle cy="12" r="2.8" fill="#4d4432"/>
+    <circle cx="0" cy="34" r="2.5" fill="#126364"/>
+  </g>
+  <g transform="translate(254 130)">
+    <ellipse cx="0" cy="25" rx="31" ry="6" fill="#947a4d" opacity=".35"/>
+    <path d="M-17-10H17L25 1V20Q25 25 20 25H-20Q-25 25-25 20V1Z" fill="url(#ev-ink)" stroke="#315b54" stroke-width="2"/>
+    <rect x="-15" y="-19" width="30" height="9" rx="3" fill="#80694a" stroke="#5d4e39" stroke-width="1.5"/>
+    <path d="M-15 2Q0-3 15 2" stroke="#7bb1a2" stroke-width="2" stroke-linecap="round" fill="none"/>
+    <path d="M-11 13q11 6 22 0" stroke="#e9d8a8" stroke-width="2" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
