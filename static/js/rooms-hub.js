@@ -37,7 +37,8 @@
     const age = root.querySelector('#hub-join-age');
     age.hidden = !isAV;
     age.querySelector('input').disabled = !isAV;
-    code.inputMode = numeric ? 'numeric' : 'text';
+    // Ludo accepts old alphanumeric invitations as well as new 5-digit codes.
+    code.inputMode = numeric && option.value !== 'ludo' ? 'numeric' : 'text';
     code.maxLength = option.value === 'ludo' ? 8 : isAV ? 4 : numeric ? 5 : 6;
     code.pattern = option.value === 'ludo' ? '[0-9]{5}|[A-HJ-NP-Z2-9a-hj-np-z]{8}' : isAV ? '[0-9]{4}' : numeric ? '[0-9]{5}' : '[A-Za-z2-9]{6}';
     code.placeholder = isAV ? '0000' : numeric ? '00000' : 'ABC234';
