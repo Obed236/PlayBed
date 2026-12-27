@@ -107,7 +107,7 @@ def check(browser, base, width, expected_total):
             dock('/')
             focus_order()
             if mobile:
-                rects(page.locator('main#games .library-outline,main#games .hero-copy .library-action,main#games .hero-room-link,main#games .guest-action,main#games .tile-favorite,main#games .tile-footer a'))
+                rects(page.locator('main#games .library-outline,main#games .home-rooms,main#games .home-game,main#games .guest-action,main#games .tile-favorite,main#games .tile-footer a'))
                 # The final home links can be scrolled completely above the fixed dock.
                 page.evaluate('window.scrollTo(0,document.documentElement.scrollHeight)')
                 last=page.locator('main#games .library-end a').last.bounding_box()

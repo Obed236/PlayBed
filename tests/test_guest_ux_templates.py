@@ -66,7 +66,7 @@ class GuestUxTemplateTests(unittest.TestCase):
         home=client.get('/');self.assertEqual(home.status_code,200)
         self.assertIn('Joue sans compte.',home.text)
         self.assertNotIn('Connecte-toi pour jouer à',home.text)
-        self.assertIn('Tous les jeux et les salles privées sont accessibles avec ton pseudo.',home.text)
+        self.assertIn('Un pseudo suffit.',home.text)
         solo=client.get('/jeux?mode=solo&q=Memory');self.assertEqual(solo.status_code,200)
         self.assertNotIn('class="tile-account-note"',solo.text)
         online=client.get('/jeux?q=Bingo');self.assertEqual(online.status_code,200)
