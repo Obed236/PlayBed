@@ -5,4 +5,4 @@ de squelettes (python -m sdk.scaffold), et contrôle local facultatif
 (python -m sdk.verify_candidate). Voir sdk/README.md.
 """
 
-VERSION = "0.2.0"
+from studio import SDK_VERSION as VERSION

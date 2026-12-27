@@ -57,6 +57,14 @@ def main(entrypoint):
                         time.sleep(0.2)
                 with urlopen(base + "/jeux/courrier-des-iles", timeout=10) as response:
                     assert "Courrier des îles" in response.read().decode("utf-8")
+                # Studio must work without the development SDK in this copy.
+                assert not (target / "sdk").exists()
+                with urlopen(base + "/studio", timeout=10) as response:
+                    assert response.status == 200
+                    html = response.read().decode("utf-8")
+                    assert "PlayBed Studio" in html
+                    assert "studio-published-count" in html
+                    assert "PlayBed SDK " in html
                 with urlopen(base + "/ready", timeout=10) as response:
                     assert response.status == 200 and json.load(response)["status"] == "ok"
                 with urlopen(base + "/", timeout=10) as response:

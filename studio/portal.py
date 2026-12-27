@@ -5,7 +5,7 @@ import json
 from flask import abort, redirect, render_template, request, session, url_for
 
 from catalog_routes import ARCHIVED_DRILLS, fold, party_library
-from sdk import VERSION as SDK_VERSION
+from studio import SDK_VERSION
 from .originals import APPROVED, MANIFESTS, CATEGORY
 from .pipeline import CATEGORIES, HASH, SLUG, MAX_BUNDLE, clean_text, read_limited, strict_object
 
