@@ -80,6 +80,7 @@ APPROVED = {
     "points-et-carres": "a5d5b09c73abcf3065a6f5ba6a2b273f48908e8e044437c12e8f0e201cc0c071",
     "rectangles-a-chiffres": "596c3dd3fe2069e3a166d22a9cfec242debb9243cb44c22ab88b4288b6135581",
     "atelier-des-tamis": "17448e54c938b3ace1f245cb81d3df41c4c531201bbd09ee239dce14b843b41c",
+    "boucle-des-perles": "c8301c9328f6c6efb7f0629cc7865367216ba39b85aae1a13987f1636de362e0",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -151,6 +152,7 @@ EDITORIAL = {
     "points-et-carres": dict(headline="Adaptation du jeu classique des points et carrés", scoring="Sur un plateau de 2 × 2 ou 3 × 3 carrés, trace un côté libre. Fermer un carré rapporte un point et permet de rejouer ; un même trait peut fermer deux carrés. Le plus grand total gagne, égalité possible. Solo contre le robot ou duo sur le même écran. Les résultats restent sur cet écran.", tips=["Évite de laisser trois côtés tracés autour d’un carré si tu ne peux pas le fermer.", "Cherche les chaînes de carrés qu’un même joueur peut terminer."], skills="Stratégie, observation et anticipation."),
     "rectangles-a-chiffres": dict(headline="Adaptation du jeu classique de partition rectangulaire", scoring="Choisis deux coins opposés pour tracer un rectangle contenant exactement un chiffre égal à son aire. Recouvre toute la grille sans chevauchement. Six grilles à solution unique, indices, annulation et reprise sans limite. Les résultats restent sur cet écran.", tips=["Un rectangle peut former une seule ligne ou colonne.", "Utilise un indice ou annule un rectangle incompatible avec la solution."], skills="Déduction, géométrie et observation."),
     "atelier-des-tamis": dict(headline="Des filtres croisés et deux commandes à remplir.", scoring="Choisis une forme ou une couleur pour extraire toutes les particules restantes correspondantes. Le lot entier va dans un seul bac : A décompte les formes, B les couleurs. Un surplus fait perdre la manche. Remplis exactement les besoins et vide le tamis dans le budget de passages. Les résultats restent sur cet écran.", tips=["Observe ce qui reste après chaque extraction.", "Vérifie les besoins du bac avant d’envoyer un lot."], skills="Logique, observation et anticipation."),
+    "boucle-des-perles": dict(headline="Adaptation du jeu classique Masyu", scoring="Trace une seule boucle orthogonale fermée qui passe par toutes les perles, sans croisement. Traverse les perles blanches tout droit et tourne dans au moins une des deux cases voisines empruntées ; tourne sur les perles noires et continue tout droit dans les deux cases voisines. Six grilles à solution unique, traits modifiables, annulation et indice sans pénalité. Les résultats restent sur cet écran.", tips=["Commence par les perles noires proches du bord.", "Une boucle fermée incorrecte reste modifiable : retire un trait ou demande un indice."], skills="Déduction, observation et logique spatiale."),
 }
 
 
