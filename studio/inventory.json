@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 50,
+  "candidate_count": 52,
   "candidates": [
     {
       "bytes": 28345,
@@ -276,6 +276,28 @@
       "slug": "la-veine-bleue",
       "status": "preflight-only",
       "title": "La Veine bleue"
+    },
+    {
+      "bytes": 6720,
+      "category": "logique",
+      "design_id": "balance-neuf-pieces-deux-comparaisons",
+      "origin": "original",
+      "package_sha256": "83c3b740496f320d523c9f1235920b4a1b2227c7a739b8d49646b5a75dab8ce8",
+      "publication_allowed": false,
+      "slug": "le-poids-du-doute",
+      "status": "preflight-only",
+      "title": "Le poids du doute"
+    },
+    {
+      "bytes": 9034,
+      "category": "strategie",
+      "design_id": "faisceau-circulaire-pilote-par-somme-des-mises",
+      "origin": "original",
+      "package_sha256": "bd82a59582a0a0544327f9aa6a9fd6c3b64e291ee7e9291d43ad7b560243407f",
+      "publication_allowed": false,
+      "slug": "les-encheres-du-phare",
+      "status": "preflight-only",
+      "title": "Les enchères du phare"
     },
     {
       "bytes": 16143,

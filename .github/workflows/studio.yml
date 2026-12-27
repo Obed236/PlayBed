@@ -93,6 +93,8 @@ jobs:
           node tests/imprimerie_des_mots_dom.cjs
           node tests/ricochets_du_quai_logic.cjs
           node tests/ricochets_du_quai_dom.cjs
+          node tests/poids_encheres.cjs
+          node tests/poids_encheres_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -103,6 +105,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Test reviewed first-party games on mobile and desktop
         run: |
+          python tests/poids_encheres_browser.py
           python tests/courrier_des_iles_browser.py
           python tests/reflets_polaires_browser.py
           python tests/forge_des_marees_browser.py
