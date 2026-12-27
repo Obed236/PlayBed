@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Les enchères du phare | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<small>PLAYBED ORIGINALS / STRATÉGIE</small>
+<h1>Les enchères du phare</h1>
+<p>Remporte les lots au meilleur prix. Chaque trio lentille, huile et mèche rapporte 5 points de plus.</p>
+<div id="scene">
+<svg viewBox="0 0 280 105" aria-hidden="true">
+<path fill="#ffe89a" opacity=".28" d="M66 21L277 0V68Z"/>
+<path fill="#f3ede3" d="M41 94L50 32H68L77 94Z"/>
+<path fill="#d56746" d="M47 54L69 39L72 56L44 77ZM39 17L59 4L79 17Z"/>
+<path fill="#ffdb83" d="M50 18H68V31H50Z"/>
+<path fill="#193949" d="M0 90L38 78L88 86L110 103H0ZM43 30H75V35H43Z"/>
+<path fill="none" stroke="#92cfc9" stroke-width="2" d="M77 98H268M93 93H122M166 90H235"/>
+</svg>
+<div><span id="tour"></span><strong id="lot"></strong></div>
+</div>
+<p id="suite"></p>
+<div id="joueurs"></div>
+<div class="card">
+<p id="etat" role="status"></p>
+<div class="row" id="offre">
+<label for="mise">Mise</label><select id="mise"></select>
+<button class="action" id="valider">Enchérir</button>
+</div>
+<button id="passer" hidden>Afficher ma main</button>
+</div>
+<div class="row"><button id="solo">Rejouer en solo</button><button id="duo">Duo local</button></div>
+<details open><summary>Règles de la vente</summary>Chacun dispose de 18 pièces pour 9 lots. Les offres sont secrètes. Seul le gagnant paie. En cas d’égalité, la priorité décide puis revient au perdant, comme après chaque vente. Une mise de zéro est permise. Le meilleur score gagne, les pièces restantes ne comptent pas.</details>
+<ol id="journal" aria-label="Historique des offres"></ol>
+</main></body></html>

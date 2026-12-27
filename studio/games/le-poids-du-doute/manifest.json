@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "le-poids-du-doute",
+  "title": "Le poids du doute",
+  "category": "logique",
+  "design_id": "balance-neuf-pieces-deux-comparaisons",
+  "objective": "Identifie la pièce la plus lourde parmi neuf en deux pesées maximum.",
+  "rules": [
+    "Place le même nombre de pièces sur chaque plateau avant de peser.",
+    "La balance indique le plateau le plus lourd ou signale une égalité. Les pièces reviennent sur la table après la pesée.",
+    "Donne ta réponse avant ou après la deuxième pesée. Un seul choix est possible."
+  ],
+  "controls": [
+    "Touche une pièce pour changer son emplacement. Au clavier, utilise Tab puis Entrée ou Espace."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "b814d699d7d409f01acc8e19d79b542820fdb53e1f9378a3fd8c828e0509776e",
+    "index.html": "0d9454e0b907684da5c9b03432dcea7b7b79d0be4234e115e6dc709f0a739d3f",
+    "rules.js": "c369ac8a39c35b241a1ce51b42daff3aab564b5467352cf96eb4b98b39d8fca6",
+    "style.css": "60c76e967f2f59b637b212ee47708c8162b467393bd2c6832c92988ce7b99d34"
+  }
+}

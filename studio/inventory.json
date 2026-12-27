@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 50,
+  "candidate_count": 52,
   "candidates": [
     {
       "bytes": 28345,
@@ -276,6 +276,28 @@
       "slug": "la-veine-bleue",
       "status": "preflight-only",
       "title": "La Veine bleue"
+    },
+    {
+      "bytes": 6720,
+      "category": "logique",
+      "design_id": "balance-neuf-pieces-deux-comparaisons",
+      "origin": "original",
+      "package_sha256": "83c3b740496f320d523c9f1235920b4a1b2227c7a739b8d49646b5a75dab8ce8",
+      "publication_allowed": false,
+      "slug": "le-poids-du-doute",
+      "status": "preflight-only",
+      "title": "Le poids du doute"
+    },
+    {
+      "bytes": 7991,
+      "category": "strategie",
+      "design_id": "offres-cachees-trios-priorite-perdant",
+      "origin": "original",
+      "package_sha256": "95ae4a9630baf0a4115fb4aa5235ce0e38c9282b1b0fedeb1b618bc5a694c084",
+      "publication_allowed": false,
+      "slug": "les-encheres-du-phare",
+      "status": "preflight-only",
+      "title": "Les enchères du phare"
     },
     {
       "bytes": 16143,

@@ -1,0 +1,72 @@
+"use strict";
+const el=id=>document.getElementById(id);
+const types=["Lentille","Huile","Mèche"];
+let partie, duo, premier, robot, noms, actif;
+function dessiner(){
+  const t=partie.tour, lot=partie.lots[t];
+  el("tour").textContent=lot?"Lot "+(t+1)+" / 9":"Vente terminée";
+  el("lot").textContent=lot?types[lot.type]+" · "+lot.points+" pt"+(lot.points>1?"s":""):"Bilan";
+  el("suite").textContent=lot?"Priorité : "+noms[partie.priorite]+(t<8?" · Ensuite : "+types[partie.lots[t+1].type]+" ("+partie.lots[t+1].points+")":""):"";
+  el("joueurs").replaceChildren();
+  partie.joueurs.forEach((j,i)=>{
+    const carte=document.createElement("div");
+    carte.textContent=noms[i]+" · "+j.score+" pts\n"+j.solde+" pièces\n"+types.map((s,k)=>s+" : "+j.stock[k]).join("\n");
+    el("joueurs").append(carte);
+  });
+}
+function proposer(message=""){
+  el("offre").hidden=false;
+  el("passer").hidden=true;
+  el("mise").replaceChildren();
+  for(let i=0;i<=partie.joueurs[actif].solde;i++) el("mise").add(new Option(i,i));
+  el("etat").textContent=message+(duo?noms[actif]+", à toi de miser.":"Le gardien a fait son offre.");
+}
+function rideau(message){
+  el("mise").replaceChildren();
+  el("offre").hidden=true;
+  el("etat").textContent=message+" Passe l’appareil à "+noms[actif]+".";
+  el("passer").hidden=false;
+  el("passer").focus();
+}
+el("passer").onclick=()=>{proposer();el("mise").focus();};
+el("valider").onclick=()=>{
+  const mise=Number(el("mise").value);
+  if(duo && actif===0){
+    premier=mise;
+    actif=1;
+    rideau("Offre enregistrée.");
+    return;
+  }
+  const a=duo?premier:mise, b=duo?mise:robot;
+  const r=partie.jouer(a,b);
+  if(!r) return;
+  const ligne=document.createElement("li");
+  const lot=partie.lots[partie.tour-1];
+  ligne.textContent=types[lot.type]+" ("+a+" contre "+b+") pour "+noms[r.gagnant]+(r.bonus?" (+5 pour le trio)":"")+".";
+  el("journal").append(ligne);
+  dessiner();
+  actif=0;
+  if(partie.tour===9){
+    const [x,y]=partie.joueurs;
+    el("etat").textContent=ligne.textContent+" "+(x.score===y.score?"Égalité !":noms[Number(y.score>x.score)]+" remporte la vente !");
+    el("offre").hidden=true;
+  }else if(duo) rideau(ligne.textContent);
+  else{
+    robot=partie.robot();
+    proposer(ligne.textContent+" ");
+    el("mise").focus();
+  }
+};
+function debut(local){
+  partie=vente();
+  duo=local;
+  actif=0;
+  noms=duo?["Joueur 1","Joueur 2"]:["Moi","Gardien"];
+  if(!duo) robot=partie.robot();
+  el("journal").replaceChildren();
+  dessiner();
+  proposer();
+}
+el("solo").onclick=()=>debut(false);
+el("duo").onclick=()=>debut(true);
+debut(false);
