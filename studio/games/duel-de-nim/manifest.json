@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "duel-de-nim",
+  "title": "Duel de Nim",
+  "category": "strategie",
+  "design_id": "nim-tas-retraits-quantites-normal-play",
+  "objective": "Prends le dernier jeton de la table en retirant à chaque tour un nombre positif de jetons d'un seul tas.",
+  "rules": [
+    "À chaque tour, retire au moins un jeton d'un seul tas. Tu peux vider le tas mais pas en mélanger plusieurs.",
+    "Prendre le dernier jeton gagne immédiatement. Cinq tables, solo contre un robot stratégique ou duo local.",
+    "En solo, le robot commence sur les tables équilibrées. En duo local, le départ alterne à chaque revanche."
+  ],
+  "controls": [
+    "Choisis un tas, une quantité de 1 à 8 (selon les jetons restants), puis confirme le retrait.",
+    "Clavier : Tab, Entrée ou Espace ; flèches dans les tas et les quantités, chiffres 1 à 8 dans les quantités."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Règles classiques du jeu de Nim ; conception visuelle, textes et code créés pour PlayBed. Aucune ressource tierce."
+  },
+  "files": {
+    "game.js": "2fc563740d7aa244b363f4e0c8423b1585eb558661b29be9b6daab04a75ae191",
+    "index.html": "0839e67d51043f7daeddd27149cf1971cabf2774039b936c09e8a26673041d23",
+    "rules.js": "21ca63286100e80300db689261e35a0bef4d12c050f624d563f8e20ece27c00b",
+    "style.css": "8045ccb256f6bf52dfa6514ec8427ec4b3389706ea89d3551d086625b6137081"
+  }
+}

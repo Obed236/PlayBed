@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "atelier-des-tamis",
+  "title": "Atelier des tamis",
+  "category": "logique",
+  "design_id": "extraction-filtre-forme-couleur-bacs-quotas-croises",
+  "objective": "Vide le tamis en respectant les commandes de deux bacs dans le nombre de passages prévu.",
+  "rules": [
+    "Un filtre extrait toutes les particules restantes de la forme ou de la couleur choisie.",
+    "Le lot entier rejoint un seul bac. A décompte les formes et B les couleurs. Un surplus fait perdre la manche.",
+    "Ramène tous les besoins à zéro avant de manquer de passages. Chaque grille a une solution unique."
+  ],
+  "controls": [
+    "Choisis un filtre puis un bac au toucher, à la souris ou avec Tab et Entrée ou Espace."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Code, grilles et formes CSS créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "03f1fd81f4c84953188ad366381f94a8486ea87d7353bc1f23e58f19263e1d9a",
+    "index.html": "74de661332b56f860f7d0547a373870f77506f52339d6ebdd0d74d913efb585c",
+    "rules.js": "b48923e41524fb8fda004157b41dac428f146b04ca306a1c1039642468da3eb5",
+    "style.css": "f83bbb77972ae83e64f0a53a7939a9b4ef62fe728d5cf07e54ca17099e32d327"
+  }
+}

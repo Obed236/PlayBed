@@ -101,6 +101,21 @@ jobs:
           node tests/encre_rives_dom.cjs
           node tests/sablier_de_brume_logic.cjs
           node tests/sablier_de_brume_dom.cjs
+          node tests/jardin_des_saisons_logic.cjs
+          node tests/jardin_des_saisons_dom.cjs
+          node tests/temperatures.cjs
+          node tests/atelier_des_aimants_logic.cjs
+          node tests/atelier_des_aimants_dom.cjs
+          node tests/cartographe_des_echos_logic.cjs
+          node tests/cartographe_des_echos_dom.cjs
+          node tests/duel_de_nim_logic.cjs
+          node tests/duel_de_nim_dom.cjs
+          node tests/points_et_carres_logic.cjs
+          node tests/points_et_carres_dom.cjs
+          node tests/rectangles_a_chiffres_logic.cjs
+          node tests/rectangles_a_chiffres_dom.cjs
+          node tests/tamis.cjs
+          node tests/tamis_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -165,5 +180,13 @@ jobs:
           python tests/cimes_minuit_browser.py
           python tests/encre_rives_browser.py
           python tests/sablier_de_brume_browser.py
+          python tests/jardin_des_saisons_browser.py
+          python tests/temperatures_browser.py
+          python tests/atelier_des_aimants_browser.py
+          python tests/cartographe_des_echos_browser.py
+          python tests/duel_de_nim_browser.py
+          python tests/points_et_carres_browser.py
+          python tests/rectangles_a_chiffres_browser.py
+          python tests/tamis_browser.py
       - name: Test generated SDK scaffold in local Chromium
         run: PYTHONPATH=. python tests/sdk_browser.py

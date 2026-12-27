@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),R=require('../studio/games/rectangles-a-chiffres/rules.js');
+const folder=path.join(__dirname,'../studio/games/rectangles-a-chiffres');let focused=null;
+class Element{constructor(){this.children=[];this.dataset={};this.handlers={};this.attrs={};this.textContent='';this.disabled=false;}append(e){this.children.push(e);}replaceChildren(){this.children=[];}setAttribute(k,v){this.attrs[k]=String(v);}addEventListener(k,f){this.handlers[k]=f;}focus(){if(!this.disabled){focused=this;this.handlers.focus?.();}}click(){assert.ok(!this.disabled);this.focus();this.handlers.click();}}
+const ids={};for(const [,id] of fs.readFileSync(path.join(folder,'index.html'),'utf8').matchAll(/id="([^"]+)"/g))ids[id]=new Element();
+vm.runInNewContext(fs.readFileSync(path.join(folder,'game.js'),'utf8'),{RectangleRules:R,document:{getElementById:id=>ids[id],createElement:()=>new Element()}});
+const cell=p=>ids.board.children[p],press=(a,b)=>{cell(a).click();cell(b).click();};
+assert.equal(ids.progress.textContent,'0 / 16');assert.equal(cell(0).tabIndex,0);cell(0).focus();let prevent=false;cell(0).handlers.keydown({key:'ArrowRight',preventDefault(){prevent=true;}});assert.ok(prevent);assert.equal(focused,cell(1));assert.equal(cell(1).tabIndex,0);
+const stable=ids.board.children.slice();press(0,0);assert.match(ids.status.textContent,/exactement un chiffre/);assert.equal(cell(0).dataset.first,'yes');ids.cancel.click();assert.equal(focused,cell(0));assert.equal(cell(0).dataset.first,'no');
+// Select an individually valid rectangle that cannot extend to the unique answer.
+const good=R.solution(R.LEVELS[0],[]),bad=R.options(R.LEVELS[0]).find(p=>!good.some(q=>p.a===q.a&&p.b===q.b));press(bad.a,bad.b);ids.hint.click();assert.match(ids.status.textContent,/Aucune solution/);ids.undo.click();assert.equal(ids.progress.textContent,'0 / 16');assert.deepEqual(ids.board.children,stable);
+for(let i=0;i<6;i++){
+  const l=R.LEVELS[i],before=ids.board.children.slice();assert.equal(ids.level.value,String(i));ids.hint.click();assert.match(ids.status.textContent,/Indice :/);assert.ok(ids.board.children.some(c=>c.dataset.hint==='yes'));assert.equal(ids.progress.textContent,`0 / ${l.size*l.size}`);
+  const path=R.solution(l,[]);for(const r of path)press(r.b,r.a);
+  assert.equal(ids.result.dataset.state,'won');assert.match(ids.selection.textContent,/Grille terminée/);assert.ok(ids.board.children.every(c=>c.attrs['aria-disabled']==='true'));assert.equal(ids.board.children.filter(c=>c.tabIndex===0).length,1);assert.equal(focused,i===5?ids.reset:ids.next);assert.deepEqual(ids.board.children,before);const win=ids.status.textContent;cell(0).handlers.click();ids.hint.handlers.click();assert.equal(ids.status.textContent,win);
+  ids.undo.click();assert.equal(ids.result.dataset.state,'playing');assert.ok(ids.board.children.every(c=>c.attrs['aria-disabled']==='false'));assert.match(ids.selection.textContent,/premier coin/);assert.equal(focused,cell(path.at(-1).a));ids.next.handlers.click();assert.equal(ids.level.value,String(i));press(path.at(-1).a,path.at(-1).b);assert.equal(ids.result.dataset.state,'won');if(i<5)ids.next.click();
+}
+ids.reset.click();assert.ok(ids.board.children.every(c=>c.attrs['aria-disabled']==='false'));assert.equal(ids.progress.textContent,'0 / 36');assert.equal(focused,cell(0));assert.equal(ids.result.dataset.state,'playing');ids.level.value='0';ids.level.handlers.change();assert.equal(ids.board.children.length,16);console.log('DOM: six victoires, impasse, refus, clavier, focus, annulation et reset vérifiés.');

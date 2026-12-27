@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "atelier-des-aimants",
+  "title": "Atelier des aimants",
+  "category": "logique",
+  "design_id": "champ-orthogonal-poles-reversibles-acier-simultane",
+  "objective": "Guide toutes les pièces d’acier sur les cibles en utilisant les impulsions des aimants dans le budget.",
+  "rules": [
+    "Choisis un aimant puis Attirer ou Repousser. Chaque impulsion déplace d'une case toutes les pièces alignées dans son champ.",
+    "Les murs et les autres aimants arrêtent le champ. Une case occupée avant le mouvement reste bloquée pendant l’impulsion.",
+    "Un aimant fixe n’utilise qu’un sens. Un pôle réversible permet les deux sens. Une impulsion sans mouvement ne coûte rien.",
+    "Recouvre toutes les cibles en utilisant le nombre d’impulsions autorisé. Annule un coup ou recommence si tu es bloqué."
+  ],
+  "controls": [
+    "Touche les aimants et les deux boutons d’impulsion. Au clavier utilise Tab puis Entrée ou Espace.",
+    "Sélectionne un aimant avec les touches 1 à 4. A attire, R repousse."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Conception, textes, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "79c9493023b7f397f12732a7cbb95e5b52f5eebb2e0db8c1a2cc7b6d2845e6a9",
+    "index.html": "d755170766bb43a19b9f3807539dcb53c9a0cf429e28727908450b9674c77b21",
+    "rules.js": "1836c9dfa6ed75fe57718090b4974b14bc92cb9567ce8cb0473d7d05c9aead32",
+    "style.css": "1d9f3a508336d21280a04aed7663bd0d0888dd17f3af1d201b184e6d385fa46b"
+  }
+}

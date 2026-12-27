@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img" aria-label="Trois rangées de jetons, un retrait stratégique">
+  <defs>
+    <linearGradient id="nim-bg" x2="1" y2="1"><stop stop-color="#33414a"/><stop offset="1" stop-color="#171d26"/></linearGradient>
+    <radialGradient id="nim-gold" cx=".3" cy=".24"><stop stop-color="#ffe4a0"/><stop offset=".7" stop-color="#c99e45"/><stop offset="1" stop-color="#96712a"/></radialGradient>
+    <pattern id="nim-lines" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20 20 0" stroke="#9caeb2" opacity=".1"/></pattern>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#nim-bg)"/><rect width="320" height="180" rx="14" fill="url(#nim-lines)"/>
+  <g transform="translate(32 20)">
+    <rect x="5" y="6" width="256" height="140" rx="13" fill="#0c1218" opacity=".72"/><rect width="256" height="140" rx="13" fill="#1d2b34" stroke="#7f9298" stroke-width="2"/>
+    <g fill="#30434b" stroke="#617780"><rect x="13" y="12" width="230" height="32" rx="7"/><rect x="13" y="54" width="230" height="32" rx="7"/><rect x="13" y="96" width="230" height="32" rx="7"/></g>
+    <rect x="13" y="54" width="230" height="32" rx="7" fill="none" stroke="#ffcf61" stroke-width="2.5"/>
+    <g fill="#d5e0dc" font-family="system-ui,sans-serif" font-size="15" font-weight="800"><text x="23" y="34">A</text><text x="23" y="76">B</text><text x="23" y="118">C</text></g>
+    <g fill="url(#nim-gold)" stroke="#ffe2a0" stroke-width="1.5">
+      <circle cx="58" cy="28" r="11"/><circle cx="85" cy="28" r="11"/><circle cx="112" cy="28" r="11"/>
+      <circle cx="58" cy="70" r="11"/><circle cx="85" cy="70" r="11"/>
+      <circle cx="58" cy="112" r="11"/><circle cx="85" cy="112" r="11"/><circle cx="112" cy="112" r="11"/><circle cx="139" cy="112" r="11"/><circle cx="166" cy="112" r="11"/>
+    </g>
+    <g fill="none" stroke="#a6e2bf" stroke-width="2" stroke-dasharray="3 3"><circle cx="112" cy="70" r="11"/><circle cx="139" cy="70" r="11"/></g>
+    <g fill="#ffcf61" font-family="ui-monospace,monospace" font-size="15" font-weight="850"><text x="218" y="34">3</text><text x="218" y="118">5</text></g>
+    <path d="M161 70h38m-9-8 9 8-9 8" fill="none" stroke="#a6e2bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="209" y="76" fill="#a6e2bf" font-family="ui-monospace,monospace" font-size="15" font-weight="850">−2</text>
+  </g>
+</svg>

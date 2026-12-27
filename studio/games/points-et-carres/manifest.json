@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "points-et-carres",
+  "title": "Points et carrés",
+  "category": "strategie",
+  "design_id": "points-traits-carres-completes-tour-bonus",
+  "objective": "Trace les côtés entre les points et remporte le plus de carrés, contre le robot ou à deux sur le même écran.",
+  "rules": [
+    "Choisis le plateau de 2 × 2 ou 3 × 3 carrés. À ton tour, trace un seul côté libre entre deux points voisins ; un trait posé reste en place.",
+    "Chaque carré dont tu poses le quatrième côté vaut un point. Si un trait ferme deux carrés, il vaut deux points. Toute fermeture permet de rejouer immédiatement.",
+    "Sans fermeture, la main passe à l'autre joueur. Tous les traits posés, le plus grand nombre de carrés gagne ; l'égalité est possible sur le 2 × 2.",
+    "En solo, le robot suit les mêmes règles et n'utilise que le plateau. En duo local, vous jouez sur le même appareil. Le départ alterne à chaque revanche."
+  ],
+  "controls": [
+    "Touche un trait en pointillés pour le tracer. Les traits posés sont pleins et les carrés gagnés sont marqués A ou B.",
+    "Clavier : Tab pour choisir, Entrée ou Espace pour jouer. Les flèches rejoignent un trait libre voisin."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mise en œuvre et illustration originales pour PlayBed de la règle classique des points et carrés, sans code, art, marque ni bibliothèque tierce."
+  },
+  "files": {
+    "game.js": "9b542a0065970c82fcdf8d73c3042524da7c1fbc3bfdd00bb9e8fa5f34e8b6aa",
+    "index.html": "413d723c0c1cf08c58014662ed305920a16a5a595f43aca476ad5fa2ac67ec0c",
+    "rules.js": "a4d0b0094a19c998b895316640517f9f694ecc34aa10e668603a260c4f745a65",
+    "style.css": "593e7b7e9c062f9fa1676e57775de11c5b7e62e42531cef7471b1d3490ab317e"
+  }
+}

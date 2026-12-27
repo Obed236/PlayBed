@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Rectangles à chiffres | PlayBed Originals</title><link rel="stylesheet" href="style.css"><script defer src="rules.js"></script><script defer src="game.js"></script></head>
+<body><main><header><small>PLAYBED ORIGINALS / LOGIQUE</small><h1>Rectangles à chiffres</h1><p>Chaque chiffre donne l’aire de son rectangle. Sans chevauchement, couvre toute la grille.</p></header>
+<section class="work" aria-label="Grille à compléter"><div class="top"><label for="level">Grille<select id="level"></select></label><div class="score"><span>Cases couvertes</span><strong id="progress">0 / 16</strong></div></div>
+<div id="board" class="board" data-size="4" role="group" aria-label="Grille de jeu"></div>
+<p class="selection" id="selection">Choisis le premier coin du rectangle.</p>
+<div class="actions"><button id="cancel" type="button">Annuler choix</button><button id="undo" type="button">Annuler coup</button><button id="hint" type="button">Indice</button><button id="reset" type="button">Recommencer</button><button id="next" type="button" disabled>Grille suivante</button></div>
+<div id="result" class="result" data-state="playing"><p id="status" role="status" aria-live="polite" aria-atomic="true">Touche deux coins opposés.</p></div></section>
+<details><summary>Règles et commandes</summary><ul><li>Chaque rectangle doit contenir exactement un chiffre. Le chiffre est le nombre de cases du rectangle (largeur × hauteur), chiffre compris.</li><li>Choisis deux coins opposés dans n’importe quel ordre. Une ligne ou une colonne est aussi un rectangle. Aucun chevauchement n’est autorisé.</li><li>Un choix refusé conserve le premier coin. Annule le choix pour repartir ailleurs ; Annuler coup retire le dernier rectangle, même après la victoire.</li><li>Si tu es bloqué, Indice propose un rectangle compatible, ou te conseille d’annuler. Tu peux recommencer sans limite.</li><li>Au clavier : Tab vers la grille, flèches pour naviguer, Entrée ou Espace pour choisir, Échap pour annuler le premier coin.</li></ul></details></main></body></html>

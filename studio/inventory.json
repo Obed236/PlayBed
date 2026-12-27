@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 57,
+  "candidate_count": 65,
   "candidates": [
     {
       "bytes": 28345,
@@ -14,6 +14,17 @@
       "title": "Aiguillages du soir"
     },
     {
+      "bytes": 19916,
+      "category": "logique",
+      "design_id": "champ-orthogonal-poles-reversibles-acier-simultane",
+      "origin": "original",
+      "package_sha256": "e6b723769cb5fdf455ec69aad406c94ff206cbdd1d5f0ff713d86ffc0010c8f0",
+      "publication_allowed": false,
+      "slug": "atelier-des-aimants",
+      "status": "preflight-only",
+      "title": "Atelier des aimants"
+    },
+    {
       "bytes": 23641,
       "category": "logique",
       "design_id": "papier-rabats-orthogonaux-perforations-superposees",
@@ -23,6 +34,28 @@
       "slug": "atelier-des-plis",
       "status": "preflight-only",
       "title": "Atelier des plis"
+    },
+    {
+      "bytes": 11551,
+      "category": "logique",
+      "design_id": "extraction-filtre-forme-couleur-bacs-quotas-croises",
+      "origin": "original",
+      "package_sha256": "b099256fe0347ed3c61e884b47d32f1d1af75921783fae25050b21e8a618b281",
+      "publication_allowed": false,
+      "slug": "atelier-des-tamis",
+      "status": "preflight-only",
+      "title": "Atelier des tamis"
+    },
+    {
+      "bytes": 9071,
+      "category": "logique",
+      "design_id": "impulsions-signees-diffusion-simultanee-seuil",
+      "origin": "original",
+      "package_sha256": "c528e998b9e7d3966d8dab8caa8baabadf217c60a8d6f45d6824f4ff4b432970",
+      "publication_allowed": false,
+      "slug": "atelier-des-temperatures",
+      "status": "preflight-only",
+      "title": "Atelier des températures"
     },
     {
       "bytes": 17578,
@@ -56,6 +89,17 @@
       "slug": "brume-et-boussole",
       "status": "preflight-only",
       "title": "Brume et boussole"
+    },
+    {
+      "bytes": 17384,
+      "category": "logique",
+      "design_id": "deduction-sondes-manhattan-distances-triees-balises",
+      "origin": "original",
+      "package_sha256": "466d12ab7d79593ddb3764b379214a46837e59befad9dbd0044c4f6827924b14",
+      "publication_allowed": false,
+      "slug": "cartographe-des-echos",
+      "status": "preflight-only",
+      "title": "Cartographe des échos"
     },
     {
       "bytes": 19051,
@@ -133,6 +177,17 @@
       "slug": "depeches-codees",
       "status": "preflight-only",
       "title": "Les Dépêches codées"
+    },
+    {
+      "bytes": 17652,
+      "category": "strategie",
+      "design_id": "nim-tas-retraits-quantites-normal-play",
+      "origin": "original",
+      "package_sha256": "77374a3a5833d72478bfd7d0bed7fa6622a86b9089ba686dd324d59b2ef6a4ff",
+      "publication_allowed": false,
+      "slug": "duel-de-nim",
+      "status": "preflight-only",
+      "title": "Duel de Nim"
     },
     {
       "bytes": 21736,
@@ -289,6 +344,17 @@
       "title": "L’Imprimerie des mots"
     },
     {
+      "bytes": 32094,
+      "category": "strategie",
+      "design_id": "planification-floraisons-calendrier",
+      "origin": "original",
+      "package_sha256": "5a40ae19e2b897855018cf30ce34f2e75d7627b0ff2e3105c0e03ba7e63d0a04",
+      "publication_allowed": false,
+      "slug": "jardin-des-saisons",
+      "status": "preflight-only",
+      "title": "Jardin des saisons"
+    },
+    {
       "bytes": 24281,
       "category": "logique",
       "design_id": "tuiles-bords-assortis-file-imposee",
@@ -443,6 +509,17 @@
       "title": "Perles des abysses"
     },
     {
+      "bytes": 19257,
+      "category": "strategie",
+      "design_id": "points-traits-carres-completes-tour-bonus",
+      "origin": "original",
+      "package_sha256": "1bd2c1593fe169afef2129f50950c01d5fd35cc0a329f8eea00199ec7071db5e",
+      "publication_allowed": false,
+      "slug": "points-et-carres",
+      "status": "preflight-only",
+      "title": "Points et carrés"
+    },
+    {
       "bytes": 14438,
       "category": "reflexion",
       "design_id": "rayon-unique-cristaux-et-sortie",
@@ -474,6 +551,17 @@
       "slug": "quatre-familles",
       "status": "preflight-only",
       "title": "Quatre familles"
+    },
+    {
+      "bytes": 14521,
+      "category": "logique",
+      "design_id": "partition-rectangles-aires-indices-coins-exact-cover",
+      "origin": "original",
+      "package_sha256": "d610fe2a1cab2e8111c02f277ab33a01c8966b248911631f360eda4eecb0a340",
+      "publication_allowed": false,
+      "slug": "rectangles-a-chiffres",
+      "status": "preflight-only",
+      "title": "Rectangles à chiffres"
     },
     {
       "bytes": 15293,
