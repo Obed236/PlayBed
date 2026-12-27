@@ -104,7 +104,9 @@ class GuestUxTemplateTests(unittest.TestCase):
             self.assertTrue(all('readonly' in field or field.get('type')=='hidden' for field in dom.find('input',name='name')))
             self.assertIn('Pseudo invité : '+self.alias,ludo.text)
             av=c.get('/action-verite');self.assertIn('Lancer une partie locale',av.text)
-            self.assertIn('Créer une classe',av.text)
+            self.assertIn('href="/action-verite/classe/creer"',av.text)
+            self.assertIn('href="/action-verite/classe/rejoindre"',av.text)
+            self.assertNotIn('compte gratuit est nécessaire',av.text)
             page=c.get('/start/pom',follow_redirects=True);self.assertEqual(page.status_code,200)
             self.assertNotIn('aria-label="Conserver mes résultats"',page.text)
             with c.session_transaction() as state:secret=state['current_game']['secret']
@@ -134,7 +136,13 @@ class GuestUxTemplateTests(unittest.TestCase):
                 values=old();values.update(guest={'pseudo':self.alias},suggested_handle=self.alias);return values
             with (nullcontext() if 'social.guest_alias' in app.view_functions else patch.object(social,'account_context',fixture_context)):
                 response=c.get('/compte?next=/start/memory');self.assertEqual(response.status_code,200)
-                self.assertIn('Continuer à jouer en invité',response.text)
+                self.assertIn('href="/start/memory">Continuer à jouer en invité',response.text)
+                hub=c.get('/compte',query_string={'next':'/salles?jeu=party&party_game=bingo'})
+                self.assertIn('href="/salles?jeu=party&amp;party_game=bingo">Continuer à jouer en invité',hub.text)
+                restricted=c.get('/compte',query_string={'next':'/affronter'})
+                self.assertIn('href="/jeux">Continuer à jouer en invité',restricted.text)
+                foreign=c.get('/compte',query_string={'next':'https://example.invalid/salles'})
+                self.assertIn('href="/jeux">Continuer à jouer en invité',foreign.text)
                 self.assertIn('name="guest_login_confirm" value="1" required',response.text)
                 self.assertIn('name="guest_login_confirm" value="merge" required',response.text)
                 self.assertIn('name="next" value="/start/memory"',response.text)

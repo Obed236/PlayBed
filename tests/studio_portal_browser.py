@@ -91,13 +91,15 @@ def check(browser, base):
             assert page.locator('.studio-docs pre code').count()>0
             from catalog_routes import ARCHIVED_DRILLS
             from core import GAMES
-            from party import GUEST_GAMES
             from party_games import PARTY_GAMES
             page.get_by_role('link',name='Catalogue complet').click()
             assert urlsplit(page.url).query == 'tab=catalogue'
             expect(page.locator('#studio-catalogue-public')).to_have_text(str(len(set(GAMES)-ARCHIVED_DRILLS)+len(PARTY_GAMES)))
             expect(page.locator('#studio-catalogue-archive')).to_have_text(str(len(ARCHIVED_DRILLS)))
-            expect(page.locator('#studio-catalogue-invitation')).to_have_text(str(len(GUEST_GAMES)))
+            expect(page.locator('#studio-catalogue-invitation')).to_have_text('0')
+            expect(page.locator('#studio-catalogue-account')).to_have_text('0')
+            expect(page.locator('#studio-catalogue-direct')).to_have_text(str(len(set(GAMES)-ARCHIVED_DRILLS)+len(PARTY_GAMES)))
+            expect(page.locator('#studio-catalogue-archive_direct')).to_have_text(str(len(ARCHIVED_DRILLS)))
             rows=page.locator('[data-studio-catalogue]')
             expected=set(GAMES)|{'party-'+slug for slug in PARTY_GAMES}
             expect(rows).to_have_count(len(expected))
@@ -107,8 +109,13 @@ def check(browser, base):
             filters_keyboard(page,['#studio-catalogue-search']+['#studio-catalogue-filter-'+key for key in ('collection','category','mode','access','state')]+['.studio-catalogue-filter button'])
             page.locator('#studio-catalogue-filter-access').select_option('invitation')
             page.locator('.studio-catalogue-filter button').click()
-            expect(rows).to_have_count(len(GUEST_GAMES))
-            assert set(rows.evaluate_all('rs=>rs.map(r=>r.dataset.studioCatalogue)'))=={'party-'+slug for slug in GUEST_GAMES}
+            expect(rows).to_have_count(0)
+            expect(page.locator('.studio-empty').first).to_be_visible()
+            page.locator('#studio-catalogue-filter-access').select_option('direct')
+            page.locator('.studio-catalogue-filter button').click()
+            expect(rows).to_have_count(len(expected))
+            assert set(rows.evaluate_all('rs=>rs.map(r=>r.dataset.studioCatalogue)'))==expected
+            assert set(rows.evaluate_all('rs=>rs.map(r=>r.dataset.access)'))=={'direct'}
             page.locator('.studio-reset').click()
             expect(rows).to_have_count(len(expected))
             page.locator('#studio-catalogue-filter-collection').select_option('archive')

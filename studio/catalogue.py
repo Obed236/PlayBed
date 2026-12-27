@@ -38,7 +38,7 @@ def catalogue_rows(games):
                          mode_label=meta.get("mode_label", "")))
     for slug, meta in party_entries.items():
         rows.append(dict(slug=slug, title=meta["name"], category=meta["tag"], modes=tuple(meta["modes"]),
-                         collection="party", access="invitation" if slug.removeprefix("party-") in GUEST_GAMES else "account",
+                         collection="party", access="direct" if slug.removeprefix("party-") in GUEST_GAMES else "account",
                          state="unmanaged", mode_label=meta["mode_label"]))
     return sorted(rows, key=lambda row: (row["collection"] == "archive", fold(row["title"]), row["slug"]))
 

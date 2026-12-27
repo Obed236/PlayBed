@@ -23,7 +23,7 @@ def check(browser,base,width,height):
         page.goto(base+PATH)
         expect(page.get_by_role('heading',name='Jouer à PlayBed Party',exact=True)).to_be_visible()
         expect(page.locator('[data-party-guide-game]')).to_have_count(26)
-        expect(page.locator('[data-guest-invite=yes]')).to_have_count(10)
+        expect(page.locator('[data-guest-invite=yes]')).to_have_count(26)
         expect(page.locator('[data-classroom=yes]')).to_have_count(12)
         expect(page.locator('[data-party-duration]')).to_have_count(26)
         expect(page.locator('#party-village [data-party-duration]')).to_have_text('35 s la nuit, 65 s le jour')
@@ -57,7 +57,8 @@ def check(browser,base,width,height):
         card.get_by_role('link',name='Règles').click();page.wait_for_url(base+PATH+'#party-bingo')
         expect(page.locator('#party-bingo')).to_be_visible()
         page.locator('#party-bingo').get_by_role('link',name='Jouer à Bingo').click()
-        page.wait_for_url(lambda url:urlsplit(url).path=='/compte')
+        page.wait_for_url(lambda url:urlsplit(url).path=='/compte/invite')
+        expect(page.locator('#guest-pseudo')).to_be_visible()
         assert parse_qs(urlsplit(page.url).query)['next']==['/salles?jeu=party&party_game=bingo']
         assert not errors and not blocked,(errors,blocked)
     finally:page.context.close()
