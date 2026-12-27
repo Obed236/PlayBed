@@ -73,7 +73,7 @@
             <input type="hidden" name="token" value="{{ token }}"><input type="hidden" name="mode" value="{{ mode }}">
             <p class="ludo-kicker">MODE 0{{ loop.index }}</p><h2>{{ title }}</h2><p>{{ caption }}</p>
             {% if session.handle %}<p>Ton compte : {{ session.handle }}</p>{% elif verified_guest %}<p>Pseudo invité : {{ pseudo }}</p>{% else %}<label>Pseudo<input name="name" maxlength="20" minlength="2" value="{{ pseudo or '' }}" {% if mode == 'online' %}required{% endif %} autocomplete="nickname"></label>{% endif %}
-            <label>{{ 'Nombre maximum de joueurs' if mode == 'online' else 'Nombre de joueurs' }}<input name="capacity" type="number" inputmode="numeric" min="2" max="4" step="1" value="2" required aria-describedby="ludo-capacity-{{ mode }}" style="font-size:16px"></label><p id="ludo-capacity-{{ mode }}">De 2 à 4, toi compris.{% if mode == 'solo' %} Les autres joueurs sont des robots (1 à 3).{% endif %}</p>
+            <label>{{ 'Nombre maximum de joueurs' if mode == 'online' else 'Nombre de joueurs' }}<input name="capacity" type="number" inputmode="numeric" min="2" max="4" step="1" value="{{ 4 if mode == 'online' else 2 }}" required aria-describedby="ludo-capacity-{{ mode }}" style="font-size:16px"></label><p id="ludo-capacity-{{ mode }}">De 2 à 4, toi compris.{% if mode == 'solo' %} Les autres joueurs sont des robots (1 à 3).{% endif %}</p>
             <button type="submit" class="ludo-primary">{{ 'Créer un salon' if mode == 'online' else 'Jouer' }}</button>
         </form>
         {% endfor %}

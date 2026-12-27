@@ -144,7 +144,7 @@ class RoomHubTests(unittest.TestCase):
                 self.assertIn('required',f)
                 self.assertIn('aria-describedby',f)
         self.assertEqual(hub.text.count('Duel : 2 joueurs exactement, toi compris.'),5)
-        self.assertIn('Jusqu’à 25 joueurs.',hub.text)
+        self.assertIn('Jusqu’à 25 participants, hors hôte.',hub.text)
         self.assertIn('De 2 à 25 joueurs, toi compris.',hub.text)
         with host.session_transaction() as state:
             ludo_token=state['ludo_token'];naval_token=state['naval_token'];party_token=state['party_csrf'];proof=state['guest_token']
@@ -158,7 +158,9 @@ class RoomHubTests(unittest.TestCase):
             self.assertEqual(state['capacity'],capacity)
             self.assertEqual(len(state['players']),1)
         # Local and solo preserve the prior total-seat contract.
-        self.assertEqual(len([f for f in Inputs(host.get('/ludo').text).fields if f.get('name')=='capacity']),3)
+        direct=[f for f in Inputs(host.get('/ludo').text).fields if f.get('name')=='capacity']
+        self.assertEqual(len(direct),3)
+        self.assertEqual(sorted(f['value'] for f in direct),['2','2','4'])
         for mode,capacity in (('local',4),('solo',3)):
             res=host.post('/ludo/create',data={'mode':mode,'capacity':str(capacity),'token':ludo_token})
             self.assertEqual(res.status_code,302)

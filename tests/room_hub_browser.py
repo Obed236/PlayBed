@@ -55,6 +55,8 @@ def main():
                 if game in ('ludo','huit-americain','imposteur'):
                     field=form.locator('input[name=max_players]' if game=='imposteur' else 'input[name=capacity]')
                     minimum,maximum=(3,12) if game=='imposteur' else (2,4)
+                    if game=='ludo':
+                        expect(field).to_have_value('4')
                     for attr,value in (('type','number'),('inputmode','numeric'),('min',str(minimum)),('max',str(maximum)),('step','1')):
                         expect(field).to_have_attribute(attr,value)
                     assert field.bounding_box()['height']>=44
@@ -190,8 +192,11 @@ def main():
             code=b.locator('#nc-lobby-code').inner_text()
             assert b.request.get(base+'/api/naval-cards/huit-americain?code='+code).json()['capacity']==3
             b.goto(base+'/ludo')
+            online_form=b.locator('form').filter(has=b.locator('input[name=mode][value=online]'))
+            expect(online_form.locator('[name=capacity]')).to_have_value('4')
             form=b.locator('form').filter(has=b.locator('input[name=mode][value=solo]'))
             cap=form.locator('[name=capacity]')
+            expect(cap).to_have_value('2')
             cap.fill('3');form.locator('button').click()
             b.wait_for_url(re.compile(r'/ludo/[A-HJ-NP-Z2-9]{8}$'))
             state=b.request.get(b.url+'/state').json()

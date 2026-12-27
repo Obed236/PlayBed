@@ -32,5 +32,5 @@
 <a class="guest-action guest-account-link" id="guest-account-link" href="{{ url_for('social.account', next=next_url, pseudo=account_alias, _anchor='connexion') }}">Se connecter ou créer un compte</a>
 <details class="guest-choice-help"><summary>Et mes scores ?</summary><p>Tu joues en tant qu’invité sur cet appareil, même si un compte utilise le même pseudo. Tu peux rattacher tes scores vérifiables plus tard en créant un compte depuis cette session ou après vérification de ton compte.</p></details>
 <p class="guest-choice-footer"><a class="guest-choice-return" href="{{ url_for('games_catalog') }}">Retour aux jeux</a></p>
-</section></main>
+</section><div class="guest-choice-decoration" aria-hidden="true"></div></main>
 {% endblock %}

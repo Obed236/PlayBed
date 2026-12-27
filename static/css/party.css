@@ -190,3 +190,9 @@
 .social .guest-choice-help p{padding:0 0 6px;max-width:none;line-height:1.5}
 .social .guest-pseudo-choice .guest-choice-footer{margin:0;text-align:center;max-width:none}
 .social .guest-pseudo-choice .guest-choice-return{color:var(--muted);font-size:.82rem}
+
+/* The spare space on tall screens carries only original decorative game art.
+   No label, link, motion or extra information; collapse on short screens. */
+.guest-choice-decoration{width:min(100%,360px);height:clamp(0px,calc(100vh - 566px),166px);height:clamp(0px,calc(100svh - 566px),166px);margin-inline:auto;background:url("../icons/guest-entry-art.svg") center/contain no-repeat;opacity:.86;pointer-events:none}
+html[data-theme=light] .guest-choice-decoration{opacity:.94}
+.guest-choice-shell:has(.guest-choice-help[open], [role=alert], .guest-suggestion) .guest-choice-decoration{display:none}

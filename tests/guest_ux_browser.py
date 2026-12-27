@@ -181,6 +181,13 @@ def check_existing_name(browser,base):
                 expect(page.locator('.guest-choice-heading h1')).to_have_text('Choisis ton pseudo')
                 expect(page.locator('.guest-choice-heading p')).to_have_text('Joue sans compte ni mot de passe.')
                 expect(page.locator('#guest-pseudo')).to_have_attribute('aria-describedby','guest-pseudo-hint')
+                decoration=page.locator('.guest-choice-decoration')
+                expect(decoration).to_have_attribute('aria-hidden','true')
+                assert decoration.evaluate("e=>!e.textContent.trim() && e.tabIndex === -1 && getComputedStyle(e).pointerEvents === 'none'")
+                assert 'guest-entry-art.svg' in decoration.evaluate("e=>getComputedStyle(e).backgroundImage")
+                assert page.request.get(base+'/static/icons/guest-entry-art.svg').ok
+                if width<700:
+                    assert decoration.bounding_box()['height']>0
                 detail=page.locator('.guest-choice-help')
                 expect(detail).not_to_have_attribute('open','')
                 expect(detail.locator('p')).not_to_be_visible()

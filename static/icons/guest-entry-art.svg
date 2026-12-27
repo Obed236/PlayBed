@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="160" viewBox="0 0 360 160" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffcf39" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ffcf39" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#ffcf39" stop-opacity=".84"/>
+      <stop offset="1" stop-color="#ae7d21" stop-opacity=".52"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="180" cy="82" rx="164" ry="76" fill="url(#halo)"/>
+  <g stroke="#ffcf39" stroke-width="1.5" stroke-linecap="round" opacity=".27">
+    <path d="M37 68h16m-8-8v16M306 37h12m-6-6v12M312 120h9m-4.5-4.5v9M66 126h10m-5-5v10"/>
+    <circle cx="87" cy="34" r="2"/><circle cx="282" cy="129" r="2"/>
+    <path d="M106 115c16 10 39 15 74 15s62-5 75-15" stroke-dasharray="3 7"/>
+  </g>
+  <!-- Three abstract, original game tokens with no text or actions. -->
+  <g transform="translate(88 35) rotate(-17 37 45)" stroke="#92ceb5" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="4" y="7" width="67" height="84" rx="12" fill="#92ceb5" fill-opacity=".09" stroke-opacity=".46"/>
+    <rect width="67" height="84" rx="12" fill="#92ceb5" fill-opacity=".12" stroke-opacity=".72"/>
+    <path d="M17 25h10M22 20v10M53 62h-10m5-5v10" stroke-opacity=".7"/>
+    <path d="m33.5 31 12 11-12 11-12-11z" fill="#92ceb5" fill-opacity=".18"/>
+  </g>
+  <g transform="translate(218 38) rotate(17 33 42)" stroke="#b49aff" stroke-width="2.5">
+    <rect x="4" y="7" width="66" height="82" rx="12" fill="#b49aff" fill-opacity=".08" stroke-opacity=".42"/>
+    <rect width="66" height="82" rx="12" fill="#b49aff" fill-opacity=".12" stroke-opacity=".72"/>
+    <circle cx="33" cy="29" r="10" fill="#b49aff" fill-opacity=".15"/>
+    <path d="M33 40v10m-11 0h22M19 58h28v6H19z" stroke-linejoin="round"/>
+  </g>
+  <g transform="translate(143 37) rotate(-5 38 38)">
+    <rect x="3" y="7" width="76" height="76" rx="17" fill="#7b601c" fill-opacity=".20" stroke="#ffcf39" stroke-opacity=".34" stroke-width="2"/>
+    <rect width="76" height="76" rx="17" fill="url(#gold)" stroke="#ffcf39" stroke-width="2.3" stroke-opacity=".84"/>
+    <g fill="#19191b" fill-opacity=".85">
+      <circle cx="21" cy="21" r="5.6"/><circle cx="55" cy="21" r="5.6"/><circle cx="38" cy="38" r="5.6"/><circle cx="21" cy="55" r="5.6"/><circle cx="55" cy="55" r="5.6"/>
+    </g>
+  </g>
+</svg>
