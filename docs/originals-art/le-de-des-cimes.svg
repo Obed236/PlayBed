@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="Un dé doré bascule sur des dalles de montagne, entre des portes à points et des trous, vers un sommet vert">
+  <defs>
+    <linearGradient id="dc-sky" x2="0" y2="1"><stop stop-color="#285668"/><stop offset="1" stop-color="#102832"/></linearGradient>
+    <linearGradient id="dc-peak" x2="0" y2="1"><stop stop-color="#c6e7dd"/><stop offset="1" stop-color="#518b91"/></linearGradient>
+    <linearGradient id="dc-top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9ab"/><stop offset="1" stop-color="#e8b65d"/></linearGradient>
+    <g id="dc-tile"><rect x="1.5" y="4.5" width="27" height="26" rx="4" fill="#559796"/><rect x="1.5" y="1" width="27" height="26" rx="4" fill="#bfe6dc" stroke="#e9f8ed" stroke-width="1"/></g>
+    <g id="dc-gate"><rect x="1.5" y="4.5" width="27" height="26" rx="4" fill="#244f5d"/><rect x="1.5" y="1" width="27" height="26" rx="4" fill="#397988" stroke="#d6f2ec" stroke-width="1.2"/></g>
+    <g id="dc-hole"><rect x="2.5" y="2.5" width="25" height="25" rx="4" fill="#12303b" stroke="#407180" stroke-width="1.5" stroke-dasharray="3 3"/></g>
+  </defs>
+  <rect width="320" height="180" rx="18" fill="url(#dc-sky)"/>
+  <circle cx="264" cy="30" r="24" fill="#fbda94" opacity=".88"/>
+  <path d="M0 94 44 43l25 29 23-38 39 53 24-37 25 31 56-61 84 78V180H0Z" fill="#477b86"/>
+  <path d="M179 83 236 20l64 61-30-13-15-23-18 17-11-17-23 27Z" fill="#d5ebe1"/>
+  <path d="M0 123 36 96l35 19 45-30 52 27 48-21 39 23 65-42v108H0Z" fill="#285965"/>
+  <path d="M0 146 55 130l38 8 48-14 40 22 59-21 80 13v42H0Z" fill="#183b46"/>
+  <g transform="matrix(1.05 .27 -.58 .60 110 67)">
+    <path d="M-9-6H128V130H-9Z" fill="#103540" stroke="#669c99" stroke-width="2"/>
+    <path d="M-9 130h137l-2 7H-8Z" fill="#0c252f"/>
+    <!-- First actual four-by-four route, with numbered doors encoded by pips. -->
+    <use href="#dc-tile" x="0" y="0"/><use href="#dc-tile" x="30" y="0"/><use href="#dc-gate" x="60" y="0"/><use href="#dc-gate" x="90" y="0"/>
+    <use href="#dc-hole" x="0" y="30"/><use href="#dc-hole" x="30" y="30"/><use href="#dc-tile" x="60" y="30"/><use href="#dc-hole" x="90" y="30"/>
+    <use href="#dc-gate" x="0" y="60"/><use href="#dc-tile" x="30" y="60"/><use href="#dc-tile" x="60" y="60"/><use href="#dc-hole" x="90" y="60"/>
+    <use href="#dc-tile" x="0" y="90"/><use href="#dc-tile" x="30" y="90"/><use href="#dc-tile" x="60" y="90"/>
+    <g transform="translate(90 90)"><rect x="1.5" y="4.5" width="27" height="26" rx="4" fill="#3b9c77"/><rect x="1.5" y="1" width="27" height="26" rx="4" fill="#9bf0ba" stroke="#eaffd7" stroke-width="1.3"/><path d="M8 16l5 5 10-13" fill="none" stroke="#25674d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g fill="#f2f8eb"><circle cx="68" cy="8" r="2.6"/><circle cx="81" cy="8" r="2.6"/><circle cx="68" cy="14" r="2.6"/><circle cx="81" cy="14" r="2.6"/><circle cx="68" cy="20" r="2.6"/><circle cx="81" cy="20" r="2.6"/><circle cx="105" cy="14" r="4"/><circle cx="15" cy="74" r="4"/></g>
+    <path d="M15 14h30" stroke="#286d77" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 5"/>
+  </g>
+  <!-- Die after one eastward turn: top 4, south 5, east 1. -->
+  <ellipse cx="147" cy="96" rx="30" ry="10" fill="#0b2932" opacity=".58"/>
+  <g stroke="#73502f" stroke-width="2.1" stroke-linejoin="round">
+    <path d="m119 56 34 8 0 34-34-12Z" fill="#c7914c"/>
+    <path d="m153 64 29-20v32l-29 22Z" fill="#a96e39"/>
+    <path d="m119 56 29-20 34 8-29 20Z" fill="url(#dc-top)"/>
+  </g>
+  <g fill="#563d28">
+    <ellipse cx="137" cy="53" rx="3.4" ry="2.5" transform="rotate(-22 137 53)"/><ellipse cx="148" cy="45" rx="3.4" ry="2.5" transform="rotate(-22 148 45)"/>
+    <ellipse cx="153" cy="57" rx="3.4" ry="2.5" transform="rotate(-22 153 57)"/><ellipse cx="164" cy="49" rx="3.4" ry="2.5" transform="rotate(-22 164 49)"/>
+    <ellipse cx="127" cy="65" rx="3" ry="3.5"/><ellipse cx="145" cy="70" rx="3" ry="3.5"/><ellipse cx="136" cy="77" rx="3" ry="3.5"/><ellipse cx="127" cy="81" rx="3" ry="3.5"/><ellipse cx="145" cy="87" rx="3" ry="3.5"/>
+    <ellipse cx="168" cy="70" rx="3" ry="4" transform="rotate(28 168 70)"/>
+  </g>
+  <path d="M188 55q20 2 22 17m-8-7 8 7 6-10" fill="none" stroke="#ffdc8c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(264 126)"><path d="M-30 24-5-7l10 12 13-27 21 46Z" fill="url(#dc-peak)" stroke="#80b6b9" stroke-width="2"/><path d="m5 5 13-27 10 21-7-5-5 5-4-7Z" fill="#f1f8e9"/><path d="M18-22v-25l21 8-21 8" fill="#9befbe" stroke="#e0fae4" stroke-width="2" stroke-linejoin="round"/></g>
+</svg>

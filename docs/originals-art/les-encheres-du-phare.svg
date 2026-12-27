@@ -1,0 +1,60 @@
+<svg class="game-cover-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ef-phare-nuit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102832"/><stop offset="1" stop-color="#254954"/></linearGradient>
+    <linearGradient id="ef-phare-faisceau" x1="0" y1="0" x2="1" y2=".18"><stop stop-color="#fff5b9" stop-opacity=".92"/><stop offset="1" stop-color="#f9cb73" stop-opacity=".14"/></linearGradient>
+    <linearGradient id="ef-phare-tour" x2="1" y2="0"><stop stop-color="#e1c4a0"/><stop offset=".52" stop-color="#fff0c9"/><stop offset="1" stop-color="#b58057"/></linearGradient>
+    <radialGradient id="ef-phare-verre" cx=".3" cy=".24"><stop stop-color="#effff1"/><stop offset=".55" stop-color="#8fdad9"/><stop offset="1" stop-color="#386b7e"/></radialGradient>
+    <linearGradient id="ef-phare-huile" x2="0" y2="1"><stop stop-color="#ffdd8a"/><stop offset="1" stop-color="#b77a38"/></linearGradient>
+    <pattern id="ef-phare-mer" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 7Q6 3 12 7T24 7" fill="none" stroke="#81b5b3" stroke-width=".8" opacity=".14"/></pattern>
+  </defs>
+  <rect width="320" height="180" rx="14" fill="url(#ef-phare-nuit)"/>
+  <circle cx="264" cy="29" r="18" fill="#b7d4be" opacity=".22"/>
+  <path d="M10 109Q79 94 160 110T310 106V175H10Z" fill="#17363f"/>
+  <rect y="111" width="320" height="69" rx="12" fill="url(#ef-phare-mer)"/>
+  <g fill="none" stroke="#adcbb8" stroke-width="1.3" stroke-linecap="round" opacity=".5"><path d="M17 37h15m-7-7v14M295 47h10m-5-5v10M133 26h8m-4-4v8"/></g>
+  <!-- Le faisceau part exactement de la lanterne et sillonne les trois lots. -->
+  <path d="M72 55L303 34L304 127Z" fill="url(#ef-phare-faisceau)"/>
+  <path d="M72 55L288 48M72 55L288 116" fill="none" stroke="#f9d590" stroke-width="1.4" stroke-dasharray="5 6" opacity=".65"/>
+  <path d="M119 22Q153 46 132 85" fill="none" stroke="#f4d28b" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M125 78l7 7 9-5" fill="none" stroke="#f4d28b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Phare : tour rayée, galerie, lanterne de verre et balcon. -->
+  <path d="M16 154L37 142H97L112 154L99 163H24Z" fill="#0c202a" stroke="#56727a" stroke-width="1.7"/>
+  <rect x="39" y="139" width="53" height="11" rx="4" fill="#bd8d61" stroke="#f2d5a6" stroke-width="1.8"/>
+  <path d="M47 140L56 75H76L86 140Z" fill="url(#ef-phare-tour)" stroke="#eddabc" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M52 105L80 96L82 108L50 119Z" fill="#ac5848"/><path d="M55 86L77 80L79 90L53 98Z" fill="#bc6951"/>
+  <path d="M62 140v-13q5-7 11 0v13" fill="#203c47" stroke="#805e43" stroke-width="1.5"/>
+  <rect x="45" y="69" width="42" height="9" rx="3" fill="#795b49" stroke="#f6d79e" stroke-width="2"/>
+  <rect x="52" y="47" width="28" height="24" rx="3" fill="#5b7f81" stroke="#ffe0a2" stroke-width="2"/>
+  <rect x="57" y="50" width="18" height="18" rx="2" fill="#ffdf84"/><path d="M66 49v20" stroke="#986b3c" stroke-width="1.7"/>
+  <path d="M47 47L66 32L85 47Z" fill="#ad6248" stroke="#f5d6a0" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M66 32V25" stroke="#f9d58f" stroke-width="2" stroke-linecap="round"/><circle cx="66" cy="25" r="2.5" fill="#ffdf84"/>
+  <path d="M43 69h46" stroke="#ffebbc" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Trois présentoirs : lentille, huile et mèche, aucun texte minuscule. -->
+  <g>
+    <rect x="113" y="100" width="57" height="61" rx="10" fill="#0c242b" stroke="#a8d7ce" stroke-width="2"/>
+    <rect x="119" y="106" width="45" height="43" rx="7" fill="#224951"/>
+    <ellipse cx="141.5" cy="127" rx="15" ry="19" fill="#9ddad9" stroke="#ffe0a2" stroke-width="4"/>
+    <ellipse cx="141.5" cy="127" rx="10" ry="14" fill="url(#ef-phare-verre)" stroke="#cff9f0" stroke-width="1.4"/>
+    <path d="M136 119q5-5 10 0" fill="none" stroke="#fffdf1" stroke-width="2" stroke-linecap="round"/>
+    <rect x="128" y="153" width="27" height="3" rx="1.5" fill="#a8d7ce"/>
+  </g>
+  <g>
+    <rect x="178" y="93" width="57" height="68" rx="10" fill="#182c30" stroke="#ffdc8d" stroke-width="3"/>
+    <rect x="184" y="99" width="45" height="50" rx="7" fill="#654b32"/>
+    <path d="M197 111h19v8l5 8v14q0 4-5 4h-19q-5 0-5-4v-14l5-8Z" fill="url(#ef-phare-huile)" stroke="#ffe4a8" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="197" y="107" width="19" height="6" rx="2" fill="#846648" stroke="#ffe4a8" stroke-width="1.5"/>
+    <path d="M206.5 124q-7 9 0 12 7-3 0-12Z" fill="#60462b" stroke="#f7d27b" stroke-width="1.2"/>
+    <rect x="193" y="153" width="27" height="3" rx="1.5" fill="#ffdc8d"/>
+  </g>
+  <g>
+    <rect x="243" y="100" width="57" height="61" rx="10" fill="#182a31" stroke="#ebbaa2" stroke-width="2"/>
+    <rect x="249" y="106" width="45" height="43" rx="7" fill="#4c3f3c"/>
+    <rect x="257" y="113" width="28" height="31" rx="8" fill="#d4a080" stroke="#ffe1bb" stroke-width="2"/>
+    <g fill="none" stroke="#f7dfb0" stroke-width="3" stroke-linecap="round"><path d="M260 118h21M260 124h21M260 130h21M260 136h21M280 117q14-7 12 7t-9 12"/></g>
+    <g fill="#a17862" stroke="#f7dfb0" stroke-width="1.5"><ellipse cx="271" cy="114" rx="14" ry="4"/><ellipse cx="271" cy="143" rx="14" ry="4"/></g>
+    <rect x="258" y="153" width="27" height="3" rx="1.5" fill="#ebbaa2"/>
+  </g>
+  <!-- Deux mises représentées par des jetons abstraits, le lot central est éclairé. -->
+  <g fill="#e2b568" stroke="#ffebac" stroke-width="1.8"><ellipse cx="111" cy="168" rx="12" ry="5"/><ellipse cx="116" cy="163" rx="12" ry="5"/><ellipse cx="147" cy="169" rx="12" ry="5"/><ellipse cx="150" cy="164" rx="12" ry="5"/></g>
+  <g fill="none" stroke="#a16e36" stroke-width="1.4"><path d="M109 163h14M143 164h14"/></g>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "les-encheres-du-phare",
+  "title": "Les enchères du phare",
+  "category": "strategie",
+  "design_id": "faisceau-circulaire-pilote-par-somme-des-mises",
+  "objective": "Oriente le faisceau avec vos deux mises pour gagner des lots et compléter des trios.",
+  "rules": [
+    "La somme des mises fait avancer le faisceau depuis 0 sur les cases 0, 1, 2 en boucle. Le départ tourne à chaque tour. Même le perdant influence le lot gagné.",
+    "Neuf ventes à offres secrètes et 18 pièces chacun. La plus forte mise gagne et seul le gagnant paie. Zéro est autorisé.",
+    "La priorité initiale est tirée au sort. Elle départage les offres égales et revient au perdant après chaque vente.",
+    "Chaque lot vaut de 1 à 3 points. Chaque trio lentille, huile et mèche ajoute 5 points. Le meilleur score gagne, indépendamment du solde. Une égalité reste possible."
+  ],
+  "controls": [
+    "Sélectionne ta mise et valide. En duo, passe l’appareil quand la mise est masquée. Au clavier, utilise Tab, les flèches et Entrée."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "0f4b03b3995b1e1d083fd7c181951d375479fcf5e912bcd0c9b28a56fe84430c",
+    "index.html": "005bad42d6e8cd62cb94cd1b4c2cc0573199721375e0a42abcb64a5b723b627a",
+    "rules.js": "557225ec21ca2ada00d3522a95a07d1d14bb883ea7ea80a32cd799dff23b3d14",
+    "style.css": "7742a40888d45a1b68c0812311e52136b781fb8e7b492422e57fef38375956e8"
+  }
+}
