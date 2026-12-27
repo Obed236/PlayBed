@@ -1,4 +1,4 @@
-# Golf des cartes — PlayBed Originals
+# Golf des cartes : PlayBed Originals
 
 Variante six cartes du golf de cartes, en solo contre un robot ou en
 duel local à tour de rôle sur le même appareil. Aucun argent, aucun
@@ -19,23 +19,31 @@ petit gagne, comme au golf.
   - si la carte vient de la pioche, la défausser et dévoiler une de
     ses cartes cachées. Une carte prise à la défausse doit être
     échangée.
-- Fin de manche : un joueur a dévoilé ses six cartes (l'autre joue
-  alors un dernier tour), ou la pioche est épuisée. Toutes les
-  cartes sont dévoilées pour le score.
+- Fin de manche, par priorité : un joueur a dévoilé ses six
+  cartes, l'autre joue exactement un dernier tour (pioche vide :
+  il prend la défausse) ; sinon la manche est bornée à 48 tours
+  au total, même en reprenant la défausse sans fin ; sinon la
+  pioche épuisée termine la manche immédiatement, sans dernier
+  tour. Toutes les cartes sont dévoilées pour le score.
+- Le premier joueur alterne à chaque manche.
 - Barème, affiché sur chaque carte : Roi = 0, As = 1, 2 = −2,
   Valet et Dame = 10, autres cartes = leur valeur faciale.
 - Une paire verticale de même valeur (même colonne) s'annule :
-  0 pour les deux cartes — y compris une paire de 2.
+  0 pour les deux cartes, y compris une paire de 2.
 - Les scores s'additionnent d'une manche à l'autre ; le total le
   plus bas mène.
 
 ## Robot
 
-Heuristique simple et testée (`rules.js`) : il prend la défausse si
-elle complète une paire verticale connue ou vaut nettement moins
-que l'espérance d'une carte inconnue ; après la pioche, il évalue
-chaque action légale (échanges et défausse + dévoilement) par
-l'estimation de sa grille et joue la meilleure.
+Heuristique simple et testée (`rules.js`), fondée uniquement sur
+les informations connues : cartes dévoilées, défausse visible et
+espérance exacte d'une carte inconnue (`HIDDEN_EV = 71/13`). Il
+prend la défausse si elle complète une paire verticale connue ou
+vaut nettement moins que cette espérance ; après la pioche, il
+évalue chaque action légale sans jamais lire le rang des cartes
+cachées. Un test d'invariance permute les cartes cachées et la
+pioche sur 200 graines : source, action et estimation du robot
+restent identiques.
 
 ## Distinct des jeux existants
 
@@ -53,7 +61,12 @@ les jeux de cartes actuels.
 - `tests/golf_des_cartes_logic.cjs` : distribution, dévoilement,
   tours, refus, fin de manche, score/paires, robot (60 parties).
 - `tests/golf_des_cartes_dom.cjs` : interface sur DOM minimal
-  (solo, tour du robot, duel, clavier).
+  (solo, tour du robot, duel, clavier, focus dirigé, mode interdit
+  après prise à la défausse, alternance du premier joueur).
+- `tests/golf_des_cartes_browser.py` : test navigateur isolé
+  (localhost uniquement, vrai clavier, cibles 44 px, couverture
+  SVG originale en ligne dans `index.html`, le format de paquet
+  Studio n'admettant pas de fichier `.svg`).
 - `tests/test_golf_des_cartes.py` : wrapper Python + manifeste.
 
 Aucun fichier partagé touché (inventaire, catalogue, CI) :

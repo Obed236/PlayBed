@@ -16,7 +16,11 @@
   const SUITS = ["pique", "cœur", "carreau", "trèfle"];
   const SUIT_SIGNS = ["♠", "♥", "♦", "♣"];
   // Espérance d'une carte inconnue, pour le robot.
-  const HIDDEN_EV = 81 / 13;
+  // Valeurs 1, -2, 3 a 10, 10, 10, 0 : total 71 sur 13 rangs.
+  const HIDDEN_EV = 71 / 13;
+  // Borne dure : 48 tours au total (24 par joueur), meme si la
+  // defausse est reprise sans fin et que la pioche ne baisse pas.
+  const MAX_TURNS = 48;
 
   function cardValue(card) {
     if (card.rank === 13) return 0;   // Roi
@@ -57,7 +61,9 @@
   }
 
   // options : { seed, deck (ordre imposé, pour les tests),
-  //             names: [nom0, nom1] }
+  //             names: [nom0, nom1], firstPlayer: 0 ou 1 }
+  // Le premier joueur dévoile en premier et ouvre la manche ;
+  // l'interface alterne ce rôle d'une manche à l'autre.
   function createGame(options) {
     const opts = options || {};
     const rand = rng(opts.seed == null
@@ -69,12 +75,14 @@
     for (let i = 0; i < 6; i++)
       for (const p of players)
         p.grid.push({ card: deck.pop(), faceUp: false });
+    const firstPlayer = opts.firstPlayer === 1 ? 1 : 0;
     const state = {
       players, deck, discard: [deck.pop()],
-      current: 0, phase: "setup", setupLeft: 2,
+      firstPlayer, current: firstPlayer,
+      phase: "setup", setupLeft: 2,
       drawn: null, drawnFrom: null,
       finisher: null, finalLeft: 0, turns: 0, over: false,
-      rand
+      endReason: null, rand
     };
     return state;
   }
@@ -133,10 +141,10 @@
     slot.faceUp = true;
     state.setupLeft--;
     if (state.setupLeft === 0) {
-      if (state.current === 0) {
-        state.current = 1; state.setupLeft = 2;
+      if (state.current === state.firstPlayer) {
+        state.current = 1 - state.firstPlayer; state.setupLeft = 2;
       } else {
-        state.current = 0; state.phase = "draw";
+        state.current = state.firstPlayer; state.phase = "draw";
       }
     }
     return state;
@@ -148,7 +156,13 @@
       if (!state.discard.length) fail("Défausse vide.");
       state.drawn = state.discard.pop();
     } else if (source === "deck") {
-      if (!state.deck.length) { endRound(state); return state; }
+      if (!state.deck.length) {
+        // Pendant le dernier tour, la pioche vide ne termine pas
+        // la manche : le joueur doit prendre la défausse.
+        if (state.finisher !== null)
+          fail("Pioche épuisée : prends la défausse pour ton dernier tour.");
+        endRound(state, "pioche-epuisee"); return state;
+      }
       state.drawn = state.deck.pop();
     } else fail("Source inconnue.");
     state.drawnFrom = source;
@@ -156,6 +170,14 @@
     return state;
   }
 
+  // Fin de manche, par ordre de priorité :
+  // 1. dernier tour : un joueur a tout dévoilé, l'autre joue
+  //    exactement un tour de plus (même si la pioche est vide,
+  //    il prend alors la défausse) ;
+  // 2. limite de MAX_TURNS tours, qui borne les échanges répétés
+  //    à la défausse ;
+  // 3. pioche épuisée sans finisseur : fin immédiate, sans
+  //    dernier tour.
   function endTurn(state) {
     state.drawn = null; state.drawnFrom = null; state.turns++;
     const player = state.players[state.current];
@@ -164,16 +186,18 @@
       state.finalLeft = state.players.length - 1;
     } else if (state.finisher !== null && state.current !== state.finisher) {
       state.finalLeft--;
-      if (state.finalLeft <= 0) { endRound(state); return; }
+      if (state.finalLeft <= 0) { endRound(state, "dernier-tour"); return; }
     }
+    if (state.turns >= MAX_TURNS) { endRound(state, "limite-tours"); return; }
     if (state.deck.length === 0 && state.finisher === null) {
-      endRound(state); return;
+      endRound(state, "pioche-epuisee"); return;
     }
     state.current = (state.current + 1) % state.players.length;
     state.phase = "draw";
   }
-  function endRound(state) {
+  function endRound(state, reason) {
     state.over = true; state.phase = "over";
+    state.endReason = reason || state.endReason;
     state.drawn = null; state.drawnFrom = null;
     for (const p of state.players)
       for (const slot of p.grid) slot.faceUp = true;
@@ -259,14 +283,17 @@
       consider("exchange", i, estimateGrid(copy));
     }
     if (state.drawnFrom === "deck") {
+      // Informations connues seulement : on ne retourne jamais la
+      // carte cachée pour l'évaluer. L'estimation reste celle de
+      // la grille actuelle (cartes cachées à HIDDEN_EV), avec un
+      // bonus d'avancement, un bonus si la carte d'en face est
+      // dévoilée (chance de paire lisible publiquement) et un
+      // bonus si la carte défaussée est mauvaise pour l'autre.
+      const base = estimateGrid(player);
       for (const i of hiddenIndexes(player)) {
-        const copy = clonePlayer(player);
-        copy.grid[i].faceUp = true;
-        // Dévoiler ne change pas l'espérance mais avance vers
-        // la fin : léger bonus, plus fort si la carte piochée
-        // défaussée est mauvaise pour l'adversaire (valeur haute).
+        const opposite = player.grid[i < 3 ? i + 3 : i - 3];
         consider("discardReveal", i,
-          estimateGrid(copy) - 0.35 -
+          base - 0.35 - (opposite.faceUp ? 0.2 : 0) -
           (cardValue(state.drawn) >= 9 ? 0.15 : 0));
       }
     }
@@ -284,7 +311,8 @@
   }
 
   return {
-    RANKS, SUITS, SUIT_SIGNS, cardValue, cardName, makeDeck,
+    RANKS, SUITS, SUIT_SIGNS, HIDDEN_EV, MAX_TURNS,
+    cardValue, cardName, makeDeck,
     createGame, setupFlip, drawFrom, exchange, discardAndReveal,
     scoreGrid, estimateGrid, standings, hiddenIndexes, allFaceUp,
     botSetup, botDecideDraw, botDecideAction, botPlayTurn

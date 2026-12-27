@@ -146,4 +146,45 @@ first.dispatch("keydown", { key: "ArrowRight" });
 assert.strictEqual(documentShim.activeElement,
   byId["grid-0"].children[1]);
 
+
+// --- Corrections HOLD Dot : focus, mode interdit, alternance ---
+const modeButton = controls.children.find((c) => c.id === "action-mode");
+assert.ok(modeButton, "bouton Action présent");
+// Focus dirigé : pioche au clavier, focus sur la première carte.
+byId["deck"].focus();
+byId["deck"].click();
+assert.strictEqual(documentShim.activeElement,
+  byId["grid-0"].children[0], "focus sur la grille après pioche");
+assert.strictEqual(modeButton.disabled, false,
+  "mode défausser et dévoiler autorisé après pioche");
+modeButton.click();
+assert.match(modeButton.textContent, /défausser et dévoiler/);
+assert.ok(documentShim.activeElement.getAttribute("aria-label")
+  .includes("Carte cachée"), "focus sur une carte cachée en mode dévoiler");
+modeButton.click();
+assert.match(modeButton.textContent, /Action : échanger/);
+byId["grid-0"].children[0].focus();
+byId["grid-0"].children[0].click();
+assert.strictEqual(documentShim.activeElement, byId["deck"],
+  "focus sur la pioche du joueur suivant");
+// Joueur 2 prend la défausse : mode interdit et désactivé.
+byId["discard"].focus();
+byId["discard"].click();
+assert.strictEqual(modeButton.disabled, true,
+  "mode défausser et dévoiler interdit après prise à la défausse");
+assert.match(modeButton.textContent, /carte prise à la défausse/);
+assert.strictEqual(documentShim.activeElement,
+  byId["grid-1"].children[0], "focus sur la grille pour échanger");
+modeButton.click();
+assert.match(modeButton.textContent, /Action : échanger/,
+  "aucun échange silencieux, mode inchangé");
+byId["grid-1"].children[0].click();
+assert.match(byId["info"].textContent,
+  /Joueur 1 : pioche ou prends la défausse/);
+// Nouvelle manche : premier joueur alterné.
+byId["new-round"].click();
+assert.match(byId["info"].textContent,
+  /Manche 2\. Joueur 2 : dévoile 2 cartes/,
+  "premier joueur alterné à la manche 2");
+
 console.log("golf_des_cartes_dom OK");

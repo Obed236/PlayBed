@@ -39,6 +39,16 @@ class GolfDesCartesTest(unittest.TestCase):
             actual = hashlib.sha256((GAME / name).read_bytes()).hexdigest()
             self.assertEqual(actual, expected, name)
 
+    def test_cover_svg_no_emoji_no_long_dash(self):
+        html = (GAME / "index.html").read_text("utf-8")
+        self.assertIn('<svg class="cover"', html)
+        css = (GAME / "style.css").read_text("utf-8")
+        self.assertIn("min-height: 44px", css)
+        for name in ("index.html", "game.js", "rules.js", "style.css"):
+            text = (GAME / name).read_text("utf-8")
+            self.assertNotIn("\u2014", text, name)
+            self.assertNotIn("\u26f3", text, name)
+
     def test_no_external_resource_no_money(self):
         html = (GAME / "index.html").read_text("utf-8")
         self.assertNotIn("http://", html)

@@ -13,13 +13,25 @@
   // l'échange reste le mode par défaut à chaque tour.
   let actionMode = "exchange";
   let modeButton = null;
+  let round = 1;
   function refreshModeButton() {
-    if (!modeButton) return;
-    modeButton.textContent = actionMode === "exchange"
-      ? "Action : échanger (toucher pour défausser et dévoiler)"
-      : "Action : défausser et dévoiler (toucher pour échanger)";
+    if (!modeButton || !state) return;
+    // Carte prise à la défausse : défausser et dévoiler est
+    // interdit, le bouton est désactivé et l'échange est forcé.
+    const fromDiscard = state.phase === "act" &&
+      state.drawnFrom === "discard";
+    if (fromDiscard) actionMode = "exchange";
+    const canToggle = state.phase === "act" &&
+      state.drawnFrom === "deck" && !isBotTurn() && !state.over;
+    modeButton.disabled = !canToggle;
+    modeButton.textContent = fromDiscard
+      ? "Action : échanger (carte prise à la défausse)"
+      : actionMode === "exchange"
+        ? "Action : échanger (toucher pour défausser et dévoiler)"
+        : "Action : défausser et dévoiler (toucher pour échanger)";
     modeButton.setAttribute("aria-pressed",
       String(actionMode === "reveal"));
+    modeButton.setAttribute("aria-label", modeButton.textContent);
   }
 
   const names = () => mode === "solo" ? ["Vous", "Robot"]
@@ -29,8 +41,11 @@
 
   function newRound() {
     clearTimeout(botTimer);
-    state = R.createGame({ names: names() });
-    render();
+    actionMode = "exchange";
+    // Le premier joueur alterne à chaque manche.
+    state = R.createGame({ names: names(),
+      firstPlayer: (round - 1) % 2 });
+    render(true);
     maybeBot();
   }
 
@@ -79,7 +94,7 @@
           '<span class="corner bottom" aria-hidden="true">' + rank +
           "<br>" + sign + "</span>";
       } else {
-        btn.innerHTML = '<span class="back-mark" aria-hidden="true">⛳</span>';
+        btn.innerHTML = '<span class="back-mark" aria-hidden="true">G</span>';
       }
       const playable = humanCanActOn(playerIndex) && (
         (state.phase === "setup" && !slot.faceUp) ||
@@ -92,7 +107,7 @@
       grid.appendChild(btn);
     });
     $("name-" + playerIndex).textContent = player.name +
-      (state.current === playerIndex && !state.over ? " — à jouer" : "");
+      (state.current === playerIndex && !state.over ? " : à jouer" : "");
     $("player-" + playerIndex).classList.toggle("active",
       state.current === playerIndex && !state.over);
     const hidden = R.hiddenIndexes(player).length;
@@ -115,12 +130,15 @@
         "Prendre la défausse : " + R.cardName(top) + ", valeur " +
         R.cardValue(top));
     } else {
-      dc.textContent = "—"; dc.className = "";
+      dc.textContent = "vide"; dc.className = "";
     }
     const canDraw = state.phase === "draw" && !isBotTurn() && !state.over;
-    $("deck").disabled = !canDraw;
+    $("deck").disabled = !canDraw || state.deck.length === 0;
+    $("deck").setAttribute("aria-label", state.deck.length === 0
+      ? "Pioche épuisée" : "Piocher dans la pioche, " +
+        state.deck.length + " cartes restantes");
     $("discard").disabled = !canDraw || !top;
-    $("deck").classList.toggle("playable", canDraw);
+    $("deck").classList.toggle("playable", canDraw && state.deck.length > 0);
     $("discard").classList.toggle("playable", canDraw && !!top);
     const drawn = $("drawn");
     if (state.drawn) {
@@ -142,19 +160,26 @@
   function message() {
     const current = state.players[state.current].name;
     if (state.over) {
+      const reasons = {
+        "dernier-tour": "Dernier tour joué. ",
+        "pioche-epuisee": "Pioche épuisée. ",
+        "limite-tours": "Limite de " + R.MAX_TURNS + " tours atteinte. "
+      };
+      const prefix = reasons[state.endReason] || "";
       const { scores, winners } = R.standings(state);
       const detail = state.players.map((p, i) =>
         p.name + " : " + scores[i]).join(" · ");
-      if (winners.length > 1) return "Égalité ! " + detail + ".";
+      if (winners.length > 1) return prefix + "Égalité ! " + detail + ".";
       const w = state.players[winners[0]].name;
-      return (mode === "solo"
+      return prefix + (mode === "solo"
         ? (winners[0] === 0 ? "Vous gagnez la manche ! "
                             : "Le robot gagne la manche. ")
         : w + " gagne la manche ! ") + detail + ".";
     }
-    if (isBotTurn()) return "Le robot joue…";
+    if (isBotTurn()) return "Le robot joue.";
     if (state.phase === "setup")
-      return current + " : dévoile " + state.setupLeft +
+      return "Manche " + round + ". " + current + " : dévoile " +
+        state.setupLeft +
         " carte" + (state.setupLeft > 1 ? "s" : "") + " de ta grille.";
     if (state.phase === "draw") {
       const final = state.finisher !== null
@@ -169,12 +194,42 @@
       "défausser la carte piochée.";
   }
 
-  function render() {
+  // Dirige le focus vers la prochaine action légale du joueur
+  // humain, pour ne jamais le laisser sur un contrôle désactivé
+  // ou supprimé après un rendu.
+  function focusNextLegal() {
+    if (!state) return;
+    let target = null;
+    if (state.over) target = $("new-round");
+    else if (isBotTurn()) target = $("info");
+    else if (state.phase === "setup") {
+      const hidden = R.hiddenIndexes(state.players[state.current]);
+      if (hidden.length)
+        target = $("grid-" + state.current)
+          .querySelector('[data-index="' + hidden[0] + '"]');
+    } else if (state.phase === "draw") {
+      target = state.deck.length > 0 ? $("deck") : $("discard");
+    } else if (state.phase === "act") {
+      const grid = $("grid-" + state.current);
+      if (actionMode === "reveal" && state.drawnFrom === "deck") {
+        const hidden = R.hiddenIndexes(state.players[state.current]);
+        if (hidden.length)
+          target = grid.querySelector(
+            '[data-index="' + hidden[0] + '"]');
+      }
+      if (!target)
+        target = grid.querySelector('[data-index="0"]');
+    }
+    if (target && typeof target.focus === "function") target.focus();
+  }
+
+  function render(moveFocus) {
     renderGrid(0); renderGrid(1); renderPiles();
     $("info").textContent = message();
     $("total-0").textContent = names()[0] + " : " + totals[0];
     $("total-1").textContent = names()[1] + " : " + totals[1];
     refreshModeButton();
+    if (moveFocus) focusNextLegal();
   }
 
   function afterAction() {
@@ -182,7 +237,9 @@
       const { scores } = R.standings(state);
       totals = [totals[0] + scores[0], totals[1] + scores[1]];
     }
-    render();
+    const active = document.activeElement;
+    const hadFocus = !!active && active !== document.body;
+    render(hadFocus);
     maybeBot();
   }
   function maybeBot() {
@@ -200,6 +257,16 @@
       if (state.phase === "setup") R.setupFlip(state, index);
       else if (state.phase === "act") {
         const slot = state.players[playerIndex].grid[index];
+        if (actionMode === "reveal" && state.drawnFrom === "discard") {
+          // Interdit, sans échanger silencieusement à la place.
+          actionMode = "exchange";
+          refreshModeButton();
+          $("info").textContent = "Carte prise à la défausse : " +
+            "défausser et dévoiler est interdit, échange-la " +
+            "avec une carte de ta grille.";
+          focusNextLegal();
+          return;
+        }
         if (actionMode === "reveal" && state.drawnFrom === "deck") {
           if (slot.faceUp) {
             $("info").textContent =
@@ -250,17 +317,32 @@
   modeButton.type = "button";
   modeButton.id = "action-mode";
   modeButton.addEventListener("click", () => {
+    if (modeButton.disabled) return;
+    if (state && state.drawnFrom === "discard") {
+      actionMode = "exchange";
+      refreshModeButton();
+      $("info").textContent = "Carte prise à la défausse : " +
+        "défausser et dévoiler est interdit, échange-la " +
+        "avec une carte de ta grille.";
+      focusNextLegal();
+      return;
+    }
     actionMode = actionMode === "exchange" ? "reveal" : "exchange";
     refreshModeButton();
+    focusNextLegal();
   });
   document.querySelector(".controls").appendChild(modeButton);
 
   $("mode").addEventListener("change", (event) => {
     mode = event.target.value;
     totals = [0, 0];
+    round = 1;
     newRound();
   });
-  $("new-round").addEventListener("click", newRound);
+  $("new-round").addEventListener("click", () => {
+    round++;
+    newRound();
+  });
   $("reset-totals").addEventListener("click", () => {
     totals = [0, 0]; render();
   });

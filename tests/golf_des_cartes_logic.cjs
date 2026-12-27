@@ -170,3 +170,103 @@ assert.strictEqual(R.cardValue(C(10)), 10);
 }
 
 console.log("golf_des_cartes_logic OK");
+
+// --- Corrections HOLD Dot ---
+// Espérance exacte d'une carte inconnue.
+assert.strictEqual(R.HIDDEN_EV, 71 / 13, "HIDDEN_EV = 71/13");
+
+// Invariance du robot : à informations publiques égales, permuter
+// les cartes cachées (les siennes, celles de l'autre, la pioche)
+// ne change ni la source choisie ni l'action choisie.
+{
+  const permuteHidden = (s) => {
+    for (const p of s.players) {
+      const hidden = p.grid.filter((slot) => !slot.faceUp);
+      const cards = hidden.map((slot) => slot.card).reverse();
+      hidden.forEach((slot, i) => { slot.card = cards[i]; });
+    }
+    s.deck.reverse();
+  };
+  for (let seed = 1; seed <= 200; seed++) {
+    const a = R.createGame({ seed });
+    R.setupFlip(a, 0); R.setupFlip(a, 4);
+    R.setupFlip(a, 1); R.setupFlip(a, 3);
+    const b = JSON.parse(JSON.stringify({ ...a, rand: undefined }));
+    b.rand = a.rand;
+    permuteHidden(b);
+    assert.strictEqual(R.botDecideDraw(b), R.botDecideDraw(a),
+      "source invariante, graine " + seed);
+    for (const from of ["deck", "discard"]) {
+      const drawn = { rank: (seed % 13) + 1, suit: seed % 4 };
+      a.drawn = { ...drawn }; a.drawnFrom = from; a.phase = "act";
+      b.drawn = { ...drawn }; b.drawnFrom = from; b.phase = "act";
+      const ma = R.botDecideAction(a), mb = R.botDecideAction(b);
+      assert.strictEqual(mb.action, ma.action,
+        "action invariante, graine " + seed + " " + from);
+      assert.strictEqual(mb.index, ma.index,
+        "index invariant, graine " + seed + " " + from);
+      assert.strictEqual(mb.estimate, ma.estimate,
+        "estimation invariante, graine " + seed + " " + from);
+    }
+  }
+}
+
+// Fin bornée : 200 échanges à la défausse sont impossibles, la
+// manche se termine à MAX_TURNS tours.
+{
+  const s = R.createGame({ seed: 11 });
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  let guard = 0;
+  while (!s.over && guard++ < 200) {
+    R.drawFrom(s, "discard");
+    R.exchange(s, 0);
+  }
+  assert.strictEqual(s.over, true, "manche bornée");
+  assert.strictEqual(s.turns, R.MAX_TURNS, "48 tours au total");
+  assert.strictEqual(s.endReason, "limite-tours");
+}
+
+// Dernier tour contre pioche vide : le dernier tour a lieu, via
+// la défausse ; piocher dans le vide est refusé sans finir.
+{
+  const s = R.createGame({ seed: 12 });
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  s.players[0].grid.forEach((slot, i) => { slot.faceUp = i !== 5; });
+  s.deck.length = 1;
+  R.drawFrom(s, "deck");
+  R.discardAndReveal(s, 5);
+  assert.strictEqual(s.finisher, 0);
+  assert.strictEqual(s.over, false, "dernier tour malgré pioche vide");
+  assert.strictEqual(s.current, 1);
+  assert.throws(() => R.drawFrom(s, "deck"), /Pioche épuisée/);
+  assert.strictEqual(s.over, false, "refus sans fin de manche");
+  R.drawFrom(s, "discard");
+  R.exchange(s, 0);
+  assert.strictEqual(s.over, true);
+  assert.strictEqual(s.endReason, "dernier-tour");
+}
+
+// Pioche épuisée sans finisseur : fin immédiate, raison distincte.
+{
+  const s = R.createGame({ seed: 13 });
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  s.deck.length = 1;
+  R.drawFrom(s, "deck");
+  R.exchange(s, 0);
+  assert.strictEqual(s.endReason, "pioche-epuisee");
+}
+
+// Alternance du premier joueur : dévoilement et ouverture.
+{
+  const s = R.createGame({ seed: 14, firstPlayer: 1 });
+  assert.strictEqual(s.current, 1, "joueur 2 dévoile en premier");
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  assert.strictEqual(s.current, 0);
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  assert.strictEqual(s.phase, "draw");
+  assert.strictEqual(s.current, 1, "joueur 2 ouvre la manche");
+}
+console.log("golf_des_cartes_hold OK");
