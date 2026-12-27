@@ -55,12 +55,15 @@
     var active = document.activeElement;
     var focusId = keepFocus && active && active.dataset
       ? active.dataset.focusId : null;
+    var activeId = keepFocus && active && active.id
+      ? active.id : null;
     var lv = level();
     var result = R.evaluate(lv, state.departure, state.layovers);
     var playing = state.status === "playing";
     els.budget.textContent = "Durée " + result.total + " h / budget " +
       result.budget + " h" + (result.budgetOk ? "" : " (dépassé)") +
-      " · validations " + state.attempts + "/" + R.MAX_ATTEMPTS;
+      " · validations " + state.attempts + "/" + R.MAX_ATTEMPTS +
+      " · escale max " + lv.layoverMax + " h";
     els.validate.disabled = !playing;
     els.hint.disabled = !playing;
     els.undo.disabled = !playing || state.history.length === 0;
@@ -116,14 +119,19 @@
       if (i > 0 && i < result.stops.length - 1) {
         (function (index) {
           card.appendChild(stepper(
-            "Escale", state.layovers[index] + " h",
-            "Raccourcir l'escale à " + stop.city,
-            "Allonger l'escale à " + stop.city,
+            "Escale (1 à " + lv.layoverMax + " h)",
+            state.layovers[index] + " h",
+            "Raccourcir l'escale à " + stop.city +
+              " (minimum 1 h)",
+            "Allonger l'escale à " + stop.city +
+              " (maximum " + lv.layoverMax + " h)",
             function () {
               if (R.setLayover(state, index,
                                state.layovers[index] - 1)) {
                 say("Escale à " + stop.city + " : " +
-                    state.layovers[index] + " h.");
+                    state.layovers[index] + " h" +
+                    (state.layovers[index] <= 1
+                      ? ", minimum du niveau." : "."));
                 render(true);
               }
             },
@@ -131,7 +139,10 @@
               if (R.setLayover(state, index,
                                state.layovers[index] + 1)) {
                 say("Escale à " + stop.city + " : " +
-                    state.layovers[index] + " h.");
+                    state.layovers[index] + " h" +
+                    (state.layovers[index] >= lv.layoverMax
+                      ? ", maximum du niveau (" +
+                        lv.layoverMax + " h)." : "."));
                 render(true);
               }
             },
@@ -151,17 +162,38 @@
     });
 
     if (focusId) {
+      /* Aux bornes, le bouton atteint devient désactivé : le
+         focus passe alors au bouton opposé du même réglage,
+         jamais au corps de page. */
+      var wanted = [focusId];
+      if (focusId.slice(-6) === "-minus")
+        wanted.push(focusId.slice(0, -6) + "-plus");
+      if (focusId.slice(-5) === "-plus")
+        wanted.push(focusId.slice(0, -5) + "-minus");
       var target = null;
-      var buttons = els.board.children;
       function search(node) {
-        if (!node || target) return;
-        if (node.dataset && node.dataset.focusId === focusId &&
-            !node.disabled) { target = node; return; }
+        if (!node || (target &&
+            target.dataset.focusId === focusId)) return;
+        if (node.dataset && !node.disabled &&
+            wanted.indexOf(node.dataset.focusId) >= 0 &&
+            (!target ||
+             node.dataset.focusId === focusId)) {
+          target = node;
+          if (node.dataset.focusId === focusId) return;
+        }
         var kids = node.children || [];
         for (var k = 0; k < kids.length; k++) search(kids[k]);
       }
-      for (var b = 0; b < buttons.length; b++) search(buttons[b]);
+      search(els.board);
       if (target) target.focus();
+      else if (!els.validate.disabled) els.validate.focus();
+      else els.info.focus();
+    } else if (activeId && els[activeId] &&
+               (els[activeId].disabled || els[activeId].hidden)) {
+      /* Exemple : Annuler devient désactivé quand l'historique
+         se vide, Suivant se masque après le clic. */
+      if (!els.validate.disabled) els.validate.focus();
+      else els.info.focus();
     }
   }
 
@@ -174,7 +206,9 @@
     if (announce)
       say("Niveau " + (index + 1) + " : " + level().name + ". " +
           level().stops.length + " étapes, budget " +
-          level().budget + " h. Règle le départ et les escales.");
+          level().budget + " h, escale de 1 à " +
+          level().layoverMax + " h. " +
+          "Règle le départ et les escales.");
   }
 
   els.level.addEventListener("change", function () {
@@ -217,12 +251,12 @@
       say("Indice : escale à " + applied.city + " réglée à " +
           applied.value + " h.");
     }
-    render(false);
+    render(true);
   });
   els.undo.addEventListener("click", function () {
     if (R.undo(state)) {
       say("Dernier réglage annulé.");
-      render(false);
+      render(true);
     }
   });
   els.reset.addEventListener("click", function () {
@@ -230,6 +264,8 @@
   });
   els.next.addEventListener("click", function () {
     startLevel(state.levelIndex + 1, true);
+    /* Suivant se masque : focus rendu au message du niveau. */
+    els.info.focus();
   });
   document.addEventListener("keydown", function (event) {
     if ((event.ctrlKey || event.metaKey) &&
@@ -237,12 +273,13 @@
       event.preventDefault();
       if (R.undo(state)) {
         say("Dernier réglage annulé.");
-        render(false);
+        render(true);
       }
     }
   });
 
   render(false);
   say("Niveau 1 : " + level().name + ". Règle le départ UTC et " +
-      "l'escale pour tomber dans chaque fenêtre locale.");
+      "l'escale (1 à " + level().layoverMax + " h) pour tomber " +
+      "dans chaque fenêtre locale.");
 })();

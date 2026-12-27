@@ -2,8 +2,11 @@
 
 Sert uniquement le paquet studio/games/fuseaux-en-escale sur
 localhost, bloque toute requête externe, et vérifie au vrai
-clavier : réglage du départ, focus préservé, validation, indice,
-cibles de 44 px, couverture SVG.
+clavier : réglage du départ, focus préservé aux bornes min/max
+et après Ctrl+Z, plateau stable quand le statut ou le bouton
+Suivant apparaît, escale maximale explicitée, validation,
+indice, cibles de 44 px, couverture SVG. Parcours complet
+rejoué aux largeurs 320, 390, 430 et 1280 px.
 """
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -60,6 +63,13 @@ def check_page(browser, origin, width, height):
     # Rendu initial sans vol de focus.
     page.locator("#level").focus()
     assert page.evaluate("document.activeElement.id") == "level"
+    # Escale maximale explicitée (niveau 1 : 3 h).
+    expect(page.locator("#budget")).to_contain_text("escale max 3 h")
+    expect(page.locator("#board")).to_contain_text("Escale (1 à 3 h)")
+    # Position du plateau : elle ne doit pas bouger ensuite.
+    board_top = page.evaluate(
+        "document.getElementById('board')"
+        ".getBoundingClientRect().top + scrollY")
     # Vrai clavier : avancer le départ, focus préservé sur le bouton.
     plus = page.locator('[data-focus-id="departure-plus"]')
     plus.focus()
@@ -67,13 +77,36 @@ def check_page(browser, origin, width, height):
     expect(page.locator("#info")).to_contain_text("Départ avancé")
     assert page.evaluate(
         "document.activeElement.dataset.focusId") == "departure-plus"
-    # Ctrl+Z annule le réglage.
+    # Ctrl+Z annule le réglage et préserve le focus.
     page.keyboard.press("Control+z")
     expect(page.locator("#info")).to_contain_text("annulé")
+    assert page.evaluate(
+        "document.activeElement.dataset.focusId") == "departure-plus"
+    # Bornes d'escale au clavier : au maximum, + se désactive et
+    # le focus passe au bouton opposé ; idem au minimum.
+    page.locator('[data-focus-id="layover-0-plus"]').focus()
+    page.keyboard.press("Enter")
+    page.keyboard.press("Enter")
+    expect(page.locator("#info")).to_contain_text(
+        "maximum du niveau (3 h)")
+    assert page.evaluate(
+        "document.activeElement.dataset.focusId") == "layover-0-minus"
+    page.keyboard.press("Enter")
+    page.keyboard.press("Enter")
+    expect(page.locator("#info")).to_contain_text("minimum du niveau")
+    assert page.evaluate(
+        "document.activeElement.dataset.focusId") == "layover-0-plus"
+    assert abs(page.evaluate(
+        "document.getElementById('board')"
+        ".getBoundingClientRect().top + scrollY") - board_top) <= 1
     # Validation ratée motivée, focus sur le message.
     page.locator("#validate").click()
     expect(page.locator("#info")).to_contain_text("Pas encore")
     assert page.evaluate("document.activeElement.id") == "info"
+    # Le statut long ne pousse pas le plateau.
+    assert abs(page.evaluate(
+        "document.getElementById('board')"
+        ".getBoundingClientRect().top + scrollY") - board_top) <= 1
     # Indices jusqu'à la solution puis victoire.
     for _ in range(8):
         page.locator("#hint").click()
@@ -82,8 +115,15 @@ def check_page(browser, origin, width, height):
     page.locator("#validate").click()
     expect(page.locator("#info")).to_contain_text("Voyage validé")
     expect(page.locator("#next")).to_be_visible()
-    page.locator("#next").click()
+    # L'apparition de Suivant ne pousse pas le plateau.
+    assert abs(page.evaluate(
+        "document.getElementById('board')"
+        ".getBoundingClientRect().top + scrollY") - board_top) <= 1
+    page.locator("#next").focus()
+    page.keyboard.press("Enter")
     expect(page.locator("#info")).to_contain_text("Niveau 2")
+    # Suivant masqué : focus rendu au message.
+    assert page.evaluate("document.activeElement.id") == "info"
     assert not errors, errors
     assert requests and all(
         url.startswith(origin) for url in requests), requests
@@ -102,8 +142,9 @@ def main():
     try:
         with sync_playwright() as playwright:
             browser = launch(playwright)
-            check_page(browser, origin, 320, 720)
-            check_page(browser, origin, 1280, 900)
+            for width, height in ((320, 720), (390, 844),
+                                  (430, 932), (1280, 900)):
+                check_page(browser, origin, width, height)
             browser.close()
     finally:
         server.shutdown()

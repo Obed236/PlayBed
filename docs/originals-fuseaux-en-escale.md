@@ -51,6 +51,15 @@ niveau 6 : 20 h, [3, 3, 3, 1].
   localhost, helper `sandboxed_chromium.launch`).
 - `docs/fuseaux-en-escale-couverture.svg` : couverture autonome.
 
+Corrections après revue Dot 1 (28 décembre) : focus préservé
+aux bornes min/max des escales (repli sur le bouton opposé),
+après Ctrl+Z, après Annuler et après Niveau suivant ; plateau
+stable quand le statut ou le bouton Suivant apparaît (place et
+hauteurs réservées en CSS) ; durée maximale d'escale affichée
+dans la barre de budget et à côté de chaque escale (3 ou 4 h
+selon le niveau) ; parcours navigateur complet rejoué aux
+largeurs 320, 390, 430 et 1280 px avec mesures de stabilité.
+
 Aucun fichier partagé touché : inventaire Studio, catalogue et
 couvertures du site restent à l'intégration de Dot. Aucun score
 distant, aucun stockage, aucune ressource externe, cibles

@@ -6,7 +6,7 @@
   "design_id": "depart-utc-escales-fenetres-locales-solution-unique",
   "objective": "Règle le départ UTC et les escales pour que chaque étape tombe dans sa fenêtre locale, dans le budget de voyage.",
   "rules": [
-    "Choisis l'heure de départ en temps universel (UTC) et la durée de chaque escale, de 1 h au maximum du niveau.",
+    "Choisis l'heure de départ en temps universel (UTC) et la durée de chaque escale, de 1 h au maximum affiché (3 ou 4 h selon le niveau).",
     "Chaque étape, départ compris, doit tomber dans sa fenêtre locale : début inclus, fin exclue.",
     "L'heure locale vaut l'heure UTC plus le décalage affiché. Les décalages du jeu font foi, sans heure d'été.",
     "La durée totale, vols et escales, ne doit pas dépasser le budget du niveau.",
@@ -22,9 +22,9 @@
     "rights_note": "Création originale PlayBed. Code, interface, textes, itinéraires et couverture créés pour PlayBed, sans ressource tierce."
   },
   "files": {
-    "game.js": "e7a09d5b53e3094e56972b20cc702f0da6c9fa9de795c0d42bdc1b19688d026f",
-    "index.html": "3d00219aa09b906f464beffe8ae21805de98ffb2d48f99bd384a7305e92b7107",
+    "game.js": "017a3ce9c70062a92e7b25de630e61ac1529b643ca4deadb0987512b6d0d9e68",
+    "index.html": "13f97092eede521aeb35f8c9e0870e67ed800b0deb57269be16e3e3ce8de6fda",
     "rules.js": "2442ecbfd3732405438c76b0ea717f416e30dccc2dbcb9c45534dc66d6d292d7",
-    "style.css": "6aa1f79dfdcc5b74d57ff40b88a99f7018d408bc37f6e9723e5e8b0cc6a8c62d"
+    "style.css": "98913614d957a1fd1e017765f1c166d5597239d88b5c4cc61dd0e1b356c7490a"
   }
 }

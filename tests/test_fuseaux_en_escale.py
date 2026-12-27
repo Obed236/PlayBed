@@ -56,6 +56,17 @@ class FuseauxEnEscaleTest(unittest.TestCase):
         css = (GAME / "style.css").read_text("utf-8")
         self.assertIn("min-height: 44px", css)
         self.assertNotIn("scale(", css)
+        # Plateau stable : place de Suivant réservée, hauteur du
+        # statut réservée à chaque largeur.
+        self.assertIn(".controls button[hidden]", css)
+        self.assertIn("visibility: hidden", css)
+        self.assertIn("#info { min-height: 5.5em", css)
+        game = (GAME / "game.js").read_text("utf-8")
+        self.assertIn("escale max ", game)
+        self.assertIn("maximum du niveau", game)
+        self.assertIn("minimum du niveau", game)
+        for width in ("320", "390", "430", "1280"):
+            self.assertIn(width, browser)
         for name in ("index.html", "game.js", "rules.js", "style.css"):
             text = (GAME / name).read_text("utf-8")
             self.assertNotIn("\u2014", text, name)

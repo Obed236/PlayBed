@@ -108,6 +108,8 @@ function boardButton(focusId) {
 assert.strictEqual(byId["level"].children.length, 6);
 assert.match(byId["info"].textContent, /Niveau 1/);
 assert.match(byId["budget"].textContent, /budget 16 h/);
+assert.match(byId["budget"].textContent, /escale max 3 h/);
+assert.match(byId["board"].textContent, /Escale \(1 à 3 h\)/);
 assert.strictEqual(byId["board"].children.length, 5);
 assert.match(byId["board"].textContent, /Almaty/);
 assert.match(byId["board"].textContent, /Brisbane/);
@@ -123,10 +125,49 @@ assert.strictEqual(documentShim.activeElement.dataset.focusId,
                    "departure-plus");
 assert.strictEqual(byId["undo"].disabled, false);
 
-// Ctrl+Z annule.
+// Ctrl+Z annule et préserve le focus sur le stepper.
 docListeners["keydown"].forEach((fn) =>
   fn({ ctrlKey: true, key: "z", preventDefault() {} }));
 assert.match(byId["info"].textContent, /annulé/);
+assert.strictEqual(documentShim.activeElement.dataset.focusId,
+                   "departure-plus");
+
+// Bornes d'escale : au maximum, le bouton + se désactive et le
+// focus passe au bouton opposé, jamais au corps de page.
+let layPlus = boardButton("layover-0-plus");
+layPlus.focus(); layPlus.click();
+assert.strictEqual(documentShim.activeElement.dataset.focusId,
+                   "layover-0-plus");
+boardButton("layover-0-plus").click();
+assert.match(byId["info"].textContent, /maximum du niveau \(3 h\)/);
+assert.strictEqual(boardButton("layover-0-plus").disabled, true);
+assert.strictEqual(documentShim.activeElement.dataset.focusId,
+                   "layover-0-minus");
+boardButton("layover-0-minus").click();
+assert.strictEqual(documentShim.activeElement.dataset.focusId,
+                   "layover-0-minus");
+boardButton("layover-0-minus").click();
+assert.match(byId["info"].textContent, /minimum du niveau/);
+assert.strictEqual(boardButton("layover-0-minus").disabled, true);
+assert.strictEqual(documentShim.activeElement.dataset.focusId,
+                   "layover-0-plus");
+
+// Bouton Annuler : quand l'historique se vide, il se désactive
+// et le focus passe à Valider.
+boardButton("departure-plus").click();
+byId["undo"].focus(); byId["undo"].click();
+assert.match(byId["info"].textContent, /annulé/);
+assert.strictEqual(byId["undo"].disabled, false);
+assert.strictEqual(documentShim.activeElement, byId["undo"]);
+// Vider l'historique au clavier depuis le bouton Annuler.
+let undoGuard = 0;
+while (!byId["undo"].disabled && undoGuard < 10) {
+  docListeners["keydown"].forEach((fn) =>
+    fn({ ctrlKey: true, key: "z", preventDefault() {} }));
+  undoGuard++;
+}
+assert.strictEqual(byId["undo"].disabled, true);
+assert.strictEqual(documentShim.activeElement, byId["validate"]);
 
 // Validation ratée : raison affichée, compteur incrémenté.
 byId["validate"].click();
@@ -146,9 +187,18 @@ assert.strictEqual(byId["next"].hidden, false);
 assert.strictEqual(byId["validate"].disabled, true);
 
 // Niveau suivant puis changement de niveau par le sélecteur.
+byId["next"].focus();
 byId["next"].click();
 assert.match(byId["info"].textContent, /Niveau 2/);
 assert.strictEqual(byId["level"].value, "1");
+// Suivant se masque : focus rendu au message, pas perdu.
+assert.strictEqual(byId["next"].hidden, true);
+assert.strictEqual(documentShim.activeElement, byId["info"]);
+// Niveau 3 : escale maximale de 4 h explicitée.
+byId["level"].value = "2";
+byId["level"].dispatch("change");
+assert.match(byId["budget"].textContent, /escale max 4 h/);
+assert.match(byId["board"].textContent, /Escale \(1 à 4 h\)/);
 byId["level"].value = "5";
 byId["level"].dispatch("change");
 assert.match(byId["info"].textContent, /Niveau 6/);
