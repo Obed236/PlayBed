@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "cribbage",
+  "title": "Cribbage",
+  "category": "cartes",
+  "design_id": "cribbage-six-quatre-jeu-31-decompte-121",
+  "objective": "Fais des combinaisons au jeu des cartes et au décompte des mains pour atteindre 121 points avant ton adversaire.",
+  "rules": [
+    "Chacun reçoit six cartes et en donne deux au crib du donneur. Un valet à la coupe rapporte deux points au donneur.",
+    "Le non-donneur commence. Joue sans dépasser 31 ; si personne ne peut jouer, le dernier reçoit un point. À 31, deux points et nouvelle série, sans point supplémentaire.",
+    "Au jeu des cartes, 15 vaut 2, les rangs égaux consécutifs donnent 2, 6 ou 12, les suites finales valent leur longueur.",
+    "Décompte dans l’ordre : main du non-donneur, main du donneur, crib. Avec la coupe : 15, paires, suites maximales, couleur et valet de la couleur de la coupe.",
+    "Le premier à 121 gagne immédiatement. Le donneur alterne à chaque manche. Solo ou duo local, sans argent."
+  ],
+  "controls": [
+    "Touche les deux cartes à donner au crib, puis valide. Joue les cartes une par une ; Tab, flèches, Entrée ou Espace au clavier. En duo, passe l’écran avant d’afficher ta main."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation du jeu classique de cribbage à deux joueurs (121 points). Code, interface, illustration et textes originaux PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "f332c6baeef7d2bb67d388b2711a2e305c1788af357405417310a931f2c64bc4",
+    "index.html": "6b5ca6ad2323c890d560f4be72b2c901e959297d935afafd493b15ef6f0dcadc",
+    "rules.js": "25bfb2c205a0e73f600f855bbe7e7dcf0bbf12ba169a9bf54747acfe0086895e",
+    "style.css": "32626290aa7b856d0573100a36bde5e0b8625c6b2bdf278c0c7b488de623bd10"
+  }
+}
