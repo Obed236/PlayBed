@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ guide.title }} | Guide PlayBed{% endblock %}
+{% block description %}{{ guide.description }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/party-guide.css') }}">{% endblock %}
+{% block content %}
+<main class="content-shell party-guide">
+    <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{{ url_for('home') }}">Accueil</a><span aria-hidden="true">›</span><a href="{{ url_for('platform_guides') }}">Guides</a><span aria-hidden="true">›</span><span aria-current="page">PlayBed Party</span></nav>
+    <header class="content-hero party-guide-heading">
+        <p class="party-guide-kicker">GUIDE · {{ activity_count }} ACTIVITÉS</p>
+        <h1>Jouer à PlayBed Party</h1>
+        <p>Choisissez une activité de groupe, découvrez ses règles et ses points, puis retrouvez vos amis dans un salon privé.</p>
+    </header>
+    <section class="content-card prose party-guide-intro" aria-labelledby="party-access-title">
+        <h2 id="party-access-title">Comment commencer ?</h2>
+        <p>Dans un salon Party classique, une personne crée le salon avec son compte PlayBed. Elle reste hôte, affiche les résultats et lance les manches, sans compter parmi les participants. Les autres rejoignent le salon avec son code de six caractères, composé de lettres et de chiffres. Le salon expire deux heures après sa création.</p>
+        <p>Chaque activité accueille jusqu’à {{ party_capacity }} participants, avec un minimum indiqué plus bas. Sur {{ guest_count }} des {{ activity_count }} activités, l’hôte peut autoriser des invités sans compte en leur partageant un lien privé avant le début de la partie. Ils choisissent leur pseudo. Les {{ activity_count - guest_count }} autres activités nécessitent un compte pour tous les joueurs. Créer un salon exige toujours un compte.</p>
+        <p>La plupart des parties comptent cinq manches. Qui me connaît ? donne un tour à chaque participant ; Téléphone dessiné se déroule en quatre étapes d’une seule manche et Village nocturne se poursuit jusqu’à la victoire d’un camp, sans durée garantie. Les points Party servent aux résultats de la partie, pas au classement général. Les délais ci-dessous sont indicatifs : une manche peut se terminer plus tôt selon les réponses ou les actions de l’hôte. En classe privée, un temps de validation collective peut s’ajouter.</p>
+        <p class="party-guide-access-note"><strong>En classe privée :</strong> seules {{ class_count }} activités de ce guide sont également proposées dans ce mode, indiqué ci-dessous. Le capitaine participe cette fois comme un joueur. Les participants doivent avoir un compte ; l’invitation Party sans compte ne s’applique pas à la classe.</p>
+        <a class="party-guide-link" href="{{ url_for('games_catalog') }}">Voir le catalogue des jeux</a>
+    </section>
+    <nav class="content-card party-guide-toc" id="sommaire-party" tabindex="-1" aria-labelledby="party-toc-title">
+        <h2 id="party-toc-title">Choisir une activité</h2>
+        {% for title, games in groups %}
+        <section class="party-guide-toc-group"><h3>{{ title }}</h3>
+            <ul>{% for game in games %}<li><a href="#party-{{ game.slug }}">{{ game.name }}</a></li>{% endfor %}</ul>
+        </section>
+        {% endfor %}
+    </nav>
+    {% for title, games in groups %}
+    <section class="party-guide-group" aria-labelledby="party-group-{{ loop.index }}">
+        <h2 id="party-group-{{ loop.index }}">{{ title }}</h2>
+        {% for game in games %}
+        <article class="content-card party-guide-activity" id="party-{{ game.slug }}" tabindex="-1" aria-labelledby="party-title-{{ game.slug }}"
+                 data-party-guide-game="{{ game.slug }}" data-guest-invite="{{ 'yes' if game.guest else 'no' }}" data-classroom="{{ 'yes' if game.classroom else 'no' }}">
+            <h3 id="party-title-{{ game.slug }}">{{ game.name }}</h3>
+            <p class="party-guide-badges"><span>{{ game.minimum }} à {{ party_capacity }} participants</span><span>{{ 'Invitation sans compte possible' if game.guest else 'Compte requis pour tous' }}</span>{% if game.classroom %}<span>Disponible en classe privée</span>{% endif %}<span data-party-duration>{{ game.duration }}</span></p>
+            <p><strong>Règles et points.</strong> {{ game.rules }}</p>
+            <p><strong>Astuce.</strong> {{ game.tip }}</p>
+            {% if game.slug in ('mimes', 'motinterdit') %}<p><strong>Validation en classe.</strong> Une proposition exacte est validée automatiquement. Avec moins de deux joueurs neutres, aucun arbitrage des synonymes ou règles orales n’est possible. Sinon, pendant 30 secondes, une majorité stricte d’au moins deux joueurs neutres, hors personne qui fait deviner et auteur de la proposition, peut valider une autre proposition si aucune réponse exacte n’a été trouvée, ou retirer les points en cas de non-respect des règles. Si plusieurs propositions atteignent la majorité, la plus ancienne l’emporte.</p>{% endif %}
+            <div class="party-guide-actions"><a class="party-guide-play" href="{{ url_for('rooms_catalog', jeu='party', party_game=game.slug) }}">Jouer à {{ game.name }}</a><a class="party-guide-link" href="#sommaire-party">Retour au sommaire</a></div>
+        </article>
+        {% endfor %}
+    </section>
+    {% endfor %}
+    <div class="party-guide-actions"><a class="party-guide-link" href="{{ url_for('platform_guides') }}">Tous les guides</a><a class="party-guide-link" href="{{ url_for('games_catalog') }}">Tous les jeux</a></div>
+</main>
+{% endblock %}
