@@ -139,6 +139,7 @@ def check(browser, base, width, expected_total):
             above_dock(page.get_by_role('link',name='Rattacher mes scores',exact=True).first)
             above_dock(page.locator('.guest-alias-form button[type=submit]'))
         page.goto(base+'/compte')
+        page.locator("[data-account-view=register]").click()
         form=page.locator('form').filter(has=page.locator('input[value=register]'))
         expect(form.locator('[name=handle]')).to_have_value(alias)
         form.locator('[name=handle]').fill(alias)

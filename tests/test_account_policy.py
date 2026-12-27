@@ -39,10 +39,78 @@ class AccountPolicyTests(unittest.TestCase):
         with client.session_transaction() as state:
             self.assertNotIn("guest_token", state)
             self.assertNotIn("handle", state)
-        self.assertIn("Un compte gratuit", client.get("/compte").text)
+        login=client.get("/compte")
+        self.assertIn('id="connexion"',login.text)
+        self.assertNotIn('id="inscription"',login.text)
+        self.assertNotIn('id="oubli"',login.text)
+        self.assertNotIn("Ton profil PlayBed",login.text)
+        signup=client.get("/compte?vue=inscription")
+        self.assertEqual(signup.status_code,200)
+        self.assertIn("Un compte gratuit",signup.text)
+        self.assertIn('id="inscription"',signup.text)
+        self.assertNotIn('id="connexion"',signup.text)
+        self.assertNotIn('id="oubli"',signup.text)
         # The public support page still works in a browser with no login.
         self.assertIn("Type de demande", client.get("/contact").text)
         self.assertIn("/admin/login", client.get("/admin").location)
+
+    def test_separate_account_views_keep_destination_and_failed_form(self):
+        import html
+        import re
+        import secrets
+
+        client=self.player()
+        name='viewqa'+secrets.token_hex(4)
+        password='fictitious-separate-form-password'
+        target='/salles?jeu=party&party_game=bingo'
+        def link(response,view):
+            href=re.search(r'data-account-view="'+view+r'" href="([^"]+)"',response.text).group(1)
+            result=html.unescape(href)
+            self.assertEqual(parse_qs(urlsplit(result).query).get('next'),[target])
+            return result
+        def checked(response,view,status=200):
+            self.assertEqual(response.status_code,status)
+            self.assertIn('no-store',response.headers['Cache-Control'])
+            self.assertIn('noindex',response.headers['X-Robots-Tag'])
+            for marker in ('connexion','inscription','oubli'):
+                self.assertEqual(f'id="{marker}"' in response.text,marker==view)
+            self.assertIn('name="next" value="/salles?jeu=party&amp;party_game=bingo"',response.text)
+            decorative=status==200 and view!='oubli' and 'id="recovery-code"' not in response.text
+            self.assertEqual('class="guest-choice-decoration" aria-hidden="true"></div>' in response.text,decorative)
+        def token():
+            with client.session_transaction() as state:return state['social_token']
+
+        login=client.get('/compte',query_string={'next':target,'pseudo':name})
+        checked(login,'connexion')
+        signup=client.get(link(login,'register'));checked(signup,'inscription')
+        self.assertIn('conditions d’utilisation',signup.text)
+        self.assertIn('Confidentialité',signup.text)
+        self.assertIn(f'name="handle" value="{name}"',signup.text)
+        data={'token':token(),'handle':name,'password':password,'mode':'register','next':target}
+        checked(client.post('/compte/acces',data={**data,'password':'x'}),'inscription',400)
+        self.assertEqual(client.post('/compte/acces',data={**data,'token':'wrong'}).status_code,403)
+        made=client.post('/compte/acces',data=data)
+        self.assertEqual(made.status_code,200)
+        old_code=re.search(r'id="recovery-code">([^<]+)',made.text).group(1)
+        self.assertIn('Continuer vers mon jeu',made.text)
+        self.assertEqual(client.get('/compte?vue=inscription').status_code,302)
+        self.assertNotIn(old_code,client.get('/profil').text)
+        self.assertEqual(client.post('/compte/sortir',data={'token':token()}).status_code,302)
+        login=client.get('/compte',query_string={'next':target,'pseudo':name})
+        checked(login,'connexion')
+        checked(client.post('/compte/acces',data={**data,'mode':'login','token':token(),'password':'fictitious-wrong-pass'}),'connexion',400)
+        recovery=client.get(link(login,'recover'));checked(recovery,'oubli')
+        self.assertIn(f'name="handle" value="{name}"',recovery.text)
+        recover_data={'token':token(),'handle':name,'code':old_code,'password':'fictitious-new-password','confirm':'fictitious-new-password','next':target}
+        checked(client.post('/compte/recuperer',data={**recover_data,'code':'bad-code'}),'oubli',400)
+        reset=client.post('/compte/recuperer',data=recover_data)
+        checked(reset,'connexion')
+        new_code=re.search(r'id="recovery-code">([^<]+)',reset.text).group(1)
+        self.assertNotEqual(old_code,new_code)
+        self.assertNotIn(new_code,client.get('/compte',query_string={'next':target}).text)
+        self.assertEqual(client.post('/compte/recuperer',data={**recover_data,'token':token()}).status_code,400)
+        signed=client.post('/compte/acces',data={**data,'mode':'login','token':token(),'password':recover_data['password']})
+        self.assertEqual(signed.status_code,302);self.assertEqual(signed.location,target)
 
     def test_all_registered_player_routes_guard_default(self):
         client = self.player()

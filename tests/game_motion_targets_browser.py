@@ -41,6 +41,7 @@ def check_targets(browser,base):
         page.add_init_script(INSTRUMENT)
         page.add_init_script("let qaSeed=123;Math.random=()=>((qaSeed=Math.imul(qaSeed,1664525)+1013904223>>>0)/4294967296)")
         page.goto(base+"/compte")
+        page.locator("[data-account-view=register]").click()
         f=page.locator("form").filter(has=page.locator('input[value="register"]'))
         f.locator("[name=handle]").fill(f"QAMotion{width}")
         f.locator("[name=password]").fill("motion-targets-only")

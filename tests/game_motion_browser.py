@@ -58,6 +58,7 @@ def main():
             # Traverse the whole catalogue with a real disposable account:
             # phase-one guests may play solo/local, not online-only titles.
             page.goto(base+"/compte")
+            page.locator("[data-account-view=register]").click()
             register=page.locator("form").filter(has=page.locator('input[value="register"]'))
             register.locator("[name=handle]").fill("motionguesttest")
             register.locator("[name=password]").fill("motion-browser-only-password")

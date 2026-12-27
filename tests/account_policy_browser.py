@@ -33,6 +33,11 @@ def check(browser, base):
         expect(field).to_have_value(value)
         expect(button).to_have_text("Afficher")
     def register(page, name):
+        expect(page.locator('#connexion')).to_be_visible()
+        expect(page.locator('#inscription')).to_have_count(0)
+        page.locator('[data-account-view=register]').click()
+        expect(page.locator('#connexion')).to_have_count(0)
+        expect(page.locator('#inscription')).to_be_visible()
         form=page.locator("form").filter(has=page.locator('input[value="register"]'))
         form.locator("[name=handle]").fill(name)
         check_toggle(form,"[name=password]",password)
@@ -97,11 +102,14 @@ def check(browser, base):
         # Explicit account signup with an exact real game destination.
         mobile.goto(base+"/compte?next="+destination)
         assert parse_qs(urlsplit(mobile.url).query)["next"]==[destination]
-        mobile.locator("#oubli summary").click()
+        mobile.locator('[data-account-view=recover]').click()
+        expect(mobile.locator('#connexion')).to_have_count(0)
         recover=mobile.locator("#oubli form")
         check_toggle(recover,"[name=password]","temporary-recover")
         check_toggle(recover,"[name=confirm]","temporary-confirm")
-        mobile.locator("#oubli summary").click()
+        mobile.locator('[data-account-view=login]').click()
+        expect(mobile.locator('#oubli')).to_have_count(0)
+        assert parse_qs(urlsplit(mobile.url).query)["next"]==[destination]
         assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
         register(mobile,"mobileplay")
         assert mobile.evaluate("JSON.parse(localStorage.getItem('playbed-recent-v1'))")==['snake']

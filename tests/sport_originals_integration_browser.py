@@ -67,6 +67,7 @@ def main():
                 assert destination=="/start/curling-des-glaces"
                 page.goto(base+"/compte?next="+destination)
                 page.wait_for_url(lambda url: "/compte?next=" in url)
+                page.locator("[data-account-view=register]").click()
                 register=page.locator("form").filter(has=page.locator('input[value="register"]'))
                 register.locator("[name=handle]").fill("next11browserqa")
                 register.locator("[name=password]").fill("test-only-password-123")

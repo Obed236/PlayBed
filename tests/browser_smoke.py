@@ -269,6 +269,7 @@ def check_accounts(browser, base):
         guest=page.request.post(base + "/compte/invite", form={"pseudo":name,"token":token})
         assert guest.status == 200
         page.goto(base + "/compte")
+        page.locator("[data-account-view=register]").click()
         form = page.locator("form").filter(has=page.locator('input[value="register"]'))
         assert form.locator("[name=handle]").input_value() == name.lower()
         form.locator("[name=handle]").fill(name)

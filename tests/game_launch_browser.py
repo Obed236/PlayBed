@@ -45,6 +45,7 @@ def count(page,n):
 
 def register(page,base,alias):
     page.goto(base+"/compte")
+    page.locator("[data-account-view=register]").click()
     form=page.locator('form').filter(has=page.locator('input[value=register]'))
     form.locator('input[name=handle]').fill(alias)
     form.locator('input[name=password]').fill("fictitious-launch-browser-password")
