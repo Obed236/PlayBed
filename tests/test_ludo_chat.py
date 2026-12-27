@@ -15,11 +15,18 @@ application = test_playbed.app.app
 
 
 class LudoChatTests(unittest.TestCase):
+    fixture_serial = 0
+
     def setUp(self):
         fixture = legacy_game_scenarios(application)
         fixture.__enter__()
         self.addCleanup(fixture.__exit__, None, None, None)
         self.host, self.guest, self.outsider = [application.test_client() for _ in range(3)]
+        # Distinct fictitious clients per test; rate limits remain live and
+        # should not depend on unrelated scenarios sharing the loopback IP.
+        type(self).fixture_serial += 1
+        for index, client in enumerate((self.host, self.guest, self.outsider)):
+            client.environ_base['REMOTE_ADDR'] = f'198.18.35.{3 * type(self).fixture_serial + index}'
         self.path = self.form(self.host, "create", mode="online", capacity=4, name="Camille").location
         self.code = self.path.rsplit("/", 1)[-1]
         self.assertEqual(self.form(self.guest, "join", code=self.code, name="Jules").status_code, 302)
@@ -152,7 +159,25 @@ class LudoChatTests(unittest.TestCase):
         self.assertTrue(result.json["voices"][1]["muted"])
 
 
+    def test_toast_is_online_only_between_board_and_controls(self):
+        page = self.host.get(self.path)
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.text.count('id="ludo-chat-toast"'), 1)
+        self.assertRegex(page.text, r'id="ludo-chat-toast"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"[^>]*></div>\s*<div id="ludo-controls" hidden>')
+        self.assertLess(page.text.index('id="ludo-board"'), page.text.index('id="ludo-chat-toast"'))
+        self.assertLess(page.text.index('id="ludo-chat-toast"'), page.text.index('id="ludo-controls"'))
+        self.assertLess(page.text.index('id="ludo-controls"'), page.text.index('id="ludo-roll"'))
+        local = self.form(self.host, "create", mode="local", capacity=2, name="Camille")
+        self.assertNotIn('id="ludo-chat-toast"', self.host.get(local.location).text)
+
+
+
 class LudoVoiceResumeCueTests(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "Node required for DOM model")
+    def test_chat_toast_duration_queue_safety_and_resume(self):
+        subprocess.run(["node", str(Path(__file__).with_name("ludo_chat_toast_dom.cjs"))],
+                       check=True, timeout=30)
+
     @unittest.skipUnless(shutil.which("node"), "Node required for DOM model")
     def test_background_cue_and_muted_resume(self):
         subprocess.run(["node", str(Path(__file__).with_name("ludo_voice_resume_dom.cjs"))],

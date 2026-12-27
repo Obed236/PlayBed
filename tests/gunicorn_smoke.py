@@ -11,7 +11,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
 
@@ -57,14 +57,26 @@ def main(entrypoint):
                         time.sleep(0.2)
                 with urlopen(base + "/jeux/courrier-des-iles", timeout=10) as response:
                     assert "Courrier des îles" in response.read().decode("utf-8")
-                # Studio must work without the development SDK in this copy.
+                # Studio is private and the runtime must still boot without SDK tooling.
                 assert not (target / "sdk").exists()
-                with urlopen(base + "/studio", timeout=10) as response:
-                    assert response.status == 200
-                    html = response.read().decode("utf-8")
-                    assert "PlayBed Studio" in html
-                    assert "studio-published-count" in html
-                    assert "PlayBed SDK " in html
+                for path in ("/studio", "/studio/createur", "/createur"):
+                    try:
+                        urlopen(base + path, timeout=10)
+                        raise AssertionError("Retired Studio route must return 404")
+                    except HTTPError as response:
+                        assert response.code == 404
+                        assert "no-store" in response.headers["Cache-Control"]
+                        assert "noindex" in response.headers["X-Robots-Tag"]
+                        assert b"/admin" not in response.read()
+                connection = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+                try:
+                    for path in ("/admin/studio", "/admin/studio/createur"):
+                        connection.request("GET", path)
+                        response = connection.getresponse()
+                        assert response.status == 302 and response.getheader("Location").startswith("/admin/login")
+                        response.read()
+                finally:
+                    connection.close()
                 with urlopen(base + "/ready", timeout=10) as response:
                     assert response.status == 200 and json.load(response)["status"] == "ok"
                 with urlopen(base + "/", timeout=10) as response:

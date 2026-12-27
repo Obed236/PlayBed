@@ -29,6 +29,7 @@
                 <div id="ludo-seat-labels" class="ludo-seat-labels" aria-label="Places des joueurs"></div>
                 <div id="ludo-pieces" class="ludo-pieces"></div>
             </div>
+            {% if room.mode == 'online' %}<div id="ludo-chat-toast" class="ludo-chat-toast" role="status" aria-live="polite" aria-atomic="true"></div>{% endif %}
             <div id="ludo-controls" hidden>
                 <div class="ludo-turn-card"><span>Tour de</span><p class="ludo-kicker" id="ludo-turn"></p></div>
                 <button class="ludo-primary ludo-roll-die" type="button" id="ludo-roll" aria-label="Lancer le dé"><span id="ludo-dice" class="ludo-dice" role="img" aria-label="Dé" data-face="0"></span><span class="ludo-roll-label">Lancer</span></button>

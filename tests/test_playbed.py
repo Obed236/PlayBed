@@ -39,7 +39,7 @@ class PlayBedTest(unittest.TestCase):
         with self.assertNoLogs(app.app.logger, level=logging.ERROR):
             self.assertEqual(self.client.get("/").status_code, 200)
             self.assertEqual(self.client.get("/ready").json["status"], "ok")
-            self.assertEqual(self.client.get("/health").json["version"], "5.5.37")
+            self.assertEqual(self.client.get("/health").json["version"], "5.5.38")
 
     def test_advertising_default_off_and_only_public_pages(self):
         publisher = b"ca-pub-8115913863262508"
@@ -1020,6 +1020,9 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(result.status_code,404)
         self.assertEqual(guest.post("/ludo/join",data=dict(code=code,name="Tentative",token=csrf),
                                    environ_overrides={"REMOTE_ADDR":"192.0.2.52"}).status_code,429)
+        # The independent legitimate client must not inherit the exhausted
+        # attacker's quota or unrelated tests' default loopback quota.
+        guest.environ_base["REMOTE_ADDR"] = "192.0.2.53"
         self.assertEqual(self.ludo_form(guest,"join",code=code,name="InviteCourt").status_code,302)
 
     def test_ludo_online_countdown_and_closed_lobby(self):

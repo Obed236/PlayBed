@@ -52,65 +52,84 @@ class StudioPortalTests(unittest.TestCase):
         self.assertEqual(c.post('/admin/login',data={'username':name,'password':password,'login_token':token}).status_code,302)
         return c
 
-    def public_page(self,c,**query):
-        with rendered() as pages:r=c.get('/studio',query_string=query)
-        self.assertEqual(r.status_code,200);self.assertEqual(pages[-1][0],'studio_public.html')
-        return r,pages[-1][1]
-
     def private_page(self,c,**query):
         with rendered() as pages:r=c.get('/admin/studio',query_string=query)
         self.assertEqual(r.status_code,200);self.assertEqual(pages[-1][0],'admin/studio.html')
         self.assertIn('no-store',r.headers['Cache-Control']);self.assertIn('noindex',r.headers['X-Robots-Tag'])
         return r,pages[-1][1]
 
-    def test_public_registry_only_and_no_guest_bootstrap(self):
-        c=self.client()
-        with patch.object(portal,'read_inventory',side_effect=AssertionError('Public route must never read quarantine')):
-            r,ctx=self.public_page(c)
-        rows=ctx['originals'];slugs={row['slug'] for row in rows}
-        self.assertEqual(slugs,set(APPROVED));self.assertEqual(len(rows),len(slugs))
+    def assert_hidden(self,c):
+        for path in ('/studio','/studio/createur','/createur','/studio?tab=catalogue'):
+            with patch.object(portal,'read_inventory',side_effect=AssertionError('Public route must never read quarantine')):
+                r=c.get(path)
+            self.assertEqual(r.status_code,404,path)
+            self.assertIn('no-store',r.headers['Cache-Control']);self.assertIn('noindex',r.headers['X-Robots-Tag'])
+            self.assertNotIn('/admin',r.text);self.assertNotIn('Location',r.headers)
+        for path in ('/','/jeux','/a-propos','/plan-du-site','/jeux/courrier-des-iles'):
+            r=c.get(path)
+            self.assertEqual(r.status_code,200,path)
+            self.assertIsNone(re.search(r'href=["\x27](?:https://playbed.fr)?/(?:admin(?:/|["\x27])|studio(?:/|[?"\x27])|createur(?:/|[?"\x27]))',r.text),path)
+            self.assertNotIn('/studio/createur#person',r.text)
+            self.assertNotIn('data-studio-catalogue',r.text)
+
+    def test_public_hidden_and_no_guest_bootstrap(self):
+        c=self.client();self.assert_hidden(c)
+        with c.session_transaction() as state:self.assertNotIn('guest_token',state);self.assertNotIn('handle',state)
+        self.assertEqual(c.get('/studio/games/courrier-des-iles/index.html').status_code,404)
+        for path in ('/admin/studio','/admin/studio?tab=catalogue','/admin/studio/createur'):
+            r=c.get(path);self.assertEqual(r.status_code,302);self.assertTrue(r.location.startswith('/admin/login'));self.assertIn('no-store',r.headers['Cache-Control'])
+        # A regular player account must not act as an administrator.
+        name='ordinary'+secrets.token_hex(4)
+        c.get('/compte')
+        with c.session_transaction() as state:token=state['social_token']
+        response=c.post('/compte/acces',data={'mode':'register','handle':name,'password':'fictitious-player-password','token':token})
+        self.assertEqual(response.status_code,200)
+        with c.session_transaction() as state:self.assertEqual(state.get('handle'),'@'+name)
+        self.assert_hidden(c)
+        for path in ('/admin/studio','/admin/studio/createur'):
+            self.assertEqual(c.get(path).status_code,302)
+
+    def test_private_registry_metadata_and_filters(self):
+        c=self.admin();r,ctx=self.private_page(c)
         with app.test_request_context('/'):
-            public=len((set(games)-set(ARCHIVED_DRILLS))|set(party_library()))
-        self.assertEqual(ctx['summary']['published'],len(APPROVED));self.assertEqual(ctx['summary']['total_public'],public)
-        self.assertEqual(ctx['summary']['solo'],sum('solo' in games[s]['modes'] for s in slugs))
-        self.assertEqual(ctx['summary']['local'],sum('local' in games[s]['modes'] for s in slugs))
+            rows=portal.public_originals(games)
+            total=len((set(games)-set(ARCHIVED_DRILLS))|set(party_library()))
+        slugs={row['slug'] for row in rows};self.assertEqual(slugs,set(APPROVED));self.assertEqual(len(rows),len(slugs))
+        self.assertEqual(ctx['summary']['published'],len(APPROVED));self.assertEqual(ctx['summary']['total_public'],total)
         for row in rows:
             self.assertEqual(row['title'],MANIFESTS[row['slug']]['title'])
             self.assertEqual(row['play_url'],'/start/'+row['slug']);self.assertEqual(row['detail_url'],'/jeux/'+row['slug'])
-            self.assertIn(row['play_url'],r.text);self.assertIn(row['detail_url'],r.text)
-        self.assertTrue(all(d['command'] is None for d in ctx['docs']))
-        self.assertNotIn('package_sha256',r.text);self.assertNotIn('studio/games/',r.text)
-        self.assertIn('href="https://playbed.fr/studio"',r.text)
-        self.assertNotIn('noindex',r.headers.get('X-Robots-Tag',''))
-        with c.session_transaction() as state:self.assertNotIn('guest_token',state);self.assertNotIn('handle',state)
-        self.assertEqual(c.get('/studio/games/courrier-des-iles/index.html').status_code,404)
-        for path in ('/','/jeux','/studio','/studio/createur','/plan-du-site'):
-            public=c.get(path)
-            self.assertEqual(public.status_code,200)
-            self.assertIsNone(re.search(r'href=["\x27]/admin(?:/|["\x27])',public.text),path)
+            self.assertIn(row['detail_url'],r.text)
+        self.assertTrue(any(doc['command'] for doc in ctx['docs']))
+        _,ctx=self.private_page(c,q='depeches codees');self.assertEqual([x['slug'] for x in ctx['inventory']],['depeches-codees'])
+        _,ctx=self.private_page(c,category='Lettres');self.assertTrue(ctx['inventory']);self.assertTrue(all(x['category']=='Lettres' for x in ctx['inventory']))
+        _,ctx=self.private_page(c,q='zzzz-inexistant-qa');self.assertEqual(ctx['matches'],0)
+        _,ctx=self.private_page(c,status='invalide',category='invalide');self.assertEqual(ctx['matches'],len(APPROVED))
 
-    def test_public_filters_accent_mode_category_and_empty(self):
-        c=self.client();r,ctx=self.public_page(c,q='depeches codees')
-        self.assertEqual([x['slug'] for x in ctx['originals']],['depeches-codees']);self.assertTrue(ctx['filtered'])
-        self.assertIn('href="https://playbed.fr/studio"',r.text)
-        self.assertIn('noindex,follow',r.text)
-        _,ctx=self.public_page(c,mode='local')
-        self.assertEqual({x['slug'] for x in ctx['originals']},{slug for slug in APPROVED if 'local' in games[slug]['modes']})
-        _,ctx=self.public_page(c,category='Lettres')
-        self.assertTrue(ctx['originals']);self.assertTrue(all(x['category']=='Lettres' for x in ctx['originals']))
-        _,ctx=self.public_page(c,q='zzzz-inexistant-qa');self.assertEqual(ctx['matches'],0)
-        _,ctx=self.public_page(c,mode='invalide',category='invalide');self.assertEqual(ctx['matches'],len(APPROVED))
-
-    def test_creator_moved_and_sitemap_single_canonical(self):
-        c=self.client();old=c.get('/createur');self.assertEqual(old.status_code,301);self.assertEqual(old.location,'/studio/createur')
-        page=c.get(old.location);self.assertEqual(page.status_code,200)
-        self.assertIn('href="https://playbed.fr/studio/createur"',page.text)
-        self.assertIn('https://playbed.fr/studio/createur#person',page.text)
-        self.assertNotIn('https://playbed.fr/createur#person',page.text)
+    def test_creator_private_and_sitemap_excluded(self):
+        c=self.admin();self.assert_hidden(c)
+        with c.session_transaction() as state:sid=state.sid; csrf=state['admin_csrf']
+        page=c.get('/admin/studio/createur');self.assertEqual(page.status_code,200)
+        self.assertIn('Créateur de PlayBed',page.text)
+        self.assertIn('Responsabilités du créateur',page.text)
+        self.assertIn('Les informations personnelles ne sont pas enregistrées',page.text)
+        self.assertIn('href="/admin/studio?tab=catalogue"',page.text)
+        # No profile picture, personal details, external profile links or JSON-LD.
+        self.assertNotIn('application/ld+json',page.text)
+        self.assertNotIn('href="/studio',page.text)
+        content=page.text.split('<main class="main">',1)[1].split('</main>',1)[0]
+        self.assertNotIn('<img',content)
+        self.assertNotRegex(content,r'href=["\x27]https?://')
+        self.assertNotIn('/portrait',content)
+        self.assertIn('no-store',page.headers['Cache-Control']);self.assertIn('noindex',page.headers['X-Robots-Tag'])
+        self.assertFalse(any(rule.endpoint=='admin_creator_portrait' for rule in app.url_map.iter_rules()))
+        self.assertEqual(c.get('/admin/studio/createur/portrait').status_code,404)
+        self.assertFalse(any(Path(app.root_path,'data').glob('*.jpg')))
+        with c.session_transaction() as state:self.assertEqual(state.sid,sid);self.assertEqual(state['admin_csrf'],csrf)
+        self.assertEqual(c.post('/admin/studio/createur').status_code,405)
         root=ET.fromstring(c.get('/sitemap.xml').data);urls=[e.text for e in root.findall('.//{*}loc')]
-        self.assertEqual(len(urls),len(set(urls)));self.assertIn('https://playbed.fr/studio',urls)
-        self.assertIn('https://playbed.fr/studio/createur',urls);self.assertNotIn('https://playbed.fr/createur',urls)
-        self.assertNotIn('https://playbed.fr/admin/studio',urls)
+        self.assertEqual(len(urls),len(set(urls)))
+        self.assertFalse(any('/studio' in url or '/createur' in url or '/admin' in url for url in urls))
 
     def test_admin_requires_existing_super_admin_even_games_permission(self):
         unauth=self.client()
@@ -127,6 +146,8 @@ class StudioPortalTests(unittest.TestCase):
             self.assertEqual(delegated.get('/admin/jeux').status_code,200)
             with patch.object(portal,'read_inventory',side_effect=AssertionError('Delegated admin must not read snapshot')):
                 self.assertEqual(delegated.get('/admin/studio').status_code,403)
+                self.assertEqual(delegated.get('/admin/studio?tab=catalogue').status_code,403)
+                self.assertEqual(delegated.get('/admin/studio/createur').status_code,403)
             self.assertNotIn('href="/admin/studio"',delegated.get('/admin/jeux').text)
         finally:
             with db_connection() as conn:conn.execute('DELETE FROM admin_accounts WHERE id=?',(aid,))
@@ -165,10 +186,131 @@ class StudioPortalTests(unittest.TestCase):
                 self.assertIsNone(q['detail_url']);self.assertIsNone(q['manifest_sha256']);self.assertEqual(q['release'],'quarantine')
                 _,registered=self.private_page(c,status='registered');self.assertEqual(registered['summary']['inventory_disagreements'],1)
                 self.assertTrue(any(x['preflight_status']=='Rapport divergent du manifeste épinglé' for x in registered['inventory']))
-                public,_=self.public_page(self.client());self.assertNotIn('Candidat de test privé',public.text);self.assertNotIn('fixture-quarantine',public.text)
+                public=self.client().get('/studio');self.assertEqual(public.status_code,404);self.assertNotIn('Candidat de test privé',public.text);self.assertNotIn('fixture-quarantine',public.text)
                 path.write_text('{broken')
                 _,unavailable=self.private_page(c)
                 self.assertFalse(unavailable['inventory_ok']);self.assertIsNone(unavailable['summary']['inventory_count']);self.assertIsNone(unavailable['summary']['quarantine'])
                 self.assertEqual(unavailable['matches'],len(APPROVED));self.assertTrue(all(x['release']=='registry-only' for x in unavailable['inventory']))
             with patch.object(portal,'INVENTORY_FILE',Path(folder)/'missing.json'):
                 self.assertEqual(portal.read_inventory(),(None,None))
+
+    def test_complete_catalogue_metadata_permissions_and_filters(self):
+        from identity_policy import guest_game_allowed
+        from party import GUEST_GAMES
+        from studio import catalogue
+        visitor=self.client()
+        with patch.object(catalogue,'catalogue_rows',side_effect=AssertionError('Forbidden inventory read')):
+            self.assertEqual(visitor.get('/admin/studio?tab=catalogue').status_code,302)
+        c=self.admin()
+        with c.session_transaction() as state:sid=state.sid; csrf=state['admin_csrf']
+        def page(**query):
+            with rendered() as pages:
+                r=c.get('/admin/studio',query_string={'tab':'catalogue',**query})
+            self.assertEqual(r.status_code,200)
+            self.assertEqual(pages[-1][0],'admin/studio_catalogue.html')
+            self.assertIn('no-store',r.headers['Cache-Control']);self.assertIn('noindex',r.headers['X-Robots-Tag'])
+            return r,pages[-1][1]
+        # Catalogue is independent of private preflight snapshots; never loads them.
+        with patch.object(portal,'read_inventory',side_effect=AssertionError('Unnecessary snapshot read')):
+            r,ctx=page()
+        with app.test_request_context('/'):
+            party=party_library()
+            expected_direct={slug for slug in games if guest_game_allowed('start_game',slug)}
+        public,archive=ctx['sections'][0][2],ctx['sections'][1][2]
+        self.assertEqual({row['slug'] for row in public},(set(games)-set(ARCHIVED_DRILLS))|set(party))
+        self.assertEqual({row['slug'] for row in archive},set(ARCHIVED_DRILLS))
+        allrows=public+archive
+        self.assertEqual(len(allrows),len(set(row['slug'] for row in allrows)))
+        self.assertEqual({row['slug'] for row in public if row['collection']=='original'},set(APPROVED))
+        self.assertEqual({row['slug'] for row in public if row['access']=='invitation'},{'party-'+slug for slug in GUEST_GAMES})
+        self.assertEqual({row['slug'] for row in allrows if row['access']=='direct'},expected_direct)
+        self.assertEqual(ctx['summary']['public'],len(public));self.assertEqual(ctx['summary']['archive'],len(archive))
+        self.assertEqual(ctx['summary']['direct']+ctx['summary']['invitation']+ctx['summary']['account'],len(public))
+        for row in allrows:
+            meta=games.get(row['slug']) or party[row['slug']]
+            self.assertEqual((row['title'],row['category'],row['modes']),(meta['name'],meta['tag'],tuple(meta['modes'])))
+            if row['slug'] in party:self.assertEqual(row['state'],'unmanaged')
+        self.assertEqual(set(re.findall(r'data-studio-catalogue="([^"]+)"',r.text)),{row['slug'] for row in allrows})
+        for query,predicate in [({'collection':'archive'},lambda row:row['collection']=='archive'),
+                                ({'access':'invitation'},lambda row:row['access']=='invitation'),
+                                ({'mode':'local'},lambda row:'local' in row['modes']),
+                                ({'collection':'party','mode':'online','access':'account','state':'unmanaged'},lambda row:row['collection']=='party' and 'online' in row['modes'] and row['access']=='account'),
+                                ({'q':'depeches codees'},lambda row:row['slug']=='depeches-codees'),
+                                ({'q':'absent-fictif-qa'},lambda row:False),
+                                ({'category':'not-a-category','mode':'invalid','collection':'invalid','state':'invalid','access':'invalid'},lambda row:True)]:
+            _,filtered=page(**query)
+            self.assertEqual({row['slug'] for _,_,rows in filtered['sections'] for row in rows},{row['slug'] for row in allrows if predicate(row)})
+            self.assertEqual(filtered['summary'],ctx['summary'])
+        with c.session_transaction() as state:self.assertEqual(state.sid,sid);self.assertEqual(state['admin_csrf'],csrf)
+        self.assertEqual(c.post('/admin/studio?tab=catalogue',data={'action':'publish'}).status_code,405)
+        self.assertNotIn('data-studio-catalogue',visitor.get('/studio?tab=catalogue').text)
+
+    def test_complete_catalogue_observes_admin_setting_without_mutation(self):
+        c=self.admin()
+        key='game_enabled:memory'
+        with db_connection() as conn:
+            before=conn.execute('SELECT value,updated_at FROM admin_settings WHERE key=?',(key,)).fetchone()
+            conn.execute('DELETE FROM admin_settings WHERE key=?',(key,))
+            conn.execute('INSERT INTO admin_settings(key,value,updated_at) VALUES (?,?,?)',(key,'0','2026-01-01'))
+        try:
+            with rendered() as pages:r=c.get('/admin/studio?tab=catalogue&state=disabled')
+            self.assertEqual(r.status_code,200)
+            rows=[row for _,_,section in pages[-1][1]['sections'] for row in section]
+            row=next(row for row in rows if row['slug']=='memory')
+            self.assertEqual(row['state'],'disabled');self.assertEqual(row['access'],'direct')
+            self.assertTrue(all(row['state']=='disabled' for row in rows))
+            with db_connection() as conn:self.assertEqual(conn.execute('SELECT value FROM admin_settings WHERE key=?',(key,)).fetchone()['value'],'0')
+        finally:
+            with db_connection() as conn:
+                conn.execute('DELETE FROM admin_settings WHERE key=?',(key,))
+                if before:conn.execute('INSERT INTO admin_settings(key,value,updated_at) VALUES (?,?,?)',(key,before['value'],before['updated_at']))
+
+    def test_complete_catalogue_reads_exact_setting_prefix(self):
+        from studio import catalogue
+        from types import SimpleNamespace
+        # The old LIKE pattern matched these near-prefix sentinels in SQLite.
+        # Inspect actual query results, not just projected rows or HTML.
+        expected = "game_enabled:memory"
+        rejected = ("gameXenabled:memory", "GAME_ENABLED:memory", "game_enabledXmemory")
+        keys = (expected, *rejected)
+        previous = {}
+        with db_connection() as conn:
+            for key in keys:
+                previous[key] = conn.execute(
+                    "SELECT value,updated_at FROM admin_settings WHERE key=?", (key,)
+                ).fetchone()
+                conn.execute("DELETE FROM admin_settings WHERE key=?", (key,))
+                conn.execute("INSERT INTO admin_settings(key,value,updated_at) VALUES (?,?,?)",
+                             (key, "0", "2026-01-01"))
+
+        queries, returned_keys = [], []
+
+        @contextmanager
+        def observed_connection():
+            with db_connection() as conn:
+                def execute(sql, params):
+                    queries.append((sql, params))
+                    records = conn.execute(sql, params).fetchall()
+                    returned_keys.extend(record["key"] for record in records)
+                    return SimpleNamespace(fetchall=lambda: records)
+                yield SimpleNamespace(execute=execute)
+
+        try:
+            self.assertEqual(len("game_enabled:"), 13)
+            with app.test_request_context("/admin/studio?tab=catalogue"):
+                with patch.object(catalogue, "db_connection", observed_connection):
+                    rows = catalogue.catalogue_rows(games)
+            self.assertEqual(queries, [
+                ("SELECT key,value FROM admin_settings WHERE substr(key,1,13)=?", ("game_enabled:",))
+            ])
+            self.assertIn(expected, returned_keys)
+            self.assertTrue(all(key.startswith("game_enabled:") for key in returned_keys))
+            self.assertTrue(set(rejected).isdisjoint(returned_keys))
+            self.assertEqual(next(row for row in rows if row["slug"] == "memory")["state"], "disabled")
+        finally:
+            with db_connection() as conn:
+                for key in keys:
+                    conn.execute("DELETE FROM admin_settings WHERE key=?", (key,))
+                    if previous[key]:
+                        conn.execute("INSERT INTO admin_settings(key,value,updated_at) VALUES (?,?,?)",
+                                     (key, previous[key]["value"], previous[key]["updated_at"]))

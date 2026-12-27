@@ -1,10 +1,21 @@
-from flask import redirect, render_template, url_for
+"""Private creator profile in the existing super-admin Studio console."""
+from flask import Response, render_template
+from studio.portal import require_studio_admin
 
 def register_creator_routes(app, current_pseudo):
+    @app.get("/studio")
     @app.get("/studio/createur")
-    def creator_page():
-        return render_template("creator.html", pseudo=current_pseudo())
-
     @app.get("/createur")
-    def creator_legacy():
-        return redirect(url_for("creator_page"), code=301)
+    def studio_retired():
+        # Do not advertise the private destination or disclose old content.
+        return Response("Page introuvable.", status=404, mimetype="text/plain", headers={
+            "Cache-Control": "private, no-store",
+            "X-Robots-Tag": "noindex, nofollow, noarchive",
+        })
+
+    @app.get("/admin/studio/createur")
+    def admin_creator_page():
+        denied = require_studio_admin()
+        if denied is not None:
+            return denied
+        return render_template("admin/creator.html")

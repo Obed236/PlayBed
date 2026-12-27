@@ -14,7 +14,6 @@ MAX_INVENTORY_BYTES = 4 * 1024 * 1024
 MAX_INVENTORY_RECORDS = 4096
 CATEGORY_LABELS = {**CATEGORY, "action":"Action", "aventure":"Aventure", "cartes":"Cartes",
                    "educatif":"Éducatif", "simulation":"Simulation", "party":"Party"}
-MODES = (("all", "Tous"), ("solo", "Solo"), ("local", "Même écran"))
 STATUSES = (("all", "Tous"), ("registered", "Registre et inventaire"),
             ("quarantine", "Quarantaine"), ("registry-only", "Registre seul"))
 SDK = {"version": SDK_VERSION, "scope": "Outils locaux et moteur de démonstration"}
@@ -100,36 +99,25 @@ def matches_query(row, query):
     return not query or fold(query) in fold(f'{row["slug"].replace("-", " ")} {row["slug"]} {row["title"]} {row["category"]}')
 
 
-def register_studio_portal(app, games, current_pseudo):
-    @app.get("/studio")
-    def studio_public():
-        rows = public_originals(games)
-        categories = filter_categories(rows)
-        query, selected_category = query_filter(), category_filter(categories)
-        selected_mode = request.args.get("mode", "all")
-        if selected_mode not in dict(MODES):
-            selected_mode = "all"
-        filtered = [row for row in rows if matches_query(row, query)
-                    and (selected_category == "all" or selected_category == row["category"])
-                    and (selected_mode == "all" or selected_mode in row["modes"])]
-        summary = dict(published=len(rows), solo=sum("solo" in r["modes"] for r in rows),
-                       local=sum("local" in r["modes"] for r in rows), categories=len(categories), total_public=public_total(games))
-        return render_template("studio_public.html", originals=filtered, summary=summary, sdk=SDK,
-                               docs=[dict(label=d["label"], description=d["description"], command=None) for d in DOCS],
-                               query=query, selected_category=selected_category, selected_mode=selected_mode,
-                               categories=categories, modes=MODES, matches=len(filtered),
-                               filtered=bool(query or selected_category != "all" or selected_mode != "all"),
-                               pseudo=current_pseudo())
+def require_studio_admin():
+    # The existing admin hook refreshes the administrator and rejects
+    # unclassified paths unless super-admin. Explicitly fail closed as well.
+    if not session.get("playbed_admin"):
+        return redirect(url_for("admin_login", next=request.path))
+    if session.get("admin_role") != "super_admin":
+        abort(403)
+    return None
 
+
+def register_studio_portal(app, games, current_pseudo):
     @app.get("/admin/studio")
     def admin_studio():
-        # admin_accounts.enforce_admin_permissions already refreshes the
-        # administrator and restricts unclassified paths to super-admin.
-        # Keep an explicit fail-closed check before any inventory read.
-        if not session.get("playbed_admin"):
-            return redirect(url_for("admin_login", next=request.path))
-        if session.get("admin_role") != "super_admin":
-            abort(403)
+        denied = require_studio_admin()
+        if denied is not None:
+            return denied
+        if request.args.get("tab") == "catalogue":
+            from .catalogue import render_catalogue
+            return render_catalogue(games)
         published = {row["slug"]: row for row in public_originals(games)}
         snapshot, baseline = read_inventory()
         inventory_ok = snapshot is not None
