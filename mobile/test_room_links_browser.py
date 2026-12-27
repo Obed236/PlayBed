@@ -27,6 +27,9 @@ def main():
                     r.fulfill(status=200,content_type="text/html",body="<p>Mock web surface, authentication remains on server.</p>")
             page.route("**/*",route)
             page.goto(base+"/index.html")
+            expect(page.locator("#invite-url")).not_to_be_visible()
+            page.locator("#invitation-entry > summary").click()
+            expect(page.locator("#invite-url")).to_be_visible()
             for value in ("https://playbed.fr/mobile/liaison?c=secret","https://playbed.fr/mobile/invitation/ludo/01234?token=secret","https://evil.test/mobile/invitation/ludo/01234","https://playbed.fr/ludo/ABCI2345"):
                 page.locator("#invite-url").fill(value)
                 page.locator("#open-invitation button").click()
@@ -52,6 +55,9 @@ def main():
             page.wait_for_url("https://playbed.fr/party/invite/ABCD23")
             assert requests==["https://playbed.fr/party/invite/ABCD23"]
             page.goto(base+"/index.html")
+            expect(page.locator("#invite-url")).not_to_be_visible()
+            page.locator("#invitation-entry > summary").click()
+            expect(page.locator("#invite-url")).to_be_visible()
             assert page.evaluate("!Object.values(localStorage).some(x=>x.includes('ABCD23'))")
             page.locator("#invite-url").fill("https://playbed.fr/arcade/classics/echecs?join=01234")
             page.locator("#open-invitation button").click()
@@ -61,6 +67,9 @@ def main():
             page.wait_for_url("https://playbed.fr/arcade/classics/echecs?join=01234")
             assert requests==["https://playbed.fr/party/invite/ABCD23","https://playbed.fr/arcade/classics/echecs?join=01234"],requests
             page.goto(base+"/index.html")
+            expect(page.locator("#invite-url")).not_to_be_visible()
+            page.locator("#invitation-entry > summary").click()
+            expect(page.locator("#invite-url")).to_be_visible()
             page.locator("#invite-url").fill("https://playbed.fr/ludo/ABCD2345")
             page.locator("#open-invitation button").click()
             expect(page.locator("#invitation-detail")).to_contain_text("Un pseudo web suffit")

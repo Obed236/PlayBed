@@ -42,7 +42,7 @@ jobs:
            github.event.repository.private == false &&
            github.event.pull_request.draft == true &&
            github.event.pull_request.head.repo.full_name == github.repository &&
-           github.event.pull_request.head.ref == 'dot/mobile-05-559-build') }}
+           github.event.pull_request.head.ref == 'dot/mobile-immersive-559-build') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -91,7 +91,7 @@ jobs:
            github.event.repository.private == false &&
            github.event.pull_request.draft == true &&
            github.event.pull_request.head.repo.full_name == github.repository &&
-           github.event.pull_request.head.ref == 'dot/mobile-05-559-build') }}
+           github.event.pull_request.head.ref == 'dot/mobile-immersive-559-build') }}
     runs-on: macos-15
     timeout-minutes: 25
     steps:

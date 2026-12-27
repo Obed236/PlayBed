@@ -20,3 +20,99 @@
 
 /* A normal-flow, non-interactive device identity label, separate from game status. */
 .pb-offline-game #local-player-label{display:block;max-width:100%;margin:0;padding:4px 10px;text-align:center;overflow-wrap:anywhere;font:600 .8rem/1.35 system-ui,sans-serif;color:#c5c5ce;background:#17171b;border-bottom:1px solid #313139}.pb-offline-game #local-player-label strong{font-weight:750;color:#f5f4ed}
+
+/* Home only: real playing surface first, optional profile and invitation
+   disclosures open in normal flow. Offline game templates are unaffected. */
+.pb-mobile-app{--home-gap:8px}
+.pb-mobile-app .app-top{margin-bottom:10px}
+.pb-mobile-app .brand{min-height:44px}
+.pb-mobile-app .hero{padding:12px;border-radius:16px;background:linear-gradient(145deg,#28251d,#1b1b20 68%);display:grid;gap:8px}
+.pb-mobile-app .hero-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.pb-mobile-app .hero h1{font-size:clamp(25px,6.8vw,36px);line-height:1.04;letter-spacing:-.04em;margin:0}
+.pb-mobile-app .hero p{margin:0;color:#d3d0c8;font-size:13px;line-height:1.35}
+.pb-mobile-app #network{margin:0;text-align:right;font-size:11px;white-space:nowrap;color:#c5c6bf}
+.pb-mobile-app .home-room{width:100%;padding:9px 10px}
+.pb-mobile-app .quick-panel{min-width:0}
+.pb-mobile-app .quick-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 10px;min-height:44px;border:1px solid #44444c;border-radius:10px;background:#24242b;color:var(--paper);font-size:13px;font-weight:650;cursor:pointer;overflow-wrap:anywhere;list-style:none}
+.pb-mobile-app .quick-panel>summary::-webkit-details-marker{display:none}
+.pb-mobile-app .quick-panel>summary::after{content:"";width:6px;height:6px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 2px 3px}
+.pb-mobile-app .quick-panel[open]>summary::after{transform:rotate(225deg);margin-top:5px}
+.pb-mobile-app .quick-panel>summary:focus-visible,.pb-mobile-app .local-info>summary:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.pb-mobile-app .quick-panel .account-panel{margin:8px 0 0;padding:12px;border-radius:10px;gap:8px}
+.pb-mobile-app .quick-panel .account-panel p{max-width:none;line-height:1.4;margin:0;font-size:13px}
+.pb-mobile-app .quick-panel #local-profile-form{gap:6px}
+.pb-mobile-app #local-alias-help{color:var(--muted);font-size:12px}
+.pb-mobile-app .local-info summary{display:flex;align-items:center;min-height:44px;color:#e5ca78;cursor:pointer;font-size:13px}
+.pb-mobile-app .local-info p{padding:0 0 6px}
+.pb-mobile-app .search-panel{margin:12px 0;gap:7px}
+.pb-mobile-app .search-panel label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pb-mobile-app #search{min-height:44px;padding:10px 12px;font-size:16px}
+.pb-mobile-app .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible}
+.pb-mobile-app .filters button{min-width:0;padding:6px 3px;font-size:12px;white-space:normal}
+.pb-mobile-app .section-title{margin:12px 0 8px;gap:8px}
+.pb-mobile-app .section-title h2{font-size:19px}
+.pb-mobile-app .recent{margin:10px 0}
+.pb-mobile-app .recent h2{font-size:16px}
+.pb-mobile-app .recent a{display:flex;align-items:center;min-height:44px}
+.pb-mobile-app .card-copy{padding:8px}
+.pb-mobile-app .card h3{margin-right:41px;margin-bottom:3px}
+.pb-mobile-app .card p{display:none}
+.pb-mobile-app .card .badges{gap:4px}
+.pb-mobile-app .card .badges span{font-size:10px;padding:4px 5px}
+.pb-mobile-app .tabs a{min-height:44px}
+@media (max-width:360px){
+  body.pb-mobile-app{padding-left:12px;padding-right:12px}
+  .pb-mobile-app .hero h1{font-size:25px}
+  .pb-mobile-app .hero{padding:10px}
+  .pb-mobile-app .hero-title{gap:4px}
+  .pb-mobile-app .quick-panel>summary{padding-left:7px;padding-right:7px}
+}
+@media (min-width:650px){.pb-mobile-app .card p{display:-webkit-box;min-height:34px}}
+.pb-mobile-app #settings-panel a{min-height:44px}
+/* A compact native-style shelf: illustrations dominate; redundant access
+   labels remain available to assistive technology and in settings. */
+.pb-mobile-app .brand strong{color:var(--yellow);font-weight:850;font-size:24px}
+.pb-mobile-app .icon-btn{width:44px;height:44px;padding:10px;display:grid;place-items:center}
+.pb-mobile-app .icon-btn svg,.pb-mobile-app .home-room svg{width:22px;height:22px;flex:none}
+.pb-mobile-app .sr-only,.pb-mobile-app .card .access-direct{position:absolute;width:1px;height:1px;overflow:hidden;padding:0;clip-path:inset(50%);white-space:nowrap}
+.pb-mobile-app .home-room{gap:7px;box-shadow:0 2px 0 #ab831c;line-height:1.2}
+.pb-mobile-app .cards{gap:10px}
+.pb-mobile-app .card{border-radius:14px;border:1px solid #38383e;background:#1a1b20;box-shadow:0 3px 8px #0003}
+.pb-mobile-app .card .cover{border-bottom:1px solid #32333a}
+.pb-mobile-app .card h3{line-height:1.15;font-size:15px}
+.pb-mobile-app .card h3 a{align-items:center}
+.pb-mobile-app .card .badges .badge-offline{background:#26382d;color:#c0e8c9}
+.pb-mobile-app .card .badges .badge-online{background:#383124;color:#f4d791}
+.pb-mobile-app .card .badges .studio-credit{background:transparent;padding:2px 0;color:#b8b8c2;font-size:11px;width:100%}
+.pb-mobile-app .card .badges a.web-choice{margin-top:3px;background:#282722;border:1px solid #594d2d;border-radius:8px}
+.pb-mobile-app .favorite{border-radius:10px;color:#dedee5}
+.pb-mobile-app .favorite[aria-pressed=true]{color:var(--yellow)}
+.pb-mobile-app .tabs{padding-top:5px;padding-bottom:max(7px,env(safe-area-inset-bottom))}
+.pb-mobile-app .tabs a{min-height:53px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1.15}
+.pb-mobile-app .tabs svg{width:21px;height:21px;flex:none}
+.pb-mobile-app .tabs a[aria-current=page]{background:#332c19;color:var(--yellow)}
+@media(max-height:650px){
+  body.pb-mobile-app{padding-top:max(8px,env(safe-area-inset-top))}
+  .pb-mobile-app .app-top{margin-bottom:7px}
+  .pb-mobile-app .hero{gap:6px;padding:9px}
+  .pb-mobile-app .search-panel{margin:8px 0;gap:5px}
+  .pb-mobile-app .section-title{margin:8px 0 6px}
+}
+/* Identity is deliberately secondary: a device profile opens via the top
+   tool or automatically for a requested offline game, never at first visit. */
+.pb-mobile-app .top-tools{display:flex;align-items:center;gap:6px}
+.pb-mobile-app .hero-actions{margin:0;gap:7px;align-items:flex-start}
+.pb-mobile-app .home-room{width:auto;flex:1 1 150px;min-height:44px}
+.pb-mobile-app #invitation-entry{flex:0 0 114px}
+.pb-mobile-app #invitation-entry[open]{flex:1 1 100%}
+.pb-mobile-app #local-profile-panel:not([open]){display:none}
+.pb-mobile-app #local-profile-panel[open]{margin:8px 0 0}
+.pb-mobile-app #local-profile-toggle[aria-expanded=true]{border-color:#b99131;color:var(--yellow)}
+.pb-mobile-app #invitation-entry>summary{justify-content:center;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+.pb-mobile-app .home-room{white-space:nowrap}
+@media(max-width:360px){.pb-mobile-app .hero-actions{gap:6px}.pb-mobile-app .home-room{padding:8px 6px;font-size:13px}.pb-mobile-app #invitation-entry{flex-basis:110px}.pb-mobile-app .home-room svg{width:18px;height:18px}}
+
+.pb-mobile-app #local-profile-toggle{width:auto;min-width:72px;display:flex;align-items:center;justify-content:center;gap:4px;padding:8px 7px;font-size:11px}.pb-mobile-app #local-profile-toggle svg{width:17px;height:17px}
+
+/* Full labels remain readable by assistive technology, not repeated chips. */
+.pb-mobile-app .card .badges .sr-only{position:absolute;width:1px;height:1px;padding:0;border:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -21,10 +21,17 @@ function notify(message){const el=get('notice');if(!el)return;el.textContent=mes
 const LocalProfile=globalThis.PlayBedLocalProfile;
 const localAlias=()=>LocalProfile.readProfile(privacyStorage());
 let pendingLocalGame=null;
-function connection(value){connected=value;const badge=get('network');if(badge)badge.textContent=(value?'Connecté':'Hors connexion')+' · '+(localAlias()?'Jeux hors ligne prêts':'Pseudo local à choisir');}
-function showProfile(){const alias=localAlias();const game=!alias&&pendingLocalGame?catalogue?.bySlug.get(pendingLocalGame):null;const status=get('local-profile-status');if(status)status.textContent=alias?`${alias} · Profil sur cet appareil, sans compte web associé.`:game?'Choisis ton pseudo local pour jouer à '+game.name+'.':'Choisis un pseudo pour jouer hors connexion.';const b=get('local-profile-submit');if(b)b.textContent=alias?'Modifier mon pseudo local':game?'Valider et jouer':'Valider mon pseudo';const field=get('local-alias');if(field&&document.activeElement!==field)field.value=alias||'';connection(connected);}
+function connection(value){connected=value;const badge=get('network');if(badge)badge.textContent=value?'Connecté':'Hors connexion';}
+function showProfile(){const alias=localAlias();const game=!alias&&pendingLocalGame?catalogue?.bySlug.get(pendingLocalGame):null;const status=get('local-profile-status');if(status)status.textContent=alias?`${alias} · Profil sur cet appareil, sans compte web associé.`:game?'Choisis ton pseudo local pour jouer à '+game.name+'.':'Choisis un pseudo pour jouer hors connexion.';const summary=get('local-profile-summary');if(summary)summary.textContent=alias?'Pseudo : '+alias:'Pseudo local';const toggle=get('local-profile-toggle');if(toggle)toggle.setAttribute('aria-label',alias?'Pseudo local : '+alias:'Pseudo local');const b=get('local-profile-submit');if(b)b.textContent=alias?'Modifier mon pseudo local':game?'Valider et jouer':'Valider mon pseudo';const field=get('local-alias');if(field&&document.activeElement!==field)field.value=alias||'';connection(connected);}
 function clearDevice(){try{localStorage.clear();sessionStorage.clear();}catch{};}
-function requireLocalGame(slug){pendingLocalGame=slug;const game=catalogue?.bySlug.get(slug);const status=get('local-profile-status');if(status)status.textContent='Choisis ton pseudo local pour jouer à '+(game?.name||'ce jeu')+'.';const b=get('local-profile-submit');if(b)b.textContent='Valider et jouer';notify('Choisis ton pseudo local pour jouer.');get('local-alias')?.focus();}
+function syncLocalProfile(){
+  const panel=get('local-profile-panel'), toggle=get('local-profile-toggle');
+  if(toggle&&panel){toggle.setAttribute('aria-expanded',String(panel.open));if(!panel.open)toggle.focus();}
+}
+function openLocalProfile(){const panel=get('local-profile-panel');if(panel)panel.open=true;syncLocalProfile();get('local-alias')?.focus();}
+get('local-profile-panel')?.addEventListener('toggle',syncLocalProfile);
+get('local-profile-toggle')?.addEventListener('click',()=>{const panel=get('local-profile-panel');if(panel.open){panel.open=false;syncLocalProfile();}else openLocalProfile();});
+function requireLocalGame(slug){pendingLocalGame=slug;const game=catalogue?.bySlug.get(slug);const status=get('local-profile-status');if(status)status.textContent='Choisis ton pseudo local pour jouer à '+(game?.name||'ce jeu')+'.';const b=get('local-profile-submit');if(b)b.textContent='Valider et jouer';notify('Choisis ton pseudo local pour jouer.');openLocalProfile();}
 get('local-profile-form')?.addEventListener('submit',event=>{
   event.preventDefault();const field=get('local-alias'),alias=field.value.trim();
   if(!LocalProfile.validAlias(alias)){notify('Pseudo : 3 à 18 lettres sans accent, chiffres ou _.');field.focus();return;}
@@ -89,18 +96,24 @@ if(cardGrid){
 function favorites(){const value=read('favorites',[]);return Array.isArray(value)?value:[];}
 function node(tag,text,className){const el=document.createElement(tag);if(text!==null)el.textContent=text;if(className)el.className=className;return el;}
 function gameLink(game, text){const link=node('a',text);link.href=game.href;link.dataset.play=game.slug;if(!game.offline)link.dataset.online='';return link;}
+function compactBadge(parent, text, accessibleText, className){
+  const visual=node('span',text,className);visual.setAttribute('aria-hidden','true');
+  parent.append(visual,node('span',accessibleText,'sr-only '+className+'-label'));
+}
 function card(game, fav){
   const article=node('article',null,'card');Object.assign(article.dataset,{slug:game.slug,name:game.name,tag:game.tag,offline:String(game.offline),onlineMode:String(game.online_mode)});
   const cover=gameLink(game,null);cover.className='cover';cover.setAttribute('aria-label','Jouer à '+game.name);
   const image=node('img',null,'game-cover-art');image.src='covers/'+game.cover;image.alt='';image.loading='lazy';image.decoding='async';image.width=320;image.height=180;cover.append(image);
   const copy=node('div',null,'card-copy');const title=node('h3',null);title.append(gameLink(game,game.name));
   const active=fav.has(game.slug), button=node('button',active?'★':'+','favorite');button.type='button';button.dataset.favorite=game.slug;button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',(active?'Retirer ':'Ajouter ')+game.name+(active?' des favoris':' aux favoris'));
-  const badges=node('div',null,'badges');badges.append(node('span',game.offline?'Hors ligne':'Internet requis'));
-  if(game.online_mode)badges.append(node('span','Multijoueur en ligne'));
+  const badges=node('div',null,'badges');
+  if(game.offline)badges.append(node('span','Hors ligne','badge-offline'));
+  else compactBadge(badges,'En ligne','En ligne, Internet requis','badge-online');
+  if(game.online_mode)compactBadge(badges,'Multijoueur','Multijoueur en ligne','badge-multiplayer');
   if(game.access==='invitation')badges.append(node('span','Invitation sur le site'));
   else if(game.access==='account')badges.append(node('span','Compte requis sur le site'));
-  else badges.append(node('span','Invité sur le site'));
-  if(game.studio_credit)badges.append(node('span','Développé par PlayBed Studio'));
+  else badges.append(node('span','Invité sur le site','access-direct'));
+  if(game.studio_credit)compactBadge(badges,'PlayBed Studio','Développé par PlayBed Studio','studio-credit');
   if(game.offline){const web=gameLink(game,'Jouer sur le site');web.href=game.online_url;web.dataset.online='';web.className='web-choice';badges.append(web);}
   copy.append(title,button,node('p',game.short),badges);article.append(cover,copy);return article;
 }
@@ -165,5 +178,5 @@ get('local-forget')?.addEventListener('click',()=>get('forget-confirm').hidden=f
 get('forget-yes')?.addEventListener('click',()=>{clearDevice();location.replace('index.html');});
 if(native&&get('local-profile-form'))App.addListener('appStateChange',s=>{if(s.isActive)showProfile();});
 render();recent();showProfile();
-if(get('local-profile-form')&&!localAlias()&&new URLSearchParams(location.search).get('pseudo')==='1'){const game=localEntry(catalogue,location.search);if(game)requireLocalGame(game.slug);else{notify('Choisis ton pseudo local pour jouer.');get('local-alias')?.focus();}}
+if(get('local-profile-form')&&!localAlias()&&new URLSearchParams(location.search).get('pseudo')==='1'){const game=localEntry(catalogue,location.search);if(game)requireLocalGame(game.slug);else{notify('Choisis ton pseudo local pour jouer.');openLocalProfile();}}
 window.addEventListener('pageshow',()=>{render();recent();showProfile();showPrivacy();});
