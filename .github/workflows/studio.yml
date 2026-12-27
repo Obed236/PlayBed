@@ -118,6 +118,8 @@ jobs:
           node tests/tamis_dom.cjs
           node tests/boucle_des_perles_logic.cjs
           node tests/boucle_des_perles_dom.cjs
+          node tests/grille_binaire.cjs
+          node tests/grille_binaire_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -204,6 +206,7 @@ jobs:
               balancier_acier_independent_browser.py
               cimes_minuit_browser.py
               muse6_a11y_browser.py
+              grille_binaire_browser.py
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

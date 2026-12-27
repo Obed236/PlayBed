@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "grille-binaire",
+  "title": "Grille binaire",
+  "category": "logique",
+  "design_id": "equilibre-bits-sans-triples-rangees-distinctes",
+  "objective": "Complète les six grilles de 0 et de 1 sans modifier les chiffres soulignés.",
+  "rules": [
+    "Chaque ligne et chaque colonne doit contenir autant de 0 que de 1.",
+    "Trois chiffres identiques consécutifs sont interdits horizontalement et verticalement.",
+    "Deux lignes ne peuvent pas être identiques. Deux colonnes non plus.",
+    "Indice suggère un chiffre sans remplir la case. Annuler revient sur le dernier coup avant la victoire."
+  ],
+  "controls": [
+    "Touche une case pour alterner vide, 0 et 1. Au clavier utilise Tab puis les flèches, 0, 1, Suppr ou Retour arrière."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation des règles classiques du Takuzu. Grilles, code, interface et textes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "009c1d816939c04c115c62957e9f521718b90fb8b6f460f81dc757f5a178f8f2",
+    "index.html": "35a9d2805e0ae5ec78e27de0c871fe908020ff3705281b07cf6d0a186f13b1c5",
+    "rules.js": "89444a66652e16f3ba427a66e5d23416c837681f05aa3dac4dabf4d5dcd48ac0",
+    "style.css": "6edd54e5101830709cb838643a9969abaaa8c58bbc7d747d67f814ebaf3742ab"
+  }
+}
