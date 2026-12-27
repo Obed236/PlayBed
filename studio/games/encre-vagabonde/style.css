@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,560px);margin:auto;padding:clamp(12px,4vw,25px)}
+small{letter-spacing:.18em;font-size:11px;font-weight:800}
+h1{font:normal clamp(30px,7vw,46px)/1.1 Georgia,serif;margin:6px 0}
+p{margin:8px 0}
+button,select{min-height:46px;min-width:46px;padding:8px 10px;font:inherit;font-weight:600;cursor:pointer;color:inherit;background:transparent;border:1px solid currentColor;border-radius:12px}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover{box-shadow:inset 0 0 0 2px currentColor}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.barre{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+#etat{min-height:3em;font-weight:650;text-align:center;display:grid;place-items:center}
+[hidden]{display:none!important}
+body{color:#193544;background:#f8f2e4;--focus:#aa3b18}
+small{color:#914329}
+.barre{margin-top:14px}
+#papier{position:relative;width:min(100%,390px);aspect-ratio:1;margin:14px auto 4px;background:radial-gradient(#d5c7aa 1px,transparent 1.2px) center/14px 14px,#fffcf4;box-shadow:0 6px 18px #3a2a1414;border:1px solid #d5c7aa;border-radius:16px}
+#traits{width:100%;height:100%;display:block}
+line{stroke:#908775;stroke-width:3;stroke-dasharray:6 4}
+.encre{stroke:#106465;stroke-width:6;stroke-linecap:round;stroke-dasharray:none}
+#points button{position:absolute;transform:translate(-50%,-50%);background:#fffaf0;border-radius:50%;border:2px solid #786f60;font-family:Georgia;font-size:19px;padding:0;opacity:1}
+#points .choix{border-color:#106465;color:#106465;box-shadow:0 0 0 4px #bde0d5}
+#points .but{border-radius:8px;border:3px double #a64426}
+#points .ici,#suite{background:#105755;color:white;border-color:#105755}
+#points .indice{background:#f8cd7d;color:#482518;border-color:#773013}
+#points button:disabled:not(.ici):not(.but){color:#695f4e;background:#eee7d9}
+#etat{font-size:15px}
+#points .p3-0{left:12.0000%;top:12.0000%}
+#points .p3-1{left:50.0000%;top:12.0000%}
+#points .p3-2{left:88.0000%;top:12.0000%}
+#points .p3-3{left:12.0000%;top:50.0000%}
+#points .p3-4{left:50.0000%;top:50.0000%}
+#points .p3-5{left:88.0000%;top:50.0000%}
+#points .p3-6{left:12.0000%;top:88.0000%}
+#points .p3-7{left:50.0000%;top:88.0000%}
+#points .p3-8{left:88.0000%;top:88.0000%}
+#points .p4-0{left:12.0000%;top:12.0000%}
+#points .p4-1{left:37.3333%;top:12.0000%}
+#points .p4-2{left:62.6667%;top:12.0000%}
+#points .p4-3{left:88.0000%;top:12.0000%}
+#points .p4-4{left:12.0000%;top:37.3333%}
+#points .p4-5{left:37.3333%;top:37.3333%}
+#points .p4-6{left:62.6667%;top:37.3333%}
+#points .p4-7{left:88.0000%;top:37.3333%}
+#points .p4-8{left:12.0000%;top:62.6667%}
+#points .p4-9{left:37.3333%;top:62.6667%}
+#points .p4-10{left:62.6667%;top:62.6667%}
+#points .p4-11{left:88.0000%;top:62.6667%}
+#points .p4-12{left:12.0000%;top:88.0000%}
+#points .p4-13{left:37.3333%;top:88.0000%}
+#points .p4-14{left:62.6667%;top:88.0000%}
+#points .p4-15{left:88.0000%;top:88.0000%}

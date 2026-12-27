@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "encre-vagabonde",
+  "title": "Encre vagabonde",
+  "category": "logique",
+  "design_id": "dessin-continu-aretes-uniques-retours-autorises",
+  "objective": "Dessine huit motifs d’un seul trait sans repasser sur une ligne.",
+  "rules": [
+    "Depuis le point plein, choisis un point relié par un trait encore en pointillés.",
+    "Chaque ligne doit être parcourue une seule fois. Un même point peut être visité plusieurs fois. Finis sur le carré.",
+    "Annule une étape si tu es bloqué. L’indice indique une suite possible ou invite à revenir en arrière."
+  ],
+  "controls": [
+    "Touche un point ou utilise Tab et Entrée. Les dessins sont accessibles dans la liste."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Interface, code et graphismes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "4cc73f3bd3df67609039b23196b1bd4df6d572b5088ca350a1f6be2cfa7855ad",
+    "index.html": "8c34ed45cc1ba5b445e3bee9a29b6f9e35fcd1f51f38ea7cecf9c1e5284fd061",
+    "rules.js": "ef3579d8cde52e24b61e98c185ab88aeee533f64213ffc108d35f50c1a6fe831",
+    "style.css": "8c4d0a7539a2583354ed8500bc5c3a03a665faf2efa0e4dc78a4bea298c5e2b2"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 50,
+  "candidate_count": 52,
   "candidates": [
     {
       "bytes": 28345,
@@ -146,6 +146,17 @@
       "title": "Duel des dérives"
     },
     {
+      "bytes": 8807,
+      "category": "strategie",
+      "design_id": "file-signee-prise-extremites-inversion-unique",
+      "origin": "original",
+      "package_sha256": "00731e44c5ee9d1f85da5fd8fc4f4726f6f54b4c46ac55240487b1aea6947db9",
+      "publication_allowed": false,
+      "slug": "duel-des-deux-rives",
+      "status": "preflight-only",
+      "title": "Duel des deux rives"
+    },
+    {
       "bytes": 18113,
       "category": "reflexion",
       "design_id": "draft-recoltes-paires-familles",
@@ -177,6 +188,17 @@
       "slug": "elan-de-corde",
       "status": "preflight-only",
       "title": "Élan de corde"
+    },
+    {
+      "bytes": 8582,
+      "category": "logique",
+      "design_id": "dessin-continu-aretes-uniques-retours-autorises",
+      "origin": "original",
+      "package_sha256": "07920aa3860b0855866525f0452c592956d680eba4a38c11eacddfe50b0293d9",
+      "publication_allowed": false,
+      "slug": "encre-vagabonde",
+      "status": "preflight-only",
+      "title": "Encre vagabonde"
     },
     {
       "bytes": 23769,
