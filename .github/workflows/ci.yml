@@ -235,3 +235,18 @@ jobs:
       - name: Virtual challenge visual checks
         if: matrix.pack == 'tabletop'
         run: PYTHONPATH=. python tests/versus_visual_browser.py
+
+      - name: Anonymous home preview and visual checks
+        if: matrix.pack == 'puzzles'
+        env:
+          PLAYBED_HOME_PREVIEW_DIR: ${{ runner.temp }}/playbed-home-previews
+        run: PYTHONPATH=. python tests/home_generalist_browser.py
+
+      - name: Save anonymous home preview
+        if: matrix.pack == 'puzzles'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playbed-home-preview
+          path: ${{ runner.temp }}/playbed-home-previews/*.png
+          if-no-files-found: error
+          retention-days: 7
