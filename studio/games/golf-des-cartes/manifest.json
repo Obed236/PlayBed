@@ -9,7 +9,7 @@
     "Grille 2 × 3 par joueur, deux cartes dévoilées au départ.",
     "Pioche ou prends la défausse, puis échange avec une carte de ta grille, ou défausse la carte piochée et dévoile une carte cachée.",
     "Une carte prise à la défausse doit être échangée.",
-    "Fin : tout dévoilé donne un dernier tour à l'autre, pioche épuisée sans finisseur termine aussitôt, et la manche est bornée à 48 tours. Premier joueur alterné.",
+    "Fin : tout dévoilé donne un dernier tour à l'autre, pioche épuisée sans finisseur termine aussitôt, borne 48 tours. Dernier tour 48e joué ; finisseur au 48e, limite aussitôt.",
     "Score minimal : Roi = 0, As = 1, 2 = −2, Valet et Dame = 10, autres cartes = leur valeur.",
     "Une paire verticale de même valeur s'annule : 0 pour les deux cartes.",
     "Solo contre le robot ou duel local à tour de rôle. Aucun argent en jeu."
@@ -24,9 +24,9 @@
     "rights_note": "Adaptation des règles classiques du golf de cartes. Code, interface, textes et cartes CSS créés pour PlayBed, sans ressource tierce."
   },
   "files": {
-    "game.js": "558cc74d27649c28789effb33ed542d5ead3198033f68213906144ad8c404f92",
-    "index.html": "7035eda4095163e8e85cec297e3bcc715d47281b77d3961e8e9f012b92b2614a",
-    "rules.js": "129e87801287d8196373bfd5635f783bb8277e4baac760a70b32a08fa5503845",
-    "style.css": "d50bd07a58c960fd4cbfed0ea62f1ba460f19741a39ad894a8d1b7851dafb9c0"
+    "game.js": "75d9596e6104580049b9b180e3258e74f2924bbe08c092da7a8f2fa5608d5208",
+    "index.html": "38099a22d54394572579d6eb8c3b082ecc453492bd5631ec4f66808dbcdb3eb7",
+    "rules.js": "e97cb9839ce9a7b75b96a31a7840f2bcc4c0fb7caac5db70af55e37c519b4393",
+    "style.css": "6f5461f3af04c411554348c520a72019d5e9d51bb8b9cf3cfb8c6c94017385ff"
   }
 }

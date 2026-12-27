@@ -140,11 +140,12 @@ byId["grid-1"].children[0].click();
 byId["grid-1"].children[1].click();
 assert.match(byId["info"].textContent,
   /Joueur 1 : pioche ou prends la défausse/);
-// Flèche droite dans la grille : le focus avance.
-const first = byId["grid-0"].children[0];
-first.dispatch("keydown", { key: "ArrowRight" });
-assert.strictEqual(documentShim.activeElement,
-  byId["grid-0"].children[1]);
+// Flèches : les cases désactivées sont évitées (phase pioche,
+// grille inactive : aucun déplacement de focus).
+byId["deck"].focus();
+byId["grid-0"].children[0].dispatch("keydown", { key: "ArrowRight" });
+assert.strictEqual(documentShim.activeElement, byId["deck"],
+  "flèche sans case active : focus inchangé");
 
 
 // --- Corrections HOLD Dot : focus, mode interdit, alternance ---
@@ -188,3 +189,26 @@ assert.match(byId["info"].textContent,
   "premier joueur alterné à la manche 2");
 
 console.log("golf_des_cartes_dom OK");
+
+// HOLD 17h51 : focus préservé (Mode pendant callback robot),
+// flèches sautant les cases désactivées.
+{
+  byId["mode"].value = "solo";
+  byId["mode"].dispatch("change");
+  // Rendu initial : aucun vol de focus.
+  byId["mode"].focus();
+  byId["reset-totals"].click();
+  assert.strictEqual(documentShim.activeElement, byId["mode"],
+    "reset ne vole pas le focus");
+  byId["grid-0"].children[0].click();
+  // Flèche droite depuis 0 désactivée : saute vers carte active.
+  byId["grid-0"].children[2].dispatch("keydown", { key: "ArrowLeft" });
+  assert.strictEqual(documentShim.activeElement,
+    byId["grid-0"].children[1], "flèche saute la case désactivée");
+  byId["grid-0"].children[4].click();
+  byId["mode"].focus();
+  flushTimers(); // callback robot
+  assert.strictEqual(documentShim.activeElement, byId["mode"],
+    "callback robot ne vole pas le focus à Mode");
+}
+console.log("golf_des_cartes_dom HOLD 17h51 OK");

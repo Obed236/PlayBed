@@ -33,25 +33,13 @@
 <rect width="640" height="220" rx="18" fill="#0b3d20"/>
 <ellipse cx="320" cy="235" rx="360" ry="105" fill="#15803d"/>
 <ellipse cx="320" cy="240" rx="250" ry="72" fill="#16a34a"/>
-<g stroke="#052e16" stroke-width="3">
-<rect x="70" y="42" width="86" height="120" rx="10" fill="#fffdf5" transform="rotate(-8 113 102)"/>
-<rect x="168" y="30" width="86" height="120" rx="10" fill="#166534" transform="rotate(-3 211 90)"/>
-<rect x="266" y="38" width="86" height="120" rx="10" fill="#fffdf5"/>
-<rect x="364" y="30" width="86" height="120" rx="10" fill="#166534" transform="rotate(3 407 90)"/>
-<rect x="462" y="42" width="86" height="120" rx="10" fill="#fffdf5" transform="rotate(8 505 102)"/>
-</g>
-<g font-family="Georgia, serif" font-weight="bold">
-<text x="92" y="82" font-size="34" fill="#17251c">R</text>
-<text x="288" y="80" font-size="34" fill="#b91c1c">2</text>
-<text x="484" y="82" font-size="34" fill="#17251c">A</text>
-<text x="196" y="98" font-size="30" fill="#fef9c3">G</text>
-<text x="392" y="98" font-size="30" fill="#fef9c3">G</text>
-</g>
-<circle cx="309" cy="118" r="17" fill="none" stroke="#b91c1c" stroke-width="4"/>
-<line x1="540" y1="62" x2="540" y2="168" stroke="#f8fafc" stroke-width="5"/>
-<path d="M540 62 L588 76 L540 92 Z" fill="#fbbf24"/>
-<ellipse cx="540" cy="172" rx="24" ry="7" fill="#052e16"/>
-<circle cx="500" cy="178" r="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+<g stroke="#052e16" stroke-width="3"><rect class="cover-card" x="40" y="46" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(-9 79 102)"/><rect class="cover-card" x="138" y="32" width="78" height="112" rx="10" fill="#166534" transform="rotate(-5 177 88)"/><rect class="cover-card" x="236" y="40" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(-2 275 96)"/><rect class="cover-card" x="334" y="32" width="78" height="112" rx="10" fill="#166534" transform="rotate(2 373 88)"/><rect class="cover-card" x="432" y="40" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(5 471 96)"/><rect class="cover-card" x="520" y="52" width="78" height="112" rx="10" fill="#fffdf5" transform="rotate(9 559 108)"/></g>
+<g font-family="Georgia, serif" font-weight="bold"><text x="54" y="84" font-size="30" fill="#17251c">R</text><text x="152" y="70" font-size="30" fill="#fef9c3">G</text><text x="250" y="78" font-size="30" fill="#b91c1c">2</text><text x="348" y="70" font-size="30" fill="#fef9c3">G</text><text x="446" y="78" font-size="30" fill="#17251c">A</text><text x="534" y="90" font-size="30" fill="#b91c1c">0</text></g>
+<circle cx="286" cy="112" r="16" fill="none" stroke="#b91c1c" stroke-width="4"/>
+<line x1="606" y1="58" x2="606" y2="168" stroke="#f8fafc" stroke-width="5"/>
+<path d="M606 58 L640 70 L606 86 Z" fill="#fbbf24"/>
+<ellipse cx="606" cy="172" rx="22" ry="7" fill="#052e16"/>
+<circle cx="566" cy="182" r="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
 </svg>
 <p id="info" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
 
@@ -90,7 +78,7 @@
 <li>Chaque joueur reçoit six cartes en grille 2 × 3, faces cachées, et en dévoile deux au départ.</li>
 <li>À ton tour : pioche dans la pioche ou prends la carte visible de la défausse.</li>
 <li>Ensuite, échange-la avec une carte de ta grille (l'ancienne part à la défausse, dévoilée), ou, si tu as pioché, défausse la carte piochée et dévoile une de tes cartes cachées. Une carte prise à la défausse doit être échangée.</li>
-<li>Fin de manche : un joueur a dévoilé ses six cartes, l'autre joue alors exactement un dernier tour (si la pioche est vide, il prend la défausse). Sans finisseur, la pioche épuisée termine la manche immédiatement, sans dernier tour. Dans tous les cas, la manche est bornée à 48 tours au total, même en reprenant la défausse sans fin. Toutes les cartes sont alors dévoilées.</li>
+<li>Fin de manche : un joueur a dévoilé ses six cartes, l'autre joue alors exactement un dernier tour (si la pioche est vide, il prend la défausse). Sans finisseur, la pioche épuisée termine la manche immédiatement, sans dernier tour. La manche est bornée à 48 tours au total, même en reprenant la défausse sans fin. Priorité sans contradiction : si le dernier tour est aussi le 48e, il est joué comme dernier tour ; si le finisseur termine au 48e tour, la limite s'applique aussitôt, sans tour supplémentaire. Toutes les cartes sont alors dévoilées.</li>
 <li>Le premier joueur alterne à chaque manche : il dévoile ses deux cartes en premier et ouvre le jeu.</li>
 <li>Score minimal : Roi = 0, As = 1, 2 = −2, Valet et Dame = 10, autres cartes = leur valeur. Une paire verticale de même valeur (même colonne) s'annule : 0 pour les deux cartes.</li>
 <li>Le plus petit score gagne la manche. Les scores s'additionnent d'une manche à l'autre : vise le total le plus bas.</li>

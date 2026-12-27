@@ -42,6 +42,15 @@ class GolfDesCartesTest(unittest.TestCase):
     def test_cover_svg_no_emoji_no_long_dash(self):
         html = (GAME / "index.html").read_text("utf-8")
         self.assertIn('<svg class="cover"', html)
+        self.assertEqual(html.count('class="cover-card"'), 6)
+        cover = (ROOT / "docs" / "golf-des-cartes-couverture.svg") \
+            .read_text("utf-8")
+        self.assertEqual(cover.count('class="cover-card"'), 6)
+        self.assertIn("six cartes", cover)
+        browser = (ROOT / "tests" / "golf_des_cartes_browser.py") \
+            .read_text("utf-8")
+        self.assertIn("from sandboxed_chromium import launch", browser)
+        self.assertNotIn("chromium.launch", browser)
         css = (GAME / "style.css").read_text("utf-8")
         self.assertIn("min-height: 44px", css)
         for name in ("index.html", "game.js", "rules.js", "style.css"):

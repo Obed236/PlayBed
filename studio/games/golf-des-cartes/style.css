@@ -66,6 +66,11 @@ button:focus-visible, select:focus-visible, summary:focus-visible,
 #info:focus-visible {
   outline: 3px solid var(--accent); outline-offset: 2px;
   box-shadow: 0 0 0 6px var(--ink); }
+/* Focus clavier toujours lisible, jamais masqué par les états
+   playable ou paired. */
+.card:focus-visible, .pile:focus-visible {
+  outline: 4px solid #ffffff; outline-offset: 3px;
+  box-shadow: 0 0 0 8px var(--ink), 0 0 0 11px var(--accent); }
 .cover { display: block; width: 100%; height: auto; margin: 12px 0 4px;
   border-radius: 14px; }
 .piles { display: flex; gap: 12px; align-items: stretch;

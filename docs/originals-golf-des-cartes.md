@@ -19,12 +19,13 @@ petit gagne, comme au golf.
   - si la carte vient de la pioche, la défausser et dévoiler une de
     ses cartes cachées. Une carte prise à la défausse doit être
     échangée.
-- Fin de manche, par priorité : un joueur a dévoilé ses six
-  cartes, l'autre joue exactement un dernier tour (pioche vide :
-  il prend la défausse) ; sinon la manche est bornée à 48 tours
-  au total, même en reprenant la défausse sans fin ; sinon la
-  pioche épuisée termine la manche immédiatement, sans dernier
-  tour. Toutes les cartes sont dévoilées pour le score.
+- Fin de manche, priorité explicite : si le dernier tour est
+  aussi le 48e, il est joué comme dernier tour ; si le finisseur
+  termine au 48e tour, la limite s'applique aussitôt, sans tour
+  supplémentaire ; sinon tout dévoilé donne exactement un
+  dernier tour à l'autre (pioche vide : il prend la défausse,
+  robot compris) ; sans finisseur, la pioche épuisée termine la
+  manche immédiatement. Toutes les cartes sont dévoilées.
 - Le premier joueur alterne à chaque manche.
 - Barème, affiché sur chaque carte : Roi = 0, As = 1, 2 = −2,
   Valet et Dame = 10, autres cartes = leur valeur faciale.
@@ -65,8 +66,11 @@ les jeux de cartes actuels.
   après prise à la défausse, alternance du premier joueur).
 - `tests/golf_des_cartes_browser.py` : test navigateur isolé
   (localhost uniquement, vrai clavier, cibles 44 px, couverture
-  SVG originale en ligne dans `index.html`, le format de paquet
-  Studio n'admettant pas de fichier `.svg`).
+  SVG originale en ligne dans `index.html`, six cartes, le format
+  de paquet Studio n'admettant pas de fichier `.svg` ; couverture
+  catalogue autonome livrée à côté :
+  `docs/golf-des-cartes-couverture.svg`, même illustration
+  originale en six cartes, pour intégration par Dot).
 - `tests/test_golf_des_cartes.py` : wrapper Python + manifeste.
 
 Aucun fichier partagé touché (inventaire, catalogue, CI) :

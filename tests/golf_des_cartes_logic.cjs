@@ -270,3 +270,45 @@ assert.strictEqual(R.HIDDEN_EV, 71 / 13, "HIDDEN_EV = 71/13");
   assert.strictEqual(s.current, 1, "joueur 2 ouvre la manche");
 }
 console.log("golf_des_cartes_hold OK");
+
+// HOLD 17h51 : robot, pioche vide au dernier tour, défausse forcée.
+{
+  const s = R.createGame({ seed: 1 });
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  // 39 pioches légales épuisent la pioche sans finisseur forcé :
+  // on simule l'état exact signalé (dernier tour, Dame à la
+  // défausse, current = robot).
+  s.deck.length = 0;
+  s.discard.push({ rank: 12, suit: 1 });
+  s.finisher = 0; s.finalLeft = 1; s.current = 1; s.phase = "draw";
+  assert.strictEqual(R.botDecideDraw(s), "discard",
+    "pioche vide : robot forcé sur la défausse");
+  R.botPlayTurn(s);
+  assert.strictEqual(s.over, true, "dernier tour robot terminé");
+  assert.strictEqual(s.endReason, "dernier-tour");
+}
+// Priorité cap48 / dernier tour, les deux cas.
+{
+  // Finisseur au 48e tour : limite aussitôt, pas de tour bonus.
+  const s = R.createGame({ seed: 21 });
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  R.setupFlip(s, 0); R.setupFlip(s, 1);
+  s.players[0].grid.forEach((slot, i) => { slot.faceUp = i !== 5; });
+  s.turns = R.MAX_TURNS - 1;
+  R.drawFrom(s, "deck"); R.discardAndReveal(s, 5);
+  assert.strictEqual(s.over, true);
+  assert.strictEqual(s.endReason, "limite-tours");
+  // Dernier tour = 48e tour : joué, raison dernier-tour.
+  const t = R.createGame({ seed: 22 });
+  R.setupFlip(t, 0); R.setupFlip(t, 1);
+  R.setupFlip(t, 0); R.setupFlip(t, 1);
+  t.players[0].grid.forEach((slot, i) => { slot.faceUp = i !== 5; });
+  t.turns = R.MAX_TURNS - 2;
+  R.drawFrom(t, "deck"); R.discardAndReveal(t, 5);
+  assert.strictEqual(t.over, false, "dernier tour à jouer");
+  R.drawFrom(t, "deck"); R.exchange(t, 0);
+  assert.strictEqual(t.turns, R.MAX_TURNS);
+  assert.strictEqual(t.endReason, "dernier-tour");
+}
+console.log("golf_des_cartes_logic HOLD 17h51 OK");

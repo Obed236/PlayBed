@@ -12,6 +12,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
+from sandboxed_chromium import launch
 
 GAME = Path(__file__).resolve().parents[1] / "studio/games/golf-des-cartes"
 
@@ -43,6 +44,7 @@ def check_page(browser, origin, width, height):
     page.goto(origin)
     expect(page.get_by_role("heading", name="Golf des cartes")).to_be_visible()
     expect(page.locator("svg.cover")).to_be_visible()
+    assert page.locator("svg.cover rect.cover-card").count() == 6
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # Toutes les cibles tactiles font au moins 44 px.
     boxes = page.evaluate(
@@ -53,13 +55,22 @@ def check_page(browser, origin, width, height):
                       e.getBoundingClientRect().height])""")
     for name, w, h in boxes:
         assert w >= 44 and h >= 44, (name, w, h)
+    # Rendu initial sans vol de focus.
+    page.locator("#mode").focus()
+    assert page.evaluate("document.activeElement.id") == "mode"
     # Duel local pour un scénario déterministe sans minuteur robot.
     page.locator("#mode").select_option("duel")
     expect(page.locator("#info")).to_contain_text("Joueur 1 : dévoile 2 cartes")
     # Vrai clavier : focus, Entrée pour dévoiler, flèches dans la grille.
     page.locator("#grid-0 button").first.focus()
     page.keyboard.press("Enter")
+    # Après dévoilement, focus dirigé sur la première carte cachée.
+    focused = page.evaluate("document.activeElement.dataset.index")
+    assert focused == "1", focused
     page.keyboard.press("ArrowRight")
+    focused = page.evaluate("document.activeElement.dataset.index")
+    assert focused == "2", focused
+    page.keyboard.press("ArrowLeft")
     focused = page.evaluate("document.activeElement.dataset.index")
     assert focused == "1", focused
     page.keyboard.press("Enter")
@@ -115,7 +126,7 @@ def main():
     origin = f"http://127.0.0.1:{server.server_port}/"
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch()
+            browser = launch(playwright)
             check_page(browser, origin, 320, 720)
             check_page(browser, origin, 1280, 900)
             browser.close()

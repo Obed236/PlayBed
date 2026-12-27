@@ -45,7 +45,9 @@
     // Le premier joueur alterne à chaque manche.
     state = R.createGame({ names: names(),
       firstPlayer: (round - 1) % 2 });
-    render(true);
+    // Rendu initial sans vol de focus : Mode, règles et reset
+    // gardent le focus de l'utilisateur.
+    render(false);
     maybeBot();
   }
 
@@ -183,7 +185,10 @@
         " carte" + (state.setupLeft > 1 ? "s" : "") + " de ta grille.";
     if (state.phase === "draw") {
       const final = state.finisher !== null
-        ? "Dernier tour ! " : "";
+        ? "Dernier tour ! " +
+          (state.turns + 1 >= R.MAX_TURNS
+            ? "(48e tour : il compte comme dernier tour.) " : "")
+        : "";
       return final + current + " : pioche ou prends la défausse.";
     }
     if (state.drawnFrom === "discard")
@@ -237,9 +242,15 @@
       const { scores } = R.standings(state);
       totals = [totals[0] + scores[0], totals[1] + scores[1]];
     }
+    // Ne diriger le focus que s'il était sur un contrôle de jeu
+    // (grille, piles, bouton Action). Mode, règles, nouvelle
+    // manche et reset le conservent, y compris pendant le
+    // callback du robot.
     const active = document.activeElement;
-    const hadFocus = !!active && active !== document.body;
-    render(hadFocus);
+    const keep = !active || active === document.body ||
+      ["mode", "new-round", "reset-totals"].includes(active.id) ||
+      active.tagName === "SUMMARY";
+    render(!keep);
     maybeBot();
   }
   function maybeBot() {
@@ -291,14 +302,19 @@
     const moves = { ArrowLeft: -1, ArrowRight: 1,
                     ArrowUp: -3, ArrowDown: 3 };
     if (!(event.key in moves)) return;
-    const next = index + moves[event.key];
-    if (next < 0 || next > 5) return;
-    if (Math.abs(moves[event.key]) === 1 &&
-        Math.floor(next / 3) !== Math.floor(index / 3)) return;
-    event.preventDefault();
-    const target = $("grid-" + playerIndex)
-      .querySelector('[data-index="' + next + '"]');
-    if (target) target.focus();
+    // Avance en sautant les cases désactivées (déjà dévoilées
+    // en phase de dévoilement), sans sortir de la rangée.
+    let next = index + moves[event.key];
+    while (next >= 0 && next <= 5 &&
+        !(Math.abs(moves[event.key]) === 1 &&
+          Math.floor(next / 3) !== Math.floor(index / 3))) {
+      const target = $("grid-" + playerIndex)
+        .querySelector('[data-index="' + next + '"]');
+      if (target && !target.disabled) {
+        event.preventDefault(); target.focus(); return;
+      }
+      next += moves[event.key];
+    }
   }
 
   $("deck").addEventListener("click", () => {

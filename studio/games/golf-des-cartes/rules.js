@@ -170,14 +170,14 @@
     return state;
   }
 
-  // Fin de manche, par ordre de priorité :
-  // 1. dernier tour : un joueur a tout dévoilé, l'autre joue
-  //    exactement un tour de plus (même si la pioche est vide,
-  //    il prend alors la défausse) ;
-  // 2. limite de MAX_TURNS tours, qui borne les échanges répétés
-  //    à la défausse ;
-  // 3. pioche épuisée sans finisseur : fin immédiate, sans
-  //    dernier tour.
+  // Fin de manche, priorité explicite, sans contradiction :
+  // - si le dernier tour est aussi le 48e, il est joué et la
+  //   raison est "dernier-tour" ;
+  // - si le finisseur termine au 48e tour, la limite s'applique
+  //   aussitôt, raison "limite-tours", sans tour supplémentaire ;
+  // - sinon, tout dévoilé donne exactement un dernier tour à
+  //   l'autre (pioche vide : il prend la défausse) ;
+  // - sans finisseur, pioche épuisée : fin immédiate.
   function endTurn(state) {
     state.drawn = null; state.drawnFrom = null; state.turns++;
     const player = state.players[state.current];
@@ -252,6 +252,9 @@
     setupFlip(state, rest[Math.floor(state.rand() * rest.length)]);
   }
   function botDecideDraw(state) {
+    // Pioche épuisée (dernier tour compris) : la défausse est la
+    // seule source légale, jamais un tirage dans le vide.
+    if (state.deck.length === 0) return "discard";
     const player = state.players[state.current];
     const top = state.discard[state.discard.length - 1];
     if (!top) return "deck";
