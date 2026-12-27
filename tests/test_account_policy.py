@@ -93,6 +93,37 @@ class AccountPolicyTests(unittest.TestCase):
             self.assertEqual(state.get("guest_token"), "invalid-fixture-proof")
             self.assertNotIn("handle", state)
 
+    def test_leaderboard_highlight_requires_authenticated_linked_account(self):
+        import re
+        import secrets
+        alias='rankqa'+secrets.token_hex(4)
+        account,guest,anonymous=self.player(),self.player(),self.player()
+        self.assertEqual(self.auth(account,alias).status_code,200)
+        guest.get('/compte/invite')
+        with guest.session_transaction() as state:token=state['social_token']
+        self.assertEqual(guest.post('/compte/invite',data={'token':token,'pseudo':alias}).status_code,302)
+        now=datetime.now(timezone.utc).isoformat()
+        with db_connection() as conn:
+            for name in (alias,'@'+alias):
+                conn.execute('INSERT INTO scores(pseudo,game,points,created_at) VALUES (?,?,?,?)',(name,'pom',9999,now))
+        def rows(page):
+            table=page.text.split('<tbody>',1)[1].split('</tbody>',1)[0]
+            return {name:next((markup for markup in re.findall(r'<tr\b[^>]*>.*?</tr>',table,re.S) if '<strong>'+name+'</strong>' in markup),None)
+                    for name in (alias,'@'+alias)}
+        try:
+            for path in ('/classement','/classement/periode/jour','/classement/periode/semaine','/classement/periode/mois'):
+                for c in (guest,anonymous,account):
+                    page=c.get(path);self.assertEqual(page.status_code,200)
+                    data=rows(page);self.assertTrue(all(data.values()),(path,data))
+                    self.assertIn('Historique',data[alias]);self.assertNotIn('class="me"',data[alias])
+                    self.assertNotIn('Historique',data['@'+alias])
+                    self.assertEqual('class="me"' in data['@'+alias],c is account)
+                    self.assertEqual('class="my-rank-strip"' in page.text,c is account)
+            with db_connection() as conn:
+                self.assertEqual(conn.execute('SELECT COUNT(*) AS n FROM scores WHERE pseudo IN (?,?)',(alias,'@'+alias)).fetchone()['n'],2)
+        finally:
+            with db_connection() as conn:conn.execute('DELETE FROM scores WHERE pseudo IN (?,?)',(alias,'@'+alias))
+
     def test_old_pseudo_form_never_creates_active_guest_identity(self):
         owner = self.player()
         self.assertEqual(self.auth(owner,"strictowner").status_code,200)

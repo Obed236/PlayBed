@@ -40,4 +40,5 @@
             <button>Annuler l’ancien code et en créer un nouveau</button>
         </form>
     </details>
+    <p>Pour jouer en invité, déconnecte-toi puis choisis ton pseudo. Ton compte reste distinct.</p>
     <form method="post" action="{{ url_for('social.logout') }}">{{ token() }}<button>Se déconnecter</button></form>

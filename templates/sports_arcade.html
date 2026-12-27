@@ -6,7 +6,7 @@
 <script defer src="{{ url_for('static', filename='js/sports-arcade.js') }}"></script>
 {% endblock %}
 {% block content %}
-<main class="sa" id="sportsArcade" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+<main class="sa" id="sportsArcade" data-game="{{ game }}" data-player="{{ guest_display_name or pseudo or 'Joueur 1' }}">
     <div class="sa-top"><a href="{{ url_for('games_catalog') }}">Tous les jeux</a><span>PLAYBED / ARCADE</span></div>
     <header class="sa-head"><div><h1>{{ meta.name }}</h1><p>{{ {'basket':'Dix tirs pour battre ton record.', 'air-hockey':'Six buts pour gagner.', 'runner':'Saute au bon moment.', 'mini-golf':'Cinq trous à terminer.'}[game] }}</p></div>
         {% if game == 'air-hockey' %}<div class="sa-mode" role="group" aria-label="Mode de jeu"><button class="selected" type="button" data-mode="solo" aria-pressed="true">Solo</button><button type="button" data-mode="local" aria-pressed="false">À deux</button></div>{% endif %}

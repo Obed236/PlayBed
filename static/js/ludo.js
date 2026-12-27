@@ -186,7 +186,9 @@
         const label=document.createElement("span");
         label.className="ludo-seat-label"+(state.turn===i?" is-turn":"");
         label.dataset.seat=i;label.dataset.slot=slotOf(i,n);
-        label.textContent=p.name;label.title=p.name;
+        const guestSuffix=" (invité)";
+        label.textContent=p.name.endsWith(guestSuffix)?"Invité : "+p.name.slice(0,-guestSuffix.length):p.name;
+        label.title=p.name;
         return label;
       }));
     }

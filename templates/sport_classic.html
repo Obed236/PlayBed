@@ -6,7 +6,7 @@
 <script defer src="{{ url_for('static', filename='js/sport-classics.js') }}"></script>
 {% endblock %}
 {% block content %}
-<main class="sc" id="sportClassic" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+<main class="sc" id="sportClassic" data-game="{{ game }}" data-player="{{ guest_display_name or pseudo or 'Joueur 1' }}">
     <div class="sc-top"><a href="{{ url_for('games_catalog') }}">Tous les jeux</a><span>PLAYBED / SPORT</span></div>
     <header class="sc-head"><div><h1>{{ meta.name }}</h1><p>{{ {'bowling':'Dix frames pour battre ton record.', 'flechettes':'501 points, puis zéro.', 'penalty':'Tire et arrête les penalties.', 'billard':'Huit billes à empocher.', 'course-auto':'Trois tours à terminer.', 'slalom':'Douze portes à franchir.'}[game] }}</p></div>
         {% if game in ('penalty','billard') %}<div class="sc-mode" role="group" aria-label="Mode de jeu"><button class="selected" type="button" data-mode="solo" aria-pressed="true">Solo</button><button type="button" data-mode="local" aria-pressed="false">À deux</button></div>{% endif %}

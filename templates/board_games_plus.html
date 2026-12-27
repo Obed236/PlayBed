@@ -17,7 +17,7 @@
   <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
 </section>
 <section class="bp-play" hidden>
-  <div class="bp-score"><div data-player="1"><i></i><strong>{{ pseudo or 'Joueur 1' }}</strong><small></small></div><span>VS</span><div data-player="2"><i></i><strong></strong><small></small></div></div>
+  <div class="bp-score"><div data-player="1"><i></i><strong>{{ guest_display_name or pseudo or 'Joueur 1' }}</strong><small></small></div><span>VS</span><div data-player="2"><i></i><strong></strong><small></small></div></div>
   <div class="bp-board" data-board="{{ game }}" aria-label="Plateau de jeu"></div>
   <div class="bp-dice" hidden><div class="bp-dice-faces" aria-label="Dés"></div><button class="bp-roll" type="button">Lancer les dés</button></div>
   <p class="bp-message" aria-live="polite"></p>

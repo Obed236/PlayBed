@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, send_from_directory
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, send_from_directory, make_response
 from pathlib import Path
 from random import choice, randint, sample
 from database import db_connection, init_db, check_schema, USE_POSTGRES
@@ -225,7 +225,19 @@ def home():
 
 @app.route("/a-propos")
 def about_page():
-    return render_template("about.html", pseudo=current_pseudo())
+    from studio.founder_credit import public_credit
+    try:
+        founder_credit = public_credit()
+    except Exception:
+        # The public page remains usable during a temporary database outage.
+        # Never substitute private creator data or a stale public name.
+        app.logger.warning("Crédit fondateur momentanément indisponible")
+        founder_credit = ""
+    response = make_response(render_template("about.html", pseudo=current_pseudo(), founder_credit=founder_credit))
+    # Also for anonymous/empty variants: withdrawing the credit must take
+    # effect on a fresh visit, with no stored HTTP representation.
+    response.headers["Cache-Control"] = "private, no-store, max-age=0"
+    return response
 
 
 @app.route("/comment-jouer")
@@ -576,7 +588,7 @@ def robots_txt():
 def health():
     return {
         "status": "ok",
-        "version": "5.5.39",
+        "version": "5.5.40",
         "database": "postgresql" if USE_POSTGRES else "sqlite",
     }
 

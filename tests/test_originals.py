@@ -82,6 +82,9 @@ class OriginalTests(unittest.TestCase):
                 for name in manifest["files"]:
                     self.assertTrue(verified_asset(slug,manifest,name))
                 self.assertEqual(public.get("/jeux/"+slug).status_code,200)
+                detail = public.get("/jeux/"+slug).text
+                self.assertEqual(detail.count("Développé par PlayBed Studio"), 1)
+                self.assertEqual(manifest["origin"]["author"], "PlayBed Originals")
                 self.assertIn("/jeux/"+slug,public.get("/sitemap.xml").text)
                 base=f"/arcade/originals/{slug}/"
                 # No guest or account may be minted by requesting an asset.
@@ -90,7 +93,10 @@ class OriginalTests(unittest.TestCase):
                 self.assertTrue(asset.location.startswith("/compte"))
                 with public.session_transaction() as state:
                     self.assertNotIn("guest_token",state)
-                self.assert_guest_page(client,base,slug,manifest)
+                page = self.assert_guest_page(client,base,slug,manifest)
+                self.assertEqual(page.text.count("Développé par PlayBed Studio"), 1)
+                self.assertIn('<p class="studio-game-credit"><small>Développé par PlayBed Studio</small></p></main>', page.text)
+                self.assertNotIn('href="/studio', page.text)
                 result=client.get("/start/"+slug,follow_redirects=True)
                 self.assertEqual(result.status_code,200)
                 self.assertEqual(result.request.path,base)

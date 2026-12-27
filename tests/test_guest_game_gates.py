@@ -150,7 +150,7 @@ class GuestGameGates(unittest.TestCase):
                 created=guest.post(path,json={'action':'create','mode':mode,'name':'FauxPseudo'},headers=headers)
                 self.assertEqual(created.status_code,200,created.text[:200]);code=created.json['code']
                 self.assertRegex(code,r'^[0-9a-f]{32}$')
-                if 'players' in created.json:self.assertEqual(created.json['players'][0],pseudo)
+                if 'players' in created.json:self.assertEqual(created.json['players'][0],pseudo+' (invité)')
                 self.assertEqual(guest.get(path,query_string={'code':code}).status_code,200)
                 self.assertEqual(outsider.get(path,query_string={'code':code}).status_code,404)
                 self.assertEqual(guest.post(path,json={'action':'move','code':code}).status_code,403)
@@ -189,7 +189,7 @@ class GuestGameGates(unittest.TestCase):
             made=c.post('/ludo/create',data={'mode':mode,'capacity':2,'name':'FauxPseudo','token':token})
             self.assertEqual(made.status_code,302);room=made.location;self.assertRegex(room,r'^/ludo/[A-Z2-9]{8}$')
             self.assertEqual(c.get(room).status_code,200)
-            state=c.get(room+'/state').json;self.assertEqual(state['players'][0]['name'],pseudo);self.assertEqual(state['mode'],mode)
+            state=c.get(room+'/state').json;self.assertEqual(state['players'][0]['name'],pseudo+' (invité)');self.assertEqual(state['mode'],mode)
             self.assert_login(other.get(room+'/state'))
             action={'action':'roll','revision':state['revision']}
             self.assertEqual(c.post(room+'/state',json=action,headers={'X-Ludo-Token':'wrong'}).status_code,403)

@@ -98,6 +98,24 @@ def main():
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     for tail in ("game.js","rules.js","style.css"):
                         assert page.request.get(route+tail).status==200
+                # Attribution is text, never a link or an interactive control.
+                # Test the real account game on a phone and on desktop.
+                for width,height in ((390,844),(1280,844)):
+                    page.set_viewport_size({"width":width,"height":height})
+                    credit=page.locator(".studio-game-credit")
+                    expect(credit).to_have_count(1)
+                    expect(credit).to_have_text("Développé par PlayBed Studio")
+                    credit.scroll_into_view_if_needed()
+                    expect(credit).to_be_in_viewport()
+                    assert credit.evaluate("""el => !el.closest('a,button,[role="link"],[role="button"],[tabindex]') &&
+                        !el.querySelector('a,button,[role="link"],[role="button"],[tabindex]')""")
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert not errors,errors
+                # A classical game and Ludo are not Studio Originals.
+                for path in ("/start/2048","/ludo"):
+                    response=page.goto(base+path)
+                    assert response.status==200
+                    expect(page.get_by_text("Développé par PlayBed Studio",exact=True)).to_have_count(0)
                 assert not errors,errors
                 assert page.request.get(base+"/arcade/originals/jardins-en-terrasses/manifest.json").status==404
                 assert page.request.get(base+"/arcade/originals/not-approved/").status==404

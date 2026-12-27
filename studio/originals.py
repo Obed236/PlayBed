@@ -165,9 +165,12 @@ def reviewed_files():
 MANIFESTS = {slug: approved_manifest(slug, pin) for slug, pin in APPROVED.items()}
 ORIGINALS = {}
 ORIGINAL_CONTENT = {}
+STUDIO_CREDIT = "Développé par PlayBed Studio"
 for slug, manifest in MANIFESTS.items():
     edit = EDITORIAL[slug]
     ORIGINALS[slug] = dict(name=manifest["title"], tag=CATEGORY[manifest["category"]], description=manifest["objective"])
+    if manifest["origin"].get("author") == "PlayBed Originals":
+        ORIGINALS[slug]["studio_credit"] = STUDIO_CREDIT
     ORIGINAL_CONTENT[slug] = dict(headline=edit["headline"], objective=manifest["objective"],
                                   rules=manifest["rules"] + edit.get("extra_rules", []),
                                   scoring=edit["scoring"], tips=edit["tips"], skills=edit["skills"])
@@ -190,6 +193,9 @@ def register_originals(app):
             scripts += f'<script defer src="{recents}" data-recent-game="{escape(game, quote=True)}"></script>'
         html = html.replace("</head>", scripts + "</head>")
         html = html.replace("<header>", '<header><a href="/jeux" class="brand">Retour aux jeux</a>')
+        if ORIGINALS[game].get("studio_credit"):
+            credit = escape(ORIGINALS[game]["studio_credit"])
+            html = html.replace("</main>", f'<p class="studio-game-credit"><small>{credit}</small></p></main>', 1)
         return Response(html, headers={"Cache-Control": "private, no-store"}, mimetype="text/html")
 
     @app.get("/arcade/originals/<game>/<filename>")

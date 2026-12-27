@@ -92,7 +92,7 @@ def check(browser, base):
         mobile.goto(base+"/")
         expect(mobile.locator("#recentGames")).to_contain_text("Snake")
         expect(mobile.locator("#recentGames")).not_to_contain_text("Bingo")
-        expect(mobile.get_by_role("link",name="Créer mon compte",exact=True).first).to_be_visible()
+        expect(mobile.get_by_role("link",name="Rattacher mes scores",exact=True).first).to_be_visible()
         # Explicit account signup with an exact real game destination.
         mobile.goto(base+"/compte?next="+destination)
         assert parse_qs(urlsplit(mobile.url).query)["next"]==[destination]

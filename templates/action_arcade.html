@@ -6,7 +6,7 @@
 <script defer src="{{ url_for('static', filename='js/action-arcade.js') }}"></script>
 {% endblock %}
 {% block content %}
-<main class="action-arcade" id="arcadeAction" data-game="{{ game }}" data-player="{{ pseudo or 'Joueur 1' }}">
+<main class="action-arcade" id="arcadeAction" data-game="{{ game }}" data-player="{{ guest_display_name or pseudo or 'Joueur 1' }}">
     <div class="aa-top">
         <a href="{{ url_for('games_catalog') }}" class="aa-exit">Tous les jeux</a>
         <span class="aa-kicker">PLAYBED / ARCADE</span>
@@ -28,7 +28,7 @@
         <canvas id="aaCanvas" width="400" height="{{ 400 if game == 'snake' else 500 }}" tabindex="0" role="img" aria-label="{{ 'Terrain du serpent' if game == 'snake' else 'Terrain de casse-briques' }}" aria-describedby="aaHint"></canvas>
         <div id="aaOverlay" class="aa-overlay">
             <div class="aa-overlay-card">
-                <span id="aaTurn" class="aa-kicker">{{ pseudo or 'Joueur 1' }}</span>
+                <span id="aaTurn" class="aa-kicker">{{ guest_display_name or pseudo or 'Joueur 1' }}</span>
                 <h2 id="aaTitle">Prêt à jouer ?</h2>
                 <p id="aaMessage">{{ "Évite les murs et la queue du serpent." if game == "snake" else "Trois vies pour franchir les niveaux." }}</p>
                 <button id="aaStart" type="button">Jouer</button>

@@ -7,6 +7,7 @@ import time
 
 from flask import abort, jsonify, render_template, request, session
 import identity_policy
+import guest_identity
 from core import clean_pseudo, current_pseudo
 from database import db_connection
 from strategy_games import rate_limit
@@ -68,7 +69,7 @@ def public_state(room,key,code):
     return dict(game=room['game'],mode=room['mode'],winner=room['winner'],reason=room['reason'],
                 revision=room['revision'],wins=room['wins'],turn=st['turn'],board=st['board'],
                 last=st['last'],seat=seat,ready=ready,code=code,
-                players=[p['name'] for p in room['players']],legal=moves,
+                players=[guest_identity.local_player_label(p,key,room['mode']) for p in room['players']],legal=moves,
                 check=room['game']=='echecs' and chess.checked(st),
                 claim=claim,claim_moves=claim_moves,offer=room.get('offer'))
 
