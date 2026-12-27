@@ -4,5 +4,24 @@
 {% block description %}Crée une classe privée Action ou Vérité et reçois un code à 4 chiffres à partager avec tes amis.{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/action-verite.css') }}">{% endblock %}
 {% block content %}
-<main class="content-shell av-shell"><nav class="breadcrumb"><a href="{{ url_for('av_home') }}">Action ou Vérité</a><span>›</span><span>Créer une classe</span></nav><section class="content-card av-form-card"><span class="eyebrow">CLASSE PRIVÉE</span><h1>Créer une classe</h1><p>Tu seras le créateur de la partie. Une fois la classe créée, PlayBed te donnera un code privé à 4 chiffres à donner aux autres joueurs.</p>{% if error %}<p class="av-error">{{ error }}</p>{% endif %}<form method="post" class="av-simple-form">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<label for="creatorName">Ton pseudo</label><input id="creatorName" name="name" type="text" minlength="2" maxlength="20" required {% if session.handle or verified_guest %}readonly{% endif %} value="{{ pseudo or '' }}" placeholder="Ex. Obed"><label for="creatorAge">Ton âge</label><input id="creatorAge" name="age" type="number" min="13" max="100" required placeholder="Ex. 21"><fieldset><legend><strong>Quel niveau veux-tu pour tes tours ?</strong></legend><label><input type="radio" name="content_mode" value="classic" checked> Classique - questions et actions normales</label><label><input type="radio" name="content_mode" value="daring"> Osé - questions beaucoup plus gênantes, réservé aux 18+</label><label><input type="radio" name="content_mode" value="very_daring"> Très osé - questions très intimes, y compris sur la vie sexuelle, réservé aux 18+</label></fieldset><p class="av-note">Osé et Très osé marchent seulement si tu as 18 ans ou plus et si tout le monde dans la classe est majeur. Tu peux toujours passer une question ou une action. Ton âge exact n’est pas enregistré. <a href="{{ url_for('privacy_page') }}">Confidentialité</a>.</p><button class="primary-button" type="submit">Créer ma classe</button></form></section></main>
+<main class="content-shell av-shell av-entry">
+    <nav class="breadcrumb"><a href="{{ url_for('av_home') }}">Action ou Vérité</a><span>›</span><span>Créer</span></nav>
+    <section class="content-card av-form-card">
+        <header class="av-heading"><span class="eyebrow">CLASSE PRIVÉE</span><h1>Créer une classe</h1><p>Partage le code à 4 chiffres avec tes amis.</p></header>
+        {% if error %}<p class="av-error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" class="av-simple-form">
+            {% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
+            <label for="creatorName">Ton pseudo</label><input id="creatorName" name="name" type="text" minlength="2" maxlength="20" required {% if session.handle or verified_guest %}readonly{% endif %} value="{{ pseudo or '' }}" placeholder="Ex. Alex">
+            <label for="creatorAge">Ton âge</label><input id="creatorAge" name="age" type="number" inputmode="numeric" min="13" max="100" step="1" required placeholder="Ex. 21">
+            <fieldset class="av-level-fieldset"><legend>Ton niveau</legend>
+                <label><input type="radio" name="content_mode" value="classic" checked><span><strong>Classique</strong><small>Questions normales</small></span></label>
+                <label><input type="radio" name="content_mode" value="daring"><span><strong>Osé (18+)</strong><small>Questions personnelles</small></span></label>
+                <label><input type="radio" name="content_mode" value="very_daring"><span><strong>Très osé (18+)</strong><small>Questions très intimes, dont la vie sexuelle</small></span></label>
+            </fieldset>
+            <p class="av-note">Un mineur dans la classe bloque les niveaux adultes pour tous. Tu peux toujours passer.</p>
+            <button class="primary-button" type="submit">Créer ma classe</button>
+            <p class="av-note">Ton âge exact n’est pas enregistré. <a href="{{ url_for('privacy_page') }}">Confidentialité</a></p>
+        </form>
+    </section>
+</main>
 {% endblock %}

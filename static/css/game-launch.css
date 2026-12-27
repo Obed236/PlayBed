@@ -47,3 +47,53 @@
     100% { opacity:0; transform:translate(-50%,-4px) scale(.99); }
 }
 @media (prefers-reduced-motion:reduce) { .pb-game-launch { display:none !important; animation:none !important; } }
+
+/* Studio navigation sits outside each game's own layout. The inherited ink
+   colour matches the native dark or light game; no game surface is restyled. */
+.pb-studio-game-nav {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: min(100%, 980px);
+    margin: 0 auto;
+    padding: max(4px, env(safe-area-inset-top)) 12px 0;
+    color: inherit;
+    font: 700 15px/1.2 system-ui, sans-serif;
+}
+.pb-studio-game-nav .pb-studio-game-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    color: inherit;
+}
+.pb-studio-game-nav .pb-studio-game-brand svg {
+    display: block;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+}
+.pb-studio-game-nav .pb-studio-game-back {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+    margin: 0;
+    border: 1px solid currentColor;
+    border-radius: 8px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+.pb-studio-game-nav .pb-studio-game-back:hover { text-decoration: underline; }
+.pb-studio-game-nav .pb-studio-game-back:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+}

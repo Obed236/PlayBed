@@ -1,4 +1,4 @@
-"""Integrated browser checks for the twelve action and sports arcade games.
+"""Integrated browser checks for fourteen action and sports arcade games.
 
 Run against an isolated SQLite database:
     PYTHONPATH=. python tests/arcade_51_browser.py
@@ -15,6 +15,7 @@ from sandboxed_chromium import launch
 
 
 GROUPS = {
+    "action": ("snake", "casse-briques"),
     "more": ("pong", "blocs"),
     "sports": ("basket", "air-hockey", "runner", "mini-golf"),
     "sport-classic": ("bowling", "flechettes", "penalty", "billard", "course-auto", "slalom"),
@@ -141,6 +142,40 @@ def play_classic(page, slug):
     return "sc"
 
 
+def play_action(page, slug):
+    page.locator("#aaStart").tap()
+    if slug == "snake":
+        page.locator('[data-dir="down"]').tap()
+    else:
+        page.locator("#aaLaunch").tap()
+    return "aa"
+
+
+def check_chrome(page, prefix, slug):
+    # The display changes only; canvas backing dimensions and aspect remain
+    # under the game engine. Portrait and landscape must retain usable controls.
+    root = {"aa":"#arcadeAction", "ma":"#moreArcade", "sa":"#sportsArcade", "sc":"#sportClassic"}[prefix]
+    for width,height in ((390,844),(320,568),(430,932),(568,320),(844,390),(932,430)):
+        page.set_viewport_size({"width":width,"height":height})
+        for theme in ("dark","light"):
+            page.evaluate("theme => document.documentElement.dataset.theme = theme",theme)
+            result=page.locator(root).evaluate(r"""root=>{
+                const canvas=root.querySelector('canvas'), start=root.querySelector('[id$=Start]');
+                const frame=canvas.parentElement.getBoundingClientRect(), begin=start.getBoundingClientRect();
+                const controls=[...root.querySelectorAll('button,input[type=range]')].filter(el=>el.getClientRects().length>0);
+                const lum=color=>color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+                const style=getComputedStyle(start), f=lum(style.color), b=lum(style.backgroundColor);
+                return {fits:document.documentElement.scrollWidth<=innerWidth,
+                    targets:controls.every(el=>{const r=el.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.left>=0&&r.right<=innerWidth+.5}),
+                    startInside:begin.top>=frame.top-.5&&begin.bottom<=frame.bottom+.5&&begin.left>=frame.left-.5&&begin.right<=frame.right+.5,
+                    primaryContrast:(Math.max(f,b)+.05)/(Math.min(f,b)+.05)>=4.5,
+                    canvasSize:canvas.width>0&&canvas.height>0};
+            }""")
+            assert all(result.values()),(slug,width,height,theme,result)
+    page.set_viewport_size({"width":390,"height":844})
+    page.evaluate("document.documentElement.dataset.theme = 'dark'")
+
+
 def check(browser, base):
     for group, slugs in GROUPS.items():
         for slug in slugs:
@@ -157,7 +192,7 @@ def check(browser, base):
                 result=page.goto(base+"/start/"+slug)
                 assert result and result.status==200, slug
                 assert page.url==base+f"/arcade/{group}/{slug}", (slug,page.url)
-                prefix={"more":play_more,"sports":play_sports,"sport-classic":play_classic}[group](page,slug)
+                prefix={"action":play_action,"more":play_more,"sports":play_sports,"sport-classic":play_classic}[group](page,slug)
                 page.locator(f"#{prefix}Pause").tap()
                 expect(page.locator(f"#{prefix}Title")).to_have_text("En pause")
                 page.locator(f"#{prefix}Start").tap()
@@ -167,6 +202,7 @@ def check(browser, base):
                 for width,height in ((390,844),(320,568)):
                     page.set_viewport_size({"width":width,"height":height})
                     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), (slug,width)
+                check_chrome(page,prefix,slug)
                 assert not errors, (slug,errors)
                 print(slug+": OK",flush=True)
             finally:
@@ -194,4 +230,4 @@ if __name__=="__main__":
             server.shutdown()
             thread.join()
             server.server_close()
-        print("12 jeux arcade : parcours mobiles et interactions OK")
+        print("14 jeux arcade : parcours mobiles et interactions OK")

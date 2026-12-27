@@ -5,33 +5,42 @@
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/action-verite.css') }}"><script defer src="{{ url_for('static', filename='js/action-verite.js') }}"></script>{% endblock %}
 {% block content %}
 <main class="content-shell av-shell" data-av-room data-state-url="{{ url_for('av_room_state', code=room.code) }}" data-room-version="{{ room.updated_at }}">
-    <nav class="breadcrumb"><a href="{{ url_for('av_home') }}">Action ou Vérité</a><span>›</span><span>Classe {{ room.code }}</span></nav>
-    <section class="av-room-header"><div><span class="eyebrow">CLASSE PRIVÉE</span><h1>Code <button class="av-code-button" type="button" data-copy-code="{{ room.code }}">{{ room.code }}</button></h1><p>Partage seulement ce code avec les personnes que tu veux inviter.</p></div><span class="av-mode-pill {% if av_level_available %}adult{% endif %}">{% if av_level_available %}Tous majeurs · chacun choisit son niveau{% else %}Classique · mineur présent{% endif %}</span></section>
+    <nav class="breadcrumb"><a href="{{ url_for('av_home') }}">Action ou Vérité</a><span>›</span><span>{% if room.status == 'waiting' %}Classe {{ room.code }}{% else %}Classe privée{% endif %}</span></nav>
+    <section class="av-room-header">
+        <div class="av-room-title"><span class="eyebrow">CLASSE PRIVÉE</span><h1>Action ou Vérité</h1><span class="av-room-count">{{ players|length }}/25 joueurs</span></div>
+        {% if room.status == 'waiting' %}<div class="av-room-code"><span>Code à partager</span><button class="av-code-button" type="button" data-copy-code="{{ room.code }}" aria-label="Copier le code {{ room.code }}">{{ room.code }}</button></div>{% endif %}
+        <span class="av-mode-pill {% if av_level_available %}adult{% endif %}">{% if av_level_available %}Tous majeurs{% else %}Classique · mineur présent{% endif %}</span>
+    </section>
     <section class="av-room-layout">
-        <aside class="content-card av-room-players"><div class="av-side-title"><h2>Joueurs</h2><span>{{ players|length }}/25</span></div><div class="av-player-list">{% for player in players %}{% set level = av_level_by_token.get(player.player_token, 0) %}<div class="av-player-chip {% if current_player and current_player.player_token == player.player_token %}current{% endif %}"><span>{{ loop.index }}</span><strong>{{ player.name }}</strong><small>{% if not player.is_adult %}-18 · Classique{% elif level >= 2 %}18+ · Très osé{% elif level == 1 %}18+ · Osé{% else %}18+ · Classique{% endif %}</small>{% if player.player_token == room.creator_token %}<em>Créateur</em>{% endif %}</div>{% endfor %}</div>{% if room.status == 'waiting' %}<p class="av-note">La partie peut commencer dès que vous êtes au moins 2. Chaque majeur choisit son propre niveau.</p>{% endif %}</aside>
         <section class="av-game-card av-remote-game">
             {% if room.status == 'waiting' %}
-                {% if is_creator %}
-                <form method="post" action="{{ url_for('av_room_start',code=room.code) }}" class="class-choice">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
-                    <label for="class-game">Jeux de classe</label>
-                    <select id="class-game" name="game">
-                    {% for slug, info in party_games.items() %}
-                        <option value="{{ slug }}" {% if players|length < info[1] %}disabled{% endif %}>{{ info[0] }} · {{ info[1] }} à 25</option>
-                    {% endfor %}
-                    </select>
-                    <button class="primary-button" {% if players|length < 2 %}disabled{% endif %}>Ouvrir le jeu</button>
-                </form>
-                {% else %}<p>Le créateur peut lancer un des {{ party_games|length }} jeux de classe ou Action ou Vérité.</p>{% endif %}
-                <span class="eyebrow">ACTION OU VÉRITÉ</span><h2>Choisis ton niveau avant de jouer</h2><p>Ton choix ne change pas celui des autres. Classique reste normal, Osé devient plus gênant et Très osé pose les questions les plus intimes.</p>
-                {% if member.is_adult %}<form method="post" action="{{ url_for('av_room_preference', code=room.code) }}" class="av-choice">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<h3>Pour tes tours :</h3><button class="{{ 'primary-button' if av_member_level == 0 else 'secondary-button' }}" name="content_mode" value="classic" type="submit">Classique</button> <button class="{{ 'primary-button' if av_member_level == 1 else 'secondary-button' }}" name="content_mode" value="daring" type="submit">Osé</button> <button class="{{ 'primary-button' if av_member_level >= 2 else 'secondary-button' }}" name="content_mode" value="very_daring" type="submit">Très osé</button></form>{% else %}<div class="av-waiting">Tu as moins de 18 ans : tes tours restent en Classique.</div>{% endif %}
-                {% if not av_level_available %}<p class="av-note">Un mineur est présent : Osé et Très osé sont bloqués pour toute la classe.</p>{% endif %}
-                <p class="av-note">Même en Très osé, tu peux toujours passer une question ou une action sans te justifier.</p>
-                {% if is_creator %}<form method="post" action="{{ url_for('av_room_start', code=room.code) }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit" {% if players|length < 2 %}disabled{% endif %}>Démarrer Action ou Vérité</button></form>{% else %}<p class="av-waiting">Le créateur lancera la partie.</p>{% endif %}
+                <div class="av-room-section">
+                    <div class="av-section-heading"><h2>Ton niveau préféré</h2><span class="av-note">Choix personnel</span></div>
+                    {% if member.is_adult %}<form method="post" action="{{ url_for('av_room_preference', code=room.code) }}" class="av-choice av-level-choice">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
+                        <button class="{{ 'primary-button' if av_member_level == 0 else 'secondary-button' }}" name="content_mode" value="classic" type="submit" aria-pressed="{{ 'true' if av_member_level == 0 else 'false' }}">Classique</button>
+                        <button class="{{ 'primary-button' if av_member_level == 1 else 'secondary-button' }}" name="content_mode" value="daring" type="submit" aria-pressed="{{ 'true' if av_member_level == 1 else 'false' }}">Osé</button>
+                        <button class="{{ 'primary-button' if av_member_level >= 2 else 'secondary-button' }}" name="content_mode" value="very_daring" type="submit" aria-pressed="{{ 'true' if av_member_level >= 2 else 'false' }}">Très osé</button>
+                    </form>{% else %}<p class="av-note">Moins de 18 ans : tes tours restent en Classique.</p>{% endif %}
+                    {% if not av_level_available %}<p class="av-note">Mineur présent : Osé et Très osé sont bloqués pour toute la classe.</p>{% endif %}
+                    <p class="av-note">Osé : questions personnelles. Très osé : très intimes. Tu peux toujours passer.</p>
+                </div>
+                <div class="av-room-section">
+                    {% if is_creator %}
+                        <h2>Choisir le jeu</h2>
+                        <form method="post" action="{{ url_for('av_room_start', code=room.code) }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit" {% if players|length < 2 %}disabled{% endif %}>Démarrer Action ou Vérité</button></form>
+                        <form method="post" action="{{ url_for('av_room_start',code=room.code) }}" class="class-choice">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
+                            <label for="class-game">Autres jeux de classe</label>
+                            <select id="class-game" name="game">{% for slug, info in party_games.items() %}<option value="{{ slug }}" {% if players|length < info[1] %}disabled{% endif %}>{{ info[0] }} · {{ info[1] }} à 25</option>{% endfor %}</select>
+                            <button class="secondary-button" type="submit" {% if players|length < 2 %}disabled{% endif %}>Ouvrir le jeu</button>
+                        </form>
+                        {% if players|length < 2 %}<p class="av-note">Invite au moins un autre joueur pour commencer.</p>{% endif %}
+                    {% else %}<p class="av-waiting">Le créateur lancera la partie. {{ party_games|length }} jeux de classe disponibles.</p>{% endif %}
+                </div>
             {% else %}
                 {% set current_level = av_level_by_token.get(current_player.player_token, 0) if av_level_available else 0 %}
-                <div class="av-game-top"><div><span class="eyebrow">C’EST AU TOUR DE</span><h2>{{ current_player.name }}</h2></div><span class="av-mode-pill {% if current_level > 0 %}adult{% endif %}">{% if current_level >= 2 %}Niveau Très osé{% elif current_level == 1 %}Niveau Osé{% else %}Niveau Classique{% endif %}</span>{% if is_current %}<span class="season-pill">Ton tour</span>{% endif %}</div>
+                <div class="av-game-top"><div><span class="eyebrow">TOUR DE</span><h2>{{ current_player.name }}</h2></div><span class="av-mode-pill {% if current_level > 0 %}adult{% endif %}">{% if current_level >= 2 %}Niveau Très osé{% elif current_level == 1 %}Niveau Osé{% else %}Niveau Classique{% endif %}</span>{% if is_current %}<span class="season-pill">Ton tour</span>{% endif %}</div>
                 {% if not room.current_prompt %}
-                    {% if is_current %}<div class="av-choice"><h3>Action ou Vérité ?</h3><form method="post" action="{{ url_for('av_room_choose', code=room.code) }}"><input type="hidden" name="av_turn" value="{{ room.updated_at }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="av-choice-button action" name="kind" value="action" type="submit">Action</button><button class="av-choice-button truth" name="kind" value="verite" type="submit">Vérité</button></form></div>{% else %}<div class="av-waiting"><strong>{{ current_player.name }}</strong> choisit Action ou Vérité sur son téléphone.</div>{% endif %}
+                    {% if is_current %}<div class="av-choice"><h3>Action ou Vérité ?</h3><form method="post" action="{{ url_for('av_room_choose', code=room.code) }}"><input type="hidden" name="av_turn" value="{{ room.updated_at }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="av-choice-button action" name="kind" value="action" type="submit">Action</button><button class="av-choice-button truth" name="kind" value="verite" type="submit">Vérité</button></form></div>{% else %}<div class="av-waiting"><strong>{{ current_player.name }}</strong> choisit Action ou Vérité.</div>{% endif %}
                 {% else %}
                     <div class="av-prompt"><span class="eyebrow">{% if room.current_kind == 'action' %}ACTION{% else %}VÉRITÉ{% endif %}{% if current_level >= 2 %} · TRÈS OSÉ{% elif current_level == 1 %} · OSÉ{% endif %}</span><p>{{ room.current_prompt }}</p></div>
 
@@ -47,7 +56,7 @@
                                 <p class="av-response-text">{{ av_response.response_text }}</p>
                             {% endif %}
                         </section>
-                        {% if is_current or is_creator %}<form method="post" action="{{ url_for('av_room_next', code=room.code) }}" class="av-next-form"><input type="hidden" name="av_turn" value="{{ room.updated_at }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit">Tour suivant →</button></form>{% else %}<div class="av-waiting">Réponse envoyée. En attente du tour suivant…</div>{% endif %}
+                        {% if is_current or is_creator %}<form method="post" action="{{ url_for('av_room_next', code=room.code) }}" class="av-next-form"><input type="hidden" name="av_turn" value="{{ room.updated_at }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit">Tour suivant</button></form>{% else %}<div class="av-waiting">Réponse envoyée. Tour suivant en attente.</div>{% endif %}
                     {% elif is_current %}
                         <form method="post" action="{{ url_for('av_room_answer', code=room.code) }}" class="av-answer-form"><input type="hidden" name="av_turn" value="{{ room.updated_at }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
                             {% if room.current_kind == 'verite' %}
@@ -55,11 +64,11 @@
                                 <textarea id="avAnswer" name="answer_text" maxlength="500" required placeholder="Écris ta réponse ici…"></textarea>
                                 <div class="av-answer-actions"><button class="primary-button" name="mode" value="answer" type="submit">Envoyer ma réponse</button><button class="secondary-button" name="mode" value="pass" type="submit" formnovalidate>Passer cette question</button></div>
                             {% else %}
-                                <label for="avAnswer">Tu peux ajouter un commentaire</label>
-                                <textarea id="avAnswer" name="answer_text" maxlength="500" placeholder="Ex. : fait , c’était gênant…"></textarea>
+                                <label for="avAnswer">Commentaire (facultatif)</label>
+                                <textarea id="avAnswer" name="answer_text" maxlength="500" placeholder="Ton commentaire…"></textarea>
                                 <div class="av-answer-actions"><button class="primary-button" name="mode" value="done" type="submit">J’ai fait l’action</button><button class="secondary-button" name="mode" value="pass" type="submit">Passer cette action</button></div>
                             {% endif %}
-                            <small>Si c’est trop gênant pour toi, tu peux toujours passer. Ta réponse sera visible seulement par les personnes de cette classe.</small>
+                            <small>Tu peux passer. Ta réponse est visible uniquement dans cette classe.</small>
                         </form>
                     {% else %}
                         <div class="av-waiting">En attente de la réponse de <strong>{{ current_player.name }}</strong>…</div>
@@ -67,6 +76,7 @@
                 {% endif %}
             {% endif %}
         </section>
+        <aside class="content-card av-room-players"><div class="av-side-title"><h2>Joueurs</h2><span>{{ players|length }}/25</span></div><div class="av-player-list" tabindex="0" role="region" aria-label="Liste des joueurs">{% for player in players %}{% set level = av_level_by_token.get(player.player_token, 0) %}<div class="av-player-chip {% if current_player and current_player.player_token == player.player_token %}current{% endif %}"><span>{{ loop.index }}</span><strong>{{ player.name }}</strong><small>{% if not player.is_adult %}-18 · Classique{% elif not av_level_available %}18+ · Classique{% elif level >= 2 %}18+ · Très osé{% elif level == 1 %}18+ · Osé{% else %}18+ · Classique{% endif %}</small>{% if player.player_token == room.creator_token %}<em>Hôte</em>{% endif %}</div>{% endfor %}</div>{% if room.status == 'waiting' %}<p class="av-note">Dès 2 joueurs.</p>{% endif %}</aside>
     </section>
     {% if is_creator %}<form method="post" action="{{ url_for('av_room_close', code=room.code) }}" class="av-close-room" onsubmit="return confirm('Fermer cette classe pour tout le monde ?');">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="danger-link" type="submit">Fermer la classe</button></form>{% endif %}
 </main>

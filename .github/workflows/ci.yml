@@ -211,3 +211,15 @@ jobs:
           for script in $SCRIPTS; do
             PYTHONPATH=. python "tests/$script"
           done
+
+      - name: Additional strategy visual checks
+        if: matrix.pack == 'strategy'
+        run: PYTHONPATH=. python tests/session_layout_browser.py
+
+      - name: Additional puzzles visual checks
+        if: matrix.pack == 'puzzles'
+        run: PYTHONPATH=. python tests/studio_game_navigation_browser.py
+
+      - name: Additional party visual checks
+        if: matrix.pack == 'party'
+        run: PYTHONPATH=. python tests/av_visual_browser.py

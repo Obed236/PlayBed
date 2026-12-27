@@ -24,3 +24,33 @@
 .sc-controlpad button{min-width:100px;font-size:1.4rem}
 .sc-controls #scThrow{background:#bdf764;color:#162417}
 @media(max-height:740px) and (max-width:550px){.sc-field{width:min(100%,400px,max(165px,calc((100svh - 284px)*.8)))}[data-game=penalty] .sc-field,[data-game=flechettes] .sc-field{width:min(100%,400px,max(180px,calc(100svh - 305px)))}}
+
+
+/* Compact neutral panels and accessible actions, scoped to this arcade family. */
+.sc {margin:8px auto 24px}
+.sc .sc-top {margin-bottom:6px;gap:8px}
+.sc .sc-top a {display:inline-flex;align-items:center;min-height:44px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.sc .sc-head {gap:8px;flex-wrap:wrap}
+.sc .sc-head>div:first-child {min-width:0;flex:1 1 150px}
+.sc .sc-head h1 {font-size:clamp(1.65rem,6vw,2.6rem);overflow-wrap:anywhere;line-height:1.12;letter-spacing:-.04em}
+.sc :is(.sc-mode,.sc-difficulty,.sc-controls) button {min-width:44px;min-height:44px}
+.sc .sc-difficulty {margin:4px auto;max-width:100%}
+.sc .sc-stats {margin:7px 0;padding:7px 10px;gap:8px}
+.sc .sc-controls {margin:7px 0;gap:5px}
+.sc .sc-controls button {background:var(--surface-2);color:var(--text);border-color:var(--border)}
+.sc .sc-overlay button {background:var(--gold,#ffcf39);color:var(--ink,#18171b);border:1px solid var(--ink,#18171b)}
+.sc .sc-overlay span {color:#ffcf39}
+.sc :is(a,button,input):focus-visible {outline:3px solid #d5a530;outline-offset:3px}
+.sc .sc-note {margin:7px 0 0}
+@media(max-height:740px) and (max-width:550px){
+ .sc .sc-overlay section{padding:8px 10px}
+ .sc .sc-overlay h2{margin:5px 0;font-size:1.25rem}
+ .sc .sc-overlay p{margin:5px 0 8px;font-size:.8rem}
+}
+
+.sc .sc-aim {margin:6px auto 0;gap:7px}
+.sc .sc-aim input {min-height:44px;accent-color:var(--gold,#ffcf39);margin:0}
+.sc .sc-aim button {min-width:44px;min-height:44px;background:var(--gold,#ffcf39);color:var(--ink,#18171b);border:1px solid var(--ink,#18171b)}
+.sc .sc-controls #scThrow{background:var(--gold,#ffcf39);color:var(--ink,#18171b);border-color:var(--ink,#18171b)}
+.sc :is(.sc-choices,.sc-controlpad){margin:6px auto 0;gap:5px}
+.sc :is(.sc-choices,.sc-controlpad) button{min-width:44px;min-height:44px;background:var(--surface-2);color:var(--text);border-color:var(--border)}

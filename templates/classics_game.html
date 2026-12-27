@@ -4,6 +4,7 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/classics-games.css') }}">
 <script defer src="{{ url_for('static', filename='js/classics-games.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/native-room-lobbies.css') }}">
 {% endblock %}
 {% block content %}
 <main class="classics-shell" data-classics data-game="{{ game }}" data-endpoint="{{ url_for('classics_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
@@ -24,7 +25,12 @@
     <button class="classics-resume" type="button" hidden>Reprendre la partie</button>
     <details><summary>Règles du jeu</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
 </section>
-<section class="classics-lobby" hidden><h2>Salle d’attente</h2><p>Partage le code avec un ami.</p><div class="classics-room-code"></div><button class="classics-copy" type="button">Copier le lien</button><p role="status">En attente du deuxième joueur…</p><button class="classics-back" type="button">Retour</button></section>
+<section class="classics-lobby pb-native-lobby" hidden>
+    <h2>Salle d’attente</h2>
+    <div class="pb-native-invite"><div><p class="pb-native-kicker">CODE DU SALON</p><div class="classics-room-code pb-native-code"></div></div><button class="classics-copy pb-native-copy" type="button">Copier le lien</button></div>
+    <p class="classics-lobby-members pb-native-members"></p><p class="classics-lobby-status pb-native-status" role="status">1/2 joueurs · En attente du deuxième joueur</p>
+    <button class="classics-back pb-native-back" type="button">Retour aux modes</button>
+</section>
 <section class="classics-play" hidden>
     <div class="classics-score"><div data-player="1"><i></i><strong></strong><small></small></div><span>VS</span><div data-player="2"><i></i><strong></strong><small></small></div></div>
     <div class="classics-frame"><div class="classics-files top"></div><div class="classics-ranks"></div><div class="classics-board" aria-label="Plateau de jeu"></div><div class="classics-files bottom"></div></div>

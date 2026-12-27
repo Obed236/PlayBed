@@ -39,6 +39,9 @@
         if (!next.ready) {
             screen(lobby);
             find(".strategy-code-display").textContent = next.code;
+            const members = find(".strategy-lobby-members");
+            const label = next.players.join(" · ");
+            if (members.textContent !== label) members.textContent = label;
             return;
         }
         screen(play);

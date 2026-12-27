@@ -144,3 +144,10 @@ h1.pb-home-brand { margin: 0; }
         justify-content: center;
     }
 }
+
+/* Sessions keep the PlayBed header and navigation, without a second footer
+   or surplus scroll reserve. Game-specific boards retain their own sizing. */
+.pb-session-page #main-content{min-width:0}
+@media (max-width:820px){
+    body.pb-session-page:not(.pb-immersive-page){padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+}

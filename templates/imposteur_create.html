@@ -1,44 +1,32 @@
 {% extends "base.html" %}
-{% block title %}Créer une partie de L’Imposteur - PlayBed{% endblock %}
+{% block title %}Créer une salle | L’Imposteur | PlayBed{% endblock %}
 {% block description %}Crée une salle publique ou privée pour jouer à L’Imposteur sur PlayBed.{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/imposteur.css') }}">{% endblock %}
 {% block content %}
-<main>
-<section class="section">
-    <div class="section-heading">
-        <span class="eyebrow">L’IMPOSTEUR</span>
-        <h1>Créer une partie</h1>
-        <p>Choisis qui peut entrer dans la salle et le nombre de joueurs. Le code sera créé automatiquement.</p>
-    </div>
-
-    {% if error %}<div class="message error" style="margin-bottom:20px">{{ error }}</div>{% endif %}
-
-    <form class="game-panel" method="post" style="max-width:760px;margin:0 auto;display:grid;gap:22px">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
-        <div>
-            <label for="visibility"><strong>Type de salle</strong></label>
-            <select id="visibility" name="visibility" required style="width:100%;margin-top:8px">
-                <option value="public">Publique - visible et rejoignable par tout le monde</option>
-                <option value="private">Privée - uniquement avec le code</option>
-            </select>
-        </div>
-        <div>
-            <label for="maxPlayers"><strong>Nombre maximum de joueurs</strong></label>
-            <input id="maxPlayers" name="max_players" type="number" inputmode="numeric" min="3" max="12" step="1" value="6" required aria-describedby="im-capacity-hint" style="width:100%;min-height:44px;margin-top:8px;padding:8px 12px;font-size:16px;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:8px">
-            <p class="muted" id="im-capacity-hint">De 3 à 12 joueurs, toi compris.</p>
-        </div>
-        <div>
-            <label for="impostors"><strong>Nombre d’imposteurs</strong></label>
-            <select id="impostors" name="impostor_count" style="width:100%;margin-top:8px">
-                <option value="1">1 imposteur</option>
-                <option value="2">2 imposteurs</option>
-                <option value="3">3 imposteurs</option>
-            </select>
-            <p class="muted">PlayBed bloque automatiquement une configuration déséquilibrée pour le nombre de joueurs choisi.</p>
-        </div>
-        <div class="hero-actions">
+<main class="im-shell im-create">
+    <a class="im-back" href="{{ url_for('im_home') }}">Retour à L’Imposteur</a>
+    <header class="im-heading"><div><h1>Créer une salle</h1><p>L’Imposteur · Le code est créé automatiquement.</p></div></header>
+    {% if error %}<div class="message error" role="alert">{{ error }}</div>{% endif %}
+    <form class="im-panel im-form" method="post">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
+        <label for="visibility">Type de salle</label>
+        <select id="visibility" name="visibility" required>
+            <option value="public">Publique (dans la liste des salles)</option>
+            <option value="private">Privée (sur invitation)</option>
+        </select>
+        <label for="maxPlayers">Nombre maximum de joueurs</label>
+        <input id="maxPlayers" name="max_players" type="number" inputmode="numeric" min="3" max="12" step="1" value="6" required aria-describedby="im-capacity-hint">
+        <p id="im-capacity-hint">De 3 à 12 joueurs, toi compris.</p>
+        <label for="impostors">Nombre d’imposteurs</label>
+        <select id="impostors" name="impostor_count">
+            <option value="1">1 imposteur</option>
+            <option value="2">2 imposteurs</option>
+            <option value="3">3 imposteurs</option>
+        </select>
+        <p>Le nombre d’imposteurs doit être adapté au nombre de joueurs.</p>
+        <div class="im-actions">
             <button class="primary-button" type="submit">Créer la salle</button>
             <a class="secondary-button" href="{{ url_for('im_home') }}">Annuler</a>
         </div>
     </form>
-</section>
 </main>
 {% endblock %}
