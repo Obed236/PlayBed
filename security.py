@@ -250,7 +250,7 @@ def register_security(app, db_connection):
             response = _nonce_html_response(response, nonce)
 
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer" if request.blueprint == "ludo" else "strict-origin-when-cross-origin"
+        response.headers["Referrer-Policy"] = "no-referrer" if request.blueprint in {"ludo", "party"} else "strict-origin-when-cross-origin"
         voice_allowed = request.endpoint == "ludo.room" and getattr(g, "ludo_voice_allowed", False)
         microphone = "(self)" if voice_allowed else "()"
         response.headers["Permissions-Policy"] = f"camera=(), microphone={microphone}, geolocation=(), payment=(), usb=()"

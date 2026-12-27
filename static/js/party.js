@@ -415,8 +415,10 @@
         }
         window.PlayBedMotion?.result(byId("prompt"),outcome,label);
         if (host || captain) {
-            if (host) byId("invite").hidden = !lobby;
+            if (host) byId("invite").hidden = !lobby || Boolean(view.admission_closed);
         }
+        const codeLabel = byId("party-code");
+        if (codeLabel && view.admission_closed) codeLabel.hidden = true;
         if (!host) {
             keys.hidden = !vote || Boolean(mine) || !view.can_vote;
             const key = JSON.stringify([options, view.banned]);
@@ -445,14 +447,14 @@
         if (action) {
             pending = true;
             options.method = "POST";
-            options.headers = {"Content-Type": "application/json"};
+            options.headers = {"Content-Type": "application/json", "X-Party-Token": root.dataset.partyToken || ""};
             options.body = JSON.stringify({action, number, strokes: drawingStrokes, ...fields, turn: current.turn, match: current.match});
         }
         let delay = 1500;
         try {
             const response = await fetch(endpoint, options);
             if (active !== request) return;
-            if ([403, 404].includes(response.status)) {
+            if ([401, 403, 404].includes(response.status)) {
                 if (root.dataset.code.length === 5 && response.status === 404) {
                     const state = await fetch(location.pathname + "/etat", {cache: "no-store"});
                     if (state.ok && (await state.json()).status !== "party") {

@@ -69,6 +69,13 @@ class AccountPolicyTests(unittest.TestCase):
                 path = path.replace("<"+key+">", value)
             self.assertNotIn("<", path, rule)
             with self.subTest(path=path, endpoint=rule.endpoint):
+                if rule.endpoint == "party.invite":
+                    # Generic invitation GET is intentionally public: no lookup, no proof minted.
+                    resp = client.get("/party/invite/ABCDEF")
+                    self.assertEqual(resp.status_code, 200)
+                    self.assertIn("Invitation PlayBed Party", resp.text)
+                    self.assertIn("no-store", resp.headers.get("Cache-Control", ""))
+                    continue
                 if "GET" in rule.methods:
                     resp = client.get(path)
                     self.assertIn(resp.status_code, {302,401}, rule)

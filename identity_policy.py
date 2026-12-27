@@ -44,7 +44,7 @@ GAME_ENTRY_POINTS = frozenset({"start_game", "play_game"}) | GAME_PAGES
 GAME_DISPATCH = GAME_ENTRY_POINTS | {"restart_game"}
 FIXED_GAME_PAGES = frozenset({"extra_calcul", "extra_melange", "extra_suite", "extra_pair",
                              "extra_chrono", "av_home", "av_local", "ludo.home"})
-GUEST_ACTIONS = frozenset({"memory_flip", "memory_score", "ludo.create", "ludo.room", "ludo.state", "platform_profile", "social.logout"})
+GUEST_ACTIONS = frozenset({"memory_flip", "memory_score", "ludo.create", "ludo.room", "ludo.state", "platform_profile", "social.logout", "party.room_page", "party.guest_join", "party.state"})
 
 
 def is_account():
@@ -146,6 +146,8 @@ def enforce():
     endpoint = request.endpoint
     if endpoint is None or endpoint in PUBLIC_ENDPOINTS or admin_endpoint(endpoint) or is_account():
         return None
+    if endpoint == "party.invite" and request.method in {"GET", "HEAD"}:
+        return None  # generic invitation only; never creates a guest or loads room state
     game = (request.view_args or {}).get("game")
     if not guest_game_allowed(endpoint, game):
         return account_required()
