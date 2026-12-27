@@ -237,13 +237,17 @@ jobs:
     if: ${{ always() }}
     steps:
       - name: Require all Studio checks
+        if: ${{ !cancelled() }}
         env:
           STATIC_RESULT: ${{ needs.studio-static.result }}
           BROWSER_RESULT: ${{ needs.studio-browser.result }}
-          WORKFLOW_CANCELLED: ${{ cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
-          test "$WORKFLOW_CANCELLED" = false
           test "$STATIC_RESULT" = success
           test "$BROWSER_RESULT" = success
+      - name: Fail cancelled workflow
+        if: ${{ cancelled() }}
+        shell: bash
+        run: |
+          exit 1

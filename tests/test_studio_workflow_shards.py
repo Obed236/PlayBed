@@ -26,7 +26,8 @@ def digest(names):
 
 def commands(block):
     """The deliberately flat, explicit run block below each final step."""
-    return '\n'.join(line[10:] for line in block.split('        run: |\n',1)[1].splitlines() if line.startswith('          '))
+    lines=block.split('        run: |\n',1)[1].split('\n      - name:',1)[0].splitlines()
+    return '\n'.join(line[10:] for line in lines if line.startswith('          '))
 
 
 class StudioWorkflowShardsTests(unittest.TestCase):
@@ -57,7 +58,13 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertIn('if: ${{ always() }}',aggregate)
         self.assertIn('STATIC_RESULT: ${{ needs.studio-static.result }}',aggregate)
         self.assertIn('BROWSER_RESULT: ${{ needs.studio-browser.result }}',aggregate)
-        self.assertIn('WORKFLOW_CANCELLED: ${{ cancelled() }}',aggregate)
+        self.assertIn('      - name: Require all Studio checks\n        if: ${{ !cancelled() }}',aggregate)
+        self.assertIn('      - name: Fail cancelled workflow\n        if: ${{ cancelled() }}',aggregate)
+        # Status check functions are valid in GitHub Actions if conditions,
+        # not in env expressions. Catch the previous invalid workflow syntax.
+        for line in WORKFLOW.splitlines():
+            if re.search(r'\$\{\{[^}]*\b(?:always|cancelled|success|failure)\(\)',line):
+                self.assertTrue(line.strip().startswith('if:'),line)
         # Exercise the actual runner block with a dummy interpreter only, never
         # bypass or substitute the real browser launcher in a CI game test.
         runner = commands(browser.split('      - name: Test reviewed first-party games and SDK on mobile and desktop\n',1)[1].split('\n  # Preserve',1)[0])
@@ -90,17 +97,22 @@ class StudioWorkflowShardsTests(unittest.TestCase):
 
     def test_aggregate_requires_both_success(self):
         aggregate=WORKFLOW.split('  studio-preflight:\n',1)[1]
-        runner=commands(aggregate)
+        gate, cancellation = aggregate.split('      - name: Fail cancelled workflow\n',1)
+        runner=commands(gate); cancelled_runner=commands(cancellation)
+        self.assertEqual(cancelled_runner,'exit 1')
         # Exercise every meaningful result combination, including missing
         # results, not just the successful path.
         states=('success','failure','cancelled','skipped','')
-        for static,browser,cancelled in product((*states,None),(*states,None),('true','false','',None)):
+        # GitHub supplies a boolean to the mutually exclusive conditions.
+        # Model that selection and execute the exact selected shell block.
+        for static,browser,cancelled in product((*states,None),(*states,None),(True,False)):
             with self.subTest(static=static,browser=browser,cancelled=cancelled):
                 env={**os.environ}
-                for name,value in [('STATIC_RESULT',static),('BROWSER_RESULT',browser),('WORKFLOW_CANCELLED',cancelled)]:
+                for name,value in [('STATIC_RESULT',static),('BROWSER_RESULT',browser)]:
                     if value is None:
                         env.pop(name,None)
                     else:
                         env[name]=value
-                result=subprocess.run(['bash','-c',runner],env=env,capture_output=True,timeout=10)
-                self.assertEqual(result.returncode==0,static==browser=='success' and cancelled=='false')
+                selected=cancelled_runner if cancelled else runner
+                result=subprocess.run(['bash','-c',selected],env=env,capture_output=True,timeout=10)
+                self.assertEqual(result.returncode==0,static==browser=='success' and not cancelled)
