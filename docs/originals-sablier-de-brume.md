@@ -19,20 +19,28 @@ orphelins sur la branche ; renommage éventuel à l'intégration.
 ### Sabliers en relais (`sablier-de-brume`, arcade)
 
 Optimisation en temps réel à flux simultané partagé. Cinq
-manches : trois coupes ayant chacune une zone cible, un stock de
-sable commun limité. Au plus deux vannes ouvertes en même temps,
-et le flux total constant se divise à parts égales entre elles :
-ouvrir une deuxième vanne ralentit la première de moitié, choix
-d'ordre et de flux en continu. La brume masque périodiquement
-les niveaux, de plus en plus souvent au fil des manches. Une
-coupe pleine qui reçoit encore du sable déborde : le sable est
-perdu et la manche perd des points. Chaque coupe dans sa zone
-rapporte 300 points (proximité sinon), plus 100 points si les
-trois y sont ; la manche se termine quand le stock est épuisé
-ou quand le joueur valide ; 3 200 points sur 5 000 font gagner
-la partie. « Retenter la manche » annule la dernière manche
-jouée ; un onglet passé en arrière-plan annule la manche en
-cours sans pénalité.
+manches chronométrées : trois coupes ayant chacune une zone
+cible, un stock de sable commun limité. Au plus deux vannes
+ouvertes en même temps ; le flux se divise à parts égales entre
+elles, mais le relais à deux vannes coule plus vite au total
+qu'une vanne seule, et le temps de manche est calculé pour que
+servir les coupes une par une ne livre jamais assez de sable
+pour atteindre le bas des trois zones : la gestion simultanée
+est nécessaire et récompensée par le bonus des trois zones, et
+attendre sans vanne ouverte perd du temps de manche. La brume
+masque périodiquement les coupes et les niveaux, de plus en
+plus souvent au fil des manches, sans jamais recouvrir les
+vannes, qui restent visibles et utilisables. Une coupe pleine
+qui reçoit encore du sable déborde : le sable est perdu et la
+manche perd des points. Les niveaux affichés sont tronqués,
+jamais arrondis au supérieur, pour rester alignés sur le
+score. Chaque coupe dans sa zone rapporte 300 points
+(proximité sinon), plus 100 points si les trois y sont ; la
+manche se termine au temps écoulé, au stock épuisé ou quand le
+joueur valide ; 3 200 points sur 5 000 font gagner la partie.
+« Retenter la manche » annule la dernière manche jouée ; un
+onglet passé en arrière-plan annule la manche en cours sans
+pénalité.
 
 Distinct du catalogue : le flux simultané partagé entre vannes
 concurrentes ne duplique ni Chrono classique (estimation d'une
@@ -46,7 +54,11 @@ action native) ; cibles tactiles à taille fixe, aucun déplacement
 de bouton au toucher ni lors de l'apparition de la brume ;
 aucun long tiret visible ; message entre manches adapté aux
 zones et au stock de la manche suivante ; « Meilleure manche »
-alignée sur le score de la manche.
+alignée sur le score de la manche ; brume limitée aux coupes,
+vannes toujours visibles au-dessus ; manche chronométrée et
+relais à deux vannes plus rapide au total, pour que le parfait
+exige la gestion simultanée ; niveaux affichés tronqués ;
+règles du manifeste scindées en phrases courtes.
 
 ## Garanties
 
@@ -69,15 +81,19 @@ alignée sur le score de la manche.
 ## Tests
 
 - `tests/sablier_de_brume_logic.cjs` : structure des 5 manches
-  (stock suffisant pour les zones), brume périodique, flux
-  partagé (une vanne reçoit tout, deux se le divisent, troisième
-  refusée, fermeture rend le flux), stock immobile sans vanne,
-  débordement et pénalité, score aux bornes et bonus, rejeu
-  soigné parfait (5 000 points, victoire), rejeu négligent
-  (défaite), refus d'états et d'entrées invalides, annulation y
-  compris après la fin, meilleure manche au score, régressions
-  UX (Espace sur bouton sélectionné, cible tactile fixe, scène à
-  hauteur fixe, aucun long tiret visible).
+  (stock suffisant, solo arithmétiquement insuffisant pour les
+  trois zones dans le temps de manche, relais suffisant), brume
+  périodique, flux partagé (débits solo et relais, troisième
+  vanne refusée, fermeture rend le débit solo), attente sans
+  vanne sanctionnée par le temps, débordement et pénalité,
+  score aux bornes et bonus, niveaux affichés tronqués, rejeu
+  en relais parfait (5 000 points, victoire), rejeu coupe par
+  coupe sans bonus, rejeu négligent (défaite), refus d'états et
+  d'entrées invalides, annulation y compris après la fin,
+  meilleure manche au score, régressions de revue (vannes
+  au-dessus de la brume, règles du manifeste de 200 caractères
+  au plus, Espace sur bouton sélectionné, cible tactile fixe,
+  scène à hauteur fixe, aucun long tiret visible).
 
 Suite Flask/Python, tests navigateur et revue visuelle
 (320/390/430/1280 px) laissés à Dot/CI. Aucun merge, aucun

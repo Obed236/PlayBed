@@ -5,23 +5,27 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   // Sabliers en relais : trois coupes, un stock de sable commun.
-  // Au plus deux vannes ouvertes en même temps, et le flux total
-  // se divise entre elles : ouvrir une vanne ralentit l'autre.
-  // Il faut amener chaque coupe dans sa zone cible avant que le
-  // stock ne s'épuise. La brume masque les niveaux par moments.
-  const FLOW_PER_SEC = 14;
+  // Au plus deux vannes ouvertes en même temps. Le flux se divise
+  // entre elles, mais le relais à deux vannes coule plus vite au
+  // total qu'une vanne seule, et chaque manche est chronométrée :
+  // remplir les coupes une par une ne suffit pas pour atteindre
+  // les trois zones, il faut gérer le flux simultané. Attendre
+  // sans vanne ouverte fait perdre du temps de manche. La brume
+  // masque les niveaux par moments, jamais les vannes.
+  const SOLO_FLOW = 9.5;
+  const DUAL_FLOW = 15;
   const MAX_OPEN = 2;
   const CAPACITY = 45;
   const ROUNDS = [
-    { name: "Premiers relais", stock: 90,
+    { name: "Premiers relais", stock: 90, time: 7.5,
       zones: [[24, 32], [24, 32], [24, 32]], fogPeriod: 6, fogOn: 1.6 },
-    { name: "Grande et petites", stock: 92,
+    { name: "Grande et petites", stock: 92, time: 7.5,
       zones: [[18, 24], [32, 40], [24, 30]], fogPeriod: 5.5, fogOn: 1.8 },
-    { name: "Stock compté", stock: 86,
+    { name: "Stock compté", stock: 86, time: 7.5,
       zones: [[26, 32], [20, 26], [30, 36]], fogPeriod: 5, fogOn: 2 },
-    { name: "Brume épaisse", stock: 94,
+    { name: "Brume épaisse", stock: 94, time: 8,
       zones: [[30, 36], [30, 36], [18, 24]], fogPeriod: 4.5, fogOn: 2.2 },
-    { name: "Dernier relais", stock: 88,
+    { name: "Dernier relais", stock: 88, time: 7.5,
       zones: [[22, 27], [28, 33], [28, 33]], fogPeriod: 4, fogOn: 2.4 }
   ];
   const WIN_POINTS = 3200;
@@ -42,6 +46,11 @@
     return ["BUTTON", "A", "INPUT", "SELECT", "TEXTAREA", "SUMMARY"]
       .includes(String(tagName || "").toUpperCase());
   }
+  // Affichage tronqué, jamais arrondi au supérieur : un niveau
+  // affiché dans la zone y est vraiment, et le bonus suit.
+  function displayLevel(level) {
+    return Math.floor(level * 10) / 10;
+  }
   function cupPoints(level, zone) {
     const low = zone[0], high = zone[1];
     if (level >= low && level <= high) return 300;
@@ -61,7 +70,8 @@
   }
   function freshCurrent(index) {
     return { levels: [0, 0, 0], stockLeft: roundAt(index).stock,
-             open: [false, false, false], overflow: 0, elapsed: 0 };
+             open: [false, false, false], overflow: 0, elapsed: 0,
+             dualTime: 0 };
   }
   function start() {
     return { round: 0, status: "ready", results: [], total: 0,
@@ -88,8 +98,9 @@
     const c = state.current;
     const scored = scoreRound(state.round, c.levels, c.overflow);
     const result = { round: state.round,
-      levels: c.levels.map((x) => Math.round(x * 10) / 10),
-      overflow: Math.round(c.overflow * 10) / 10, ...scored };
+      levels: c.levels.map(displayLevel),
+      overflow: Math.ceil(c.overflow * 10) / 10,
+      dualTime: Math.round((c.dualTime || 0) * 10) / 10, ...scored };
     const results = [...state.results, result];
     const last = state.round === ROUNDS.length - 1;
     return { state: { round: state.round,
@@ -99,19 +110,31 @@
                       current: { ...c, open: [false, false, false] } },
              reason, result };
   }
-  // Le flux total est constant : il se divise à parts égales
-  // entre les vannes ouvertes.
+  // Le flux se divise à parts égales entre les vannes ouvertes,
+  // mais à deux vannes le total est plus rapide qu'en solo. La
+  // manche se termine au temps écoulé, stock épuisé ou non :
+  // attendre ou servir une seule coupe coûte le bonus des trois.
   function tick(state, dt) {
     if (state.status !== "running") return { state, reason: "refused" };
     if (!Number.isFinite(dt) || dt <= 0 || dt > 1)
       return { state, reason: "refused" };
     const c = state.current;
+    const limit = roundAt(state.round).time;
+    const remaining = Math.max(0, limit - c.elapsed);
+    const step = Math.min(dt, remaining);
+    const elapsed = c.elapsed + step;
     const openCount = c.open.filter(Boolean).length;
-    const elapsed = c.elapsed + dt;
-    if (!openCount || c.stockLeft <= 0)
-      return { state: { ...state, current: { ...c, elapsed } },
-               reason: "ticked" };
-    const flow = Math.min(FLOW_PER_SEC * dt, c.stockLeft);
+    const dualTime = (c.dualTime || 0) +
+      (openCount === MAX_OPEN ? step : 0);
+    if (!openCount || c.stockLeft <= 0 || step <= 0) {
+      const idle = { ...state,
+        current: { ...c, elapsed, dualTime } };
+      if (elapsed >= limit - 0.000001)
+        return closeRound(idle, "time");
+      return { state: idle, reason: "ticked" };
+    }
+    const rate = openCount === MAX_OPEN ? DUAL_FLOW : SOLO_FLOW;
+    const flow = Math.min(rate * step, c.stockLeft);
     const each = flow / openCount;
     const levels = [...c.levels];
     let overflow = c.overflow;
@@ -124,9 +147,11 @@
     });
     const next = { ...state, current: { levels,
       stockLeft: c.stockLeft - flow, open: [...c.open],
-      overflow, elapsed } };
+      overflow, elapsed, dualTime } };
     if (next.current.stockLeft <= 0.000001)
       return closeRound(next, "empty");
+    if (elapsed >= limit - 0.000001)
+      return closeRound(next, "time");
     return { state: next, reason: "ticked" };
   }
   function finish(state) {
@@ -154,7 +179,8 @@
     return { won: state.total >= WIN_POINTS, total: state.total,
              maxTotal: ROUNDS.length * 1000, best };
   }
-  return { ROUNDS, WIN_POINTS, FLOW_PER_SEC, MAX_OPEN, CAPACITY,
-           fogOn, isInteractiveTarget, cupPoints, scoreRound,
+  return { ROUNDS, WIN_POINTS, SOLO_FLOW, DUAL_FLOW, MAX_OPEN,
+           CAPACITY, fogOn, isInteractiveTarget, displayLevel,
+           cupPoints, scoreRound,
            start, begin, toggle, tick, finish, next, undo, verdict };
 });

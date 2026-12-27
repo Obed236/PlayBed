@@ -39,7 +39,9 @@
     return { zone, sand, stream, label, valve };
   });
 
-  const fmt = (x) => (Math.round(x * 10) / 10).toString().replace(".", ",");
+  // Tronqué comme le score : jamais d'affichage dans la zone
+  // sans le bonus qui va avec.
+  const fmt = (x) => R.displayLevel(x).toString().replace(".", ",");
 
   function render() {
     const r = R.ROUNDS[state.round];
@@ -49,8 +51,9 @@
     els.stage.dataset.state = state.status;
     els.stockfill.style.width =
       Math.max(0, Math.min(100, c.stockLeft / r.stock * 100)) + "%";
-    els.stockNote.textContent = "Stock commun : " + fmt(c.stockLeft) +
-      " sur " + r.stock;
+    els.stockNote.textContent = "Stock : " + fmt(c.stockLeft) +
+      "/" + r.stock + " · Temps : " +
+      fmt(Math.max(0, r.time - c.elapsed)) + " s";
     cols.forEach((col, i) => {
       const zone = r.zones[i];
       col.zone.style.bottom = (zone[0] / R.CAPACITY * 100) + "%";
@@ -78,7 +81,7 @@
       R.fogOn(state.round, c.elapsed);
     els.veil.classList.toggle("on", fog);
     els.veilNote.textContent = fog
-      ? "La brume masque les niveaux, continue au jugé."
+      ? "Brume sur les coupes : les vannes restent visibles."
       : "Niveaux visibles.";
     if (state.status === "ready") {
       els.goal.textContent = r.name + " : stock de " + r.stock +
@@ -88,7 +91,7 @@
       els.result.dataset.state = "playing";
     } else if (state.status === "running") {
       els.goal.textContent = r.name +
-        " : au plus deux vannes, le flux se partage.";
+        " : à deux vannes, le flux total accélère.";
       els.action.textContent = "Valider la manche";
     } else if (state.status === "between") {
       els.goal.textContent = "Manche " + (state.round + 1) +
@@ -114,8 +117,12 @@
       "coupe " + (i + 1) + " à " + fmt(level)).join(", ");
     return (reason === "empty"
       ? "Stock épuisé, la manche se termine. "
-      : "Manche validée. ") +
+      : reason === "time"
+        ? "Temps écoulé, la manche se termine. "
+        : "Manche validée. ") +
       "Niveaux : " + parts + ". " +
+      "Relais à deux vannes : " + fmt(result.dualTime || 0) +
+      " s. " +
       (result.allIn
         ? "Les trois coupes sont dans leur zone, bonus de 100 points. "
         : "") +
@@ -147,8 +154,8 @@
     if (out.reason === "refused") return;
     state = out.state;
     els.info.textContent =
-      "Ouvre une ou deux vannes. À deux, chacune coule deux fois " +
-      "moins vite.";
+      "Ouvre deux vannes : chacune coule moins vite qu'en solo, " +
+      "mais le total va plus vite et le temps presse.";
     render();
     lastNow = performance.now();
     cancelAnimationFrame(raf);
@@ -218,7 +225,8 @@
       cancelAnimationFrame(raf);
       state = { ...state, status: "ready", current: {
         levels: [0, 0, 0], stockLeft: R.ROUNDS[state.round].stock,
-        open: [false, false, false], overflow: 0, elapsed: 0 } };
+        open: [false, false, false], overflow: 0, elapsed: 0,
+        dualTime: 0 } };
       els.info.textContent =
         "Manche annulée : l'onglet est passé en arrière-plan. " +
         "Relance-la quand tu veux.";
