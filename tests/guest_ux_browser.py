@@ -65,7 +65,7 @@ def check(browser, base, width):
         target='/salles?jeu=party&party_game=bingo'
         page.goto(base+target)
         assert urlsplit(page.url).path=='/salles'
-        expect(page.locator('form[data-create="party"] select')).to_have_value('bingo')
+        expect(page.locator('form[data-create="party"] select[name="game"]')).to_have_value('bingo')
         expect(page.locator('.hub-identity strong')).to_have_text(alias)
         layout('.hub-shortcuts button,.hub-submit')
         from urllib.parse import quote
