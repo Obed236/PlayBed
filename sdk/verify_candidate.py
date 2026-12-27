@@ -10,8 +10,9 @@ import re
 import sys
 
 from sdk.candidate_snapshot import SnapshotError, candidate_snapshot
+from sdk.raster_profile import RASTER_EXTENSIONS, MAX_PACKAGE_PIXELS, RasterError, inspect
 from studio.pipeline import (
-    FILE, MAX_FILE, MAX_MANIFEST, PackageError, read_limited, strict_object,
+    FILE, HASH, MAX_FILE, MAX_MANIFEST, PackageError, read_limited, strict_object,
     validate_package,
 )
 
@@ -230,6 +231,7 @@ class MarkupChecklist(HTMLParser):
 
 MANUAL_REVIEW = [
     "Vérifier la provenance et les droits des ressources.",
+    "Vérifier l’intégrité réelle et le rendu des images ; les en-têtes seuls ne prouvent pas leur décodage sûr.",
     "Relire tout le JavaScript, le CSS et les données, dont les chemins construits dynamiquement.",
     "Tester les règles avec un oracle indépendant, les entrées invalides, la fin et la reprise.",
     "Tester clavier, tactile, petits écrans et préférence de mouvement réduit.",
@@ -243,7 +245,8 @@ def verify(folder):
         "schema": 1, "scope": "sdk-author-checklist", "publication_allowed": False,
         "candidate_executed": False, "package": None, "manifest_sha256": None,
         "source_capture": "not-captured",
-        "checks": {"pipeline": "not-run", "html-profile": "not-run"},
+        "checks": {"pipeline": "not-run", "html-profile": "not-run", "raster-profile": "not-run"},
+        "raster_assets": [], "raster_pixels": 0,
         "findings": [], "manual_review_required": MANUAL_REVIEW.copy(),
     }
     try:
@@ -254,9 +257,12 @@ def verify(folder):
             manifest = json.loads(raw.decode("utf-8"), object_pairs_hook=strict_object)
             report["package"] = package
             report["manifest_sha256"] = sha256(raw).hexdigest()
+            declared = manifest.get("files") if isinstance(manifest, dict) else None
+            if not isinstance(declared, dict) or not all(isinstance(name, str) and FILE.fullmatch(name)
+                    and isinstance(digest, str) and HASH.fullmatch(digest) for name, digest in declared.items()):
+                raise ValueError("capture manifest changed")
             report["checks"]["pipeline"] = "passed"
             try:
-                declared = manifest["files"]
                 for filename, digest in sorted(declared.items()):
                     if not filename.endswith(".html"):
                         continue
@@ -275,21 +281,53 @@ def verify(folder):
                         parser.findings.append(dict(severity="error", code="markup-limit", file=filename,
                             message="Document trop complexe pour le profil statique limité du SDK."))
                     report["findings"].extend(parser.findings)
-                if read_limited(snapshot / "manifest.json", MAX_MANIFEST) != raw or validate_package(snapshot) != package:
-                    raise ValueError("package changed")
             except (OSError, ValueError, UnicodeError, RecursionError, KeyError, TypeError, AssertionError):
                 report["findings"].append(dict(severity="error", code="read-failed",
                                                message="Lecture HTML impossible ou capture modifiée pendant le contrôle."))
+            report["checks"]["html-profile"] = (
+                "failed" if any(item["severity"] == "error" for item in report["findings"])
+                else "warnings" if report["findings"] else "passed"
+            )
+            raster_files = [(name, digest) for name, digest in sorted(declared.items())
+                            if name.rsplit(".", 1)[-1] in RASTER_EXTENSIONS]
+            report["checks"]["raster-profile"] = "passed" if raster_files else "not-applicable"
+            for filename, digest in raster_files:
+                extension = filename.rsplit(".", 1)[-1]
+                try:
+                    content = read_limited(snapshot / filename, MAX_FILE)
+                    if sha256(content).hexdigest() != digest:
+                        raise ValueError("file changed")
+                    width, height = inspect(extension, content)
+                    pixels = width * height
+                    report["raster_assets"].append(dict(file=filename, format=extension,
+                                                         width=width, height=height, pixels=pixels))
+                    report["raster_pixels"] += pixels
+                except RasterError as error:
+                    report["checks"]["raster-profile"] = "failed"
+                    report["findings"].append(dict(severity="error", code=error.code,
+                                                   file=filename, message=str(error)))
+                except (OSError, ValueError, UnicodeError, RecursionError, KeyError, TypeError, AssertionError):
+                    report["checks"]["raster-profile"] = "failed"
+                    report["findings"].append(dict(severity="error", code="read-failed", file=filename,
+                                                   message="Lecture raster impossible ou empreinte modifiée."))
+            if report["raster_pixels"] > MAX_PACKAGE_PIXELS:
+                report["checks"]["raster-profile"] = "failed"
+                report["findings"].append(dict(severity="error", code="image-budget", message=str(RasterError("image-budget"))))
+            try:
+                if read_limited(snapshot / "manifest.json", MAX_MANIFEST) != raw or validate_package(snapshot) != package:
+                    raise ValueError("package changed")
+            except (OSError, ValueError, UnicodeError, RecursionError, KeyError, TypeError, AssertionError):
+                report["checks"]["html-profile"] = "failed"
+                if raster_files:
+                    report["checks"]["raster-profile"] = "failed"
+                report["findings"].append(dict(severity="error", code="read-failed",
+                                               message="Capture modifiée ou illisible pendant le contrôle."))
     except (OSError, ValueError, UnicodeError, RecursionError) as error:
         report["checks"]["pipeline"] = "failed"
         report["findings"].append(dict(severity="error", code="pipeline-rejected",
                                        message=(str(error) if isinstance(error, (PackageError, SnapshotError)) else
                                                 "Paquet ou chemin illisible, lien ou changement détecté. Consulter le diagnostic local.")))
         return report
-    report["checks"]["html-profile"] = (
-        "failed" if any(item["severity"] == "error" for item in report["findings"])
-        else "warnings" if report["findings"] else "passed"
-    )
     return report
 
 

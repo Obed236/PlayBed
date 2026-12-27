@@ -28,7 +28,10 @@ class ImprimerieDesMotsTests(unittest.TestCase):
         for path in ("imprimerie_des_mots_logic.cjs", "imprimerie_des_mots_dom.cjs"):
             subprocess.run(["node", str(root / "tests" / path)], cwd=root, check=True, timeout=120)
         report = verify(folder)
-        self.assertEqual(report["checks"], {"pipeline": "passed", "html-profile": "passed"})
+        self.assertEqual(report["checks"], {"pipeline": "passed", "html-profile": "passed",
+                                             "raster-profile": "not-applicable"})
+        self.assertEqual(report["raster_assets"], [])
+        self.assertEqual(report["raster_pixels"], 0)
         self.assertEqual(report["findings"], [])
         self.assertFalse(report["candidate_executed"])
         self.assertFalse(report["publication_allowed"])

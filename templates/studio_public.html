@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}PlayBed Studio | Jeux originaux{% endblock %}
+{% block description %}Découvre les jeux originaux de PlayBed Studio, les différentes mécaniques et les étapes de leur création.{% endblock %}
+{% block og_title %}PlayBed Studio | Jeux originaux{% endblock %}
+{% block og_description %}L’espace de création et de découverte des jeux originaux PlayBed.{% endblock %}
+{% block canonical_path %}/studio{% endblock %}
+{% block robots %}{{ 'noindex,follow' if filtered else 'index,follow,max-image-preview:large' }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/studio-portal.css') }}">{% endblock %}
+{% block content %}
+<main class="studio-portal studio-public">
+    <nav class="studio-nav" aria-label="Navigation Studio">
+        <a href="{{ url_for('studio_public') }}" aria-current="page">Studio</a>
+        <a href="#studio-originals">Originals</a>
+        <a href="#studio-process">Fabrication</a>
+        <a href="{{ url_for('creator_page') }}">Créateur</a>
+    </nav>
+    <header class="studio-hero">
+        <div class="studio-hero-copy">
+            <p class="studio-eyebrow">L’atelier des jeux PlayBed</p>
+            <h1>PLAYBED <span>STUDIO</span></h1>
+            <p>Des idées de jeux, des règles à explorer et des univers dessinés pour PlayBed. Découvre les créations déjà disponibles et les coulisses de leur fabrication.</p>
+            <div class="studio-actions"><a class="studio-button studio-primary" href="#studio-originals">Découvrir les Originals</a><a class="studio-button" href="{{ url_for('creator_page') }}">Le créateur</a></div>
+        </div>
+        <div class="studio-hero-art" aria-hidden="true">
+            <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <defs><pattern id="studio-hero-grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#47433c" stroke-width="1"/></pattern></defs>
+                <rect x="12" y="12" width="396" height="276" rx="24" fill="#191919" stroke="#524b38"/><rect x="14" y="14" width="392" height="272" rx="22" fill="url(#studio-hero-grid)"/>
+                <g transform="translate(80 52) rotate(-8 92 92)"><rect width="184" height="184" rx="30" fill="#32312b" stroke="#757064"/><rect x="12" y="12" width="160" height="160" rx="23" fill="#161616"/><path d="M52 136V42h49a36 36 0 0 1 0 72H79v22zm27-72v27h23a13.5 13.5 0 0 0 0-27Z" fill="#ffcf39"/></g>
+                <g transform="translate(235 50) rotate(8 53 53)"><rect width="106" height="106" rx="20" fill="#f2cb51"/><circle cx="30" cy="30" r="9" fill="#27241c"/><circle cx="76" cy="76" r="9" fill="#27241c"/><circle cx="53" cy="53" r="9" fill="#27241c"/></g>
+                <g transform="translate(242 170)"><rect width="110" height="70" rx="14" fill="#302f2b" stroke="#757064"/><path d="m42 21-14 14 14 14m26-28 14 14-14 14" stroke="#f1e8ca" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="m59 20-8 30" stroke="#ffcf39" stroke-width="3" stroke-linecap="round"/></g>
+            </svg>
+        </div>
+    </header>
+    <section class="studio-stats" aria-label="Jeux disponibles">
+        <div><strong id="studio-published-count">{{ summary.published }}</strong><span>Originaux intégrés</span></div>
+        <div><strong>{{ summary.solo }}</strong><span>Jouables en solo</span></div>
+        <div><strong>{{ summary.local }}</strong><span>Sur le même écran</span></div>
+        <div><strong>{{ summary.total_public }}</strong><span>Jeux PlayBed au total</span></div>
+    </section>
+    <section class="studio-section" id="studio-originals" aria-labelledby="studio-originals-title">
+        <div class="studio-section-head"><div><p class="studio-eyebrow">Collection jouable</p><h2 id="studio-originals-title">PlayBed Originals</h2><p>Chaque titre propose sa propre mécanique. Retrouve ici les jeux intégrés au catalogue.</p></div><a class="studio-button" href="{{ url_for('games_catalog') }}">Tous les jeux PlayBed</a></div>
+        <form class="studio-filter" method="get" action="{{ url_for('studio_public') }}#studio-originals" aria-label="Filtrer les Originals">
+            <label for="studio-search">Rechercher<input id="studio-search" name="q" type="search" value="{{ query }}" maxlength="80" placeholder="Nom du jeu"></label>
+            <label for="studio-category">Catégorie<select id="studio-category" name="category"><option value="all">Toutes les catégories</option>{% for category in categories %}<option value="{{ category }}"{% if selected_category == category %} selected{% endif %}>{{ category }}</option>{% endfor %}</select></label>
+            <label for="studio-mode">Mode de jeu<select id="studio-mode" name="mode">{% for value,label in modes %}<option value="{{ value }}"{% if selected_mode == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <button type="submit" class="studio-button studio-primary">Rechercher</button>
+            <a class="studio-button studio-reset" href="{{ url_for('studio_public') }}#studio-originals">Réinitialiser</a>
+        </form>
+        <p class="studio-count" role="status">{{ matches }} jeu{{ 'x' if matches != 1 else '' }} trouvé{{ 's' if matches != 1 else '' }}</p>
+        <div class="studio-game-grid">
+            {% for entry in originals %}
+            {% set slug = entry.slug %}
+            <article class="studio-game" data-studio-game="{{ entry.slug }}">
+                <div class="studio-cover">{% include 'game_cover.html' %}</div>
+                <div class="studio-game-body"><p class="studio-game-category">{{ entry.category }}</p><h3>{{ entry.title }}</h3><p class="studio-game-description">{{ entry.description }}</p><p class="studio-mode-label">{{ entry.mode_label }}</p>
+                    <div class="studio-card-actions"><a class="studio-button studio-primary" href="{{ entry.play_url }}" aria-label="Jouer à {{ entry.title }}">Jouer</a><a class="studio-button" href="{{ entry.detail_url }}" aria-label="Règles de {{ entry.title }}">Règles</a></div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% if not originals %}<p class="studio-empty">Aucun jeu ne correspond à ces filtres. Essaie une autre recherche.</p>{% endif %}
+    </section>
+    <section class="studio-section" id="studio-process" aria-labelledby="studio-process-title">
+        <div class="studio-section-head"><div><p class="studio-eyebrow">Dans l’atelier</p><h2 id="studio-process-title">De l’idée au jeu</h2><p>Un jeu n’entre pas au catalogue au simple stade d’une proposition.</p></div></div>
+        <ol class="studio-process"><li><span>01</span><h3>Imaginer</h3><p>Définir une règle distincte, des objectifs et une interaction qui fonctionne sur petit écran.</p></li><li><span>02</span><h3>Construire</h3><p>Développer les règles, les illustrations et les commandes dans un paquet indépendant.</p></li><li><span>03</span><h3>Vérifier</h3><p>Relire les sources, contrôler les règles et préparer les tests avant toute intégration.</p></li><li><span>04</span><h3>Intégrer</h3><p>Valider le titre et ses ressources avant une publication séparément vérifiée.</p></li></ol>
+        <div class="studio-panel studio-sdk-note"><div><p class="studio-eyebrow">Outillage interne</p><h3>PlayBed SDK {{ sdk.version }}</h3><p>Le kit de développement aide à structurer les jeux et vérifier leur paquet. Un contrôle technique ne remplace ni les tests en situation ni une revue de publication.</p></div><a class="studio-button" href="{{ url_for('creator_page') }}">À propos du créateur</a></div>
+    </section>
+</main>
+{% endblock %}

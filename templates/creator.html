@@ -13,17 +13,17 @@
   "@graph": [
     {
       "@type": "ProfilePage",
-      "@id": "https://playbed.fr/createur#profilepage",
-      "url": "https://playbed.fr/createur",
+      "@id": "https://playbed.fr/studio/createur#profilepage",
+      "url": "https://playbed.fr/studio/createur",
       "name": "Obed Gelly Ousmane Tassango - Créateur de PlayBed",
       "inLanguage": "fr",
-      "mainEntity": {"@id": "https://playbed.fr/createur#person"}
+      "mainEntity": {"@id": "https://playbed.fr/studio/createur#person"}
     },
     {
       "@type": "Person",
-      "@id": "https://playbed.fr/createur#person",
+      "@id": "https://playbed.fr/studio/createur#person",
       "name": "Obed Gelly Ousmane Tassango",
-      "url": "https://playbed.fr/createur",
+      "url": "https://playbed.fr/studio/createur",
       "image": "https://playbed.fr/static/images/obed-gelly-ousmane-tassango.jpg",
       "birthDate": "2004-06-25",
       "nationality": {
@@ -46,7 +46,7 @@
       "name": "Poème Ma Vie",
       "inLanguage": "fr",
       "description": "Blog consacré à la poésie créé par Obed Gelly Ousmane Tassango.",
-      "creator": {"@id": "https://playbed.fr/createur#person"}
+      "creator": {"@id": "https://playbed.fr/studio/createur#person"}
     }
   ]
 }
@@ -55,7 +55,7 @@
 {% block content %}
 <main class="content-shell">
     <nav class="breadcrumb" aria-label="Fil d’Ariane">
-        <a href="{{ url_for('home') }}">Accueil</a><span aria-hidden="true">›</span><span>Créateur</span>
+        <a href="{{ url_for('home') }}">Accueil</a><span aria-hidden="true">›</span><a href="{{ url_for('studio_public') }}">PlayBed Studio</a><span aria-hidden="true">›</span><span aria-current="page">Créateur</span>
     </nav>
 
     <section class="game-detail-hero" aria-labelledby="creator-title">
