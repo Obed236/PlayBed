@@ -230,7 +230,16 @@ def register_originals(app):
             recents = url_for("static", filename="js/recent-games.js")
             scripts += f'<script defer src="{recents}" data-recent-game="{escape(game, quote=True)}"></script>'
         html = html.replace("</head>", scripts + "</head>")
-        html = html.replace("<header>", '<header><a href="/jeux" class="brand">Retour aux jeux</a>')
+        # Place the navigation outside the game main: some desktop boards use
+        # named grid areas and six approved games have no header at all.
+        back = escape(url_for("games_catalog"), quote=True)
+        nav = ('<nav class="pb-studio-game-nav" aria-label="Navigation PlayBed">'
+               '<span class="pb-studio-game-brand"><svg viewBox="0 0 36 36" width="32" height="32" '
+               'aria-hidden="true" focusable="false"><rect width="36" height="36" rx="9" fill="#ffcf39"/>'
+               '<path d="M8 28V8h13a7 7 0 0 1 0 14h-6v6zm7-16v7l7-3.5Z" fill="#191919" fill-rule="evenodd"/>'
+               '</svg><span>PlayBed</span></span>'
+               f'<a class="pb-studio-game-back" href="{back}">Retour aux jeux</a></nav>')
+        html = html.replace("<main>", nav + "<main>", 1)
         if ORIGINALS[game].get("studio_credit"):
             credit = escape(ORIGINALS[game]["studio_credit"])
             html = html.replace("</main>", f'<p class="studio-game-credit"><small>{credit}</small></p></main>', 1)

@@ -419,7 +419,7 @@
             if (host) byId("invite").hidden = !lobby || Boolean(view.admission_closed);
         }
         const codeLabel = byId("party-code");
-        if (codeLabel && view.admission_closed) codeLabel.hidden = true;
+        if (codeLabel) codeLabel.hidden = !lobby || Boolean(view.admission_closed);
         if (!host) {
             keys.hidden = !vote || Boolean(mine) || !view.can_vote;
             const key = JSON.stringify([options, view.banned]);

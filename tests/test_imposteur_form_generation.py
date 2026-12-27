@@ -62,6 +62,41 @@ class ImposteurForms(TestCase):
             self.assertEqual(helper.write(client,path+'/vote',im_turn=markers[token],target=citizen if token==impostor else impostor).status_code,302)
         self.assertEqual(self.snapshot(code)['im_rooms'][0]['status'],'finished')
 
+    def test_room_layout_preserves_membership_forms_and_hides_active_invite(self):
+        helper,host,path,code,seats=self.room()
+        page=host.get(path)
+        self.assertIn('data-im-phase="waiting"',page.text)
+        self.assertIn('class="im-code">'+code+'</strong>',page.text)
+        self.assertIn('data-invite-path="'+path+'"',page.text)
+        self.assertEqual(page.text.count('id="im-copy-link"'),1)
+        self.assertIn('3/3 joueurs',page.text)
+        self.assertNotIn('class="im-role',page.text)
+        self.assertIn('Lancer la partie',page.text)
+        for client in seats.values():
+            if client is not host:
+                self.assertNotIn('Lancer la partie',client.get(path).text)
+        self.assertEqual(helper.write(host,path+'/demarrer').status_code,302)
+        for player in self.order(code):
+            client=seats[player['player_token']]
+            page=client.get(path)
+            self.assertIn('data-im-phase="playing"',page.text)
+            self.assertNotIn('id="im-copy-link"',page.text)
+            self.assertNotIn('class="im-code"',page.text)
+            self.assertIn('class="im-role '+player['role']+'"',page.text)
+            self.assertIn('id="clue"',page.text)
+            self.assertIn('id="im-chat-input"',page.text)
+            self.assertIn('action="'+path+'/quitter"',page.text)
+            self.assertIsNotNone(helper.im_marker(client,path+'/indice'))
+        self.clues(helper,path,code,seats)
+        self.assertIn('data-im-phase="voting"',host.get(path).text)
+        self.assertNotIn('id="im-copy-link"',host.get(path).text)
+        self.finish(helper,path,code,seats)
+        page=host.get(path)
+        self.assertIn('data-im-phase="finished"',page.text)
+        self.assertIn('Rôles révélés',page.text)
+        self.assertNotIn('id="im-copy-link"',page.text)
+        self.assertIsNotNone(helper.im_marker(host,path+'/rejouer'))
+
     def test_round_and_match_replays_fail_without_invalidating_other_votes(self):
         helper,host,path,code,seats=self.room()
         initial=self.snapshot(code)['im_rooms'][0]

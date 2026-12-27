@@ -15,11 +15,10 @@
     {% if not role %}
     <section class="party-intro">
         <div>
-            <h1>À vos téléphones !</h1>
-            <p>Un écran pour la table, un téléphone par joueur. Scanne le QR code ou entre le code du salon.</p>
+            <h1>Une partie entre amis</h1>
+            <p>Un écran pour l’hôte, un téléphone par joueur.</p>
             <strong>{{ party_games|length }} jeux à partager</strong>
         </div>
-        <div class="party-cards" aria-hidden="true"><i>3</i><i>6</i><i>3</i></div>
     </section>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     {% if not code %}<a class="party-strip" href="{{ url_for('av_home') }}"><strong>Classe privée</strong><span>De 2 à 25 joueurs, sans grand écran</span></a>{% endif %}
@@ -31,7 +30,7 @@
             {% for slug, info in party_games.items() %}
             <label><input type="radio" name="game" value="{{ slug }}" {% if loop.first %}checked{% endif %}><strong>{{ info[0] }}</strong><small>{{ info[1] }}+ joueurs</small><span>{{ info[3] }}</span></label>
             {% endfor %}</fieldset>
-            <input type="hidden" name="party_token" value="{{ party_token }}"><p>Tout le monde peut rejoindre avec un pseudo et le code du salon.</p><button>Créer le salon</button>
+            <input type="hidden" name="party_token" value="{{ party_token }}"><p>Partage le code. Un pseudo suffit.</p><button>Créer le salon</button>
         </form>
         {% endif %}
         <form class="party-box" method="post" action="{{ url_for('party.join') }}">
@@ -47,6 +46,7 @@
     <h1 id="phase" aria-live="polite">PlayBed Party</h1>
     <div class="party-grid">
         <section class="party-box" id="console">
+            <strong id="clock" role="timer"></strong>
             <strong id="question"></strong><div id="visual" hidden></div><p id="mission"></p>
             <div id="party-drawing" hidden>
                 <svg id="party-drawing-canvas" viewBox="0 0 1000 1000" role="img" aria-label="Dessin de la manche"></svg>
@@ -80,7 +80,7 @@
             {% if role == 'host' %}
             <div id="invite">
                 <img alt="QR code pour rejoindre le salon" width="220" height="220" src="{{ url_for('party.qr', code=code) }}">
-                <p>Scanne le code ou ouvre <b>{{ request.host }}/party</b> et saisis</p>
+                <p>Scanne le QR code ou saisis le code du salon.</p>
                 <strong>{{ code }}</strong>{% if guest_invites %}<p><a href="{{ url_for('party.invite',code=code) }}">Lien d’invitation sans compte</a></p>{% endif %}
                 {% if session.handle %}<p><a href="{{ url_for('social.account', salon=code) }}">Inviter mes amis</a></p>{% endif %}
             </div>
@@ -91,7 +91,6 @@
             {% if role != 'host' %}
             <div id="keys" hidden></div>
             {% endif %}
-            <strong id="clock" role="timer"></strong>
             <p id="prompt" role="status" tabindex="-1"></p>
             <p id="rule" class="rule"></p>
         </section>
@@ -101,9 +100,11 @@
         </section>
     </div>
     <p id="problem" role="alert"></p>
+    <div class="party-room-footer">
     {% if role == 'captain' %}
     <form method="post" action="{{ url_for('av_room_return',code=classroom) }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button>Retour en classe et choix du jeu</button></form>
     {% elif verified_guest and not session.handle %}<p>Pour garder ta place, utilise ce même navigateur. Si tu crées un compte, ta place invitée ne sera pas transférée.</p><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a>{% else %}<a href="{{ url_for('party.home') }}">Retour à PlayBed Party</a>{% endif %}
+    </div>
     {% endif %}
 </main>
 {% endblock %}

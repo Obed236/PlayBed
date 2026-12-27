@@ -101,7 +101,7 @@
     state=next;saved=next.code;
     if(trackLaunch)window.PlayBedLaunch?.phase(!next.ready?"waiting":next.winner!==null?"finished":"playing",false,launchFresh);
     if(fresh){prefix=[];promotion=[];claimMode=false}
-    if(!next.ready){screen(lobby);$(".classics-room-code").textContent=next.code;return}
+    if(!next.ready){screen(lobby);$(".classics-room-code").textContent=next.code;const label=next.players.join(" · "),members=$(".classics-lobby-members");if(members.textContent!==label)members.textContent=label;return}
     screen(play);ensureGrid(next.mode==="online"&&next.seat===2?1:0);
     for(let i=0;i<2;i++){
       const box=$('[data-player="'+(i+1)+'"]');box.querySelector("strong").textContent=next.players[i];box.querySelector("small").textContent=next.wins[i]+" victoire(s)";

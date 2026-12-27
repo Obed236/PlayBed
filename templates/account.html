@@ -20,7 +20,7 @@
     {% set view = account_view or 'login' %}
     {% set title = 'Créer un compte' if view == 'register' else 'Récupérer mon compte' if view == 'recover' else 'Se connecter' %}
     <section class="party-box account-card" aria-labelledby="account-title" {% if view == 'recover' %}id="oubli"{% endif %}>
-        <header class="account-heading"><span>PLAYBED</span><h1 id="account-title">{{ title }}</h1><p>{{ 'Un compte gratuit pour garder tes scores.' if view == 'register' else 'Utilise ton code de secours.' if view == 'recover' else 'Retrouve ton compte.' }}</p></header>
+        <header class="account-heading"><span>PLAYBED</span><h1 id="account-title">{{ title }}</h1><p>{{ ('Garde les scores vérifiables de cette session.' if guest else 'Un compte gratuit pour garder tes scores.') if view == 'register' else 'Utilise ton code de secours.' if view == 'recover' else 'Retrouve ton compte.' }}</p></header>
         {% if guest and view != 'recover' %}<p class="account-note">Pseudo invité : <strong>{{ guest.pseudo }}</strong></p>{% endif %}
         {% if guest_unavailable %}<p role="status">Ta session invitée n’est plus disponible.</p>{% endif %}
         {% if view == 'recover' %}

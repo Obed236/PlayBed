@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/ludo-chat.css') }}">
 <script defer src="{{ url_for('static', filename='js/ludo-chat.js') }}"></script>
 {% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/native-room-lobbies.css') }}">
 {% endblock %}
 {% block content %}
 <main class="ludo-shell" data-ludo-room="{{ code if room else '' }}" data-token="{{ token }}"{% if verified_guest %} data-ludo-guest="true"{% endif %}{% if fresh_local_launch %} data-ludo-fresh="true"{% endif %}>
@@ -45,7 +46,7 @@
             {% if room.mode == 'online' %}
             <div class="ludo-code" id="ludo-code-block" {% if room.started %}hidden{% endif %}><p>CODE PRIVÉ</p><strong id="ludo-code">{{ code }}</strong><button class="ludo-secondary" type="button" id="ludo-copy">Copier le lien</button></div>
             {% endif %}
-            <div id="ludo-lobby" hidden><p class="ludo-kicker">SALON PRIVÉ</p><h2>Salle d’attente</h2><p id="ludo-lobby-count"></p><p>Partage ton code avec tes amis. L’hôte lance la partie quand tout le monde est prêt.</p><button class="ludo-primary" id="ludo-start" type="button" hidden>Démarrer</button></div>
+            <div id="ludo-lobby" hidden><h2>Salle d’attente</h2><p id="ludo-lobby-count"></p><p>L’hôte lance la partie quand tout le monde est prêt.</p><button class="ludo-primary" id="ludo-start" type="button" hidden>Démarrer</button></div>
             <div id="ludo-countdown" class="ludo-countdown" hidden role="status" aria-live="polite"><p class="ludo-kicker">PRÊTS À JOUER ?</p><strong id="ludo-count-number">3</strong><h2>La partie commence</h2><p>La table s’ouvre pour tous les joueurs.</p></div>
             <div id="ludo-victory" class="ludo-victory" hidden><p class="ludo-kicker">FIN DE PARTIE</p><h2 id="ludo-winner"></h2><ol id="ludo-ranking" class="ludo-ranking" aria-label="Classement final"></ol><button class="ludo-primary" id="ludo-rematch" type="button" hidden>Revanche</button></div>
             {% if room.mode == 'online' %}<div id="ludo-chat-lobby">{% include "ludo_chat.html" %}</div>{% endif %}

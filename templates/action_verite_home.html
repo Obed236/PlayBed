@@ -4,11 +4,19 @@
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/action-verite.css') }}"><script defer src="{{ url_for('static', filename='js/action-verite.js') }}"></script>{% endblock %}
 {% block content %}
 <main class="content-shell av-shell">
-    <header class="content-hero av-hero"><span class="eyebrow">ACTION OU VÉRITÉ</span><h1>À côté ou à distance.</h1><p>Jouez à 2 à 5 sur un téléphone, ou jusqu’à 25 en classe privée. PlayBed demande l’âge de chacun puis laisse chaque majeur choisir son niveau : Classique, Osé ou Très osé. Si une personne a moins de 18 ans, toute la partie reste en Classique.</p></header>
+    <header class="av-heading"><span class="eyebrow">PLAYBED PARTY</span><h1>Action ou Vérité</h1><p>Un téléphone ou chacun le sien. Un pseudo suffit.</p></header>
     <section class="av-mode-grid">
-        <article class="av-mode-card"><span class="av-mode-icon">01</span><span class="eyebrow">UN SEUL TÉLÉPHONE</span><h2>Jouer ensemble</h2><p>Tout le groupe utilise le même écran. Ajoute les joueurs, indique leur âge et leur niveau, puis passe le téléphone à la personne dont c’est le tour.</p><ul><li>2 à 5 joueurs</li><li>Aucun compte obligatoire</li><li>Chaque majeur choisit son niveau</li></ul><a class="primary-button" href="{{ url_for('av_local') }}">Lancer une partie locale</a></article>
-        <article class="av-mode-card"><span class="av-mode-icon">02</span><span class="eyebrow">À DISTANCE</span><h2>Créer une classe privée</h2><p>Le créateur reçoit un code privé à 4 chiffres. Les autres joueurs le saisissent sur leur téléphone, choisissent leur niveau puis rejoignent la même partie.</p><ul><li>Code privé à 4 chiffres</li><li>2 à 25 appareils</li><li>15 autres jeux disponibles dans la classe</li></ul><p>Un pseudo suffit pour créer ou rejoindre une classe privée.</p><div class="av-card-actions"><a class="primary-button" href="{{ url_for('av_create_room') }}">Créer une classe</a><a class="secondary-button" href="{{ url_for('av_join_room') }}">Rejoindre</a></div></article>
+        <article class="av-mode-card">
+            <span class="av-mode-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="14" height="26" rx="4"/><path d="M13 8h6M14 24h4"/></svg></span>
+            <div><h2>Jouer ensemble</h2><p>2 à 5 joueurs, même écran.</p></div>
+            <a class="primary-button" href="{{ url_for('av_local') }}">Lancer une partie locale</a>
+        </article>
+        <article class="av-mode-card">
+            <span class="av-mode-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="12" height="22" rx="3"/><rect x="17" y="3" width="12" height="22" rx="3"/><path d="M7 23h4m10-3h4"/></svg></span>
+            <div><h2>Classe privée</h2><p>2 à 25 joueurs, code à 4 chiffres.</p></div>
+            <div class="av-card-actions"><a class="primary-button" href="{{ url_for('av_create_room') }}">Créer une classe</a><a class="secondary-button" href="{{ url_for('av_join_room') }}">Rejoindre</a></div>
+        </article>
     </section>
-    <section class="content-card prose av-safety"><h2>Trois niveaux pour les majeurs</h2><p><strong>Classique</strong> garde les questions normales. <strong>Osé</strong> pose des questions plus personnelles et plus gênantes. <strong>Très osé</strong> va encore plus loin avec des questions très intimes réservées aux adultes.</p><p>Osé et Très osé ne forcent jamais quelqu’un à répondre. Si une question ou une action va trop loin pour toi, tu peux simplement <strong>passer</strong>. Si un joueur a moins de 18 ans, les deux niveaux adultes sont bloqués pour tout le groupe.</p></section>
+    <details class="av-safety"><summary>Les niveaux et les règles</summary><p><strong>Classique</strong> : questions et actions normales. <strong>Osé</strong> : questions personnelles. <strong>Très osé</strong> : questions très intimes. Les deux derniers sont réservés aux majeurs.</p><p>Chaque majeur choisit son niveau. Si un mineur participe, tout le groupe reste en Classique. Tu peux toujours passer, sans te justifier.</p></details>
 </main>
 {% endblock %}

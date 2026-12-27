@@ -1,0 +1,38 @@
+/* Native online waiting rooms only. No board sizes, playing controls or shared navigation. */
+.strategy-shell .pb-native-lobby,.classics-shell .pb-native-lobby,.nc-shell .pb-native-lobby{
+  max-width:540px;margin:0 auto;padding:14px;display:grid;gap:12px;min-width:0;
+  background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:14px;text-align:left;
+}
+.pb-native-lobby[hidden]{display:none!important}
+.strategy-shell .pb-native-lobby h2,.classics-shell .pb-native-lobby h2,.nc-shell .pb-native-lobby h2{margin:0;font-size:1.2rem;line-height:1.25;color:var(--text)}
+.pb-native-invite{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.pb-native-invite>div{min-width:0}
+.strategy-shell .pb-native-lobby p,.classics-shell .pb-native-lobby p,.nc-shell .pb-native-lobby p{margin:0;line-height:1.4;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.strategy-shell .pb-native-lobby .pb-native-kicker,.classics-shell .pb-native-lobby .pb-native-kicker,.nc-shell .pb-native-lobby .pb-native-kicker{font-size:.72rem;letter-spacing:.1em;font-weight:750}
+.strategy-shell .pb-native-lobby .pb-native-code,.classics-shell .pb-native-lobby .pb-native-code,.nc-shell #nc-lobby .pb-native-code{
+  margin:2px 0 0;color:var(--text);display:block;font:850 clamp(1.6rem,6vw,2.4rem)/1.15 ui-monospace,monospace;letter-spacing:.08em;overflow-wrap:anywhere;
+}
+.strategy-shell .pb-native-lobby .pb-native-members,.classics-shell .pb-native-lobby .pb-native-members,.nc-shell #nc-lobby .pb-native-members{
+  display:grid;gap:6px;margin:0;padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:.9rem;font-weight:700;overflow-wrap:anywhere;min-width:0;
+}
+.pb-native-lobby .pb-native-members:empty{display:none!important}
+.pb-native-lobby .pb-native-status{font-weight:650}
+.strategy-shell .pb-native-lobby .pb-native-copy,.classics-shell .pb-native-lobby .pb-native-copy,.nc-shell .pb-native-lobby .pb-native-copy,.nc-shell .pb-native-lobby .pb-native-start{
+  min-height:44px;background:var(--gold);color:var(--ink);border:1px solid var(--ink);border-radius:9px;padding:8px 12px;font-size:.88rem;line-height:1.2;text-align:center;
+}
+.pb-native-lobby .pb-native-back{min-height:44px;width:100%;margin:0}
+.pb-native-lobby .pb-native-copy:focus-visible,.pb-native-lobby .pb-native-back:focus-visible,.pb-native-lobby .pb-native-start:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.strategy-shell .strategy-menu,.classics-shell .classics-menu,.nc-shell #nc-menu{background:var(--surface-solid)}
+.strategy-shell .strategy-menu summary,.classics-shell .classics-menu summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.strategy-shell .strategy-menu summary::before,.classics-shell .classics-menu summary::before{content:"▸";margin-right:8px}
+.strategy-shell .strategy-menu details[open] summary::before,.classics-shell .classics-menu details[open] summary::before{content:"▾"}
+.strategy-shell .strategy-menu input,.classics-shell .classics-menu input,.classics-shell .classics-menu select{min-height:44px;font-size:16px}
+/* Ludo already has an approved live board and compact controls. Only tidy waiting-room copy and surface. */
+.ludo-table[data-phase="lobby"] .ludo-code,
+.ludo-table[data-phase="lobby"] #ludo-lobby{background:var(--ludo-dark);color:var(--ludo-ink);padding:10px;gap:7px;margin:0;border-bottom:0}
+.ludo-table[data-phase="lobby"] .ludo-code{border:1px solid #ffffff20;border-radius:12px}
+.ludo-table[data-phase="lobby"] .ludo-code strong{font:850 clamp(1.6rem,6vw,2.4rem)/1.15 ui-monospace,monospace;letter-spacing:.08em}
+.ludo-table[data-phase="lobby"] #ludo-copy{min-height:44px;background:var(--gold);color:var(--ink);box-shadow:none;border:1px solid var(--ink)}
+.ludo-table[data-phase="lobby"] #ludo-lobby p{margin:4px 0}
+.ludo-table[data-phase="lobby"] #ludo-start{margin-top:5px}
+@media(max-width:280px){.pb-native-invite{grid-template-columns:minmax(0,1fr)}.pb-native-invite .pb-native-copy{width:100%}}

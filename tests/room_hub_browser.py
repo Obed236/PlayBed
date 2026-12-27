@@ -77,6 +77,15 @@ def main():
                     expect(form.get_by_text('Duel : 2 joueurs exactement, toi compris.')).to_be_visible()
                     expect(form.locator('[name=capacity]')).to_have_count(0)
                 form.locator('button[type=submit]').click()
+            def waiting_layout(page,code_selector,copy_selector,member_selector,status_selector,status):
+                code=page.locator(code_selector)
+                copy=page.locator(copy_selector)
+                expect(code).to_be_visible()
+                expect(copy).to_have_text('Copier le lien')
+                assert copy.bounding_box()['height']>=44
+                expect(page.locator(member_selector)).not_to_be_empty()
+                expect(page.locator(status_selector)).to_contain_text(status)
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             def join(game,code):
                 b.goto(base+'/salles')
                 b.locator('[data-hub-mode=join]').click()
@@ -151,14 +160,15 @@ def main():
                 create('ludo'); expect(a.locator('#ludo-code')).to_be_visible();code=a.locator('#ludo-code').inner_text()
                 assert re.fullmatch(r'[0-9]{5}',code)
                 assert a.request.get(base+'/ludo/'+code+'/state').json()['capacity']==(2 if guest_mode else 4)
+                waiting_layout(a,'#ludo-code','#ludo-copy','#ludo-players','#ludo-lobby-count',f'1 / {2 if guest_mode else 4} joueurs')
                 if guest_mode:
                     b=follow_fresh_link('ludo','/ludo/'+code,code,390)
                 else:
                     join('ludo',code);expect(b.locator('#ludo-code')).to_have_text(code)
                 a,b=renew()
-                create('puissance4');expect(a.locator('.strategy-code-display')).to_be_visible();code=a.locator('.strategy-code-display').inner_text();join('puissance4',code);expect(b.locator('.strategy-play')).to_be_visible();expect(a.locator('.strategy-play')).to_be_visible()
+                create('puissance4');waiting_layout(a,'.strategy-code-display','.strategy-copy','.strategy-lobby-members','.strategy-lobby-status','1/2 joueurs');code=a.locator('.strategy-code-display').inner_text();join('puissance4',code);expect(b.locator('.strategy-play')).to_be_visible();expect(a.locator('.strategy-play')).to_be_visible()
                 a,b=renew()
-                create('reversi');expect(a.locator('.strategy-code-display')).to_be_visible();code=a.locator('.strategy-code-display').inner_text();join('reversi',code);expect(b.locator('.strategy-play')).to_be_visible();expect(a.locator('.strategy-play')).to_be_visible()
+                create('reversi');waiting_layout(a,'.strategy-code-display','.strategy-copy','.strategy-lobby-members','.strategy-lobby-status','1/2 joueurs');code=a.locator('.strategy-code-display').inner_text();join('reversi',code);expect(b.locator('.strategy-play')).to_be_visible();expect(a.locator('.strategy-play')).to_be_visible()
                 a,b=renew()
                 create('party');expect(a.locator('#invite')).to_be_visible();code=a.locator('main.party').get_attribute('data-code')
                 if guest_mode:
@@ -168,17 +178,24 @@ def main():
                 else:
                     join('party',code);expect(b.locator('main.party')).to_have_attribute('data-role','player')
                 a,b=renew()
-                create('imposteur');a.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==6;expect(a.get_by_text(f'1/{3 if guest_mode else 12} joueurs',exact=False)).to_be_visible();join('imposteur',code);b.wait_for_url('**/imposteur/'+code);b.wait_for_load_state()
+                create('imposteur');a.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==6
+                waiting_layout(a,'.im-code','#im-copy-link','.im-players','.im-heading p',f'1/{3 if guest_mode else 12} joueurs')
+                # Capture only the attempted clipboard target; never the OS clipboard.
+                a.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{document.documentElement.dataset.qaCopied=text}}})")
+                a.locator('#im-copy-link').click()
+                expect(a.locator('#im-copy-status')).to_have_text('Lien copié')
+                expect(a.locator('html')).to_have_attribute('data-qa-copied',base+'/imposteur/'+code)
+                join('imposteur',code);b.wait_for_url('**/imposteur/'+code);b.wait_for_load_state()
                 a,b=renew()
                 create('action-verite');a.wait_for_url(re.compile(r'/action-verite/classe/[0-9]{4}$'));a.wait_for_load_state();code=a.url.rsplit('/',1)[-1];assert len(code)==4;join('action-verite',code);b.wait_for_url('**/action-verite/classe/'+code);b.wait_for_load_state()
                 if 'classics_game' in app.view_functions:
                     for game in ('echecs','dames'):
                         a,b=renew()
-                        create(game);expect(a.locator('.classics-room-code')).to_be_visible();code=a.locator('.classics-room-code').inner_text();join(game,code);expect(b.locator('.classics-play')).to_be_visible();expect(a.locator('.classics-play')).to_be_visible()
+                        create(game);waiting_layout(a,'.classics-room-code','.classics-copy','.classics-lobby-members','.classics-lobby-status','1/2 joueurs');code=a.locator('.classics-room-code').inner_text();join(game,code);expect(b.locator('.classics-play')).to_be_visible();expect(a.locator('.classics-play')).to_be_visible()
                 if 'naval_cards_game' in app.view_functions:
                     for game in ('bataille-navale','huit-americain'):
                         a,b=renew()
-                        create(game);expect(a.locator('#nc-lobby-code')).to_be_visible();code=a.locator('#nc-lobby-code').inner_text();assert a.request.get(base+'/api/naval-cards/'+game+'?code='+code).json()['capacity']==(2 if game=='bataille-navale' or guest_mode else 4);join(game,code)
+                        create(game);waiting_layout(a,'#nc-lobby-code','#nc-copy','#nc-lobby-players','#nc-lobby-status',f'1/{2 if game=="bataille-navale" or guest_mode else 4} joueurs');code=a.locator('#nc-lobby-code').inner_text();assert a.request.get(base+'/api/naval-cards/'+game+'?code='+code).json()['capacity']==(2 if game=='bataille-navale' or guest_mode else 4);join(game,code)
                         if game=='bataille-navale':
                             expect(b.locator('#nc-game')).to_be_visible();expect(a.locator('#nc-players')).to_contain_text(('hubguest' if guest_mode else '@hubguest'))
                         else:
@@ -190,7 +207,7 @@ def main():
             for value in ('','1','5','2.5'):
                 cap.fill(value);assert not cap.evaluate('e=>e.checkValidity()')
                 online.click();expect(cap).to_be_focused();expect(b.locator('#nc-menu')).to_be_visible()
-            cap.fill('3');online.click();expect(b.locator('#nc-lobby-code')).to_be_visible()
+            cap.fill('3');online.click();waiting_layout(b,'#nc-lobby-code','#nc-copy','#nc-lobby-players','#nc-lobby-status','1/3 joueurs')
             code=b.locator('#nc-lobby-code').inner_text()
             assert b.request.get(base+'/api/naval-cards/huit-americain?code='+code).json()['capacity']==3
             b.goto(base+'/ludo')
@@ -208,7 +225,7 @@ def main():
             cap=b.locator('#maxPlayers');cap.fill('3')
             b.get_by_role('button',name='Créer la salle',exact=True).click()
             b.wait_for_url(re.compile(r'/imposteur/[A-Z2-9]{6}$'))
-            expect(b.get_by_text('1/3 joueurs',exact=False)).to_be_visible()
+            waiting_layout(b,'.im-code','#im-copy-link','.im-players','.im-heading p','1/3 joueurs')
             assert b.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert not errors,errors
             browser.close()

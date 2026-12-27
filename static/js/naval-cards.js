@@ -27,6 +27,8 @@
   window.PlayBedLaunch?.phase(next.phase==="lobby"?"waiting":next.phase==="end"?"finished":"playing",false,launchFresh);
   if(next.phase==='lobby'){
    screen('nc-lobby');$('nc-lobby-code').textContent=next.code;$('nc-lobby-players').replaceChildren(...next.players.map(n=>{const p=document.createElement('span');p.textContent=n;return p;}));
+   const status=$('nc-lobby-status'),label=next.players.length+'/'+next.capacity+' joueurs · '+(naval?'En attente du deuxième joueur':next.players.length<2?'En attente des autres joueurs':next.seat===0?'Tu peux lancer la partie':'En attente de l’hôte');
+   if(status.textContent!==label)status.textContent=label;
    $('nc-start').hidden=next.seat!==0 || next.players.length<2;return;
   }
   screen('nc-game');$('nc-game').dataset.phase=next.phase;

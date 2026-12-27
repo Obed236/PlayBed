@@ -43,3 +43,28 @@ html[data-theme=light] .ma-pongstats div:first-child strong{color:#aa4521}html[d
     .ma-secondary button{min-height:34px}.ma-note{margin-top:5px;font-size:.7rem}
     .ma-difficulty{margin:3px auto}.ma-difficulty button{padding:5px 8px}
 }
+
+
+/* Compact neutral panels and accessible actions, scoped to this arcade family. */
+.ma {margin:8px auto 24px}
+.ma .ma-top {margin-bottom:6px;gap:8px}
+.ma .ma-top a {display:inline-flex;align-items:center;min-height:44px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.ma .ma-head {gap:8px;flex-wrap:wrap}
+.ma .ma-head>div:first-child {min-width:0;flex:1 1 150px}
+.ma .ma-head h1 {font-size:clamp(1.65rem,6vw,2.6rem);overflow-wrap:anywhere;line-height:1.12;letter-spacing:-.04em}
+.ma :is(.ma-mode,.ma-difficulty,.ma-controls) button {min-width:44px;min-height:44px}
+.ma .ma-difficulty {margin:4px auto;max-width:100%}
+.ma .ma-stats {margin:7px 0;padding:7px 10px;gap:8px}
+.ma .ma-controls {margin:7px 0;gap:5px}
+.ma .ma-controls button {background:var(--surface-2);color:var(--text);border-color:var(--border)}
+.ma .ma-overlay button {background:var(--gold,#ffcf39);color:var(--ink,#18171b);border:1px solid var(--ink,#18171b)}
+.ma .ma-overlay  .ma-caption {color:#ffcf39}
+.ma :is(a,button,input):focus-visible {outline:3px solid #d5a530;outline-offset:3px}
+.ma .ma-note {margin:7px 0 0}
+@media(max-height:740px) and (max-width:550px){
+ .ma .ma-overlay section{padding:8px 10px}
+ .ma .ma-overlay h2{margin:5px 0;font-size:1.25rem}
+ .ma .ma-overlay p{margin:5px 0 8px;font-size:.8rem}
+}
+
+.ma .ma-blockcontrols,.ma .ma-secondary{flex-wrap:wrap;gap:5px;max-width:100%}

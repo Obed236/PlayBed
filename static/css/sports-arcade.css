@@ -16,3 +16,38 @@
 @media(max-height:900px){.sa-playfield{width:min(100%,400px,max(205px,calc((100svh - 350px)*.8)))}[data-game=runner] .sa-playfield{width:100%}}
 @media(max-width:480px){.sa-head p{font-size:.8rem}.sa-mode button,.sa-difficulty button{font-size:.75rem}.sa-stats strong{font-size:1.3rem}}
 @media(max-height:740px) and (max-width:550px){.sa{margin-top:5px}.sa-top{margin-bottom:5px}.sa-top span{display:none}.sa-head h1{font-size:1.75rem}.sa-head p{display:none}.sa-stats{padding:5px 10px;margin:6px 0}.sa-stats strong{font-size:1.1rem}.sa-playfield{width:min(100%,400px,max(165px,calc((100svh - 284px)*.8)))}.sa-controls{margin:6px 0;gap:4px}.sa-controls button{min-height:36px;padding:4px 8px}.sa-note{margin-top:5px;font-size:.7rem}.sa-difficulty{margin:3px auto}.sa-difficulty button{padding:5px 8px}.sa-aim{margin-top:5px}}
+
+
+/* Compact neutral panels and accessible actions, scoped to this arcade family. */
+.sa {margin:8px auto 24px}
+.sa .sa-top {margin-bottom:6px;gap:8px}
+.sa .sa-top a {display:inline-flex;align-items:center;min-height:44px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.sa .sa-head {gap:8px;flex-wrap:wrap}
+.sa .sa-head>div:first-child {min-width:0;flex:1 1 150px}
+.sa .sa-head h1 {font-size:clamp(1.65rem,6vw,2.6rem);overflow-wrap:anywhere;line-height:1.12;letter-spacing:-.04em}
+.sa :is(.sa-mode,.sa-difficulty,.sa-controls) button {min-width:44px;min-height:44px}
+.sa .sa-difficulty {margin:4px auto;max-width:100%}
+.sa .sa-stats {margin:7px 0;padding:7px 10px;gap:8px}
+.sa .sa-controls {margin:7px 0;gap:5px}
+.sa .sa-controls button {background:var(--surface-2);color:var(--text);border-color:var(--border)}
+.sa .sa-overlay button {background:var(--gold,#ffcf39);color:var(--ink,#18171b);border:1px solid var(--ink,#18171b)}
+.sa .sa-overlay span {color:#ffcf39}
+.sa :is(a,button,input):focus-visible {outline:3px solid #d5a530;outline-offset:3px}
+.sa .sa-note {margin:7px 0 0}
+@media(max-height:740px) and (max-width:550px){
+ .sa .sa-overlay section{padding:8px 10px}
+ .sa .sa-overlay h2{margin:5px 0;font-size:1.25rem}
+ .sa .sa-overlay p{margin:5px 0 8px;font-size:.8rem}
+}
+
+.sa .sa-aim {margin:6px auto 0;gap:7px}
+.sa .sa-aim input {min-height:44px;accent-color:var(--gold,#ffcf39);margin:0}
+.sa .sa-aim button {min-width:44px;min-height:44px;background:var(--gold,#ffcf39);color:var(--ink,#18171b);border:1px solid var(--ink,#18171b)}
+.sa .sa-controls #saJump{background:var(--gold,#ffcf39);color:var(--ink,#18171b);border-color:var(--ink,#18171b)}
+/* The short Runner canvas must still contain the full start button. */
+@media(max-width:480px){
+ .sa[data-game=runner] .sa-overlay{padding:4px}
+ .sa[data-game=runner] .sa-overlay section{padding:5px 8px}
+ .sa[data-game=runner] .sa-overlay h2{margin:3px 0;font-size:1.15rem}
+ .sa[data-game=runner] .sa-overlay p{margin:3px 0 5px;font-size:.8rem}
+}

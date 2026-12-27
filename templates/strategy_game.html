@@ -4,6 +4,7 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/strategy-games.css') }}">
 <script defer src="{{ url_for('static', filename='js/strategy-games.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/native-room-lobbies.css') }}">
 {% endblock %}
 {% block content %}
 <main class="strategy-shell" data-strategy data-game="{{ game }}" data-endpoint="{{ url_for('strategy_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
@@ -24,7 +25,12 @@
     <button class="strategy-resume" type="button" hidden>Reprendre la partie</button>
     <details><summary>Comment jouer</summary><ul>{% for rule in rules %}<li>{{ rule }}</li>{% endfor %}</ul></details>
   </section>
-  <section class="strategy-lobby" hidden><h2>Salle d’attente</h2><p>Envoie ce code à un ami pour commencer.</p><div class="strategy-code-display"></div><button type="button" class="strategy-copy">Copier le lien</button><p class="strategy-lobby-status" role="status">En attente du deuxième joueur…</p><button class="strategy-menu-back" type="button">Retour aux modes</button></section>
+  <section class="strategy-lobby pb-native-lobby" hidden>
+    <h2>Salle d’attente</h2>
+    <div class="pb-native-invite"><div><p class="pb-native-kicker">CODE DU SALON</p><div class="strategy-code-display pb-native-code"></div></div><button type="button" class="strategy-copy pb-native-copy">Copier le lien</button></div>
+    <p class="strategy-lobby-members pb-native-members"></p><p class="strategy-lobby-status pb-native-status" role="status">1/2 joueurs · En attente du deuxième joueur</p>
+    <button class="strategy-menu-back pb-native-back" type="button">Retour aux modes</button>
+  </section>
   <section class="strategy-play" hidden>
     <div class="strategy-score"><div class="strategy-player" data-player="1"><span class="strategy-disc p1"></span><strong></strong><small></small></div><div class="strategy-versus">VS</div><div class="strategy-player" data-player="2"><span class="strategy-disc p2"></span><strong></strong><small></small></div></div>
     <div class="strategy-board" data-board="{{ game }}" aria-label="Plateau de jeu"></div>

@@ -4,6 +4,7 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static',filename='css/naval-cards.css') }}">
 <script defer src="{{ url_for('static',filename='js/naval-cards.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/native-room-lobbies.css') }}">
 {% endblock %}
 {% block content %}
 <main class="nc-shell" data-nc-game="{{ game }}" data-endpoint="{{ url_for('naval_cards_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
@@ -19,7 +20,14 @@
 
  <button id="nc-resume" hidden>Reprendre la partie</button>
 </section>
-<section id="nc-lobby" class="nc-panel" hidden><h2>Salle d'attente</h2><p>Invite tes amis avec ce code</p><strong id="nc-lobby-code"></strong><button id="nc-copy">Copier le lien</button><div id="nc-lobby-players"></div><button id="nc-start" hidden>Lancer la partie</button><button data-back>Retour aux modes</button></section>
+<section id="nc-lobby" class="nc-panel pb-native-lobby" hidden>
+    <h2>Salle d’attente</h2>
+    <div class="pb-native-invite"><div><p class="pb-native-kicker">CODE DU SALON</p><strong id="nc-lobby-code" class="pb-native-code"></strong></div><button id="nc-copy" class="pb-native-copy" type="button">Copier le lien</button></div>
+    <div id="nc-lobby-players" class="pb-native-members" aria-label="Joueurs"></div>
+    <p id="nc-lobby-status" class="pb-native-status" role="status"></p>
+    <button id="nc-start" class="pb-native-start" type="button" hidden>Lancer la partie</button>
+    <button class="pb-native-back" data-back type="button">Retour aux modes</button>
+</section>
 <section id="nc-game" class="nc-play" hidden>
  <div id="nc-players" class="nc-players"></div><p id="nc-turn" role="status" aria-live="polite"></p>
  {% if game=='bataille-navale' %}

@@ -27,7 +27,11 @@ def check_party_group(browser, base):
                 phone.get_by_role("button",name="Rejoindre").click()
                 expect(phone.locator("#players li").first).to_be_visible()
             expect(host.locator("#players li")).to_have_count(3)
+            expect(host.locator("#party-code")).to_be_visible()
+            expect(host.locator("#invite")).to_be_visible()
             host.locator("#next").click()
+            expect(host.locator("#party-code")).to_be_hidden()
+            expect(host.locator("#invite")).to_be_hidden()
             if game=="bingo":
                 for phone in phones: expect(phone.locator("#bingo-card span")).to_have_count(9)
                 expect(host.locator("#bingo-card")).to_be_hidden()
@@ -69,7 +73,29 @@ def check_party_group(browser, base):
                 expect(host.locator("#party-group-disqualify")).to_have_text("Rétablir les points de la manche")
                 host.locator("#party-group-disqualify").click()
             expect(host.locator("#next")).to_have_text("Manche suivante")
-            for page in pages: assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            for page in pages:
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                original = page.viewport_size
+                # Retain original 375px test, also exercise the iPhone 390px size.
+                for width in ([original['width'],390] if original['width']==375 else [original['width']]):
+                    page.set_viewport_size({"width":width,"height":original['height']})
+                    for theme in ("dark","light"):
+                        page.evaluate("theme => document.documentElement.dataset.theme = theme",theme)
+                        check=page.evaluate(r"""() => {
+                          const root=document.querySelector('main.party[data-role]');
+                          const panel=root.querySelector('#console'), players=root.querySelector('#players').closest('.party-box');
+                          const visible=el=>el.getClientRects().length>0;
+                          const luminance=color=>color.match(/[\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+                          const contrast=el=>{const style=getComputedStyle(el),f=luminance(style.color),b=luminance(style.backgroundColor);return (Math.max(f,b)+.05)/(Math.min(f,b)+.05)};
+                          const controls=[...root.querySelectorAll('button')].filter(visible);
+                          return {fits:document.documentElement.scrollWidth<=innerWidth,
+                            balanced:getComputedStyle(panel).backgroundColor===getComputedStyle(players).backgroundColor,
+                            order:innerWidth>740||panel.getBoundingClientRect().bottom<=players.getBoundingClientRect().top+.5,
+                            targets:controls.every(el=>el.getBoundingClientRect().height>=44),
+                            contrast:contrast(panel)>=4.5&&controls.filter(el=>!el.disabled).every(el=>contrast(el)>=4.5)};
+                        }""")
+                        assert all(check.values()),(width,theme,game,check)
+                page.set_viewport_size(original)
             print("Party",game,"3 joueurs, manche validée",flush=True)
         assert not errors,errors
     finally:

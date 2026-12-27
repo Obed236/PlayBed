@@ -37,3 +37,25 @@
 @media (max-width:480px) {.aa-top{margin-bottom:14px}.aa-header{align-items:flex-start}.aa-header p{font-size:.8rem}.aa-mode button{padding:9px 7px;font-size:.73rem}.aa-scorebar{padding:10px 12px;margin:12px 0 8px}.aa-controls{gap:6px}.aa-controls button{padding:6px 9px;font-size:.82rem}.aa-dpad button{font-size:1.1rem;min-width:40px}}
 @media (max-height:740px) and (max-width:550px){.action-arcade{margin-top:8px}.aa-top{margin-bottom:6px}.aa-header h1{font-size:2rem}.aa-playfield{width:min(100%,38vh + 70px)}[data-game="casse-briques"] .aa-playfield{width:min(100%,42vh)}}
 .aa-scorebar span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:16ch}
+
+/* Compact, theme-aware chrome; the terrain and input mechanics stay unchanged. */
+.action-arcade {margin:8px auto 24px}
+.action-arcade .aa-top {margin-bottom:6px;gap:8px}
+.action-arcade .aa-exit {display:inline-flex;align-items:center;min-height:44px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.action-arcade .aa-header {gap:8px;flex-wrap:wrap}
+.action-arcade .aa-header>div:first-child {min-width:0;flex:1 1 150px}
+.action-arcade .aa-header h1 {font-size:clamp(1.65rem,6vw,2.6rem);overflow-wrap:anywhere;line-height:1.12;letter-spacing:-.04em}
+.action-arcade .aa-mode button,.action-arcade .aa-controls button {min-width:44px;min-height:44px}
+.action-arcade .aa-scorebar {margin:7px 0;padding:7px 10px;gap:8px}
+.action-arcade .aa-controls {margin-top:7px;gap:5px}
+.action-arcade .aa-controls button {background:var(--surface-2);color:var(--text);border-color:var(--border)}
+.action-arcade .aa-overlay button,.action-arcade #aaLaunch {background:var(--gold,#ffcf39);color:var(--ink,#18171b);border:1px solid var(--ink,#18171b)}
+.action-arcade .aa-overlay .aa-kicker {color:#ffcf39}
+.action-arcade :is(a,button):focus-visible {outline:3px solid #d5a530;outline-offset:3px}
+.action-arcade .aa-note {margin:7px 0 0}
+@media (max-height:740px) and (max-width:550px){
+ .action-arcade .aa-header p{margin:3px 0;font-size:.78rem}
+ .action-arcade .aa-overlay-card{padding:10px 12px}
+ .action-arcade .aa-overlay h2{margin:5px 0;font-size:1.3rem}
+ .action-arcade .aa-overlay p{margin:5px 0 8px;font-size:.82rem}
+}

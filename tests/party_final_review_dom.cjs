@@ -75,6 +75,16 @@ async function session(role, views) {
         assert.equal(s.outcomes.filter(o => o.kind !== null).length, 1);
         if (role === 'captain') {assert.equal(s.byId('next').disabled, false); assert.equal(s.byId('next').textContent, 'Rejouer');}
     }
+    // Hide the room code only when play begins, for classic and opt-in rooms.
+    for (const role of ['host','captain','player']) {
+        const lobby = snapshot(0,[0,0,0,0],role,'lobby');
+        const game = {...lobby,phase:'vote',turn:1};
+        const closed = {...lobby,admission_closed:true};
+        const code = await session(role,[lobby,game,closed]);
+        assert.equal(code.byId('party-code').hidden,false);
+        await code.poll(1);assert.equal(code.byId('party-code').hidden,true);
+        await code.poll(2);assert.equal(code.byId('party-code').hidden,true);
+    }
     const host = await session('host', [snapshot(0, [14, 13, 9, 8], 'host')]);
     assert.equal(host.byId('phase').textContent, 'Résultats');
     assert.equal(host.byId('prompt').textContent, 'Victoire de Alice');

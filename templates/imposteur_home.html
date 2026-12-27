@@ -1,87 +1,43 @@
 {% extends "base.html" %}
-{% block title %}Salles multijoueurs - PlayBed{% endblock %}
-{% block description %}Choisis ton mode multijoueur sur PlayBed : L’Imposteur ou Action ou Vérité, puis crée ou rejoins une salle.{% endblock %}
+{% block title %}L’Imposteur | PlayBed{% endblock %}
+{% block description %}Crée ou rejoins une salle publique ou privée pour jouer à L’Imposteur sur PlayBed.{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/imposteur.css') }}">{% endblock %}
 {% block content %}
-<main>
-<section class="section" style="padding-top:48px">
-    <div class="section-heading">
-        <span class="eyebrow">SALLES</span>
-        <h1 style="font-size:clamp(2.7rem,6vw,5rem);margin:0">Joue à plusieurs.</h1>
-        <p>Choisis d’abord ton jeu multijoueur.</p>
-    </div>
-
-    <div class="game-grid pb-room-options">
-        <article class="game-card">
-            <div class="card-top"><div class="game-icon">12</div><span class="game-tag">3 à 12 joueurs</span></div>
-            <h3>L’Imposteur</h3>
-            <p>Rôles secrets, indices, discussion et vote. Crée une salle publique ou privée, ou rejoins une partie existante.</p>
-            <div class="card-actions"><a class="text-action strong" href="#imposteur-rooms">Voir les salles <span>→</span></a></div>
-        </article>
-
-        <article class="game-card">
-            <div class="card-top"><div class="game-icon">11</div><span class="game-tag">2 à 5 joueurs</span></div>
-            <h3>Action ou Vérité</h3>
-            <p>Joue sur le même téléphone ou à distance avec une salle privée et un code à partager avec tes amis.</p>
-            <div class="card-actions"><a class="text-action strong" href="{{ url_for('av_home') }}">Ouvrir Action ou Vérité <span>→</span></a></div>
-        </article>
-    </div>
-</section>
-
-<section class="section" id="imposteur-rooms">
-    <div class="section-heading">
-        <span class="eyebrow">L’IMPOSTEUR</span>
-        <h2>Créer ou rejoindre une salle.</h2>
-    </div>
-    <div class="hero-actions" style="margin-bottom:28px">
-        {% if pseudo %}<a class="primary-button" href="{{ url_for('im_create') }}">Créer une salle</a>{% else %}<a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo</a>{% endif %}
-        <a class="secondary-button" href="#public-rooms">Salles publiques</a>
-    </div>
-
+<main class="im-shell im-home" id="imposteur-rooms">
+    <a class="im-back" href="{{ url_for('rooms_catalog') }}">Retour aux salles</a>
+    <header class="im-heading"><div><h1>L’Imposteur</h1><p>3 à 12 joueurs. Des rôles secrets, des indices et un vote.</p></div></header>
     {% if error %}<div class="message error">{{ error }}</div>{% endif %}
     {% if info %}<div class="message">{{ info }}</div>{% endif %}
-</section>
-
-<section class="section" id="public-rooms">
-    <div class="section-heading">
-        <span class="eyebrow">PUBLIQUES</span>
-        <h2>Rejoins une salle disponible.</h2>
-    </div>
-
-    {% if public_rooms %}
-    <div class="game-grid">
-        {% for room in public_rooms %}
-        <article class="game-card">
-            <div class="card-top"><div class="game-icon">PB</div><span class="game-tag">{{ room.player_count }}/{{ room.max_players }} joueurs</span></div>
-            <h3>Salle {{ room.code }}</h3>
-            <p>{{ room.impostor_count }} imposteur{% if room.impostor_count|int > 1 %}s{% endif %} prévu{% if room.impostor_count|int > 1 %}s{% endif %}.</p>
+    <div class="im-entry-grid">
+        <section class="im-panel">
+            <h2>Créer une salle</h2>
+            <p>Choisis le nombre de joueurs et la visibilité.</p>
+            {% if pseudo %}<a class="primary-button" href="{{ url_for('im_create') }}">Créer une salle</a>{% else %}<a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo</a>{% endif %}
+        </section>
+        <section class="im-panel">
+            <h2>Rejoindre par code</h2>
             {% if pseudo %}
-            <form action="{{ url_for('im_join_public', code=room.code) }}" method="post">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit">Rejoindre</button></form>
-            {% else %}
-            <a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo</a>
-            {% endif %}
-        </article>
-        {% endfor %}
+            <form class="im-form" action="{{ url_for('im_join_private') }}" method="post">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
+                <label for="privateCode">Code de salle (6 caractères)</label>
+                <div class="im-input-row"><input id="privateCode" name="code" maxlength="6" minlength="6" value="{{ code_value }}" placeholder="ABC234" autocomplete="off" autocapitalize="characters" required>
+                <button class="primary-button" type="submit">Rejoindre</button></div>
+            </form>
+            {% else %}<a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo</a>{% endif %}
+        </section>
     </div>
-    {% else %}
-    <div class="filter-empty" style="display:block">Aucune salle publique pour le moment.</div>
-    {% endif %}
-</section>
-
-<section class="section player-panel">
-    <div>
-        <span class="eyebrow">PRIVÉE</span>
-        <h2>Tu as un code Imposteur ?</h2>
-        <p>Entre les 6 caractères reçus pour rejoindre directement la salle.</p>
-    </div>
-    {% if pseudo %}
-    <form class="pseudo-form" action="{{ url_for('im_join_private') }}" method="post">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}
-        <label class="sr-only" for="privateCode">Code de salle</label>
-        <input id="privateCode" name="code" maxlength="6" minlength="6" value="{{ code_value }}" placeholder="ABC234" autocomplete="off" autocapitalize="characters" required>
-        <button class="primary-button" type="submit">Rejoindre</button>
-    </form>
-    {% else %}
-    <a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo</a>
-    {% endif %}
-</section>
+    <section class="im-panel" id="public-rooms">
+        <h2>Salles publiques</h2>
+        {% if public_rooms %}
+        <div class="im-public-list">
+            {% for room in public_rooms %}
+            <article class="im-player">
+                <div><strong>Salle {{ room.code }}</strong><p>{{ room.player_count }}/{{ room.max_players }} joueurs · {{ room.impostor_count }} imposteur{% if room.impostor_count|int > 1 %}s{% endif %}</p></div>
+                {% if pseudo %}<form action="{{ url_for('im_join_public', code=room.code) }}" method="post">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button class="primary-button" type="submit">Rejoindre</button></form>
+                {% else %}<a class="primary-button" href="{{ url_for('home') }}#player">Choisir un pseudo</a>{% endif %}
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}<p class="im-empty">Aucune salle publique pour le moment.</p>{% endif %}
+    </section>
 </main>
 {% endblock %}
