@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "slug": "fuseaux-en-escale",
+  "title": "Fuseaux en escale",
+  "category": "logique",
+  "design_id": "depart-utc-escales-fenetres-locales-solution-unique",
+  "objective": "Règle le départ UTC et les escales pour que chaque étape tombe dans sa fenêtre locale, dans le budget de voyage.",
+  "rules": [
+    "Choisis l'heure de départ en temps universel (UTC) et la durée de chaque escale, de 1 h au maximum du niveau.",
+    "Chaque étape, départ compris, doit tomber dans sa fenêtre locale : début inclus, fin exclue.",
+    "L'heure locale vaut l'heure UTC plus le décalage affiché. Les décalages du jeu font foi, sans heure d'été.",
+    "La durée totale, vols et escales, ne doit pas dépasser le budget du niveau.",
+    "Chaque niveau a exactement une solution. Trois validations par niveau ; l'indice règle une valeur."
+  ],
+  "controls": [
+    "Touche les boutons - et + du départ et de chaque escale, puis Valider le voyage.",
+    "Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Création originale PlayBed. Code, interface, textes, itinéraires et couverture créés pour PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "e7a09d5b53e3094e56972b20cc702f0da6c9fa9de795c0d42bdc1b19688d026f",
+    "index.html": "3d00219aa09b906f464beffe8ae21805de98ffb2d48f99bd384a7305e92b7107",
+    "rules.js": "2442ecbfd3732405438c76b0ea717f416e30dccc2dbcb9c45534dc66d6d292d7",
+    "style.css": "6aa1f79dfdcc5b74d57ff40b88a99f7018d408bc37f6e9723e5e8b0cc6a8c62d"
+  }
+}
