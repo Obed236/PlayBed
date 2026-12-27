@@ -4,6 +4,7 @@ import threading
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_browser_assertions import assert_header, assert_keypad
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
@@ -81,6 +82,8 @@ def main():
                 page.add_init_script("let seed=17; Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);")
                 def open_game(game):
                     page.goto(base+game)
+                    assert_header(page,".plus-header","#plus-reset")
+                    if page.locator("#plus-keypad").count():assert_keypad(page,"#plus-keypad")
                     assert page.locator("#plus-board").bounding_box()["width"]<=width
                 open_game("tangram")
                 for i in range(7):

@@ -4,6 +4,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_checks import check_game_chrome
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'casual.db'),SECRET_KEY='test-casual',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
@@ -23,6 +24,7 @@ try:
             for game in ('morpion','code-secret','taquin','match3','yams'):
                 assert page.goto(base+'/arcade/casual/'+game).status==200
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),game
+                check_game_chrome(page,'.casual-shell','.casual-back,.casual-controls button,.casual-controls select,.casual-mode button,.casual-actions button,.casual-rules summary,.code-palette button,.yams-die,.yams-sheet button')
                 if game=='morpion':
                     page.locator('[data-mode=local]').click()
                     for i in (0,3,1,4,2):page.locator('.casual-cell').nth(i).click()
@@ -49,8 +51,11 @@ try:
                 elif game=='yams':
                     page.get_by_text('Lancer les dés',exact=True).click()
                     expect(page.locator('#casual-stats')).to_contain_text('1/3')
+                    check_game_chrome(page,'.casual-shell','.casual-back,.casual-controls button,.casual-mode button,.casual-actions button,.casual-rules summary,.yams-die,.yams-sheet button')
                     page.get_by_role('button',name='Marquer Chance',exact=False).click()
                     expect(page.locator('#casual-stats')).to_contain_text('0/3')
+                    page.locator('[data-mode=local]').click()
+                    check_game_chrome(page,'.casual-shell','.casual-back,.casual-controls button,.casual-mode button,.casual-actions button,.yams-die,.yams-sheet button')
                 assert not errors,errors
             page.close()
         browser.close()

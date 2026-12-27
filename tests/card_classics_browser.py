@@ -3,6 +3,7 @@ from pathlib import Path
 from threading import Thread
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_checks import check_game_chrome
 from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'card-classics.db'),SECRET_KEY='test-card-classics',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
@@ -44,6 +45,7 @@ try:
                 page.locator('.cc-hand button:enabled').first.click()
                 assert page.locator('.cc-hand button').count()==count-1
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),game
+            check_game_chrome(page,'.cc-shell','.cc-header a,.cc-actions button,.cc-actions select,#cc-again,.cc-rules summary')
         assert not errors,errors
         page.close()
     browser.close()

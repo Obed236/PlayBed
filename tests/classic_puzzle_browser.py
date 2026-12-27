@@ -4,6 +4,7 @@ import threading
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_browser_assertions import assert_header, assert_keypad
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
@@ -28,6 +29,7 @@ def main():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(base + "/arcade/classic-puzzle/sudoku")
                 page.wait_for_selector(".sudoku-cell")
+                assert_header(page,".classic-header","#classic-new");assert_keypad(page,"#classic-keypad")
                 assert page.locator(".sudoku-cell").count() == 81
                 assert page.locator(".sudoku-cell.is-given").count() == 42
                 cell = page.locator(".sudoku-cell:not(.is-given)").first
@@ -59,6 +61,7 @@ def main():
                 assert not page.locator("#classic-overlay").is_visible()
                 page.screenshot(path=f"/tmp/classic-sudoku-{width}.png")
                 page.goto(base + "/arcade/classic-puzzle/solitaire")
+                assert_header(page,".classic-header","#classic-new")
                 assert page.locator("#sol-columns .sol-card").count() == 28
                 assert page.locator("#sol-columns .sol-card.is-facedown").count() == 21
                 assert page.locator("#classic-count").inner_text() == "0"

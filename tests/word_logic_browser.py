@@ -3,6 +3,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright,expect
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_checks import check_game_chrome
 TEMP=tempfile.TemporaryDirectory();os.environ.update(PLAYBED_SQLITE_PATH=str(pathlib.Path(TEMP.name)/'logic.db'),SECRET_KEY='logic-test',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
@@ -21,6 +22,7 @@ def main():
                 def go(slug):
                     assert page.goto(base+'/arcade/word-logic/'+slug).status==200
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    check_game_chrome(page,'.wl-shell','.wl-secondary,.wl-primary,.wl-toolbar select,.wl-directions button,.wl-rules summary','.wl-key')
                 go('mots-mystere');expect(page.locator('.wl-tile')).to_have_count(30);page.locator('#wl-word-input').fill('école');page.locator('#wl-guess button').click();expect(page.locator('#wl-stat-one')).to_have_text('1/6');expect(page.locator('.wl-tile.good,.wl-tile.maybe,.wl-tile.miss')).to_have_count(5)
                 go('mots-meles');expect(page.locator('.wl-cell')).to_have_count(100);expect(page.locator('#wl-words span')).to_have_count(8);word=page.locator('#wl-words span').first.inner_text();values=page.locator('.wl-cell').all_inner_texts();match=None
                 for i in range(100):

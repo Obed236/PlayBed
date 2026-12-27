@@ -2,11 +2,12 @@
 {% block robots %}noindex,follow{% endblock %}
 {% block title %}{{ meta.name }} - PlayBed{% endblock %}
 {% block description %}Joue gratuitement à {{ meta.name }} sur PlayBed.{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/core-games-compact.css') }}">{% endblock %}
 {% block content %}
 <main class="play-shell" data-current-game="{{ game }}">
-    <a class="back-link" href="{{ url_for('home') }}#games">← Tous les jeux</a>
+    <a class="back-link" href="{{ url_for('games_catalog') }}">← Tous les jeux</a>
     <section class="play-card">
-        <div class="play-title"><div class="game-icon big">{{ meta.emoji }}</div><div><span class="eyebrow">{{ meta.tag|upper }}</span><h1>{{ meta.name }}</h1><p>Joueur : <strong>{{ guest_display_name or pseudo }}</strong></p></div></div>
+        <div class="play-title"><h1>{{ meta.name }}</h1><p><strong>{{ guest_display_name or pseudo }}</strong></p></div>
         {% if state.finished %}
         {% set result_kind = ('win' if state.won else 'loss') if game == 'melange' else 'complete' %}
         <div class="pb-game-result" data-outcome="{{ result_kind }}" role="status">{{ 'Tu as gagné !' if result_kind == 'win' else 'Tu as perdu' if result_kind == 'loss' else 'Partie terminée' }}</div>
@@ -39,7 +40,7 @@
             {% endif %}
         {% elif game == 'chrono' %}
             {% if not state.finished %}
-                <div class="chrono-zone"><div class="challenge-emoji">10</div><div class="question-box">Objectif : {{ state.target }} secondes</div><p>Le temps tourne déjà. Compte mentalement jusqu’à {{ state.target }} secondes puis appuie sur le bouton.</p><form method="post"><button class="primary-button chrono-stop" type="submit">STOP</button></form></div>
+                <div class="chrono-zone"><div class="question-box">Objectif : {{ state.target }} secondes</div><p>Le temps tourne déjà. Compte mentalement jusqu’à {{ state.target }} secondes puis appuie sur le bouton.</p><form method="post"><button class="primary-button chrono-stop" type="submit">STOP</button></form></div>
             {% else %}
                 <div class="stat-row"><div><span>Cible</span><strong>{{ state.target }}s</strong></div><div><span>Ton temps</span><strong>{{ '%.2f'|format(state.elapsed) }}s</strong></div><div><span>Écart</span><strong>{{ '%.2f'|format(state.difference) }}s</strong></div></div>
             {% endif %}
@@ -47,7 +48,15 @@
 
         {% if state.finished and state.points is defined %}<div class="points-earned" data-game-complete="{{ game }}" data-game-score="{{ state.points }}">+ {{ state.points }} points </div>{% endif %}
         {% if verified_guest and (state.finished) %}<section class="guest-postgame guest-access{% if not state.finished %} guest-postgame-memory{% endif %}" aria-label="Conserver mes résultats"><h2>Garde tes résultats.</h2><p>Tu peux rattacher tes scores enregistrés et vérifiables avant l’expiration de cette session, après vérification de ton compte ou en créant un nouveau compte.</p><div class="guest-actions"><a class="guest-action" href="{{ url_for('social.account', next=url_for('start_game', game=game)) }}">Rattacher mes scores</a><a class="guest-action" href="{{ url_for('platform_profile') }}">Mon profil invité</a></div></section>{% endif %}
-        <div class="play-actions"><a class="secondary-button" href="{{ url_for('restart_game', game=game) }}" data-game-start="{{ game }}" data-source="restart">↻ Nouvelle partie</a>{% if verified_guest %}<a class="secondary-button guest-action" href="{{ url_for('social.account', next=url_for('growth_create_challenge', game=game)) }}">Créer un défi (compte requis)</a>{% else %}<a class="secondary-button" href="{{ url_for('growth_create_challenge', game=game) }}">Créer un défi</a>{% endif %}<a class="secondary-button" href="{{ url_for('leaderboard') }}">Classement</a><a class="secondary-button" href="{{ url_for('home') }}#games">Changer de jeu</a></div>
+        <div class="play-actions">
+            <a class="secondary-button" href="{{ url_for('restart_game', game=game) }}" data-game-start="{{ game }}" data-source="restart">↻ Nouvelle partie</a>
+            <details class="play-secondary-actions"{% if state.finished %} open{% endif %}>
+                <summary>Classement et défi</summary>
+                <div class="play-secondary-links">
+                    {% if verified_guest %}<a class="secondary-button guest-action" href="{{ url_for('social.account', next=url_for('growth_create_challenge', game=game)) }}">Créer un défi (compte requis)</a>{% else %}<a class="secondary-button" href="{{ url_for('growth_create_challenge', game=game) }}">Créer un défi</a>{% endif %}<a class="secondary-button" href="{{ url_for('leaderboard') }}">Classement</a>
+                </div>
+            </details>
+        </div>
     </section>
 </main>
 {% endblock %}

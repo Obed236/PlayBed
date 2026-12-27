@@ -5,10 +5,11 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/puzzle-plus.css') }}">
 <script defer src="{{ url_for('static', filename='js/puzzle-plus.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/board-puzzle-chrome.css') }}">
 {% endblock %}
 {% block content %}
 <main class="plus-shell plus-{{ game }}" data-plus="{{ game }}">
-  <header class="plus-header"><a class="plus-back" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a><div><p>PLAYBED / LOGIQUE</p><h1>{{ meta.name }}</h1></div><button id="plus-reset" type="button" class="plus-button">Rejouer</button></header>
+  <header class="plus-header"><a class="plus-back" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a><div><h1>{{ meta.name }}</h1></div><button id="plus-reset" type="button" class="plus-button">Rejouer</button></header>
   <div class="plus-toolbar"><label class="sr-only" for="plus-level">Niveau</label><select id="plus-level"></select><button id="plus-undo" type="button" class="plus-button" disabled>Annuler</button>{% if game == 'tangram' %}<button id="plus-extra" type="button" class="plus-button">Tourner</button>{% elif game == 'puzzle' %}<button id="plus-extra" type="button" class="plus-button" aria-pressed="false">Aperçu</button>{% elif game in ('kakuro','futoshiki') %}<button id="plus-extra" type="button" class="plus-button">Effacer</button>{% endif %}</div>
   <div class="plus-score"><div><span id="plus-label-a"></span><strong id="plus-a"></strong></div><div><span id="plus-label-b"></span><strong id="plus-b"></strong></div></div>
   <section class="plus-boardwrap">

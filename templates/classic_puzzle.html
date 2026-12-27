@@ -5,12 +5,13 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/classic-puzzles.css') }}">
 <script defer src="{{ url_for('static', filename='js/classic-puzzles.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/board-puzzle-chrome.css') }}">
 {% endblock %}
 {% block content %}
 <main class="classic-shell classic-{{ game }}" data-classic="{{ game }}">
   <header class="classic-header">
     <a href="{{ url_for('games_catalog') }}" class="classic-back" aria-label="Retour au catalogue">‹ Jeux</a>
-    <div><p class="classic-kicker">PLAYBED / CLASSIQUE</p><h1>{{ meta.name }}</h1></div>
+    <div><h1>{{ meta.name }}</h1></div>
     <button id="classic-new" class="classic-button" type="button">Rejouer</button>
   </header>
   {% if game == 'sudoku' %}

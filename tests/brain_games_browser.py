@@ -4,6 +4,7 @@ import threading
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_browser_assertions import assert_header
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
@@ -26,6 +27,7 @@ def main():
                 errors=[]
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.goto(base + "/arcade/brain/sokoban")
+                assert_header(page,".brain-header","#brain-reset")
                 assert page.locator(".soko-tile.is-box").count() == 1
                 page.keyboard.press("ArrowRight")
                 assert page.locator("#brain-a").inner_text() == "1"
@@ -42,6 +44,7 @@ def main():
                 assert page.locator("#brain-board").bounding_box()["width"] <= width
                 page.screenshot(path=f"/tmp/brain-sokoban-{width}.png")
                 page.goto(base + "/arcade/brain/nonogramme")
+                assert_header(page,".brain-header","#brain-reset")
                 assert page.locator(".nono-cell").count() == 25
                 cell=page.locator(".nono-cell").nth(0)
                 page.locator("#brain-mark").click();cell.click()
@@ -59,6 +62,7 @@ def main():
                 assert page.locator("#brain-board").bounding_box()["width"] <= width
                 page.screenshot(path=f"/tmp/brain-nonogram-{width}.png")
                 page.goto(base + "/arcade/brain/mahjong")
+                assert_header(page,".brain-header","#brain-reset")
                 assert page.locator(".mah-tile").count()==62
                 assert page.locator(".mah-tile.is-blocked").count()>0
                 page.locator("#brain-hint").click()

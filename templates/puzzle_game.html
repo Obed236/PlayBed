@@ -5,12 +5,13 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/puzzle-games.css') }}">
 <script defer src="{{ url_for('static', filename='js/puzzle-games.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/board-puzzle-chrome.css') }}">
 {% endblock %}
 {% block content %}
 <main class="puzzle-shell" data-puzzle="{{ game }}">
   <header class="puzzle-header">
     <a class="puzzle-exit" href="{{ url_for('games_catalog') }}" aria-label="Retour au catalogue">‹ Jeux</a>
-    <div><p class="puzzle-kicker">PLAYBED / SOLO</p><h1>{{ meta.name }}</h1></div>
+    <div><h1>{{ meta.name }}</h1></div>
     <button class="puzzle-action" id="puzzle-new" type="button">Rejouer</button>
   </header>
   {% if game == '2048' %}

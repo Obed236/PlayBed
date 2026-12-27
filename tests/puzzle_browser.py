@@ -8,6 +8,7 @@ os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name) / "puzzle.db"), SECRET
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_browser_assertions import assert_header, assert_target
 from app import app
 from legacy_identity_fixture import legacy_game_scenarios
 _legacy_fixture = legacy_game_scenarios(app)
@@ -29,6 +30,8 @@ def main():
                 page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
                 page.goto(base + "/arcade/2048")
                 page.wait_for_selector(".puzzle-tile")
+                assert_header(page,".puzzle-header","#puzzle-new")
+                for control in page.locator(".puzzle-controls button").all():assert_target(control)
                 assert page.locator(".puzzle-tile").count() == 16
                 assert page.locator('.puzzle-tile:not([data-value="0"])').count() == 2
                 tiles=page.locator('.puzzle-tile')
@@ -51,6 +54,8 @@ def main():
                 assert page.locator("#puzzle-score").inner_text() == "0"
                 assert page.evaluate("document.activeElement.id")=='puzzle-grid'
                 page.goto(base + "/arcade/demineur")
+                assert_header(page,".puzzle-header","#puzzle-new")
+                assert_target(page.locator("#puzzle-level"));assert_target(page.locator("#puzzle-flag"))
                 assert page.locator(".puzzle-mine").count() == 64
                 page.locator(".puzzle-mine").nth(0).click()
                 assert page.locator(".puzzle-mine.is-revealed").count() >= 4

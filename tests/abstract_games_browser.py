@@ -4,6 +4,7 @@ from pathlib import Path
 from threading import Thread
 from werkzeug.serving import make_server
 from sandboxed_chromium import launch
+from game_chrome_browser_assertions import assert_header
 from playwright.sync_api import sync_playwright
 TEMP=tempfile.TemporaryDirectory()
 os.environ.update(PLAYBED_SQLITE_PATH=str(Path(TEMP.name)/'test.db'),SECRET_KEY='abstract-browser',SESSION_COOKIE_SECURE='0',DATABASE_URL='')
@@ -22,7 +23,7 @@ try:
     errors=[];a.on('pageerror',lambda e: errors.append(str(e)));a.set_default_timeout(12000)
     for game in ABSTRACT_GAMES:
       path='http://127.0.0.1:5100/arcade/abstract/'+game
-      a.goto(path);a.locator('[data-mode=local]').click();a.locator('.ag-board').wait_for()
+      a.goto(path);assert_header(a,'.ag-head',rules='.ag-menu summary',modes='.ag-modes button');a.locator('[data-mode=local]').click();a.locator('.ag-board').wait_for()
       a.locator('.ag-board button:enabled').first.click()
       if game not in ('go','hex'):a.locator('.ag-board button.target:enabled').first.click()
       a.locator('.ag-status').filter(has_text='Joueur 2').wait_for()

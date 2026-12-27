@@ -223,3 +223,15 @@ jobs:
       - name: Additional party visual checks
         if: matrix.pack == 'party'
         run: PYTHONPATH=. python tests/av_visual_browser.py
+
+      - name: Additional core game visual checks
+        if: matrix.pack == 'puzzles'
+        run: PYTHONPATH=. python tests/core_extra_visual_browser.py
+
+      - name: Player profile visual checks
+        if: matrix.pack == 'strategy'
+        run: PYTHONPATH=. python tests/profile_visual_browser.py
+
+      - name: Virtual challenge visual checks
+        if: matrix.pack == 'tabletop'
+        run: PYTHONPATH=. python tests/versus_visual_browser.py

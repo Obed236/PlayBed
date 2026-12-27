@@ -7,3 +7,22 @@
 .gg-sequence-step:not(:empty){padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
 .gg-simon .gg-color:focus-visible{outline:3px solid white;outline-offset:-5px;box-shadow:inset 0 0 0 7px #141919;z-index:1}
 .gg-simon .gg-color[aria-disabled=true]{cursor:default}
+
+/* Ordinary actions only: leave letter tiles, crossword and memory board intact. */
+.gg-shell{margin:8px auto 24px}
+.gg-shell .gg-header{gap:7px;margin-bottom:8px}
+.gg-shell .gg-header>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.gg-shell .gg-header h1{font-size:clamp(1.25rem,4vw,2rem);line-height:1.15}
+.gg-shell :is(.gg-button,.gg-primary){min-height:44px;min-width:44px}
+.gg-shell .gg-button{background:var(--surface-2);color:var(--text)}
+.gg-shell .gg-primary{background:var(--gold);color:var(--ink);margin:8px 0}
+.gg-shell .gg-actions .gg-primary{margin:0}
+.gg-shell .gg-score{gap:7px;margin-bottom:8px}
+.gg-shell .gg-score>div{padding:7px 10px}
+.gg-shell .gg-clues button{min-height:44px}
+.gg-shell .gg-slider{margin:8px 0;grid-template-columns:78px minmax(0,1fr) 48px;gap:6px}
+.gg-shell .gg-slider input{min-height:44px;margin:0}
+.gg-shell .gg-rules{margin:8px 0;padding:5px 10px}
+.gg-shell .gg-rules summary{min-height:44px;padding:12px 0}
+.gg-shell .gg-status{margin:8px 0}
+.gg-shell :is(.gg-button,.gg-primary,.gg-clues button,.gg-controls button,.gg-sequence-mode select,.gg-slider input,summary):focus-visible{outline:3px solid #d5a530;outline-offset:2px}
