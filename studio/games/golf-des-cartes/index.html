@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Golf des cartes | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>Golf des cartes</h1>
+<p>Six cartes devant toi, deux dévoilées. Pioche ou prends la défausse, échange, dévoile : le plus petit score gagne la manche, comme au golf. Une paire verticale de même valeur s'annule.</p>
+</header>
+
+<div class="gamebar">
+<label class="mode-label">Mode
+<select id="mode" aria-label="Choisir le mode de jeu">
+<option value="solo">Solo contre le robot</option>
+<option value="duel">Duel local, à tour de rôle</option>
+</select></label>
+<div class="totals" aria-label="Scores cumulés des manches">
+<span id="total-0"></span><span id="total-1"></span>
+</div>
+</div>
+
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+
+<section class="board" aria-label="Table de jeu">
+<div class="player" id="player-1">
+<h2 id="name-1"></h2>
+<div class="grid" id="grid-1" role="group" aria-label="Cartes du second joueur"></div>
+<p class="score" id="score-1"></p>
+</div>
+
+<div class="piles">
+<button type="button" class="pile deck" id="deck" aria-label="Piocher dans la pioche">
+<span class="pile-label">Pioche</span><span class="pile-count" id="deck-count"></span>
+</button>
+<div class="drawn" id="drawn" aria-live="polite"></div>
+<button type="button" class="pile discard" id="discard" aria-label="Prendre la carte de la défausse">
+<span class="pile-label">Défausse</span><span id="discard-card"></span>
+</button>
+</div>
+
+<div class="player" id="player-0">
+<h2 id="name-0"></h2>
+<div class="grid" id="grid-0" role="group" aria-label="Cartes du premier joueur"></div>
+<p class="score" id="score-0"></p>
+</div>
+</section>
+
+<div class="controls">
+<button type="button" class="primary" id="new-round">Nouvelle manche</button>
+<button type="button" id="reset-totals">Remettre les totaux à zéro</button>
+</div>
+
+<details>
+<summary>Règles et commandes</summary>
+<ul>
+<li>Chaque joueur reçoit six cartes en grille 2 × 3, faces cachées, et en dévoile deux au départ.</li>
+<li>À ton tour : pioche dans la pioche ou prends la carte visible de la défausse.</li>
+<li>Ensuite, échange-la avec une carte de ta grille (l'ancienne part à la défausse, dévoilée), ou — si tu as pioché — défausse la carte piochée et dévoile une de tes cartes cachées. Une carte prise à la défausse doit être échangée.</li>
+<li>La manche se termine quand un joueur a dévoilé ses six cartes (l'autre joue alors un dernier tour) ou quand la pioche est épuisée. Toutes les cartes sont alors dévoilées.</li>
+<li>Score minimal : Roi = 0, As = 1, 2 = −2, Valet et Dame = 10, autres cartes = leur valeur. Une paire verticale de même valeur (même colonne) s'annule : 0 pour les deux cartes.</li>
+<li>Le plus petit score gagne la manche. Les scores s'additionnent d'une manche à l'autre : vise le total le plus bas.</li>
+<li>Commandes : touche ou clique la pioche, la défausse puis une de tes cartes. Au clavier, Tab pour naviguer, Entrée ou Espace pour choisir, flèches pour te déplacer dans ta grille.</li>
+</ul>
+</details>
+</main>
+</body>
+</html>
