@@ -34,6 +34,7 @@ def room_hub_page(games, pseudo):
     from ludo_routes import token
     from party import csrf_token, GUEST_GAMES
     import party_games
+    from action_verite import class_party_choices
     choices = getattr(party_games, 'PARTY_GAMES', party_games.GAMES)
     if not isinstance(choices, dict):
         choices = {slug: party_games.GAMES[slug] for slug in choices}
@@ -47,7 +48,7 @@ def room_hub_page(games, pseudo):
         apis[slug] = dict(page=url_for(page, game=slug), api=url_for(api, game=slug),
                           token=session[key], header=header, resume=resume)
     response = make_response(render_template('rooms.html', games=games, pseudo=pseudo,
-        adapters=adapters, party_choices=choices, apis=apis, ludo_token=token(), party_token=csrf_token(), guest_games=GUEST_GAMES))
+        adapters=adapters, party_choices=choices, party_class_choices=class_party_choices(), apis=apis, ludo_token=token(), party_token=csrf_token(), guest_games=GUEST_GAMES))
     response.headers['Cache-Control'] = 'private, no-store'
     response.headers['Referrer-Policy'] = 'no-referrer'
     return response

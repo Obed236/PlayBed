@@ -16,6 +16,23 @@ from random import choice
 
 from flask import abort, jsonify, redirect, render_template, request, session, url_for
 
+
+def class_party_choices():
+    """Public games already supported by the classroom engine."""
+    from party_games import PARTY_GAMES as public_party
+    return {slug: PARTY_GAMES[slug] for slug in public_party if slug in PARTY_GAMES}
+
+
+def class_view_args():
+    """Presentation only: never establishes access or changes a room state."""
+    if request.values.get("vue") != "party-classe":
+        return {}
+    result = {"vue": "party-classe"}
+    game = request.form.get("game") or request.args.get("jeu")
+    if game in class_party_choices():
+        result["jeu"] = game
+    return result
+
 ACTION_GAME = {
     "action-verite": {
         "name": "Action ou Vérité",
@@ -321,8 +338,8 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
                         conn.execute("DELETE FROM av_used_prompts WHERE room_code=?",(code,))
                         conn.execute("DELETE FROM av_answers WHERE room_code=?",(code,))
                         remember_membership(code, creator_token)
-                        return redirect(url_for("av_room", code=code))
-        return render_template("action_verite_create.html", pseudo=current_pseudo(), error=error)
+                        return redirect(url_for("av_room", code=code, **class_view_args()))
+        return render_template("action_verite_create.html", pseudo=current_pseudo(), error=error, party_class=bool(class_view_args()))
 
     @app.route("/action-verite/classe/rejoindre", methods=["GET", "POST"])
     def av_join_room():
@@ -343,7 +360,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
                     room=locked_class(conn,code)
                     players = conn.execute("SELECT player_token,name FROM av_players WHERE room_code=?", (code,)).fetchall()
                     if any(p["player_token"] == memberships().get(code) for p in players):
-                        return redirect(url_for("av_room", code=code))
+                        return redirect(url_for("av_room", code=code, **class_view_args()))
                     if not room:
                         error = "Cette classe n’existe pas ou a expiré."
                     elif room["status"] != "waiting":
@@ -362,12 +379,13 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
                         tx.save_preference(conn,code,token,tx.requested_level(request.form.get("content_mode","classic")) if age>=18 else 0,now)
                         conn.execute("UPDATE av_rooms SET updated_at = ? WHERE code = ?", (now, code))
                         remember_membership(code, token)
-                        return redirect(url_for("av_room", code=code))
+                        return redirect(url_for("av_room", code=code, **class_view_args()))
         return render_template(
             "action_verite_join.html",
             pseudo=current_pseudo(),
             error=error,
             code_value=code_value,
+            party_class=bool(class_view_args()),
         )
 
     @app.route("/action-verite/classe/<code>")
@@ -380,7 +398,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
         players = players_for(code)
         member = player_for_session(code)
         if not member:
-            return redirect(url_for("av_join_room", code=code))
+            return redirect(url_for("av_join_room", code=code, **class_view_args()))
         if room["status"] == "party":
             return party_page("C"+code, "captain" if member["player_token"] == room["creator_token"] else "player")
         current_player = None
@@ -395,6 +413,9 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
             room=room,
             players=players,
             member=member, party_games=PARTY_GAMES,
+            party_class=room["status"] == "waiting" and bool(class_view_args()),
+            party_class_games=class_party_choices(),
+            party_class_game=class_view_args().get("jeu"),
             current_player=current_player,
             adult_mode=adult_mode,
             is_creator=is_creator,
@@ -413,7 +434,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
             if tx.authorized_member(conn,code,players)["player_token"]!=room["creator_token"]:abort(403)
             minimum = 2 if game == "av" else PARTY_GAMES[game][1]
             if not minimum <= len(players) <= CAPACITY:
-                return redirect(url_for("av_room", code=code))
+                return redirect(url_for("av_room", code=code, **class_view_args()))
             if game != "av":
                 state = dict(game=game, classroom=code, host=room["creator_token"],
                              players={p["player_token"]: dict(name=p["name"], score=0) for p in players},
@@ -423,7 +444,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
                     ("C"+code, json.dumps(state), int(time.time()) + 7200))
             conn.execute("""UPDATE av_rooms SET status=?,turn_index=0,current_kind=NULL,
                 current_prompt=NULL,updated_at=? WHERE code=?""", ("playing" if game == "av" else "party", _now(), code))
-        return redirect(url_for("av_room", code=code))
+        return redirect(url_for("av_room", code=code, **class_view_args()))
 
     @app.post("/action-verite/classe/<code>/retour")
     def av_room_return(code):
@@ -433,7 +454,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
             if tx.authorized_member(conn,code,tx.members(conn,code))["player_token"]!=room["creator_token"]:abort(403)
             conn.execute("DELETE FROM party_rooms WHERE code=?", ("C"+code,))
             conn.execute("UPDATE av_rooms SET status='waiting', updated_at=? WHERE code=?", (_now(), code))
-        return redirect(url_for("av_room", code=code))
+        return redirect(url_for("av_room", code=code, **class_view_args()))
 
     @app.route("/action-verite/classe/<code>/choisir", methods=["POST"])
     def av_room_choose(code):
@@ -485,7 +506,7 @@ def register_action_verite(app, games, game_content, db_connection, current_pseu
             conn.execute("DELETE FROM av_players WHERE room_code=?",(code,))
             conn.execute("DELETE FROM av_rooms WHERE code=?",(code,))
         value=memberships();value.pop(code,None);session["av_memberships"]=value
-        return redirect(url_for("av_home"))
+        return redirect(url_for("rooms_catalog", jeu="party", mode="classe") if class_view_args() else url_for("av_home"))
 
     @app.route("/action-verite/classe/<code>/etat")
     def av_room_state(code):

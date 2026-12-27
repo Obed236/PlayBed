@@ -314,7 +314,8 @@ def check_class(browser, base):
     host.fill('[name="name"]', "Maya")
     host.fill('[name="age"]', "18")
     host.locator("form.av-simple-form button").last.click()
-    host.locator("#class-game").wait_for()
+    expect(host.get_by_role("button", name="Démarrer Action ou Vérité")).to_be_disabled()
+    expect(host.locator("#class-game,.class-choice")).to_have_count(0)
     code = host.url.split("/")[-1]
     guest.goto(prefix + "rejoindre?code=" + code)
     guest.fill('[name="name"]', "Jules")
@@ -322,8 +323,17 @@ def check_class(browser, base):
     guest.locator("form.av-simple-form button").last.click()
     guest.get_by_text("Le créateur lancera la partie.").wait_for()
     host.reload()
-    host.select_option("#class-game", "flash")
-    host.locator(".class-choice button").click()
+    expect(host.get_by_role("button", name="Démarrer Action ou Vérité")).to_be_enabled()
+    # The dedicated AV view no longer offers the alternate classroom games.
+    # Exercise the unchanged classroom engine through its authenticated POST,
+    # using the same real host browser session, not a synthetic Party snapshot.
+    data = {"game": "flash"}
+    token = host.locator('form[action$="/demarrer"] input[name="party_token"]')
+    if token.count():
+        data["party_token"] = token.input_value()
+    launched=host.request.post(host.url+"/demarrer",form=data,max_redirects=0)
+    assert launched.status==302 and launched.headers["location"].endswith("/"+code)
+    host.reload()
     guest.locator("#phase").wait_for()
     host.locator("#next").click()
     guest.locator("#visual").wait_for()
@@ -331,12 +341,17 @@ def check_class(browser, base):
         page.locator("#keys button").first.click()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     host.get_by_text("Manche suivante", exact=True).wait_for()
-    host.get_by_text("Retour en classe et choix du jeu").click()
+    host.get_by_text("Retour en classe", exact=True).click()
     guest.get_by_text("Le créateur lancera la partie.").wait_for()
+    expect(host.get_by_role("button", name="Démarrer le jeu Party")).to_be_enabled()
+    expect(host.locator("#party-class-game")).to_be_visible()
+    host.goto(prefix+code)
+    expect(host.get_by_role("button", name="Démarrer Action ou Vérité")).to_be_enabled()
+    expect(host.locator("#class-game,.class-choice,#party-class-game")).to_have_count(0)
     assert not errors, errors
     for page in (host, guest):
         page.context.close()
-    print("Classe mobile, Flash mémoire et retour au choix OK")
+    print("Classe mobile, Flash mémoire et retour à Action ou Vérité OK")
 
 
 
@@ -353,6 +368,7 @@ def check_ludo(browser, base):
     host.goto(base + "/ludo")
     assert host.locator("main h1").inner_text() == "Ludo."
     expect(host.locator(".pb-primary-nav,.pb-mobile-nav,.pb-mobile-drawer,.pb-site-footer")).to_have_count(0)
+    host.locator('label[for="ludo-choice-online"]').click()
     form = host.locator("form").filter(has=host.locator('input[value="online"]'))
     form.locator('[name="name"]').fill("Camille")
     form.locator('[name="capacity"]').fill("4")
@@ -477,6 +493,7 @@ def check_ludo_animation(browser, base):
     errors=[]
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base+"/ludo")
+    page.locator('label[for="ludo-choice-local"]').click()
     form=page.locator("form").filter(has=page.locator('input[value="local"]'))
     form.locator("button").click()
     expect(page.get_by_role("button", name="Micro indisponible hors ligne")).to_be_visible()

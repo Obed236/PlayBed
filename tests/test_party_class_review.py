@@ -186,10 +186,21 @@ class PartyClassHttpTests(unittest.TestCase):
         for client in self.clients[1:size]:
             self.assertEqual(client.post(prefix+"rejoindre",data=dict(code=code,age=18)).location,path)
         selection = host.get(path).text
+        from action_verite import PARTY_GAMES as CLASS_GAMES
+        self.assertEqual(len(CLASS_GAMES),19)
         for listed in ("coffre", "bingo", "petitbac", "mimes", "motinterdit"):
-            self.assertIn(f'value="{listed}"', selection)
-        self.assertNotIn('value="telephone"', selection)
-        self.assertIn("19 jeux de classe",self.clients[1].get(path).text)
+            self.assertIn(listed, CLASS_GAMES)
+            self.assertNotIn(f'value="{listed}"', selection)
+        self.assertNotIn('telephone', CLASS_GAMES)
+        self.assertNotIn('id="class-game"',selection)
+        self.assertIn('Démarrer Action ou Vérité',selection)
+        self.assertNotIn('jeux de classe disponibles',self.clients[1].get(path).text)
+        # Ordinary catalogue/Hub Party is still selectable; the legacy class
+        # engine is tested through its unchanged host-authorized POST below.
+        hub=host.get('/salles?jeu=party&party_game='+game).text
+        self.assertIn('data-create="party"',hub)
+        for listed in ("coffre", "bingo", "petitbac", "mimes", "motinterdit", "telephone"):
+            self.assertIn(f'value="{listed}"',hub)
         self.assertEqual(host.post(path+"/demarrer",data=dict(game=game)).status_code,302)
         page = host.get(path).text
         self.assertIn('data-role="captain"',page)

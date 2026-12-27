@@ -66,9 +66,9 @@ def check(browser,pw,base):
             assert colors==['rgb(255, 207, 57)','rgb(25, 25, 27)'],colors
     def lobby(page):
         layout(page)
-        picker=page.locator('.class-choice')
-        expect(picker).to_be_visible()
-        assert picker.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgba(0, 0, 0, 0)'
+        expect(page.locator('.class-choice,#class-game')).to_have_count(0)
+        expect(page.locator('form[action$="/demarrer"]')).to_have_count(1)
+        expect(page.get_by_role('button',name='Démarrer Action ou Vérité')).to_be_visible()
         buttons=page.locator('.av-level-choice button').all()
         assert len(buttons)==3
         rects=[button.bounding_box() for button in buttons]
@@ -88,7 +88,7 @@ def check(browser,pw,base):
         path=urlsplit(host.url).path;code=path.rsplit('/',1)[1]
         expect(host.locator('.av-room-count')).to_have_text('1/25 joueurs')
         expect(host.get_by_role('button',name='Démarrer Action ou Vérité')).to_be_disabled()
-        expect(host.locator('.class-choice button')).to_be_disabled()
+        expect(host.locator('.class-choice,#class-game')).to_have_count(0)
         expect(host.locator('button[data-copy-code]')).to_have_accessible_name('Copier le code '+code)
         expect(host.locator('.av-level-choice button[value=very_daring]')).to_have_attribute('aria-pressed','true')
         lobby(host)
@@ -104,6 +104,7 @@ def check(browser,pw,base):
         guest.wait_for_url(base+path)
         expect(guest.locator('.av-level-choice')).to_have_count(0)
         expect(guest.locator('.av-close-room')).to_have_count(0)
+        expect(guest.locator('.class-choice,#class-game,form[action$="/demarrer"]')).to_have_count(0)
         expect(guest.locator('.av-room-header')).to_contain_text('Classique · mineur présent')
         host.reload()
         expect(host.locator('.av-room-count')).to_have_text('2/25 joueurs')

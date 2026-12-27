@@ -24,9 +24,10 @@ def register_action_verite_recovery(app):
         has_membership = isinstance(memberships, dict) and bool(memberships.get(code))
 
         if len(code) == 4 and code.isdigit():
+            from action_verite import class_view_args
             if has_membership:
-                return redirect(url_for("av_room", code=code))
-            return redirect(url_for("av_join_room", code=code))
+                return redirect(url_for("av_room", code=code, **class_view_args()))
+            return redirect(url_for("av_join_room", code=code, **class_view_args()))
         return redirect(url_for("av_home"))
 
     for endpoint in RECOVERABLE_ENDPOINTS:

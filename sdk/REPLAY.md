@@ -22,8 +22,8 @@ données de test construites explicitement par le développeur sont admises.
 
 ## Format (playbed.sdk.replay/1)
 
-Le schéma v1 n'étant pas encore publié, son vocabulaire a été resserré avant
-intégration : les métadonnées et le résultat n'acceptent plus de texte libre,
+Le schéma v1 est un format de développement local et non une API publique.
+Son vocabulaire est volontairement restreint : les métadonnées et le résultat n'acceptent plus de texte libre,
 et les touches sont des codes physiques ou des commandes nommées, jamais
 une chaîne saisie. Le champ `notes` n'existe pas dans ce format.
 
@@ -117,7 +117,25 @@ qu'un appelant a déjà utilisée pour créer ses objets Python.
 python -m unittest discover -s tests -p 'test_sdk*trace*.py' -v
 ```
 
-Les tests couvrent les bornes, le schéma, la monotonie, les contrôles
-d'ingestion, les différences canoniques, la troncature et l'absence de fuite
-des valeurs. Ils sont auto-contenus en mémoire et ne déclenchent ni réseau,
-ni base de données, ni navigateur, ni code de jeu.
+Les tests de validation et de comparaison couvrent les bornes, le schéma,
+la monotonie, les contrôles d'ingestion, les différences canoniques, la
+troncature et l'absence de fuite des valeurs. Le SDK lui-même ne charge
+aucun fichier. Les tests n'accèdent ni au réseau, ni à une base de données,
+ni à un navigateur, ni au code d'un jeu candidat.
+
+Le [tutoriel](../docs/sdk-replay-tutoriel.md) ajoute une démonstration
+distincte : le test Node lit une seule fixture JSON écrite à la main dans
+le dépôt et applique une règle de test connue via la boucle à pas fixe
+du moteur SDK local. Le test Python valide la description et compare
+l'historique effectivement calculé à un oracle indépendant. Cette
+simulation est exclusivement dans `tests/`, pas dans ces modules de
+description ou dans le runtime public.
+
+```sh
+node tests/sdk_replay_fixed_ticks.cjs
+python -m unittest discover -s tests -p test_sdk_replay_fixed_ticks.py -v
+```
+
+Le nombre de ticks, le pas et l'application des événements sont définis
+par ce test, non par le schéma de trace. Aucun lien entre les ticks et
+l'heure, et aucun déterminisme d'un jeu réel, ne sont inférés du JSON.

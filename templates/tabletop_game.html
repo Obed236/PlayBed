@@ -4,14 +4,16 @@
 {% block head_extra %}
 <link rel="stylesheet" href="{{ url_for('static',filename='css/tabletop-games.css') }}">
 <script defer src="{{ url_for('static',filename='js/tabletop-games.js') }}"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/launch-menus-compact.css') }}">
 {% endblock %}
 {% block content %}
 <main class="tabletop-shell" data-tabletop="{{ game }}">
 <header class="tt-header"><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a><h1>{{ meta.name }}</h1></header>
-<section id="tt-menu" class="tt-panel"><div class="tt-illustration"><i></i><i></i><i></i></div><h2>Nouvelle partie</h2><p>{{meta.description}}</p>
-{% if game!='rami' %}<label>Nombre de joueurs<select id="tt-count"><option>2</option><option>3</option><option>4</option></select></label>{% endif %}
+<section id="tt-menu" class="pb-launch-menu tt-panel"><h2>Mode de jeu</h2>
+{% if game!='rami' %}<div class="pb-launch-parameter"><label for="tt-count">Nombre de joueurs</label><select id="tt-count"><option>2</option><option>3</option><option>4</option></select></div>{% endif %}
 <div class="tt-actions"><button data-mode="solo">Contre les robots</button>{% if game!='rami' %}<button data-mode="local">Même écran</button>{% endif %}</div>
-<details><summary>Règles</summary><ul>{% for rule in rules %}<li>{{rule}}</li>{% endfor %}</ul></details></section>
+<details><summary>Règles</summary><p>{{meta.description}}</p><ul>{% for rule in rules %}<li>{{rule}}</li>{% endfor %}</ul></details>  <div class="tt-illustration" aria-hidden="true"><i></i><i></i><i></i></div>
+</section>
 <section id="tt-match" hidden>
 <div id="tt-players" class="tt-players"></div><p id="tt-status" role="status" aria-live="polite"></p>
 <div id="tt-board" class="tt-board"></div>

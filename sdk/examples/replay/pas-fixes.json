@@ -1,0 +1,20 @@
+{
+  "schema": "playbed.sdk.replay/1",
+  "seed": 31,
+  "metadata": {"case": "case-31", "input": "keyboard", "mode": "demo"},
+  "events": [
+    {"tick": 0, "type": "key", "action": "down", "key": "ArrowRight"},
+    {"tick": 2, "type": "key", "action": "down", "key": "ArrowLeft"},
+    {"tick": 2, "type": "key", "action": "up", "key": "ArrowRight"},
+    {"tick": 3, "type": "key", "action": "up", "key": "ArrowLeft"},
+    {"tick": 4, "type": "key", "action": "down", "key": "ArrowRight"},
+    {"tick": 4, "type": "key", "action": "down", "key": "ArrowLeft"},
+    {"tick": 5, "type": "key", "action": "up", "key": "ArrowLeft"},
+    {"tick": 8, "type": "key", "action": "up", "key": "ArrowRight"},
+    {"tick": 8, "type": "key", "action": "down", "key": "ArrowLeft"},
+    {"tick": 10, "type": "key", "action": "up", "key": "ArrowLeft"},
+    {"tick": 11, "type": "key", "action": "down", "key": "ArrowRight"},
+    {"tick": 11, "type": "key", "action": "up", "key": "ArrowRight"}
+  ],
+  "expected": {"outcome": "complete", "final_score": 6}
+}

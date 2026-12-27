@@ -1,0 +1,80 @@
+/* Pre-game menus only. Controls precede art, active boards and lobbies untouched. */
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu{
+    display:grid;gap:8px;align-content:start;min-width:0;padding:14px;margin:0 auto;
+    border:1px solid var(--border);border-radius:14px;background:var(--surface-solid);color:var(--text)
+}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu[hidden]{display:none!important}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu h2{
+    margin:0;font:850 1.15rem/1.3 system-ui;letter-spacing:-.02em;color:var(--text)
+}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu :is(.strategy-modes,.classics-modes,.nc-modes,.ag-modes,.bp-modes,.tt-actions){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0
+}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu button[data-mode]{
+    min-height:54px;min-width:44px;width:100%;margin:0;padding:8px 10px;text-align:left;
+    font:750 .9rem/1.25 system-ui;white-space:normal;overflow-wrap:anywhere;box-shadow:none
+}
+.pb-launch-menu :is(.strategy-modes,.classics-modes,.ag-modes,.bp-modes) button[data-mode] strong{font-size:.94rem;line-height:1.2}
+.pb-launch-menu :is(.strategy-modes,.classics-modes,.ag-modes,.bp-modes) button[data-mode] :is(span,small){font-size:.74rem;line-height:1.25}
+.pb-launch-menu :is(.strategy-modes,.classics-modes,.nc-modes) button:nth-child(3),.pb-launch-menu .tt-actions button:only-child{grid-column:1/-1}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu :is(.strategy-resume,.classics-resume,.ag-resume,.bp-resume,#nc-resume){
+    width:100%;min-height:44px;margin:0;border-color:var(--primary);color:var(--primary)
+}
+.pb-launch-menu .pb-launch-parameter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu :is(label,.strategy-input-label){
+    display:block;color:var(--muted);font:700 .82rem/1.3 system-ui;margin:0 0 3px;overflow-wrap:anywhere
+}
+.pb-launch-menu .pb-launch-parameter label{margin:0}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu :is(input:not([type=hidden]),select){
+    box-sizing:border-box;min-width:0;min-height:44px;width:100%;margin:0;padding:8px 10px;
+    background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;font:inherit;font-size:16px
+}
+.pb-launch-menu :is(.strategy-join,.classics-join,#nc-join){display:grid;gap:4px;margin:0}
+.pb-launch-menu :is(.strategy-join,.classics-join,#nc-join)>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:stretch}
+.pb-launch-menu :is(.strategy-join,.classics-join,#nc-join) button{min-width:44px;min-height:44px;margin:0;padding:8px 12px}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu :is(.pb-launch-hint,.pb-launch-description){font-size:.8rem;line-height:1.35;color:var(--muted);margin:0}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu details{margin:0;font-size:.86rem;color:var(--muted)}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu summary{display:flex;align-items:center;min-height:44px;cursor:pointer;margin:0;padding:5px 0}
+.pb-launch-menu details p,.pb-launch-menu details ul{margin:6px 0;font-size:.84rem;line-height:1.45}
+.pb-launch-menu details ul{padding-left:18px}
+.pb-launch-menu :is(button,input,select,summary):focus-visible{outline:2px solid var(--primary);outline-offset:3px;box-shadow:none}
+.pb-launch-menu :is(.strategy-hero,.classics-poster,.nc-cover,.ag-banner,.bp-banner,.tt-illustration){
+    height:clamp(54px,10vw,76px);margin:0;border-radius:9px;overflow:hidden;pointer-events:none
+}
+@media(max-height:740px){
+    .pb-launch-menu :is(.strategy-hero,.classics-poster,.nc-cover,.ag-banner,.bp-banner,.tt-illustration){display:none}
+}
+@media(max-width:600px){
+    :is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell) .pb-launch-menu{padding:10px}
+}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell):has(>.pb-launch-menu:not([hidden])) :is(.strategy-top,.classics-head,.nc-top,.ag-head,.bp-head,.tt-header){
+    margin-bottom:8px;gap:8px;align-items:center
+}
+:is(.strategy-shell,.classics-shell,.nc-shell,.ag-shell,.bp-shell,.tabletop-shell):has(>.pb-launch-menu:not([hidden])) :is(.strategy-top,.classics-head,.nc-top,.ag-head,.bp-head,.tt-header)>a{
+    display:inline-flex;align-items:center;min-height:44px;min-width:44px
+}
+/* The public rules page is an alternative entry, not a second launch step. */
+.pb-launch-detail.content-shell{width:min(980px,calc(100% - 28px));padding:16px 0 24px;margin-inline:auto;min-width:0}
+.pb-launch-detail .breadcrumb{margin:0 0 8px;padding:0;display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.82rem;min-height:44px}
+.pb-launch-detail .breadcrumb a{display:inline-flex;align-items:center;min-height:44px}
+.pb-launch-detail .game-detail-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:10px;margin-bottom:10px}
+.pb-launch-detail .game-detail-hero>div,.pb-launch-detail .quick-facts,.pb-launch-detail article.content-card{
+    background:var(--surface-solid);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:clamp(14px,3vw,20px);box-shadow:none;margin:0;min-width:0
+}
+.pb-launch-detail .game-detail-hero>div{display:grid;gap:8px;align-content:start}
+.pb-launch-detail .game-detail-hero h1{font:850 clamp(1.7rem,5vw,2.4rem)/1.15 system-ui;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere}
+.pb-launch-detail .game-detail-hero>div>p{font-size:.93rem;line-height:1.4;margin:0;overflow-wrap:anywhere;color:var(--muted)}
+.pb-launch-detail .quick-facts{display:grid;gap:5px;align-content:start}
+.pb-launch-detail .quick-facts p{margin:0;font-size:.85rem;line-height:1.4;color:var(--muted)}
+.pb-launch-detail .game-detail-hero .content-actions,.pb-launch-detail article .content-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;margin:0}
+.pb-launch-detail :is(.primary-button,.secondary-button){
+    width:100%;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;
+    padding:9px 10px;box-shadow:none;border:1px solid var(--border);border-radius:10px;font:750 .88rem/1.25 system-ui;color:var(--text);background:var(--surface-2);white-space:normal;overflow-wrap:anywhere
+}
+.pb-launch-detail .primary-button{background:var(--gold);color:var(--ink);border-color:var(--ink)}
+.pb-launch-detail :is(a,button):focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.pb-launch-detail article h2{margin:12px 0 5px;font:800 1.15rem/1.3 system-ui}
+.pb-launch-detail article h2:first-child{margin-top:0}
+.pb-launch-detail article :is(p,ol,ul){margin:0 0 9px;font-size:.9rem;line-height:1.45}
+.pb-launch-detail article :is(ol,ul){padding-left:20px}
+@media(max-width:700px){.pb-launch-detail .game-detail-hero{grid-template-columns:minmax(0,1fr)}}

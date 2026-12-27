@@ -1,6 +1,8 @@
-# PlayBed Studio / SDK v0.1
+# PlayBed Studio : préflight, SDK et publication
 
-La chaîne commence par un espace de quarantaine versionné dans le dépôt. Les dossiers de `studio/games/` ne sont pas publiés dans `static/`. La validation structurelle ne charge et n'exécute jamais le code d'un jeu.
+La chaîne commence par un espace de quarantaine versionné dans le dépôt. Les dossiers de `studio/games/` ne sont pas publiés dans `static/`. La validation structurelle lit les fichiers pour contrôler leur manifeste et leurs empreintes ; elle ne charge ni n'exécute le code d'un jeu. Seuls les paquets explicitement approuvés et épinglés dans le registre Originals sont servis par les routes vérifiées du site. Une présence dans la quarantaine ou un préflight vert ne vaut pas publication.
+
+Le [SDK local](../sdk/README.md) distingue le moteur JavaScript v0.1.0, les outils de préparation et de vérification v0.2, et les [traces synthétiques v0.3](../sdk/REPLAY.md). Le moteur `sdk/engine.js` est une bibliothèque locale : la liste blanche des ressources Originals ne sert pas `engine.js`. Les traces ne pilotent aucun jeu en production.
 
 ## Enregistrer un jeu candidat
 
@@ -10,14 +12,21 @@ Pour recalculer la liste des fichiers d'un candidat dont on est l'auteur (depuis
 
 ```sh
 python -m studio.seal studio/games/courrier-des-iles
-python -m studio.pipeline > studio/inventory.json
+python -m studio.pipeline > /tmp/playbed-inventory-review.json
 python -m unittest discover -s tests -p test_studio_pipeline.py -v
 node tests/courrier_des_iles_logic.cjs
 ```
 
 Le préflight compare aussi les identifiants et titres à ceux du catalogue de référence et des six mini-défis historiques, et détecte les doublons de fichiers ou de mécanique déclarée entre candidats. Il ne peut pas prouver automatiquement que deux mécaniques diffèrent, que les licences déclarées sont valides, que les fichiers ne contiennent pas de code malveillant, ou que le jeu est de qualité. Il ne donne donc jamais un droit de publication. Les jeux tiers doivent passer par le contrôle humain de la licence, des ressources et de la sécurité. Ne pas exécuter des soumissions tierces sur un poste ou un runner de production.
 
-La CI exécute uniquement les règles et le navigateur du pilote de première partie, pas un programme découvert dans un dossier de soumission.
+Cette commande de rapport ne change pas `studio/inventory.json` : la mise à jour de l'inventaire versionné relève de l'intégration revue, pas de la soumission d'un jeu.
+
+La CI actuelle est décrite par [le workflow Studio](../.github/workflows/studio.yml) :
+- `studio-static` recalcule et compare l'inventaire, lance le test du pipeline, la liste explicite des tests Node des jeux de première partie relus, les tests du moteur SDK et du générateur de squelette, puis le contrôle de couverture du workflow.
+- `studio-browser` répartit les scripts de navigateur explicitement inscrits sur trois groupes A, B, C ; les suites des jeux revus et le test du squelette SDK utilisent le lanceur Chromium sandboxé. Aucun programme n'est découvert dans un dossier candidat et exécuté automatiquement.
+- `studio-preflight`, contrôle agrégateur requis, ne réussit que si le job statique et tous les groupes navigateur réussissent ; échec, annulation et omission ne sont pas une validation. La suite Python de [PlayBed checks](../.github/workflows/ci.yml) exécute aussi les tests SDK découverts dans `tests/`, dont les traces synthétiques.
+
+Ne pas confondre ces contrôles avec une autorisation de publier. Les tests de navigateur ne prouvent pas le comportement sur un téléphone physique.
 
 ## Pilote PlayBed Originals
 
@@ -31,7 +40,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory studio/games/courrier-de
 
 Ouvrir http://127.0.0.1:8765/. Ne pas utiliser cette commande pour une soumission non auditée.
 
-Tests interactifs :
+Tests interactifs (seulement un jeu de confiance relu, Chromium sandboxé) :
 
 ```sh
 python -m pip install playwright
@@ -41,4 +50,4 @@ python tests/courrier_des_iles_browser.py
 
 ## Inventaire
 
-`inventory.json` est le rapport reproductible du préflight. `baseline_documented` représente uniquement le nombre de titres documentés dans le catalogue historique, et non une inspection récente du service en ligne. `candidate_count` ne représente jamais le nombre de jeux publiés. Le rapport est contrôlé à chaque CI, et la prochaine étape est l'intégration explicite au registre et aux tests de publication.
+`inventory.json` est le rapport reproductible du préflight. `baseline_documented` représente uniquement le nombre de titres documentés dans le catalogue historique, et non une inspection récente du service en ligne. `candidate_count` ne représente jamais le nombre de jeux publiés. Le rapport est contrôlé à chaque CI. L'intégration et la publication d'un titre exigent encore une revue manuelle, le registre explicite, les empreintes exactes, la couverture et les tests appropriés, puis les vérifications du déploiement. Aucun outillage SDK n'effectue ces étapes automatiquement.

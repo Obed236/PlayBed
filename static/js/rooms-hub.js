@@ -29,10 +29,31 @@
     forms.forEach(form => form.hidden = form.dataset.create !== button.dataset.pick);
     showError('');
   }));
+  const partyMode = root.querySelector('#hub-party-mode');
+  const partyForm = partyMode.closest('form');
+  const refreshParty = () => {
+    const classroom = partyMode.value === 'class';
+    partyForm.action = classroom ? partyMode.dataset.classAction : partyMode.dataset.screenAction;
+    const game = partyForm.querySelector('select[name=game]');
+    [...game.options].forEach(option => { option.disabled = classroom && option.dataset.classroom !== 'true'; });
+    if (!game.selectedOptions[0] || game.selectedOptions[0].disabled) game.value = [...game.options].find(option => !option.disabled).value;
+    const age = root.querySelector('#hub-party-age');
+    age.hidden = !classroom;
+    age.querySelector('input').disabled = !classroom;
+    partyForm.querySelector('[name=vue]').disabled = !classroom;
+    partyForm.querySelector('[name=content_mode]').disabled = !classroom;
+    root.querySelector('#hub-party-hint').textContent = classroom ? 'De 2 à 25 joueurs, capitaine compris. Le jeu reste en attente avant le lancement. Ton âge exact n’est pas enregistré.' : 'Jusqu’à 25 participants, hors hôte. Le minimum dépend du jeu.';
+  };
+  const joinPartyMode = root.querySelector('#hub-join-party-mode');
   const refreshJoin = () => {
     const option = picker.selectedOptions[0];
-    join.action = option.dataset.action;
-    const isAV = option.value === 'action-verite';
+    const isParty = option.value === 'party';
+    const isPartyClass = isParty && joinPartyMode.value === 'class';
+    root.querySelector('#hub-join-party-choice').hidden = !isParty;
+    joinPartyMode.disabled = !isParty;
+    join.querySelector('[name=vue]').disabled = !isPartyClass;
+    join.action = isPartyClass ? joinPartyMode.dataset.classAction : option.dataset.action;
+    const isAV = option.value === 'action-verite' || isPartyClass;
     const numeric = isAV || option.value === 'ludo' || Boolean(option.dataset.api);
     const age = root.querySelector('#hub-join-age');
     age.hidden = !isAV;
@@ -47,8 +68,13 @@
   const preselected = new URLSearchParams(location.search).get('jeu');
   const matching = buttons.find(button => button.dataset.pick === preselected);
   if (matching) { matching.click(); picker.value = preselected; }
+  if (new URLSearchParams(location.search).get('mode') === 'classe' && preselected === 'party') {
+    partyMode.value = 'class'; joinPartyMode.value = 'class';
+  }
+  partyMode.addEventListener('change', refreshParty);
   picker.addEventListener('change', refreshJoin);
-  refreshJoin();
+  joinPartyMode.addEventListener('change', refreshJoin);
+  refreshParty(); refreshJoin();
   async function submit(event, form, game, adapter, isJoin) {
     const api = adapter.api;
     if (!api) return;

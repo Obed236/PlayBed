@@ -102,7 +102,7 @@
     <p id="problem" role="alert"></p>
     <div class="party-room-footer">
     {% if role == 'captain' %}
-    <form method="post" action="{{ url_for('av_room_return',code=classroom) }}">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button>Retour en classe et choix du jeu</button></form>
+    <form method="post" action="{{ url_for('av_room_return',code=classroom) }}"><input type="hidden" name="vue" value="party-classe">{% if verified_guest %}<input type="hidden" name="party_token" value="{{ guest_group_csrf() }}">{% endif %}<button>Retour en classe</button></form>
     {% elif verified_guest and not session.handle %}<p>Pour garder ta place, utilise ce même navigateur. Si tu crées un compte, ta place invitée ne sera pas transférée.</p><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a>{% else %}<a href="{{ url_for('party.home') }}">Retour à PlayBed Party</a>{% endif %}
     </div>
     {% endif %}

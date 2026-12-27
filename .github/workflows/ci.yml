@@ -235,3 +235,11 @@ jobs:
       - name: Virtual challenge visual checks
         if: matrix.pack == 'tabletop'
         run: PYTHONPATH=. python tests/versus_visual_browser.py
+
+      - name: Compact Ludo entry checks
+        if: matrix.pack == 'tabletop'
+        run: PYTHONPATH=. python tests/ludo_entry_compact_browser.py
+
+      - name: Compact game launch menus
+        if: matrix.pack == 'strategy'
+        run: PYTHONPATH=. python tests/launch_menus_compact_browser.py

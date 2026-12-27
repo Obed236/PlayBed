@@ -123,3 +123,8 @@ html[data-theme=light] .av-shell .danger-link{color:#8f2727;border-color:#b88585
     .av-shell .av-player-row select{grid-column:1/-1}
     .av-shell .av-answer-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Explicit Party-class presentation only, never on the dedicated AV lobby. */
+.av-shell .party-class-picker{display:grid;gap:8px;min-width:0}
+.av-shell .party-class-picker label,.av-shell label[for=party-class-share]{font-size:.88rem;font-weight:750}
+.av-shell #party-class-share{min-width:0;font-size:16px}

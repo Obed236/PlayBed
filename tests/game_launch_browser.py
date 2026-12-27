@@ -91,6 +91,7 @@ def direct(browser,base,width,height=844,reduced="no-preference"):
         # navigation to the saved URL (not a browser reload) must stay silent.
         for mode in ("local","solo"):
             page.goto(base+"/ludo");count(page,0)
+            page.locator(f'label[for="ludo-choice-{mode}"]').click()
             form=page.locator("form").filter(has=page.locator(f'input[value={mode}]'))
             form.locator('[name=capacity]').fill("2")
             form.locator('button').click()
@@ -178,6 +179,7 @@ def rooms(browser,base):
                 expect(host.locator("#nc-game")).to_have_attribute("data-phase","placement")
                 expect(friend.locator("#nc-game")).to_have_attribute("data-phase","placement")
         host.goto(base+"/ludo");count(host,0)
+        host.locator('label[for="ludo-choice-online"]').click()
         form=host.locator("form").filter(has=host.locator('input[value=online]'))
         form.locator('[name=capacity]').fill("2");form.locator('button').click()
         host.wait_for_url(re.compile(r"/ludo/[0-9]{5}$"))

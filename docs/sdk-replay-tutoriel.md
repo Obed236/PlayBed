@@ -1,8 +1,9 @@
 # Premiers pas avec les traces synthétiques du SDK v0.3
 
-Ce tutoriel décrit la révision du SDK v0.3 soumise à revue. Il ne confirme
-ni sa publication ni son intégration à PlayBed. Les imports ci-dessous
-nécessitent les modules v0.3 dans la copie locale du développeur.
+Ce tutoriel décrit les modules de développement v0.3 présents dans la
+copie du dépôt. Leur présence ne signifie pas que le site expose une API
+de replay ou que le moteur SDK est servi par PlayBed. Les imports et
+exemples s'utilisent uniquement dans la copie locale de développement.
 
 Le but est de décrire un scénario de test sur papier, puis de vérifier et
 de comparer cette description. Le SDK ne lance pas un jeu et ne rejoue
@@ -153,3 +154,70 @@ python -m unittest discover -s tests -p test_sdk_replay_tutoriel.py -v
 Ce test local lit uniquement le présent document de référence. Aucun
 fichier de trace externe n'est chargé par le SDK et aucun candidat
 n'est exécuté.
+
+
+## 5. Vérifier un résultat à pas fixes, uniquement dans un test
+
+Les exemples A/B précédents décrivent des attentes ; aucun des deux
+n'est joué. Pour comprendre la différence entre une trace valide et un
+résultat réellement vérifié, utilise la fixture inventée
+[`pas-fixes.json`](../sdk/examples/replay/pas-fixes.json) et le test
+`tests/sdk_replay_fixed_ticks.cjs`. Aucune donnée réelle n'est enregistrée.
+
+Règle connue du test, sans interface et sans jeu de catalogue :
+
+- Sept positions entières 0 à 6. Départ : graine 31 modulo 7, soit 3.
+- Douze ticks 0 à 11 exactement, au pas choisi de 0,1. Les événements
+  du tick sont appliqués dans l'ordre de la liste avant le déplacement.
+- Direction droite ou gauche maintenue : avance d'une position par tick ;
+  les deux directions ensemble s'annulent. Bord 0 ou 6 infranchissable.
+- Deux points seulement si une action déplace le curseur vers la
+  position 5. Un tick sans déplacement n'ajoute rien à ce score.
+
+Oracle indépendant calculé sur papier :
+
+| Tick | Entrée maintenue après les événements | Position | Score |
+| --- | --- | ---: | ---: |
+| 0 | Droite | 4 | 0 |
+| 1 | Droite | 5 | 2 |
+| 2 | Gauche | 4 | 2 |
+| 3 | Aucune | 4 | 2 |
+| 4 | Les deux | 4 | 2 |
+| 5 | Droite | 5 | 4 |
+| 6 | Droite | 6 | 4 |
+| 7 | Droite (bord) | 6 | 4 |
+| 8 | Gauche | 5 | 6 |
+| 9 | Gauche | 4 | 6 |
+| 10 | Aucune | 4 | 6 |
+| 11 | Aucune (appui puis relâchement) | 4 | 6 |
+
+Attendu : `complete`, score 6. Les douze mises à jour sont testées
+deux fois : par douze pas unitaires et par cinq groupes de 2, 3, 1, 2 et
+4 pas. Les historiques exacts doivent être identiques. Aucun timer réel
+ni horloge système n'est utilisé. Le test emploie la boucle à pas fixes
+`PB.createLoop().tick(dt)` et les entrées abstraites `PB.createInput()`
+du moteur local de confiance. La graine détermine simplement le départ ;
+ce test n'a pas besoin d'un générateur aléatoire.
+
+En inversant les deux événements du dernier tick, la droite demeure
+maintenue pour ce dernier déplacement : position 5 et score 8.
+L'ordre de deux événements au même tick change donc le résultat de cette
+règle. Les deux descriptions restent valides ; la comparaison indique
+les champs différents, sans annoncer que le résultat est correct. Un
+score arbitraire de 99 serait lui aussi structurellement valide.
+**Seul le test de règle, confronté à l'oracle, vérifie ces scores.**
+
+Depuis la racine :
+
+```sh
+node tests/sdk_replay_fixed_ticks.cjs
+python -m unittest discover -s tests -p test_sdk_replay_fixed_ticks.py -v
+```
+
+Le test Node lit uniquement la fixture fixe du dépôt, ne reçoit aucun
+argument ni chemin libre et n'importe aucun candidat. Python transmet
+le texte à l'API de validation, puis compare le résultat de la simulation
+au tableau d'oracle. La lecture de la fixture appartient aux tests,
+jamais au SDK de traces. Pas de replay générique, de réseau, de stockage,
+de télémétrie, de route publique ou de publication ; pas de garantie
+sur le déterminisme ou les règles d'un autre jeu.

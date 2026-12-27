@@ -5,20 +5,22 @@
 <link rel="stylesheet" href="{{ url_for('static',filename='css/naval-cards.css') }}">
 <script defer src="{{ url_for('static',filename='js/naval-cards.js') }}"></script>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/native-room-lobbies.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/launch-menus-compact.css') }}">
 {% endblock %}
 {% block content %}
 <main class="nc-shell" data-nc-game="{{ game }}" data-endpoint="{{ url_for('naval_cards_api',game=game) }}" data-token="{{ token }}" data-resume="{{ resume }}">
 <header class="nc-top"><a href="{{ url_for('games_catalog') }}">Retour aux jeux</a><h1>{{ meta.name }}</h1></header>
 <p id="nc-error" role="alert" hidden></p>
-<section id="nc-menu" class="nc-panel">
- <div class="nc-cover {% if game=='bataille-navale' %}naval{% else %}cards{% endif %}"><i></i><i></i><i></i></div>
- <h2>Choisis ton mode de jeu</h2><p>{{ meta.description }}</p>
+<section id="nc-menu" class="pb-launch-menu nc-panel">
+
+ <h2>Mode de jeu</h2>
  {% if not pseudo %}<label>Ton pseudo<input id="nc-name" autocomplete="nickname" minlength="2" maxlength="20" placeholder="Joueur"></label>{% endif %}
- {% if game=='huit-americain' %}<label>Nombre de joueurs<input id="nc-cap" type="number" inputmode="numeric" min="2" max="4" step="1" value="3" required aria-describedby="nc-cap-hint"></label><p id="nc-cap-hint">De 2 à 4 joueurs, toi compris. En ligne, c’est le nombre maximum de places.</p>{% else %}<p>Duel : 2 joueurs exactement, toi compris.</p>{% endif %}
+ {% if game=='huit-americain' %}<div class="pb-launch-parameter"><label for="nc-cap">Nombre de joueurs</label><input id="nc-cap" type="number" inputmode="numeric" min="2" max="4" step="1" value="3" required aria-describedby="nc-cap-hint"></div><p id="nc-cap-hint" class="pb-launch-hint">2 à 4, toi compris. En ligne : places maximum.</p>{% else %}<p class="pb-launch-hint">Duel : 2 joueurs.</p>{% endif %}
  <div class="nc-modes"><button data-mode="solo">Solo contre les robots</button>{% if game=='huit-americain' %}<button data-mode="local">Même écran</button>{% endif %}<button data-mode="online">Créer un salon</button></div>
- <form id="nc-join"><label>Code du salon<input id="nc-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000"></label><button>Rejoindre</button></form>
+ <form id="nc-join"><label for="nc-code">Code du salon</label><div><input id="nc-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required placeholder="00000"><button>Rejoindre</button></div></form>
 
  <button id="nc-resume" hidden>Reprendre la partie</button>
+  <p class="pb-launch-description">{{ meta.description }}</p><div class="nc-cover {% if game=='bataille-navale' %}naval{% else %}cards{% endif %}" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 <section id="nc-lobby" class="nc-panel pb-native-lobby" hidden>
     <h2>Salle d’attente</h2>
