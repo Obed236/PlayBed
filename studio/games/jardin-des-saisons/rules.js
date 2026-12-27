@@ -97,7 +97,8 @@
   function refusal(state, species, bed, week) {
     const level = levelAt(state.index);
     if (state.status !== "playing") return "finished";
-    if (!SPECIES[species] || !(species in level.seeds)) return "species";
+    if (!Object.hasOwn(SPECIES, species) ||
+        !Object.hasOwn(level.seeds, species)) return "species";
     if (!Number.isInteger(bed) || bed < 0 || bed >= level.beds)
       return "bed";
     if (!Number.isInteger(week) || week < 0 || week >= level.weeks)
@@ -136,10 +137,15 @@
         q.bed === target.bed && q.start === target.start));
     return { state: next, reason: "removed" };
   }
+  // Politique d'annulation explicite : annuler après une défaite
+  // rouvre le niveau avec une seule validation restante (compteur
+  // borné à MAX_CHECKS - 1, jamais négatif à l'affichage) ;
+  // annuler après une victoire rouvre sans toucher au compteur.
   function undo(state) {
     if (!state.history.length) return state;
     const next = clone(state);
     next.plantings = next.history.pop();
+    if (next.status === "lost") next.checks = MAX_CHECKS - 1;
     next.status = "playing";
     return next;
   }

@@ -68,7 +68,15 @@ de ressources limitées.
   validations ratées, empreintes du manifeste, cibles tactiles
   et absence de ressource externe.
 
-Suite Flask/Python, tests navigateur et revue visuelle
+Corrections de la QA ciblée de Dot (2026-12-27) : annulation
+après défaite bornée (une validation restante, jamais de
+compteur négatif), espèces inconnues rejetées en own-property,
+focus clavier préservé au rendu (graines, cases, contrôles),
+annuler sans historique sans faux succès, Valider/Indice
+désactivés hors partie, aucun emoji ni transform déplaçant les
+commandes, wrapper Python `tests/test_jardin_des_saisons.py`.
+
+Suite Flask, tests navigateur et revue visuelle
 (320/390/430/1280 px) laissés à Dot/CI. Aucun merge, aucun
 déploiement, aucune dépense ; workflows, SDK et protections
 non touchés.

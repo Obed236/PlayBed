@@ -23,9 +23,9 @@
     "rights_note": "Conception, textes, code et graphismes créés pour PlayBed. Aucune dépendance ni ressource tierce."
   },
   "files": {
-    "game.js": "c51454156ea5e02bb1ec53ecdd44e6a8055fef65030d3a9bac76bfde6f909316",
+    "game.js": "418fc5527b9a6bd6f272346b6c4b416e1f8a48d206971870e0a161be9f359aeb",
     "index.html": "ef6c844ab64283bf4d173fbf57986e770926cf4d8f14360faea3745502bcc076",
-    "rules.js": "8410dcf44443dd87420f037380506e475c77692d3556cd7104047721f7ef9389",
-    "style.css": "160d30b0de5cdc479ddbc8e39eb6fa1ce9a0ea931b534dbf8c95d739e2684fe4"
+    "rules.js": "2d31dc1c5d772f6b54ec20b990bd4510699559b0d6b6fad64959c49e175d79c3",
+    "style.css": "f6fb81df05202ff9106b039e8571796b8c6dfcc940d29e0f9586b3fdc42ac36a"
   }
 }

@@ -157,5 +157,40 @@ for (const [i, level] of R.levels.entries()) {
   const html = fs.readFileSync(path.join(dir, "index.html"), "utf8");
   assert.ok(!/https?:\/\//.test(html), "aucune ressource externe");
 }
+// Régressions QA Dot (2026-12-27).
+{
+  // Annuler après défaite : compteur borné, une validation restante.
+  let s = R.start(0);
+  s = R.plant(s, "perce", 0, 0).state;
+  s = R.check(s).state; s = R.check(s).state;
+  const lost = R.check(s).state;
+  assert.strictEqual(lost.status, "lost");
+  assert.strictEqual(lost.checks, 3);
+  const reopened = R.undo(lost);
+  assert.strictEqual(reopened.status, "playing");
+  assert.strictEqual(reopened.checks, R.MAX_CHECKS - 1);
+  assert.ok(R.MAX_CHECKS - reopened.checks >= 0, "jamais de -1 affiché");
+  assert.strictEqual(R.check(reopened).reason, "lost",
+    "une seule validation restante après annulation post-défaite");
+  // Espèces inconnues / prototype rejetées (own-property).
+  for (const bad of ["constructor", "toString", "__proto__", "rose", ""])
+    assert.strictEqual(R.plant(R.start(0), bad, 0, 0).why, "species",
+      `espèce rejetée : ${bad}`);
+  // Contrôles stables : pas d'emoji, pas de transform, focus graines
+  // préservé, Valider/Indice désactivés hors partie, annuler sans
+  // historique sans faux succès.
+  const dir2 = path.join(__dirname, "..", "studio", "games",
+                         "jardin-des-saisons");
+  const game = fs.readFileSync(path.join(dir2, "game.js"), "utf8");
+  const css2 = fs.readFileSync(path.join(dir2, "style.css"), "utf8");
+  assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(game), "aucun emoji dans le jeu");
+  assert.ok(!/(^|[;{])\s*transform\s*:/.test(css2), "aucun transform déplaçant");
+  assert.ok(game.includes("focusSeed"), "focus graines préservé au rendu");
+  assert.ok(game.includes('$("check").disabled'), "Valider désactivé hors partie");
+  assert.ok(game.includes('$("hint").disabled'), "Indice désactivé hors partie");
+  assert.ok(game.includes("Rien à annuler"), "annuler sans historique honnête");
+  assert.ok(game.includes("Math.max(0, R.MAX_CHECKS"),
+    "compteur de validations borné à l'affichage");
+}
 console.log("jardin_des_saisons_logic: OK (6 niveaux résolubles, " +
             "rejeux gagnants, indices, refus, défaite, manifeste)");
