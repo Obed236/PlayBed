@@ -88,6 +88,23 @@ class VersusAvailabilityTests(unittest.TestCase):
     def create(self,client,game=GAME):
         return client.post('/affronter',data={'game':game,'stake':100})
 
+    def test_match_id_survives_urlsafe_punctuation(self):
+        client = self.player(0)
+        self.toggle(True)
+        original = secrets.token_urlsafe
+
+        def token(nbytes=None):
+            return "qx5--X__yxY" if nbytes == 8 else original(nbytes)
+
+        with patch("versus.secrets.token_urlsafe", side_effect=token):
+            response = self.create(client)
+        self.assertEqual(response.status_code, 302)
+        match_id = response.location.rsplit("/", 1)[1]
+        self.assertRegex(match_id, r"^[A-Za-z0-9]{10}$")
+        self.assertEqual(versus.get_match(match_id)["status"], "waiting")
+        client.post(response.location + "/annuler")
+        self.assertEqual(self.balances(), [1000])
+
     def test_disabled_creation_and_other_game_available(self):
         a=self.player(0)
         self.assertEqual(self.admin.post('/admin/jeux/statut',data={'game':GAME,'enabled':'0'}).status_code,400)

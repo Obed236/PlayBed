@@ -1,5 +1,6 @@
 import re
 import secrets
+import string
 from datetime import datetime, timedelta, timezone
 
 from flask import abort, redirect, render_template, request, session, url_for
@@ -373,7 +374,7 @@ class VersusManager:
                 elif stake < MIN_STAKE or stake > MAX_STAKE:
                     error = f"La mise doit être comprise entre {MIN_STAKE} et {MAX_STAKE} points."
                 else:
-                    match_id = secrets.token_urlsafe(8).replace("-", "").replace("_", "")[:10]
+                    match_id = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(10))
                     now = _now()
                     with self.db_connection() as conn:
                         if not conn.postgres:
