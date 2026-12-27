@@ -58,6 +58,13 @@ def check(browser,base):
         expect(b.locator('.versus-match-status')).to_have_text('En cours')
         expect(b.get_by_role('link',name='Jouer ma manche')).to_be_visible();geometry(b)
         b.get_by_role('button',name='Annuler le défi avant de jouer').click()
+        # Cancellation has always redirected to the challenge hub. Verify the
+        # refunded balance and cancelled history entry there, then reopen it.
+        assert urlsplit(b.url).path=='/affronter'
+        expect(b.locator('.versus-balance')).to_contain_text('1000 pts')
+        history=b.locator(f'a[href="{path}"]')
+        expect(history).to_contain_text('Annulé')
+        history.click()
         expect(b.locator('.versus-match-status')).to_have_text('Annulé')
         expect(b.locator('.versus-result')).to_contain_text('Les mises ont été rendues');geometry(b)
         a.goto(base+'/affronter');expect(a.locator('.versus-balance')).to_contain_text('1000 pts')
