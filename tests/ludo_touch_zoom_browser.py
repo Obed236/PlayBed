@@ -26,16 +26,14 @@ def check(browser,base,width,height):
         page.wait_for_url(base+'/ludo')
         form=page.locator('form').filter(has=page.locator('input[name=mode][value=local]'))
         form.locator('[name=capacity]').select_option('2')
-        # A touch submit can return before the browser follows the redirect.
-        # Derive the exact room from the real POST response, not the old page.url.
-        with page.expect_response(lambda r:r.url==base+'/ludo/create' and r.request.method=='POST') as creation:
-            form.get_by_role('button',name='Jouer').tap()
-        created=creation.value
-        assert created.status==302,(created.status,created.url)
-        location=created.headers.get('location','')
-        assert re.fullmatch(r'/ludo/[A-HJ-NP-Z2-9]{8}',location),location
-        room=base+location;code=urlsplit(room).path.rsplit('/',1)[1]
-        page.wait_for_url(room,wait_until='domcontentloaded')
+        # Navigation may be handled by the service worker, which can expose
+        # the final 200 response on the original POST rather than its 302.
+        # Wait for the actual new room URL and its server-rendered identity.
+        form.get_by_role('button',name='Jouer').tap()
+        room_url=re.compile(re.escape(base)+r'/ludo/[A-HJ-NP-Z2-9]{8}$')
+        page.wait_for_url(room_url,wait_until='domcontentloaded')
+        room=page.url;code=urlsplit(room).path.rsplit('/',1)[1]
+        assert room_url.fullmatch(room),room
         expect(page.locator('main[data-ludo-room]')).to_have_attribute('data-ludo-room',code)
         expect(page.locator('#ludo-board')).to_be_visible()
         expect(page.locator('#ludo-pieces button')).to_have_count(8)
