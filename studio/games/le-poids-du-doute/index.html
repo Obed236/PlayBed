@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<title>Le poids du doute | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<small>PLAYBED ORIGINALS / DÉDUCTION</small>
+<h1>Le poids du doute</h1>
+<p>Une pièce pèse plus que les huit autres. Trouve-la en deux pesées maximum.</p>
+<div class="card">
+<div id="balance"><div id="g">Gauche</div><div id="d">Droite</div></div>
+<p id="aide">Touche une pièce pour la déplacer de la table à gauche (G), puis à droite (D), puis sur la table.</p>
+<div id="pieces"></div>
+<p id="etat" role="status"></p>
+<div class="row"><button id="peser" class="action">Peser</button><button id="choisir">Donner ma réponse</button></div>
+</div>
+<ol id="journal" aria-label="Pesées précédentes"></ol>
+<div class="row"><button id="nouveau">Nouvelle partie</button></div>
+<details><summary>Indice</summary>Compare trois pièces à trois autres. Si les plateaux restent à la même hauteur, examine les trois pièces restantes.</details>
+</main></body></html>

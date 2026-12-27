@@ -65,6 +65,8 @@ APPROVED = {
     "duel-des-derives": "9df30b5668417d0767e91f8c57b5f88a63cff6e7b8a3b9e3e2e145d9b898e39d",
     "imprimerie-des-mots": "b20a9389666d855916f73a82b8a45a7c895ba2dd07d914030fe22b263605126d",
     "ricochets-du-quai": "b3d87c1407d6f69dc894e36534d8d1e10e07efe79ffe7b9d8247f7b2970af95a",
+    "le-poids-du-doute": "0d94fe867f05f08bec161848587eb939f5547354517755190535bc8cb1505ee6",
+    "les-encheres-du-phare": "5a36c826e29701bf0ed42e53c3870f6033da03a55ad8a3e03facd198eb6f1423",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres"}
 EDITORIAL = {
@@ -121,6 +123,8 @@ EDITORIAL = {
     "duel-des-derives": dict(headline="Deux flottilles, un vent commun.", scoring="Fais sortir le plus de barques de ton camp après huit manches. Chaque vent déplace les deux flottilles d’une case ; réserves limitées, vent opposé au dernier interdit. Si toutes les barques sortent, égalité à la fin de la manche. Solo contre le robot ou duel local. Les résultats restent sur cet écran.", tips=["Vérifie les sorties prévues avant de choisir un vent.", "Garde des réserves pour les dernières manches."], skills="Stratégie, anticipation et gestion des réserves."),
     "imprimerie-des-mots": dict(headline="Deux rotatives, les mots à remettre en place.", scoring="Recompose tous les mots selon les indices et la banque, accents compris, dans le budget de coups. Chaque levier tourne deux colonnes adjacentes en sens opposés ; annuler rend un coup. Huit éditions. Les résultats restent sur cet écran.", tips=["Compare chaque ligne à son indice.", "Anticipe les deux colonnes déplacées par un levier."], skills="Logique, vocabulaire et planification."),
     "ricochets-du-quai": dict(headline="Trois impulsions, des balises à collecter.", scoring="Choisis une direction et une puissance de 3, 5 ou 7 cases. Chaque balise traversée rapporte sa valeur, plus un point après le premier rebond. Trois impulsions par joueur ; objectif solo ou meilleur score en duel local, égalité possible. Trois parcours. Les résultats restent sur cet écran.", tips=["Observe la trajectoire prévue et sa case d’arrivée.", "Prépare le rebond qui facilitera ton prochain lancer."], skills="Anticipation, précision et logique spatiale."),
+    "le-poids-du-doute": dict(headline="Neuf pièces, deux pesées, un doute.", scoring="Identifie la pièce la plus lourde parmi neuf en deux pesées maximum. Un seul choix est possible. Les résultats restent sur cet écran.", tips=["Compare trois pièces à trois autres.", "Si les plateaux restent à la même hauteur, examine les trois pièces restantes."], skills="Déduction et logique."),
+    "les-encheres-du-phare": dict(headline="Deux mises orientent le faisceau.", scoring="Neuf ventes à offres secrètes, 18 pièces virtuelles chacun. La somme des mises déplace le faisceau sur trois lots ; la plus forte mise gagne le lot éclairé et seul le gagnant paie. Chaque trio lentille, huile et mèche ajoute 5 points. Solo contre le gardien ou duel local, égalité possible. Aucun pari ni achat réel. Les résultats restent sur cet écran.", tips=["Même une offre perdante peut détourner le faisceau.", "Surveille les trios que ton rival peut compléter."], skills="Stratégie, anticipation et calcul."),
 }
 
 
