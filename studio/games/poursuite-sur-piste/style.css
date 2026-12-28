@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+body{margin:0;background:#081e26;color:#fafff2;font:16px/1.4 system-ui,sans-serif}
+main{max-width:530px;margin:auto;padding:12px}
+header,label,#team div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+b,small{font-size:.77rem;letter-spacing:.08em;color:#a6e9cc}
+h1{font:italic 900 clamp(24px,7vw,38px)/1.1 system-ui;margin:8px 0 12px}
+button,select{min-height:44px;background:#153b43;border:1px solid #477579;color:inherit;border-radius:10px;padding:5px 10px;font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ffbc63;outline-offset:2px}
+section{position:relative;margin:14px auto 0}
+svg{display:block;width:100%}
+section div{position:absolute;inset:0;display:grid;align-content:center;text-align:center;pointer-events:none}
+strong{font:bold clamp(20px,6vw,32px)/1.1 monospace}
+#status{min-height:3em;margin:10px 0 0;color:#d4fc86;font-weight:600}
+#team{min-height:152px}
+#team div{height:38px;font-variant-numeric:tabular-nums}
+#team span{width:7em;font-weight:650}
+meter{min-width:0;flex:1;height:22px}
+#relay{width:100%;margin:8px 0}
+#relay[aria-pressed=true]{border-color:#d4fc86;color:#d4fc86}
+#paces{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#paces button{background:#d4fc86;color:#082630;font-size:15px;font-weight:800;padding:8px 2px;white-space:pre-line}
+#paces button:last-child{background:#ffb577}
+button:disabled{opacity:.5;cursor:default}
+details{margin-top:16px;color:#c2d7d9;font-size:14px}
+summary{cursor:pointer;padding:10px 0}
