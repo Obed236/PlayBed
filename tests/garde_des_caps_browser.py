@@ -39,6 +39,8 @@ def main():
                     assert el.get_attribute("aria-label")
                     assert el.evaluate("(el)=>el.scrollWidth <= el.clientWidth+1")
                 expect(hand.nth(1)).to_have_attribute("aria-pressed","false")
+                assert coast.evaluate_all("els=>els.every(e=>parseFloat(getComputedStyle(e).fontSize)>=12&&parseFloat(getComputedStyle(e.children[4]).fontSize)>=12)")
+                hand.nth(2).focus();page.keyboard.press("Enter");expect(coast.nth(0)).to_be_focused()
                 if width<500: hand.nth(2).tap();coast.nth(1).tap()
                 else: hand.nth(2).focus();hand.nth(2).press("Enter");coast.nth(1).focus();coast.nth(1).press("Space")
                 expect(page.locator("#turn")).to_have_text("Tour 2 / 4")
@@ -55,6 +57,7 @@ def main():
                 page.locator("#undo").click()
                 expect(page.locator("#turn")).to_have_text("Tour 1 / 4")
                 expect(hand.nth(2)).to_have_attribute("aria-pressed","true")
+                expect(hand.nth(2)).to_be_focused()
                 expect(page.locator("#human-score")).to_have_text("0")
                 expect(page.locator("#robot-score")).to_have_text("0")
                 wins=[[(2,1),(0,2),(1,0),(3,4)],[(0,0),(1,2),(2,3),(3,4)],[(0,1),(1,2),(2,3),(3,0)]]

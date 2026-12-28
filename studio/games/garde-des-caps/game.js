@@ -67,7 +67,13 @@ pieces.forEach((piece,id)=>{
   power.textContent=piece.power.join(" · ");
   button.append(power);
   button.setAttribute("aria-label",piece.name+", force gauche "+piece.power[0]+", sur place "+piece.power[1]+", droite "+piece.power[2]);
-  button.onclick=()=>{if(board[0].includes(id)) return;selected=id;draw("");};
+  button.onclick=event=>{
+    if(board[0].includes(id)) return;
+    selected=id;draw("");
+    // Native keyboard/assistive activation has detail 0; a pointer choice
+    // must not unexpectedly scroll the page back to the coast.
+    if(event?.detail===0) Array.from($("coast").children).find(cap=>!cap.disabled)?.focus({preventScroll:true});
+  };
   $("hand").append(button);
 });
 caps.forEach((_,i)=>{
@@ -75,7 +81,11 @@ caps.forEach((_,i)=>{
   button.onclick=()=>play(i);$("coast").append(button);
 });
 $("map").onchange=reset;
-$("undo").onclick=()=>{if(log.length){({board,selected,lastHuman,lastRobot}=log.pop());draw("Tour annulé.");}};
+$("undo").onclick=()=>{if(log.length){
+  const before=document.activeElement;
+  ({board,selected,lastHuman,lastRobot}=log.pop());draw("Tour annulé.");
+  if(before===$("undo") && before.disabled) ($("hand").querySelector('[aria-pressed="true"]')||$("reset")).focus({preventScroll:true});
+}};
 $("again").onclick=()=>{starter=1-starter;reset();};
 $("reset").onclick=reset;
 reset();
