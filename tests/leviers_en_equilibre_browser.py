@@ -128,6 +128,25 @@ def theme_switch_in_game(page, width, os_theme):
     expect(target.locator(".mass-value")).to_have_text("Vide")
 
 
+def focus_by_tab(page, target, key):
+    """Use actual sequential keyboard navigation, not programmatic focus.
+
+    The currently focused element may have been clicked with a pointer.
+    A real Tab establishes keyboard modality and must show the focus ring.
+    """
+    assert key in ("Tab", "Shift+Tab")
+    for _ in range(64):
+        page.keyboard.press(key)
+        if target.evaluate("e => e === document.activeElement"):
+            expect(target).to_be_focused()
+            focus=target.evaluate("""e=>{const s=getComputedStyle(e);return {
+                visible:e.matches(':focus-visible'),outline:s.outlineStyle,width:parseFloat(s.outlineWidth)
+            }}""")
+            assert focus["visible"] and focus["outline"]!="none" and focus["width"]>=3,focus
+            return
+    raise AssertionError("Target not reachable by sequential keyboard navigation")
+
+
 def play_level(page, index, width, keyboard):
     page.locator("#level").select_option(str(index))
     before = page.locator("#progress").inner_text()
@@ -147,12 +166,10 @@ def play_level(page, index, width, keyboard):
             mass = page.locator(f'[data-mass="{value}"]')
             expect(mass).to_be_enabled()
             if keyboard:
-                mass.focus()
-                expect(mass).to_be_focused()
-                assert mass.evaluate("e => getComputedStyle(e).outlineStyle") != "none"
+                focus_by_tab(page,mass,"Shift+Tab")
                 page.keyboard.press("Enter")
                 expect(mass).to_have_attribute("aria-pressed", "true")
-                target.focus()
+                focus_by_tab(page,target,"Tab")
                 page.keyboard.press("Space")
                 keyboard = False
             elif width < 700:
