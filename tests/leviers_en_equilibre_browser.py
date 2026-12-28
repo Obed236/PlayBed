@@ -84,6 +84,9 @@ def theme_switch_in_game(page, width, os_theme):
     target=page.locator('.slot[data-fixed="false"]').first
     mass=page.locator('#stock button:enabled').first
     value=mass.get_attribute("data-mass")
+    # The enabled-first locator is live and would select the next mass
+    # after placement. Pin the selected mass identity for all assertions.
+    mass=page.locator(f'[data-mass="{value}"]')
     mass.click()
     target.click()
     expect(target.locator(".mass-value")).to_have_text(value)
