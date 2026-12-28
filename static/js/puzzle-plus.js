@@ -89,7 +89,7 @@
  }
  function kakuroRun(board,run){
   const digits=run.cells.map(i=>board[i]).filter(Boolean),sum=digits.reduce((s,n)=>s+n,0);
-  return {bad:new Set(digits).size!==digits.length||sum>run.sum||(digits.length===run.cells.length&&sum!==run.sum),done:digits.length===run.cells.length&&sum===run.sum&&new Set(digits).size===digits.length};
+  return {bad:new Set(digits).size!==digits.length||sum>run.sum||(sum===run.sum&&digits.length<run.cells.length)||(digits.length===run.cells.length&&sum!==run.sum),done:digits.length===run.cells.length&&sum===run.sum&&new Set(digits).size===digits.length};
  }
  function kakuroWin(board,game){return game.runs.every(r=>kakuroRun(board,r).done);}
  const HASHI=[
