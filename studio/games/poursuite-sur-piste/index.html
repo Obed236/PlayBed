@@ -13,7 +13,7 @@
 <main>
 <header><b>VÉLODROME / 2 KM</b><button id="reset">Rejouer</button></header>
 <h1>Poursuite sur piste</h1>
-<label>Épreuve <select id="level"><option>Qualification</option><option>Demi-finale</option><option>Finale</option></select></label>
+<label>Épreuve <select id="level"><option value="0">Qualification</option><option value="1">Demi-finale</option><option value="2">Finale</option></select></label>
 <section aria-label="Chronométrage">
 <svg viewBox="0 0 360 142" aria-hidden="true">
 <rect x="22" y="23" width="316" height="96" rx="48" stroke="#ad6541" stroke-width="42" fill="none"/>
@@ -31,7 +31,7 @@
 <div id="team"></div>
 <button id="relay" aria-pressed="false">Passer le relais</button>
 <div id="paces"><button>Souple</button><button>Train</button><button>Sprint</button></div>
-<details open><summary>Comment courir ?</summary>
+<details><summary>Comment courir ?</summary>
 <p>Termine 8 tours avec au moins 3 cyclistes dans le temps indiqué. Chaque bouton d’allure lance un tour. Le nombre entre parenthèses indique combien de cyclistes décrocheront pour cette allure.</p>
 <p>Le relais place le premier en dernière position pour le prochain tour. Appuie à nouveau pour annuler. De la tête à la queue, les coûts en énergie sont de 4/2/1/1 en souple, 6/3/2/2 au train et 9/5/4/4 en sprint. À zéro on tient encore, en dessous on décroche définitivement.</p>
 </details>

@@ -23,3 +23,13 @@ meter{min-width:0;flex:1;height:22px}
 button:disabled{opacity:.5;cursor:default}
 details{margin-top:16px;color:#c2d7d9;font-size:14px}
 summary{cursor:pointer;padding:10px 0}
+summary{min-height:44px}
+@media(max-width:540px){
+  main{padding:8px}
+  h1{margin:4px 0}
+  section{margin-top:6px;max-width:340px}
+  #team{min-height:120px}
+  #team div{height:30px}
+  #status{font-size:14px;margin-top:4px}
+  details{margin-top:4px}
+}

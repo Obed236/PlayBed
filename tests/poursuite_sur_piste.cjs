@@ -26,20 +26,25 @@ const edge = {...start,lap:7,time:114,team:[4,2,1,0].map((energy,id)=>({energy,i
 assert.equal(p.turn(edge,0,false).result,"win");
 assert.equal(p.turn(edge,0,false).team.length,3);
 function element(){
-  return {children:[],value:"0",append(...items){this.children.push(...items)},
+  return {children:[],append(...items){this.children.push(...items)},
     replaceChildren(){this.children=[]},style:{},setAttribute(k,v){this[k]=v},
     getTotalLength:()=>740,getPointAtLength:x=>({x,y:0}),focus(){this.focused=true}};
 }
 const html = fs.readFileSync(root+"index.html","utf8");
 const nodes = Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(m=>[m[1],element()]));
+const select = html.match(/<select id="level">([\s\S]*?)<\/select>/)[1];
+const values = [...select.matchAll(/<option value="([^"]+)">/g)].map(m=>m[1]);
+assert.deepEqual(values,["0","1","2"]);
+nodes.level.value = values[0];
 nodes.paces.children = [element(),element(),element()];
 const context = vm.createContext({document:{getElementById:id=>nodes[id],createElement:element,createElementNS:element}});
 for(const file of ["rules.js","game.js"]) vm.runInContext(fs.readFileSync(root+file,"utf8"),context);
+assert.equal(nodes.clock.textContent,"0 s / 132 s");
 nodes.relay.onclick();
 assert.match(nodes.team.children[0].children[0].textContent,/Bao/);
 nodes.relay.onclick();
 assert.match(nodes.team.children[0].children[0].textContent,/Alix/);
-nodes.level.value = "2";
+nodes.level.value = values[2];
 nodes.level.onchange();
 for(const [a,b] of routes[2].split(" ")){
   if(+b) nodes.relay.onclick();
