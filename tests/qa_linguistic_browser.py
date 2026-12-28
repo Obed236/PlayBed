@@ -51,6 +51,12 @@ def play_words(page, base, theme, width, height, rows):
     expect(page.locator('html')).to_have_attribute('data-theme',theme)
     inp=page.locator('#wl-word-input');submit=page.locator('#wl-guess button')
     expect(page.locator('.wl-tile')).to_have_count(30)
+    # Æ is normalized on entry, just like œ. AETHER is not a five-letter
+    # dictionary answer; test input transformation without adding a fake word.
+    for raw, normalized in (('æ','AE'),('Æ','AE')):
+        inp.fill(raw);expect(inp).to_have_value(normalized)
+        assert ''.join(page.locator('.wl-tile').all_inner_texts()[:2]) == normalized
+    inp.fill('');expect(page.locator('#wl-stat-one')).to_have_text('0/6')
     for i,word in enumerate(('aimer','aller','femme','homme','jolie'),1):
         inp.fill(word);expect(inp).to_have_value(word.upper())
         submit.click();expect(page.locator('#wl-stat-one')).to_have_text(f'{i}/6')
