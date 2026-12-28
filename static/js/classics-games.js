@@ -5,6 +5,7 @@
   const menu=$(".classics-menu"), lobby=$(".classics-lobby"), play=$(".classics-play"), grid=$(".classics-board"), resume=$(".classics-resume");
   let state=null,saved=root.dataset.resume,busy=false,polling=false,prefix=[],promotion=[],claimMode=false,errors=0;
   let cells=[],orientation=0,renderedCode="";
+  let actionIssue=null,noticeEpoch=0;
   const pieceNames={p:"pion",n:"cavalier",b:"fou",r:"tour",q:"dame",k:"roi"};
   const shapes={
     p:"M17 16a7 7 0 1 1 14 0c0 3-2 5-4 6 1 5 4 9 8 12H13c4-3 7-7 8-12-2-1-4-3-4-6ZM13 34h22l3 6H10Z",
@@ -14,7 +15,18 @@
     q:"M8 16l7 8 4-12 5 11 5-11 4 12 7-8-5 17H13Z M14 33h20l4 7H10Z M6 13a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z M15 9a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z M27 9a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z M36 13a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z",
     k:"M22 5h4v6h6v4h-6v5h-4v-5h-6v-4h6Z M24 19c-4-5-10-6-13-1-4 5 2 13 5 16h16c3-3 9-11 5-16-3-5-9-4-13 1Z M15 34h18l5 6H10Z"
   };
-  const msg=t=>{const el=$(".classics-error");el.textContent=t||"";el.hidden=!t};
+  const msg=t=>{const el=$(".classics-error"),text=t||"";if(el.textContent!==text)el.textContent=text;if(el.hidden!==!t)el.hidden=!t};
+  function resetNotice(){actionIssue=null;noticeEpoch++;errors=0;msg("")}
+  function syncNotice(next,code){
+    const issue=actionIssue?.code===code?actionIssue:null;
+    if(issue?.uncertain){
+      // A newer authoritative revision resolves the uncertainty, not the
+      // HTTP success alone. Never claim that an unconfirmed move was accepted.
+      if(next.revision>issue.revision){actionIssue=null;msg("")}
+      else {issue.message="Coup non confirmé. Vérifie la table avant de réessayer.";msg(issue.message)}
+    }else if(errors){msg(issue?.message||"")}
+    errors=0;
+  }
   const screen=s=>{menu.hidden=s!==menu;lobby.hidden=s!==lobby;play.hidden=s!==play};
   const name=()=>$("#classics-name")?.value.trim()||"";
   function piece(p) {
@@ -119,9 +131,10 @@
     redraw()
   }
   async function act(data){
-    if(busy)return;busy=true;msg("");
+    if(busy)return;busy=true;resetNotice();
+    let received=false;
     try{
-      const next=await api(data);
+      const next=await api(data);received=true;
       const freshLaunch=data.action==="create"||(data.action==="join"&&saved!==next.code);
       if(freshLaunch)window.PlayBedLaunch?.reset();
       if(state&&next.code===state.code&&window.PlayBedMotion?.enabled()){
@@ -132,7 +145,13 @@
       }
       render(next,freshLaunch);errors=0
     }
-    catch(e){prefix=[];promotion=[];if(state?.ready)redraw();msg(e.message)}
+    catch(e){
+      prefix=[];promotion=[];if(state?.ready)redraw();
+      const uncertain=!received&&e.status===undefined&&data.action==="move"&&state?.mode==="online"&&data.code===state.code;
+      actionIssue={code:state?.code,revision:data.revision,uncertain,
+        message:uncertain?"Réponse du coup non reçue. Actualisation de la table…":e.message};
+      msg(actionIssue.message);
+    }
     finally{busy=false}
   }
   function submit(move){
@@ -167,12 +186,12 @@
   $(".classics-offer").addEventListener("click",()=>{if(state.mode==="local"&&!confirm("Les deux joueurs acceptent la partie nulle ?"))return;act({action:"offer_draw",code:state.code,revision:state.revision})});
   $(".classics-accept").addEventListener("click",()=>act({action:"accept_draw",code:state.code,revision:state.revision}));
   $(".classics-decline").addEventListener("click",()=>act({action:"decline_draw",code:state.code,revision:state.revision}));
-  root.querySelectorAll(".classics-back").forEach(b=>b.addEventListener("click",()=>{if(busy)return;resume.hidden=!state||state.winner!==null;state=null;prefix=[];window.PlayBedLaunch?.reset();screen(menu);msg("")}));
+  root.querySelectorAll(".classics-back").forEach(b=>b.addEventListener("click",()=>{if(busy)return;resume.hidden=!state||state.winner!==null;state=null;prefix=[];window.PlayBedLaunch?.reset();screen(menu);resetNotice()}));
   $(".classics-copy").addEventListener("click",async()=>{
     const url=new URL(location.pathname,location.origin);url.searchParams.set("join",state.code);
     try{await navigator.clipboard.writeText(url.href);$(".classics-copy").textContent="Lien copié"}catch{msg("Code : "+state.code)}
   });
-  async function restore(){if(!saved||busy)return;busy=true;try{render(await api(null,saved));msg("")}catch(e){msg(e.message);if(e.status===404)resume.hidden=true}finally{busy=false}}
+  async function restore(){if(!saved||busy)return;busy=true;resetNotice();try{render(await api(null,saved));msg("")}catch(e){msg(e.message);if(e.status===404)resume.hidden=true}finally{busy=false}}
   resume.addEventListener("click",restore);
   const query=new URLSearchParams(location.search),incoming=query.get("join");
   if(incoming&&/^[0-9]{5}$/.test(incoming))$("#classics-code").value=incoming;
@@ -182,9 +201,15 @@
   }
   async function sync(){
     if(state&&state.mode==="online"&&!polling&&!busy&&!document.hidden){
-      polling=true;const code=state.code;
-      try{const next=await api(null,code);if(state&&state.code===code&&!busy&&next.revision>state.revision)render(next);if(errors)msg("");errors=0}
-      catch(e){if(++errors>=2)msg(e.message)}
+      polling=true;const code=state.code,epoch=noticeEpoch;
+      try{
+        const next=await api(null,code);
+        if(state&&state.code===code&&!busy&&next.revision>state.revision)render(next);
+        // A poll started before another action/navigation may not replace its
+        // message. Nor may a stale or unrelated response confirm recovery.
+        if(state?.code===code&&!busy&&epoch===noticeEpoch&&next.code===code&&Number.isInteger(next.revision)&&next.revision>=state.revision)syncNotice(next,code);
+      }
+      catch(e){if(state?.code===code&&!busy&&epoch===noticeEpoch&&++errors>=2)msg(e.message)}
       finally{polling=false}
     }setTimeout(sync,1300)
   }
