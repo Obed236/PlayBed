@@ -29,7 +29,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def outline_contrast(page):
     # Check resolved colors on actual controls and lever geometry in each
-    # OS theme: no changes to the common PlayBed theme code.
+    # resolved theme, including an explicit PlayBed theme opposite the OS.
     colors=page.evaluate("""() => {
       const css=(s,p=null)=>getComputedStyle(document.querySelector(s),p);
       return {
@@ -58,6 +58,71 @@ def layout(page, width):
         assert bounds and bounds["height"] >= 44, bounds
         assert bounds["width"] >= 44, bounds
     assert page.locator("#check").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
+
+
+def resolved_theme(page, theme, width):
+    expected = {
+        "dark": ["rgb(21, 22, 25)", "rgb(32, 33, 38)", "rgb(113, 118, 129)", "rgb(255, 255, 255)"],
+        "light": ["rgb(244, 244, 241)", "rgb(255, 255, 255)", "rgb(133, 137, 143)", "rgb(38, 62, 140)"],
+    }[theme]
+    actual=page.evaluate("""() => {
+      const root=getComputedStyle(document.documentElement);
+      const reset=getComputedStyle(document.querySelector('#reset'));
+      return [root.backgroundColor, reset.backgroundColor, reset.borderTopColor,
+              getComputedStyle(document.querySelector('#level')).outlineColor,root.colorScheme];
+    }""")
+    # Use a focused native select to read actual keyboard focus, not a CSS token.
+    assert actual==expected+[theme],actual
+    assert page.locator("#level").evaluate("e=>e.matches(':focus-visible') && getComputedStyle(e).outlineStyle !== 'none'")
+    layout(page,width)
+    outline_contrast(page)
+
+
+def theme_switch_in_game(page, width, os_theme):
+    page.locator("#level").select_option("5")
+    before=page.locator("#progress").inner_text()
+    target=page.locator('.slot[data-fixed="false"]').first
+    mass=page.locator('#stock button:enabled').first
+    value=mass.get_attribute("data-mass")
+    mass.click()
+    target.click()
+    expect(target.locator(".mass-value")).to_have_text(value)
+    expect(mass).to_be_disabled()
+    other_mass=page.locator('#stock button:enabled').first
+    other_mass.click()
+    expect(other_mass).to_have_attribute("aria-pressed","true")
+    page.keyboard.press("Tab")
+    page.locator("#level").focus()
+    expect(page.locator("#level")).to_be_focused()
+    def state():
+        return page.evaluate("""() => ({
+          level: document.querySelector('#level').value,
+          progress: document.querySelector('#progress').textContent,
+          selected: [...document.querySelectorAll('#stock button')].map(e=>[e.dataset.mass,e.disabled,e.getAttribute('aria-pressed')]),
+          grid: [...document.querySelectorAll('.slot')].map(e=>[e.textContent,e.disabled]),
+          status:document.querySelector('#info').textContent,
+          undo:document.querySelector('#undo').disabled,
+          active:document.activeElement.id
+        })""")
+    snapshot=state()
+    inverse="light" if os_theme=="dark" else "dark"
+    resolved_theme(page,os_theme,width)
+    for desired in (inverse,os_theme,inverse):
+        page.evaluate("(t)=>document.documentElement.dataset.theme=t",desired)
+        resolved_theme(page,desired,width)
+        assert state()==snapshot
+    # OS changes while explicit theme is set must not override it.
+    page.emulate_media(color_scheme=inverse)
+    resolved_theme(page,inverse,width)
+    page.emulate_media(color_scheme=os_theme)
+    resolved_theme(page,inverse,width)
+    assert state()==snapshot
+    page.evaluate("delete document.documentElement.dataset.theme")
+    resolved_theme(page,os_theme,width)
+    assert state()==snapshot
+    page.locator("#undo").click()
+    expect(page.locator("#progress")).to_have_text(before)
+    expect(target.locator(".mass-value")).to_have_text("Vide")
 
 
 def play_level(page, index, width, keyboard):
@@ -140,6 +205,7 @@ def case(browser, base, width, height, theme):
         assert page.evaluate("matchMedia('(prefers-color-scheme: light)').matches") == (theme == "light")
         layout(page, width)
         outline_contrast(page)
+        theme_switch_in_game(page,width,theme)
         # Full six levels on the smallest phone. First and hardest on each
         # other viewport/theme verify representative complete journeys.
         for index in (range(6) if width == 320 and theme == "dark" else (0, 5)):
