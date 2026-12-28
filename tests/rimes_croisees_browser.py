@@ -214,12 +214,23 @@ def check_theme(browser, origin):
         assert page.evaluate(
             "JSON.stringify(document.getElementById('board')"
             ".getBoundingClientRect())") == rect
+        # Ctrl+Z a effacé la sélection : resélectionner chip-1
+        # avant toute mesure, sinon on mesurerait un chip au
+        # repos (retour Vega 07h17).
+        page.locator('[data-focus-id="chip-1"]').click()
         # Focus et bords calculés : contraste au moins 3 dans
         # les deux thèmes, chip sélectionné et select inclus.
+        # Le contour du chip sélectionné se compare à la
+        # surface extérieure (dégradé du body, --bg-1/--bg-2),
+        # pas à son fond : en sombre, contour et fond sont
+        # tous deux dorés.
         for theme in ("light", "dark"):
             page.evaluate(
                 "document.documentElement.dataset.theme = '%s'"
                 % theme)
+            assert page.locator(
+                '[data-focus-id="chip-1"]').get_attribute(
+                    "aria-pressed") == "true", (width, theme)
             ratios = page.evaluate(
                 r"""() => {
                   const lum = c => {
@@ -245,7 +256,9 @@ def check_theme(browser, origin):
                     i => parseInt(h.slice(i, i + 2), 16))
                     .join(',') + ')';
                   return [
-                    ratio(cs.borderColor, cs.backgroundColor),
+                    ratio(cs.borderColor,
+                      hex(root.getPropertyValue('--bg-1').trim())),
+                    ratio(cs.borderColor, hex(bg.trim())),
                     ratio(sel.borderColor, sel.backgroundColor),
                     ratio(hex(root.getPropertyValue('--focus')
                       .trim()), hex(bg.trim())),
