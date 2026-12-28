@@ -43,6 +43,7 @@ function transit(from){
   frame=requestAnimationFrame(tick);
 }
 function afficher(from=null){
+  const beforeFocus=document.activeElement;
   const cible=vol.carte.cibles[vol.pris]||[12,1];
   el('scenario').textContent=vol.carte.nom;
   el('val0').textContent=(numero+1)+' / '+Vol.cartes.length;
@@ -51,6 +52,9 @@ function afficher(from=null){
   el('legende').textContent='Vent, niveaux 1 à 4 : '+vol.carte.vents.map(v=>'+'+v).join(' / ')+'.';
   el('position').textContent='Colonne '+vol.x+' · niveau '+vol.h;
   el('target').textContent=(vol.pris===2?'Piste':'Lettre '+(vol.pris+1))+' : '+cible[0]+' · niveau '+cible[1];
+  const objectives=el('objective-list');objectives.replaceChildren();
+  vol.carte.cibles.forEach(([col,level],i)=>{const li=document.createElement('li');li.textContent='Lettre '+(i+1)+' : colonne '+col+', niveau '+level+' ('+(i<vol.pris?'récupérée':'à récupérer')+')';objectives.append(li);});
+  const landing=document.createElement('li');landing.textContent='Piste : colonne 12, niveau 1 ('+(vol.fin==='Livraison réussie !'?'atteinte':'à atteindre après les deux lettres')+')';objectives.append(landing);
   el('etat').textContent=paused?'Vol en pause.':vol.fin ? vol.fin+' Colonne '+vol.x+', niveau '+vol.h+'.' : 'Vise la colonne '+cible[0]+', niveau '+cible[1]+'.';
   el('etat').className=vol.fin==='Livraison réussie !'?'won':vol.fin?'lost':'';
   [1,0,-1].forEach((d,i)=>{const s=Vol.avancer(vol,d);el('b'+i).disabled=paused||s===vol;el('preview'+i).textContent=s===vol?'Indisponible':s.fin&&s.fin!=='Livraison réussie !'?'Échec : '+s.x+' · N'+s.h:'Col. '+s.x+' · N'+s.h+(d===1?' · −1 gaz':'');});
@@ -59,13 +63,18 @@ function afficher(from=null){
   el('next').hidden=vol.fin!=='Livraison réussie !';el('next').disabled=el('next').hidden;
   el('next').textContent=numero===Vol.cartes.length-1?'Rejouer les quatre vols':'Vol suivant';
   if(from)transit(from);else{stopAnimation();dessiner();}
+  if(from&&vol.fin){el(vol.fin==='Livraison réussie !'?'next':'undo').focus({preventScroll:true});}
+  else if(beforeFocus&&(beforeFocus.disabled||beforeFocus.hidden)){
+    const target=paused?el('pause'):[el('b1'),el('b0'),el('b2'),el('reset')].find(button=>!button.disabled&&!button.hidden);
+    target?.focus({preventScroll:true});
+  }
 }
 function debut(){stopAnimation();vol=Vol.depart(Vol.cartes[numero]);historique.length=0;paused=false;afficher();}
 function pause(){if(vol.fin)return;paused=!paused;afficher();}
 [1,0,-1].forEach((d,i)=>el('b'+i).onclick=()=>{if(paused)return;const suite=Vol.avancer(vol,d);if(suite===vol)return;const from=vol;historique.push(vol);vol=suite;afficher(from);});
 el('undo').onclick=()=>{if(!paused&&historique.length){vol=historique.pop();afficher();}};
 el('reset').onclick=debut;el('pause').onclick=pause;
-el('next').onclick=()=>{if(vol.fin==='Livraison réussie !'){numero=(numero+1)%Vol.cartes.length;debut();}};
+el('next').onclick=()=>{if(vol.fin==='Livraison réussie !'){numero=(numero+1)%Vol.cartes.length;debut();[el('b1'),el('b0'),el('b2')].find(button=>!button.disabled)?.focus({preventScroll:true});}};
 document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;if(e.key==='Escape'){if(e.preventDefault)e.preventDefault();pause();}else if(/^[123]$/.test(e.key))el('b'+(Number(e.key)-1)).click();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!vol.fin&&!paused){paused=true;afficher();}});
 debut();
