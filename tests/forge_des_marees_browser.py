@@ -42,6 +42,17 @@ def check_page(browser, origin, width, height, reduced):
     assert page.locator("#lane1 button").bounding_box()["height"] >= 44
     expect(page.get_by_role("button", name="Forge A +5")).to_be_enabled()
     expect(page.get_by_role("button", name="Forge B +4")).to_be_enabled()
+    assert page.locator("#belt small").first.evaluate("e=>parseFloat(getComputedStyle(e).fontSize)")>=12
+    summary=page.locator("summary");summary.focus();page.keyboard.press("Enter");page.keyboard.press("a")
+    expect(page.locator("#progress")).to_have_text("0 / 6");expect(summary).to_be_focused();page.keyboard.press("Enter")
+    # Native keyboard controls keep focus in the game as a lane completes,
+    # a failed action stops play, and the final undo becomes disabled.
+    a,b=page.locator("#lane0 button"),page.locator("#lane1 button")
+    a.focus();page.keyboard.press("Enter");page.locator("#undo").press("Enter");expect(a).to_be_focused()
+    for key in "ABBB": (a if key=="A" else b).press("Enter")
+    expect(b).to_be_disabled();expect(a).to_be_focused()
+    a.press("Enter");a.press("Enter");expect(page.locator("#next")).to_be_focused()
+    page.locator("#reset").click();a.focus()
     # Keyboard, real casting animation, loss, post-loss input disabled, undo and reset.
     page.keyboard.press("a")
     expect(page.locator("#progress")).to_have_text("1 / 6")
@@ -52,6 +63,7 @@ def check_page(browser, origin, width, height, reduced):
     expect(page.locator("#info")).to_have_attribute("data-outcome", "overflow")
     expect(page.locator("#lane0 button")).to_be_disabled()
     expect(page.locator("#lane1 button")).to_be_disabled()
+    expect(page.locator("#undo")).to_be_focused()
     page.keyboard.press("b")
     expect(page.locator("#progress")).to_have_text("2 / 6")
     page.get_by_role("button", name="Annuler").click()

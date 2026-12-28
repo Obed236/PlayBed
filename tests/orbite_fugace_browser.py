@@ -41,6 +41,11 @@ def main():
                 expect(act).to_have_text("Traverser")
                 expect(page.locator("#cue")).to_have_text("Passage fermé")
                 expect(page.locator("#degrees")).to_have_text("Écart : 90° sur 26° permis")
+                for selector in (".flight-stats small", ".radar-top span"):
+                    assert page.locator(selector).evaluate_all("els=>els.every(e=>parseFloat(getComputedStyle(e).fontSize)>=12)")
+                summary=page.locator("summary");summary.focus();page.keyboard.press("Enter");page.keyboard.press("ArrowRight")
+                expect(page.locator("#degrees")).to_have_text("Écart : 90° sur 26° permis");expect(summary).to_be_focused();page.keyboard.press("Enter")
+                page.locator("#pause").press("Enter");expect(act).to_have_text("Reprendre");expect(act).to_be_focused();act.press("Enter")
                 page.locator("#step").focus()
                 page.keyboard.press("ArrowRight")
                 expect(page.locator("#degrees")).to_have_text("Écart : 95° sur 26° permis")
