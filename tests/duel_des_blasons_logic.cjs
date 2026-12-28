@@ -58,6 +58,9 @@ for(const [i,l] of R.LEVELS.entries()){
  console.log(l.name,counts,"gagnant",witnesses.won,"perdant",witnesses.lost,"nul",witnesses.draw,"noeuds",nodes);
 }
 assert.equal(R.preview(R.fresh(R.LEVELS[0]),-1),null);
+// Blocking a directed route does not block its inverse.
+const directed=R.play(R.fresh(R.LEVELS[0]),0);
+assert(!R.legal(directed).includes(0));assert(R.legal(directed).includes(2));
 // Forced pass fixture: all cards spent or the only remaining card blocked.
 let s={...R.fresh(R.LEVELS[0]),hands:[1,63],turn:0,last:0,round:4};
 assert.deepEqual(R.legal(s),[]);const passed=R.play(s,null);assert(passed);assert.equal(passed.round,5);assert.equal(passed.last,-1);assert.deepEqual(passed.tracks,s.tracks);
