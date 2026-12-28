@@ -12,3 +12,5 @@ nav button:first-child{background:var(--accent);color:var(--fond)}nav button{min
 button:disabled{opacity:.55;cursor:default}button:hover:not(:disabled){filter:brightness(.93)}button:focus-visible,summary:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
 footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}details{border-top:1px solid currentColor;margin:12px 0;font-size:14px}summary{padding-top:10px}
 @media(max-width:440px){nav button{font-size:13px}nav button small{font-size:11px}.top button,footer{font-size:13px}button,.stats div{padding:6px}.stats,nav{margin:8px 0}main{width:calc(100% - 20px)}}
+
+#objectives-guide ol{margin:6px 0;padding-left:22px;line-height:1.45}#objectives-guide li{margin:4px 0;overflow-wrap:anywhere}

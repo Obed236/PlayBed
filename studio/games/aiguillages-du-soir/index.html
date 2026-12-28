@@ -28,6 +28,11 @@
 <label class="paced-control"><input type="checkbox" id="paced" aria-describedby="paced-note"><span>Cadence automatique<small id="paced-note">Facultatif, un créneau toutes les 1,5 seconde.</small></span></label>
 <h2 class="fleet-title">Convois</h2><div id="fleet" class="fleet" role="list" aria-label="Convois et destinations"></div>
 </section>
+<details id="route-guide"><summary>Voies et horaires (texte)</summary>
+<p>Les convois avancent dans le sens indiqué, un créneau par voie. Tous partent du dépôt ; les aiguillages offrent deux voies, les liaisons fixes n'ont pas de choix.</p>
+<ul id="route-list" aria-label="Toutes les voies orientées"></ul>
+<p>Départs prévus, dans l'ordre :</p><ul id="departures" aria-label="Horaires et destinations des convois"></ul>
+</details>
 <details><summary>Règles et commandes</summary><ul>
 <li>À chaque créneau, tous les convois avancent simultanément d'une gare. Les départs et destinations sont indiqués dans la liste.</li>
 <li>Choisis la voie active de chaque aiguillage avant d'avancer. Les lignes dorées indiquent les voies sélectionnées.</li>
