@@ -1,0 +1,133 @@
+"""Sandboxed browser QA for the original candidate, local server only."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+from sandboxed_chromium import launch
+
+GAME = Path(__file__).resolve().parents[1] / "studio/games/leviers-en-equilibre"
+SOLUTIONS = [
+    [[5,7,6,8],[3,1,2,4]], [[4,6,8,5],[2,3,7,1]],
+    [[1,6,5,2],[3,7,8,4]], [[7,2,11,6],[5,10,1,12],[3,8,9,4]],
+    [[3,8,5,6],[10,4,12,11],[2,9,1,7]], [[3,8,7,5],[2,12,10,4],[9,1,6,11]],
+]
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def do_GET(self):
+        if self.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+        else:
+            super().do_GET()
+
+
+def layout(page, width):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.evaluate("innerWidth") == width
+    for control in page.locator("button:visible,select:visible,summary:visible").all():
+        bounds = control.bounding_box()
+        assert bounds and bounds["height"] >= 44, bounds
+        assert bounds["width"] >= 44, bounds
+    assert page.locator("#check").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
+
+
+def play_level(page, index, width, keyboard):
+    page.locator("#level").select_option(str(index))
+    before = page.locator("#progress").inner_text()
+    expect(page.locator("#info")).to_have_attribute("data-outcome", "playing")
+    page.locator("#hint").click()
+    expect(page.locator("#progress")).to_have_text(before)
+    assert "Indice" in page.locator("#info").inner_text()
+    page.locator("#check").click()
+    expect(page.locator("#info")).to_have_attribute("data-outcome", "invalid")
+    for row, solution in enumerate(SOLUTIONS[index]):
+        for slot, value in enumerate(solution):
+            target = page.locator(f'[data-row="{row}"][data-slot="{slot}"]')
+            if target.get_attribute("data-fixed") == "true":
+                expect(target).to_be_disabled()
+                continue
+            mass = page.locator(f'[data-mass="{value}"]')
+            expect(mass).to_be_enabled()
+            if keyboard:
+                mass.focus()
+                expect(mass).to_be_focused()
+                assert mass.evaluate("e => getComputedStyle(e).outlineStyle") != "none"
+                page.keyboard.press("Enter")
+                expect(mass).to_have_attribute("aria-pressed", "true")
+                target.focus()
+                page.keyboard.press("Space")
+                keyboard = False
+            elif width < 700:
+                mass.tap()
+                target.tap()
+            else:
+                mass.click()
+                target.click()
+            expect(target.locator(".mass-value")).to_have_text(str(value))
+            expect(mass).to_be_disabled()
+    layout(page, width)
+    page.locator("#check").click()
+    expect(page.locator("#info")).to_have_attribute("data-outcome", "won")
+    expect(page.locator(".lever[data-state=balanced]")).to_have_count(len(SOLUTIONS[index]))
+    expect(page.locator("#next" if index < 5 else "#reset")).to_be_focused()
+    expect(page.locator("#check")).to_be_disabled()
+    page.locator("#undo").click()
+    expect(page.locator("#check")).to_be_enabled()
+    expect(page.locator("#next")).to_be_hidden()
+    page.locator("#reset").click()
+    expect(page.locator("#progress")).to_have_text(before)
+    layout(page, width)
+
+
+def case(browser, base, width, height, theme):
+    page = browser.new_page(viewport={"width": width, "height": height},
+                            color_scheme=theme, has_touch=width < 700,
+                            is_mobile=width < 700, reduced_motion="reduce")
+    errors, requests = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("request", lambda request: requests.append(request.url))
+    page.route("**/*", lambda route: route.continue_()
+               if route.request.url.startswith(base + "/") else route.abort())
+    try:
+        page.goto(base + "/")
+        expect(page.get_by_role("heading", name="Leviers en équilibre")).to_be_visible()
+        assert page.evaluate("matchMedia('(prefers-color-scheme: light)').matches") == (theme == "light")
+        layout(page, width)
+        # Full six levels on the smallest phone. First and hardest on each
+        # other viewport/theme verify representative complete journeys.
+        for index in (range(6) if width == 320 and theme == "dark" else (0, 5)):
+            play_level(page, index, width, True)
+        page.locator("summary").click()
+        expect(page.get_by_text("Les moments à gauche", exact=False)).to_be_visible()
+        assert not errors, errors
+        assert requests and all(url.startswith(base + "/") for url in requests)
+        print(width, height, theme, "OK")
+    finally:
+        page.context.close()
+
+
+if __name__ == "__main__":
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=GAME))
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        with sync_playwright() as pw:
+            browser = launch(pw)
+            try:
+                base = f"http://127.0.0.1:{server.server_port}"
+                for width, height in ((320,700),(390,844),(430,932),(844,390),(1280,900)):
+                    for theme in ("light", "dark"):
+                        case(browser, base, width, height, theme)
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
+        worker.join()
+        server.server_close()

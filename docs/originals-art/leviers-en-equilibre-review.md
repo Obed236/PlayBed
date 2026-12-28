@@ -1,0 +1,11 @@
+# Leviers en équilibre · candidat PlayBed Originals
+
+Puzzle original de statique élémentaire, distinct des jeux de balance du catalogue : le Balancier d'acier est un défi d'oscillation et pilotage, et Le poids du doute une déduction en deux comparaisons. Ici les masses sont placées sur plusieurs leviers statiques avec des bras asymétriques, un stock commun et une charge exacte par levier. Chaque moment est masse × distance ; il faut équilibrer les côtés, et utiliser les masses une seule fois.
+
+Six configurations, deux puis trois leviers. Les indices fixes sont immuables. Pas de hasard, limite de temps ni notation ambiguë. La sélection puis la pose remplace éventuellement l'ancienne masse (elle revient au stock) ; un clic sans sélection rend une masse mobile. Annuler restaure une copie exacte ; Indice recherche une solution et conseille sans changer la grille. Vérifier ne déplace aucune masse. L'interface verrouille les placements à la victoire et offre Suite ou Recommencer. Tous les contrôles sont natifs et accessibles au clavier, et les éléments fixes, côtés et distances sont explicitement nommés.
+
+L'oracle indépendant (test Node) énumère l'intégralité des permutations des masses libres, sans utiliser le solveur par levier : 65, 326, 1957, 1957, 13700 et 109601 nœuds, exactement une solution chaque fois. Il vérifie la couverture de charge, moment et unicité, les mutations interdites et indices non mutatifs ; le test DOM exécute les vrais handlers et les six victoires/undo/reset.
+
+Identité visuelle : cadre neutre clair/sombre et jaune PlayBed pour Vérifier/Suite, cuivre et jade réservés aux côtés du levier. Pas de duplication des liens du bandeau Studio ; les commandes ont une hauteur et une largeur minimales de 44 px, focus visible, règles repliables, état lisible sans couleur. Couverture SVG originale décorative, ne dévoile aucune solution. Le script navigateur local sandboxé couvre 320/390/430/844 paysage/1280, clair/sombre, dimensions, focus, contrôles et états réels ; son exécution reste obligatoire avant publication. Pas de ressources tierces, de stockage, de score distant ni d'accès réseau.
+
+Paquet en quarantaine : l'intégration au catalogue, l'inventaire, les pins et la CI du paquet doivent être validés indépendamment avant toute publication.
