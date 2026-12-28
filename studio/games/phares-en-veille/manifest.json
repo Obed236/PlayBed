@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "phares-en-veille",
+  "title": "Phares en veille",
+  "category": "logique",
+  "design_id": "akari-phares-rayons-orthogonaux-rochers-adjacents",
+  "objective": "Place des phares pour éclairer chaque case d'eau, sans que deux phares se voient.",
+  "rules": [
+    "Un phare éclaire les cases d'eau de sa ligne et colonne jusqu'au premier rocher ; les diagonales ne comptent pas.",
+    "Deux phares ne doivent jamais se voir. Un rocher numéroté impose exactement ce nombre de phares adjacents par un côté.",
+    "Toutes les cases d'eau doivent être éclairées en même temps. Un rocher non numéroté ne donne aucune contrainte de voisinage.",
+    "Les repères facultatifs ne changent aucune règle ; Indice conseille sans poser de phare, Annuler restaure le dernier changement."
+  ],
+  "controls": [
+    "Touche une case d'eau pour alterner vide, phare et repère. Tab, Entrée ou Espace utilisent les contrôles natifs. Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation des règles classiques du puzzle Akari (éclairage). Six grilles originales conçues et vérifiées pour PlayBed, code, interface, textes et couverture originaux, aucune grille ni ressource tierce copiée."
+  },
+  "files": {
+    "game.js": "40c2378e9f9210e4370ebc280ea39260c6bd16627bc2fa361a89e7a5925fcacc",
+    "index.html": "aea59c34b4f0d240a76d4e865c96cf009739e7e8dbc0667df876d70f234be902",
+    "rules.js": "1c0567b9e763685042e4b6acb0be824733e93d05261da433b75258de3d7327a2",
+    "style.css": "c5468b5e7a63d4a05f4d4d2b3ce37a5a135e63086dac70511ad5a0bb667f1381"
+  }
+}
