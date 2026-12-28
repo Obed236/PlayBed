@@ -239,7 +239,11 @@ def register_platform_routes(app, games, db_connection, current_pseudo):
     def platform_game_detail(game):
         if game not in games or game not in GAME_CONTENT:
             return render_template("404.html", pseudo=current_pseudo()), 404
-        return render_template("game_detail.html", game=game, meta=games[game], content=GAME_CONTENT[game], pseudo=current_pseudo())
+        related_guides = [(slug, guide["title"]) for slug, guide in GUIDES.items()
+                          if guide.get("game") == game]
+        return render_template("game_detail.html", game=game, meta=games[game],
+                               content=GAME_CONTENT[game], pseudo=current_pseudo(),
+                               related_guides=related_guides)
 
     @app.route("/guides")
     def platform_guides():

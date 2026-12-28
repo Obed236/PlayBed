@@ -261,6 +261,30 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+      - name: QA editorial and related guides visual checks
+        if: matrix.pack == 'tabletop'
+        env:
+          PLAYBED_REVIEW_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: PYTHONPATH=. python tests/qa_editorial_guides_browser.py
+
+      - name: Encrypt editorial visual proof
+        if: matrix.pack == 'tabletop'
+        run: |
+          set -euo pipefail
+          mkdir -m 700 /tmp/playbed-editorial-proof-sealed
+          python -m zipfile -c /tmp/playbed-editorial-proof.zip /tmp/playbed-editorial-proof/*
+          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in /tmp/playbed-editorial-proof.zip -out /tmp/playbed-editorial-proof-sealed/proof.cms tests/fixtures/studio_four_proof_cert.pem
+          rm /tmp/playbed-editorial-proof.zip
+
+      - name: Upload encrypted editorial visual proof
+        if: matrix.pack == 'tabletop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-visual-encrypted-${{ github.sha }}
+          path: /tmp/playbed-editorial-proof-sealed/proof.cms
+          if-no-files-found: error
+          retention-days: 2
+
       - name: Additional party visual checks
         if: matrix.pack == 'party'
         run: PYTHONPATH=. python tests/av_visual_browser.py
