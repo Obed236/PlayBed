@@ -29,11 +29,11 @@ def layout(page,width):
         bounds=control.bounding_box()
         assert bounds and min(bounds["width"],bounds["height"])>=44,bounds
         assert bounds["x"]>=0 and bounds["x"]+bounds["width"]<=width+.5,bounds
-    # Dense 6×6 cells retain their own mobile dimensions, never overflow.
+    # Every grid cell must retain a 44 px target, even on a 320 px viewport.
     all_boxes=page.locator(".board > *").evaluate_all(
         "els=>els.map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})")
     for x,y,w,h in all_boxes:
-        assert min(w,h)>=36 and x>=0 and x+w<=width+.5,(x,y,w,h)
+        assert min(w,h)>=44 and x>=0 and x+w<=width+.5,(x,y,w,h)
     assert page.locator("#check").evaluate("e => getComputedStyle(e).backgroundColor")=="rgb(255, 207, 57)"
 
 
