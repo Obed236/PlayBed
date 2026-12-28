@@ -238,6 +238,29 @@ jobs:
         if: matrix.pack == 'puzzles'
         run: PYTHONPATH=. python tests/studio_theme_browser.py
 
+      - name: Four Studio integrated visual proofs
+        if: matrix.pack == 'puzzles'
+        run: PYTHONPATH=. python tests/studio_four_integrated_browser.py
+
+      # The source repository is public. Do not upload cleartext screenshots.
+      - name: Encrypt Four Studio visual proof
+        if: matrix.pack == 'puzzles'
+        run: |
+          set -euo pipefail
+          mkdir -m 700 /tmp/playbed-four-proof-sealed
+          python -m zipfile -c /tmp/playbed-four-proof.zip /tmp/playbed-four-proof/*
+          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in /tmp/playbed-four-proof.zip -out /tmp/playbed-four-proof-sealed/proof.cms tests/fixtures/studio_four_proof_cert.pem
+          rm /tmp/playbed-four-proof.zip
+
+      - name: Upload encrypted Four Studio visual proof
+        if: matrix.pack == 'puzzles'
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-four-visual-encrypted-${{ github.sha }}
+          path: /tmp/playbed-four-proof-sealed/proof.cms
+          if-no-files-found: error
+          retention-days: 2
+
       - name: Additional party visual checks
         if: matrix.pack == 'party'
         run: PYTHONPATH=. python tests/av_visual_browser.py

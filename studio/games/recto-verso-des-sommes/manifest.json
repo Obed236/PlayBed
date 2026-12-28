@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "recto-verso-des-sommes",
+  "title": "Recto-verso des sommes",
+  "category": "cartes",
+  "design_id": "cartes-bifaces-fixes-sommes-ponderees-lignes-colonnes",
+  "objective": "Retourne les cartes à deux valeurs pour atteindre exactement les sommes de chaque ligne et colonne.",
+  "rules": [
+    "Chaque carte possède deux valeurs différentes et reste à sa place. Seule sa face visible compte.",
+    "Les cartes fixes ne peuvent pas être retournées.",
+    "Toutes les sommes de lignes et de colonnes doivent correspondre à leurs cibles simultanément.",
+    "Vérifier et Indice ne modifient aucune carte. Annuler restaure le dernier retournement."
+  ],
+  "controls": [
+    "Touche une carte mobile pour la retourner. Tab, Entrée ou Espace utilisent les contrôles natifs. Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Puzzle original à cartes bifaces et sommes pondérées, six configurations inédites, code, interface, textes et couverture créés pour PlayBed sans grille, image ou ressource tierce."
+  },
+  "files": {
+    "game.js": "43eb07fe09c94f412f4313435594642c83be8e4db41a3c9927616839feb16815",
+    "index.html": "cee477aaec47ac4a0e5999f2cf79b927f3219e2834942480025bd0931d4e9e68",
+    "rules.js": "8d5af3ec89558fa8b879c5ca8370c87f1e759683bea23de335976ac9724cde76",
+    "style.css": "50e8462da107799415f357a13a3d4944732be1901ff0ab69d5f86f2bbef515c4"
+  }
+}

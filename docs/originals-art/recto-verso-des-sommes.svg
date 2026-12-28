@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre desc">
+<title id="titre">Recto-verso des sommes</title><desc id="desc">Deux cartes aux faces différentes, posées devant une grille de sommes.</desc>
+<defs><linearGradient id="fond" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#353943"/><stop offset="1" stop-color="#101115"/></linearGradient><linearGradient id="jade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#a7eeee"/><stop offset="1" stop-color="#3e9ba2"/></linearGradient><linearGradient id="cuivre" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffd4ad"/><stop offset="1" stop-color="#be7950"/></linearGradient></defs>
+<rect width="640" height="360" rx="26" fill="url(#fond)"/>
+<g fill="#292c33" stroke="#69727f" stroke-opacity=".7" stroke-width="2">
+<rect x="94" y="46" width="100" height="74" rx="9"/><rect x="210" y="46" width="100" height="74" rx="9"/><rect x="326" y="46" width="100" height="74" rx="9"/>
+<rect x="94" y="136" width="100" height="74" rx="9"/><rect x="210" y="136" width="100" height="74" rx="9"/><rect x="326" y="136" width="100" height="74" rx="9"/>
+<rect x="94" y="226" width="100" height="74" rx="9"/><rect x="210" y="226" width="100" height="74" rx="9"/><rect x="326" y="226" width="100" height="74" rx="9"/>
+</g>
+<g fill="#a8afb9" font-family="system-ui,sans-serif" font-weight="850" font-size="29" text-anchor="middle">
+<text x="144" y="92">3</text><text x="260" y="92">9</text><text x="376" y="92">4</text>
+<text x="144" y="182">7</text><text x="144" y="272">2</text><text x="260" y="272">6</text><text x="376" y="272">8</text>
+</g>
+<g transform="translate(202 105) rotate(-13 66 74)">
+<rect x="5" y="7" width="132" height="148" rx="13" fill="#0b0c0f" opacity=".8"/>
+<rect width="132" height="148" rx="13" fill="url(#jade)" stroke="#baf4ec" stroke-width="3"/>
+<text x="66" y="31" font-family="system-ui,sans-serif" font-size="20" font-weight="800" text-anchor="middle" fill="#16383e">R</text>
+<text x="66" y="101" font-family="system-ui,sans-serif" font-size="67" font-weight="900" text-anchor="middle" fill="#16383e">5</text>
+<text x="66" y="128" font-family="system-ui,sans-serif" font-size="14" font-weight="750" text-anchor="middle" fill="#16383e">AUTRE · 8</text>
+</g>
+<g transform="translate(337 115) rotate(12 66 74)">
+<rect x="5" y="7" width="132" height="148" rx="13" fill="#0b0c0f" opacity=".8"/>
+<rect width="132" height="148" rx="13" fill="url(#cuivre)" stroke="#ffe0bf" stroke-width="3"/>
+<text x="66" y="31" font-family="system-ui,sans-serif" font-size="20" font-weight="800" text-anchor="middle" fill="#592e19">V</text>
+<text x="66" y="101" font-family="system-ui,sans-serif" font-size="67" font-weight="900" text-anchor="middle" fill="#592e19">6</text>
+<text x="66" y="128" font-family="system-ui,sans-serif" font-size="14" font-weight="750" text-anchor="middle" fill="#592e19">AUTRE · 1</text>
+</g>
+<path d="M473 74h42m-11-9 11 9-11 9" stroke="#ffcf39" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g fill="#ffcf39"><circle cx="545" cy="170" r="5"/><circle cx="545" cy="190" r="5"/></g>
+</svg>

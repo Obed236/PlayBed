@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+:root{color-scheme:light dark;font:16px/1.4 system-ui,sans-serif;--bg:#151619;--card:#25262c;--ink:#f7f5ef;--soft:#c4c6cc;--line:#818690;--gold:#ffcf39;--blue:#8de3e5;--red:#ffc08d;--good:#a2e8a9;--bad:#ffae9f;--focus:#fff;background:var(--bg);color:var(--ink)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#7f8289;--blue:#0a666b;--red:#924514;--good:#17632d;--bad:#9d2b1c;--focus:#263e8c}}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#7f8289;--blue:#0a666b;--red:#924514;--good:#17632d;--bad:#9d2b1c;--focus:#263e8c}
+:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;min-height:100vh}
+main{width:min(100%,660px);padding:clamp(12px,4vw,25px);margin:auto}
+.eyebrow{display:block;color:var(--soft);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(1.7rem,6vw,2.7rem);line-height:1.13;letter-spacing:-.04em;margin:4px 0}
+header p,.instruction{font-size:.88rem;margin:6px 0 12px;color:var(--soft)}
+button,select,summary{font:inherit;font-weight:750;cursor:pointer;min-height:44px;touch-action:manipulation}
+button,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+button:enabled:hover,select:hover{border-color:var(--gold)}
+button:disabled{opacity:.62;cursor:default}
+.primary{background:var(--gold);color:#171717;border-color:#a47b10}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+.gamebar,.board-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gamebar{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:end;margin:10px 0}
+.gamebar label,.gamebar span{font-size:.78rem;color:var(--soft);font-weight:750}
+.gamebar select{display:block;width:100%;margin-top:4px}
+.gamebar strong{display:block;font-variant-numeric:tabular-nums;font-size:1.1rem}
+progress{display:block;width:100%;height:10px;accent-color:var(--gold)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;margin:5px 0 8px;color:var(--soft);font-weight:700}
+.recto{color:var(--blue)}.verso{color:var(--red)}
+.board-card{padding:9px}
+.board{display:grid;gap:5px;align-items:stretch}
+.board[data-cols="3"]{grid-template-columns:repeat(3,minmax(44px,1fr)) minmax(39px, .7fr)}
+.board[data-cols="4"]{grid-template-columns:repeat(4,minmax(44px,1fr)) minmax(39px, .7fr)}
+.tile{min-width:44px;min-height:70px;padding:5px 2px;display:grid;justify-items:center;align-content:center;gap:1px;font-variant-numeric:tabular-nums}
+.tile[data-fixed=true]{opacity:1;border-style:dashed}
+.tile[data-face="0"]{border-color:var(--blue)}.tile[data-face="1"]{border-color:var(--red)}
+.tile .side{font-size:.75rem;font-weight:800;color:var(--soft)}
+.tile strong{font-size:1.48rem;line-height:1.05}
+.tile small{font-size:.75rem;color:var(--soft);font-weight:650}
+.sum{align-self:stretch;border:1px solid var(--line);border-radius:8px;display:grid;align-content:center;justify-items:center;padding:3px 1px;font-variant-numeric:tabular-nums;font-weight:750}
+.sum strong{font-size:1rem}
+.sum small{font-size:.75rem;color:var(--soft)}
+.sum[data-exact=true]{border-color:var(--good);color:var(--good)}
+.sum[data-exact=false]{color:var(--ink)}
+.corner{display:grid;align-content:center;justify-items:center;color:var(--soft);font-size:.75rem}
+.instruction{font-size:.82rem;margin:7px 0 0}
+#info{font-size:.9rem;color:var(--soft);min-height:2.9em;margin:8px 0}
+#info[data-outcome=won]{color:var(--good);font-weight:800}
+#info[data-outcome=invalid]{color:var(--bad)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{flex:1 1 88px}
+details{border-top:1px solid var(--line);margin-top:12px;color:var(--soft)}
+summary{padding:9px 0}
+li{margin-block:5px}
+@media(min-width:650px){.tile{min-height:82px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

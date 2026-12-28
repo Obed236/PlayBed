@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "duel-des-blasons",
+  "title": "Duel des blasons",
+  "category": "cartes",
+  "design_id": "cartes-transfert-influence-trois-blasons-route-interdite",
+  "objective": "Joue trois tours tactiques pour déplacer l'influence entre les trois blasons et en contrôler plus que le rival après six tours.",
+  "rules": [
+    "Chaque carte à usage unique transfère une ou deux unités d'influence de son blason source vers sa destination pour le camp actif.",
+    "L'influence positive appartient au joueur et la négative au rival, zéro est neutre. Le total est conservé et chaque blason reste entre -3 et +3.",
+    "Le même trajet orienté que la carte précédente est interdit au prochain tour ; le trajet inverse est autorisé si les bornes sont respectées. Passe uniquement si aucune carte n'est jouable.",
+    "Le joueur et le rival déterministe ont chacun trois tours. Au dernier tour, le plus grand nombre de blasons contrôlés gagne ; l'égalité est possible."
+  ],
+  "controls": [
+    "Sélectionne une carte disponible pour voir son effet, puis appuie sur Jouer la carte. Tab, Entrée ou Espace utilisent les boutons natifs."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mécanique, cartes de transfert, trois duels, IA déterministe, code, interface, textes et couverture originaux créés pour PlayBed, sans ressource tierce. Aucun enjeu financier."
+  },
+  "files": {
+    "game.js": "172e910be92500d61ac546f5691139d20292186aeb6241504ebce199ee237e77",
+    "index.html": "3531dcd8b728c2ec46daff624568527e4a2002e497991b9dbeb48b984adcc403",
+    "rules.js": "59930e32c8a6f70172c45184db1c2ad4b9879d919e55765b17faa855fa3e56c6",
+    "style.css": "e07a0a80e803638fc81c8968462d909db2b40f60a91199f79707c5385b5d9271"
+  }
+}

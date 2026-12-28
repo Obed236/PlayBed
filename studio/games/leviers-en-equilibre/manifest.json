@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "leviers-en-equilibre",
+  "title": "Leviers en équilibre",
+  "category": "logique",
+  "design_id": "leviers-statiques-couples-masse-distance-charges-stock-commun",
+  "objective": "Répartis les masses du stock sur les leviers : chaque charge doit atteindre sa cible et les moments des deux côtés doivent être égaux.",
+  "rules": [
+    "Chaque masse numérotée est unique et doit être utilisée une seule fois ; les masses fixes ne peuvent pas être déplacées.",
+    "Chaque levier a quatre places aux distances gauche 3 et 1, droite 1 et 2. Un moment est la masse multipliée par sa distance.",
+    "Un levier est équilibré lorsque les quatre masses sont placées, sa charge totale correspond à la cible et les moments gauche et droite sont égaux.",
+    "Tous les leviers équilibrés donnent la victoire après Vérifier. Indice conseille sans déplacer de masse, Annuler restaure le dernier changement."
+  ],
+  "controls": [
+    "Sélectionne une masse libre puis une place mobile. Touche une place occupée sans sélection pour rendre sa masse au stock.",
+    "Tab, Entrée et Espace utilisent les contrôles natifs. Échap désélectionne, Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Puzzle original conçu pour PlayBed à partir du principe élémentaire du levier. Mécanique, six configurations, code, interface, textes et couverture créés pour ce paquet ; aucune grille, œuvre ou ressource tierce copiée."
+  },
+  "files": {
+    "game.js": "cf3508a5f751e978d1cc367db2284450efaa291fc5a02a4e40485142344a53fe",
+    "index.html": "88cea7ae5294a0c147f6eb9ce50d1ce6fea8a838d5cd41af729e4c38dc95d284",
+    "rules.js": "9db863e2fb15adc67633b7b5430ba34dfb22207bd80d2715cd192d8f09ab4272",
+    "style.css": "f515870725df3487354f63843cb156fcd10d34e9d8f2f9bc0033e30ab229a687"
+  }
+}

@@ -16,8 +16,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/studio.yml').read_text(encoding='utf-8')
-BROWSER_SHA256 = '2ba32bd75f5575cf9a35d8c4890b6648654230094ca86cf0eb12d3afdc5d96cf'
-NODE_SHA256 = '3c4661725fc95af7457ef2251c6cb93726a5fdfa66507ab44f5870dd3da9d3fb'
+BROWSER_SHA256 = '3a2038f8e06e6bdfea1d74b5a3c3006432fde173eb6b8616976f9f392a4f7e2b'
+NODE_SHA256 = 'b28a5da14b3be00ef8018a97b51b53416571078249f8478c254b2ec4b06c9e4e'
 
 
 def digest(names):
@@ -37,14 +37,14 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         names = re.findall(r'^ {14}(\w+_browser\.py)$', browser, re.M)
         groups = re.findall(r'^ {10}- shard: ([ABC])\n {12}scripts: >-\n((?: {14}\w+_browser\.py\n)+)', browser, re.M)
         self.assertEqual([label for label,_ in groups], list('ABC'))
-        self.assertEqual([len(re.findall(r'\w+_browser\.py',group)) for _,group in groups], [24,24,24])
-        self.assertEqual(len(names),72)
-        self.assertEqual(len(set(names)),72)
+        self.assertEqual([len(re.findall(r'\w+_browser\.py',group)) for _,group in groups], [25,25,26])
+        self.assertEqual(len(names),76)
+        self.assertEqual(len(set(names)),76)
         self.assertEqual(digest(names), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),114)
-        self.assertEqual(len(set(node)),114)
+        self.assertEqual(len(node),122)
+        self.assertEqual(len(set(node)),122)
         self.assertEqual(digest(node), NODE_SHA256)
         self.assertEqual(static.count("python tests/archipel_des_lagunes_oracle.py"),1)
         for name in names+node:
@@ -75,6 +75,7 @@ class StudioWorkflowShardsTests(unittest.TestCase):
             ('Guest lost response checks', 'strategy', 'guest_lost_response_browser.py'),
             ('Party room resume checks', 'party', 'party_resume_browser.py'),
             ('Studio theme preference checks', 'puzzles', 'studio_theme_browser.py'),
+            ('Four Studio integrated visual proofs', 'puzzles', 'studio_four_integrated_browser.py'),
         ]
         scenario_runs = {}
         for title, pack, name in scenarios:
@@ -89,7 +90,7 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         expected_hashes = ['44c9d62b91619db6c6557d7b52f003b9fb659412ebeca737bb152fa6e2cddbb2', '558920c1ff602740bb683086187ae3c4a1d8dafd8ac4a79d69a5828f33baabf6', '27eb6f7e01153083db5adb3ce894b6b031270e7250c0e85e4b5b1ffca8e9afe7', '251f33515e7eb6d83a9abd6f085a1f72c4f18957aed8d3c02a96a95773afeb05']
         all_scripts = []
         for (label, scripts), count, checksum in zip(packs, expected_counts, expected_hashes):
-            commands_in_pack = scripts.split()+[name for name,(pack,_) in scenario_runs.items() if pack==label and name!='studio_theme_browser.py']
+            commands_in_pack = scripts.split()+[name for name,(pack,_) in scenario_runs.items() if pack==label and name not in ('studio_theme_browser.py','studio_four_integrated_browser.py')]
             self.assertEqual(len(commands_in_pack), count, label)
             self.assertEqual(sha256('\n'.join(commands_in_pack).encode()).hexdigest(), checksum, label)
             all_scripts.extend(commands_in_pack)
@@ -122,6 +123,13 @@ class StudioWorkflowShardsTests(unittest.TestCase):
                     for name,run in selected:
                         result=subprocess.run(['bash','-e','-c',run],env={**env,'APP_FAIL':'tests/'+name},capture_output=True,timeout=10)
                         self.assertEqual(result.returncode,7,name)
+        # The source repository is public; the only uploaded proof is an
+        # authenticated encrypted CMS envelope, never a PNG or plaintext ZIP.
+        self.assertIn("openssl cms -encrypt -aes-256-gcm -binary -outform DER", app_job)
+        self.assertIn("path: /tmp/playbed-four-proof-sealed/proof.cms", app_job)
+        self.assertNotIn("path: /tmp/playbed-four-proof/", app_job)
+        self.assertIn("retention-days: 2", app_job)
+        self.assertTrue((ROOT/"tests/fixtures/studio_four_proof_cert.pem").is_file())
         self.assertIn('name: studio-browser (${{ matrix.shard }})',browser)
         self.assertIn('fail-fast: false',browser)
         self.assertIn('max-parallel: 3',browser)

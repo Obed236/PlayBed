@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Phares en veille | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Phares en veille</h1><p>Place les phares pour éclairer toute l'eau, sans que deux phares se voient.</p></header>
+<div class="gamebar"><label for="level">Baie <select id="level"></select></label><div><span>Cases éclairées</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Cases éclairées" value="0" max="1"></progress></div></div>
+<section class="legend" aria-label="Légende"><span class="lit-key">● Éclairée</span><span class="lamp-key">✦ Phare</span><span>× Repère</span><span class="rock-key">2 Rocher chiffré</span></section>
+<section class="dock" aria-label="Baie à éclairer"><div id="board" class="board"></div><p class="instruction">Touche une case d'eau : vide → phare → repère → vide. Les rochers arrêtent la lumière.</p></section>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><button type="button" class="primary" id="check">Vérifier</button><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Suite</button></div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Un phare éclaire toutes les cases d'eau de sa ligne et colonne jusqu'au premier rocher. Les diagonales ne comptent pas.</li>
+<li>Deux phares ne doivent jamais se voir. Un rocher numéroté indique exactement le nombre de phares dans les quatre cases adjacentes par un côté. Un rocher sans chiffre ne donne pas de contrainte.</li>
+<li>Chaque case d'eau doit être éclairée. Les repères ne changent aucune règle.</li>
+<li>Indice conseille sans poser de phare. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z (ou Cmd+Z) annule le dernier changement.</li>
+</ul></details>
+</main></body></html>
