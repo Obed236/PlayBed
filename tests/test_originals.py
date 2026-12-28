@@ -1,11 +1,33 @@
 """Originals integration, including identity and release boundaries."""
 from hashlib import sha256
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+import re
 import unittest
 from unittest.mock import patch
 
 import test_playbed
 from guest_discovery_fixture import enter_chosen_guest
 from studio.originals import SLUG, reviewed_files
+
+
+class ThemeScripts(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_head = False
+        self.matches = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "head":
+            self.in_head = True
+        attrs = dict(attrs)
+        if tag == "script" and urlsplit(attrs.get("src", "")).path == "/static/js/studio-theme.js":
+            self.matches.append((attrs, self.in_head))
+
+    def handle_endtag(self, tag):
+        if tag == "head":
+            self.in_head = False
 
 
 class OriginalTests(unittest.TestCase):
@@ -22,6 +44,21 @@ class OriginalTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             self.assertEqual(page.request.path, base)
             self.assertIn("game-motion.js", page.text)
+            # The first-party theme bridge appears once in the response head,
+            # with the existing CSP nonce, never in the sealed package.
+            parser = ThemeScripts()
+            parser.feed(page.text)
+            self.assertEqual(len(parser.matches), 1)
+            attrs, in_head = parser.matches[0]
+            self.assertTrue(in_head)
+            source = urlsplit(attrs["src"])
+            self.assertEqual((source.scheme, source.netloc, source.fragment), ("", "", ""))
+            script = Path(__file__).resolve().parents[1] / "static/js/studio-theme.js"
+            self.assertEqual(source.query, "v=" + sha256(script.read_bytes()).hexdigest()[:12])
+            self.assertNotIn("defer", attrs)
+            self.assertNotIn("async", attrs)
+            nonce = re.search(r"'nonce-([^']+)'", page.headers["Content-Security-Policy"]).group(1)
+            self.assertEqual(attrs.get("nonce"), nonce)
             self.assertIn(f'data-recent-game="{slug}"', page.text)
             self.assertIn("no-store", page.headers["Cache-Control"])
             self.assertIn("nonce-", page.headers["Content-Security-Policy"])
@@ -45,7 +82,12 @@ class OriginalTests(unittest.TestCase):
         app = test_playbed.app.app
         client = app.test_client()
         client.environ_base['REMOTE_ADDR']='198.51.100.222'
-        self.assertIn("Courrier des îles", client.get("/jeux/" + SLUG).text)
+        detail = client.get("/jeux/" + SLUG)
+        self.assertIn("Courrier des îles", detail.text)
+        self.assertNotIn("studio-theme.js", detail.text)
+        with client.get("/static/js/studio-theme.js") as script:
+            self.assertEqual(script.status_code, 200)
+            self.assertIn(b'playbed-theme', script.data)
         base = "/arcade/originals/" + SLUG + "/"
         asset=client.get(base+"game.js")
         self.assertEqual(asset.status_code,302)

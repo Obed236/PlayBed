@@ -190,13 +190,13 @@ jobs:
       matrix:
         include:
           - pack: strategy
-            scripts: "classics_browser.py naval_cards_browser.py board_games_plus_browser.py abstract_games_browser.py room_hub_browser.py"
+            scripts: "classics_browser.py naval_cards_browser.py board_games_plus_browser.py abstract_games_browser.py room_hub_browser.py guest_active_resume_browser.py guest_lost_response_browser.py"
           - pack: puzzles
             scripts: "classic_puzzle_browser.py brain_games_browser.py puzzle_plus_browser.py word_logic_browser.py general_games_browser.py"
           - pack: tabletop
             scripts: "tabletop_browser.py card_classics_browser.py casual_browser.py arcade_51_browser.py"
           - pack: party
-            scripts: "party_social_browser.py party_group_browser.py party_extra_browser.py"
+            scripts: "party_social_browser.py party_group_browser.py party_extra_browser.py party_resume_browser.py"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -219,6 +219,10 @@ jobs:
       - name: Additional puzzles visual checks
         if: matrix.pack == 'puzzles'
         run: PYTHONPATH=. python tests/studio_game_navigation_browser.py
+
+      - name: Studio theme preference checks
+        if: matrix.pack == 'puzzles'
+        run: PYTHONPATH=. python tests/studio_theme_browser.py
 
       - name: Additional party visual checks
         if: matrix.pack == 'party'

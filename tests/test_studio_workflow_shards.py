@@ -17,7 +17,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/studio.yml').read_text(encoding='utf-8')
 BROWSER_SHA256 = '2ba32bd75f5575cf9a35d8c4890b6648654230094ca86cf0eb12d3afdc5d96cf'
-NODE_SHA256 = '01caa673ca2ba1dedbd34430fb8767a5d3a7e78c27a16d4500cc1a933725b0f9'
+NODE_SHA256 = '3c4661725fc95af7457ef2251c6cb93726a5fdfa66507ab44f5870dd3da9d3fb'
 
 
 def digest(names):
@@ -43,14 +43,35 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertEqual(digest(names), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),113)
-        self.assertEqual(len(set(node)),113)
+        self.assertEqual(len(node),114)
+        self.assertEqual(len(set(node)),114)
         self.assertEqual(digest(node), NODE_SHA256)
         self.assertEqual(static.count("python tests/archipel_des_lagunes_oracle.py"),1)
         for name in names+node:
             self.assertTrue((ROOT/'tests'/name).is_file(),name)
         for name in names:
             self.assertIn('sandboxed_chromium',(ROOT/'tests'/name).read_text(encoding='utf-8'),name)
+        # Also pin the separate application game-pack matrix. The two resume
+        # scenarios belong to strategy/Party, not the standalone Studio shards.
+        ci = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+        packs = re.findall(r'^ {10}- pack: (\w+)\n {12}scripts: "([^"]+)"$', ci, re.M)
+        self.assertEqual([label for label, _ in packs], ['strategy', 'puzzles', 'tabletop', 'party'])
+        expected_counts = [7, 5, 4, 4]
+        expected_hashes = ['44c9d62b91619db6c6557d7b52f003b9fb659412ebeca737bb152fa6e2cddbb2', '558920c1ff602740bb683086187ae3c4a1d8dafd8ac4a79d69a5828f33baabf6', '27eb6f7e01153083db5adb3ce894b6b031270e7250c0e85e4b5b1ffca8e9afe7', '251f33515e7eb6d83a9abd6f085a1f72c4f18957aed8d3c02a96a95773afeb05']
+        all_scripts = []
+        for (label, scripts), count, checksum in zip(packs, expected_counts, expected_hashes):
+            commands_in_pack = scripts.split()
+            self.assertEqual(len(commands_in_pack), count, label)
+            self.assertEqual(sha256('\n'.join(commands_in_pack).encode()).hexdigest(), checksum, label)
+            all_scripts.extend(commands_in_pack)
+        self.assertEqual(len(set(all_scripts)), len(all_scripts))
+        for name in ('guest_active_resume_browser.py', 'guest_lost_response_browser.py', 'party_resume_browser.py'):
+            self.assertEqual(all_scripts.count(name), 1)
+            self.assertIn('sandboxed_chromium', (ROOT/'tests'/name).read_text(encoding='utf-8'))
+        self.assertEqual(node.count('studio_theme_dom.cjs'), 1)
+        self.assertEqual(ci.count('python tests/studio_theme_browser.py'), 1)
+        self.assertIn("      - name: Studio theme preference checks\n        if: matrix.pack == 'puzzles'\n        run: PYTHONPATH=. python tests/studio_theme_browser.py", ci)
+        self.assertIn('sandboxed_chromium', (ROOT/'tests/studio_theme_browser.py').read_text(encoding='utf-8'))
         self.assertIn('name: studio-browser (${{ matrix.shard }})',browser)
         self.assertIn('fail-fast: false',browser)
         self.assertIn('max-parallel: 3',browser)

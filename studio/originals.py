@@ -235,10 +235,14 @@ def register_originals(app):
             html = verified_asset(game, MANIFESTS[game], "index.html").decode("utf-8")
         except (ValueError, OSError, UnicodeError):
             abort(404)
+        theme = url_for("static", filename="js/studio-theme.js")
         motion = url_for("static", filename="js/game-motion.js")
         launch_css = url_for("static", filename="css/game-launch.css")
         launch_js = url_for("static", filename="js/game-launch.js")
-        scripts = (f'<script defer src="{motion}"></script>'
+        # Apply the platform preference before deferred gameplay scripts. The
+        # sealed game's own CSS remains authoritative; no styles are injected.
+        scripts = (f'<script src="{theme}"></script>'
+                   f'<script defer src="{motion}"></script>'
                    f'<link rel="stylesheet" href="{launch_css}">'
                    f'<script defer src="{launch_js}" data-launch-mode="entry"></script>')
         from guest_identity import guest_pseudo
