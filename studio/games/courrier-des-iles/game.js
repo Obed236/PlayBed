@@ -50,6 +50,16 @@ function render(message = "") {
   q("position").textContent = "Escale : " + islandName(state.island);
   const aboard = state.cargo.filter(x => x.status === "aboard").length;
   q("cargo-count").textContent = aboard + "/2 colis à bord";
+  const waiting = state.cargo.filter(x => x.status === "waiting").length;
+  q("summary-aboard").textContent = aboard + "/" + api.capacity;
+  q("summary-waiting").textContent = waiting;
+  const urgent = state.cargo.reduce((first, parcel) => {
+    if (parcel.status === "delivered") return first;
+    return !first || parcel.deadline < first.deadline ? parcel : first;
+  }, null);
+  q("summary-deadline").textContent = !urgent ? "Tous les colis livrés." : urgent.status === "aboard" ?
+    "À livrer : " + urgent.label + " à " + islandName(urgent.to) + " (J" + urgent.deadline + " au plus tard)" :
+    "À récupérer : " + urgent.label + " à " + islandName(urgent.from) + " (livraison J" + urgent.deadline + " au plus tard)";
   document.querySelectorAll(".cargo-slots span").forEach((slot, i) => slot.classList.toggle("occupied", i < aboard));
   q("moves").replaceChildren();
   q("cargo").replaceChildren();

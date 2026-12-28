@@ -34,6 +34,22 @@ def check_page(browser, origin, width, height):
     page.get_by_role("heading", name="Courrier des îles").wait_for()
     assert page.locator("#day").inner_text() == "0"
     assert page.locator("#cargo-count").inner_text() == "1/2 colis à bord"
+    assert page.locator("#summary-aboard").inner_text() == "1/2"
+    assert page.locator("#summary-waiting").inner_text() == "2"
+    assert page.locator("#summary-deadline").inner_text() == "À livrer : Courrier à Grand Phare (J8 au plus tard)"
+    assert page.locator(".cargo-summary").bounding_box()["y"] < page.locator("#moves").bounding_box()["y"]
+    assert page.locator("#cargo li").count() == 3
+    assert page.locator(".cargo-summary").evaluate("e => e.scrollWidth <= e.clientWidth")
+    assert page.locator(".island").first.evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 12
+    assert page.locator(".route-cost").first.evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 12
+    assert page.evaluate("""() => {
+      const markerBoxes = [...document.querySelectorAll('.island')].map(e=>e.getBoundingClientRect());
+      const costBoxes = [...document.querySelectorAll('.route-cost')].map(e=>e.getBoundingClientRect());
+      const overlaps = (a,b) => Math.min(a.right,b.right)-Math.max(a.left,b.left) > .25 &&
+        Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top) > .25;
+      return markerBoxes.length===6 && costBoxes.length===8 &&
+        !markerBoxes.some(a=>costBoxes.some(b=>overlaps(a,b)));
+    }""")
     assert page.locator("#moves button").count() == 2
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("innerWidth") == width
@@ -54,10 +70,16 @@ def check_page(browser, origin, width, height):
     page.keyboard.press("Enter")
     assert page.locator("#day").inner_text() == "2"
     assert page.locator("#cargo-count").inner_text() == "2/2 colis à bord"
+    assert page.locator("#summary-aboard").inner_text() == "2/2"
+    assert page.locator("#summary-waiting").inner_text() == "1"
+    assert page.locator("#summary-deadline").inner_text() == "À livrer : Courrier à Grand Phare (J8 au plus tard)"
     for label in ["Grand Phare · 3 jours", "Corail · 2 jours", "Brume · 2 jours",
                   "Jade · 2 jours", "Port Azur · 3 jours"]:
         page.get_by_role("button", name=label, exact=True).click()
     assert page.locator("#deliveries").inner_text() == "3/3"
+    assert page.locator("#summary-aboard").inner_text() == "0/2"
+    assert page.locator("#summary-waiting").inner_text() == "0"
+    assert page.locator("#summary-deadline").inner_text() == "Tous les colis livrés."
     assert page.locator("#feedback").get_attribute("data-status") == "won"
     assert page.locator("#day").inner_text() == "14"
     assert page.locator("#feedback-title").inner_text() == "Mission réussie !"
@@ -72,18 +94,24 @@ def check_page(browser, origin, width, height):
     assert page.locator("#feedback").get_attribute("data-status") == "lost"
     assert page.locator("#feedback").get_attribute("data-loss-reason") == "deadline"
     assert page.locator("#feedback-title").inner_text() == "Échéance manquée"
+    assert page.locator("#summary-deadline").inner_text() == "À livrer : Courrier à Grand Phare (J8 au plus tard)"
     page.get_by_role("button", name="Rejouer cette mission").click()
     for label in ["Dune · 2 jours", "Grand Phare · 3 jours", "Corail · 2 jours",
                   "Brume · 2 jours", "Grand Phare · 3 jours", "Corail · 2 jours"]:
         page.get_by_role("button", name=label, exact=True).click()
     assert page.locator("#feedback").get_attribute("data-loss-reason") == "budget"
     assert page.locator("#feedback-title").inner_text() == "Temps insuffisant"
+    assert page.locator("#summary-deadline").inner_text() == "À récupérer : Carte à Jade (livraison J15 au plus tard)"
     assert page.locator("#remaining").inner_text() == "1"
     assert page.locator("#moves button:not(:disabled)").count() == 0
     page.get_by_role("button", name="Rejouer cette mission").click()
     assert page.locator("#day").inner_text() == "0"
     assert page.locator("#deliveries").inner_text() == "0/3"
     assert page.locator("#feedback").get_attribute("data-status") == "playing"
+    assert page.locator("#summary-aboard").inner_text() == "1/2"
+    assert page.locator("#summary-waiting").inner_text() == "2"
+    assert page.locator("#summary-deadline").inner_text() == "À livrer : Courrier à Grand Phare (J8 au plus tard)"
+    assert page.locator("#moves button:not(:disabled)").first.evaluate("e => document.activeElement === e")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert all(urlsplit(url).netloc == urlsplit(origin).netloc for url in requests), requests
     assert not errors, errors

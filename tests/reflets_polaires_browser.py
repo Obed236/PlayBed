@@ -45,6 +45,9 @@ def check(browser,origin,width,height,reduced=False):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.locator("[data-dir]").first.bounding_box()["height"]>=44
     assert page.locator("#grid").bounding_box()["width"]>=250
+    assert page.locator("#grid .goal").evaluate_all("els=>els.every(e=>parseFloat(getComputedStyle(e).fontSize)>=12)")
+    summary=page.locator("summary");summary.focus();page.keyboard.press("Enter");page.keyboard.press("ArrowUp")
+    expect(page.locator("#count")).to_have_text(str(LIMITS[0]));expect(summary).to_be_focused();page.keyboard.press("Enter")
     for i,solution in enumerate(PATHS):
         expect(page.locator("#level")).to_have_value(str(i))
         expect(page.locator("#count")).to_have_text(str(LIMITS[i]))

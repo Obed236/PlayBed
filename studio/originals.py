@@ -11,15 +11,15 @@ from .pipeline import HASH, MAX_FILE, MAX_MANIFEST, read_limited, strict_object,
 SLUG = "courrier-des-iles"
 ROOT = Path(__file__).resolve().parent / "games"
 FOLDER = ROOT / SLUG
-MANIFEST_HASH = "94c63fcd0de1360a921201093f5166566434e42dd5c86d95523b83854a90644f"
+MANIFEST_HASH = "372855621da4068687a0de5a0973f7ed7b5671788000bf8758af562f6fdb5b2d"
 ASSETS = {"rules.js": "text/javascript", "game.js": "text/javascript", "style.css": "text/css"}
 # Explicit review pins, never derived from candidate directories or inventory.
 APPROVED = {
     SLUG: MANIFEST_HASH,
-    "reflets-polaires": "42bbe878802f9e1ee37ce45dc9314c41e0f451acd9e16b1a95600208699504b4",
-    "forge-des-marees": "4cb79044b3ecb70920b9932c541b6e202d7aa4418b3ac6aa5d3f98373928a16d",
-    "orbite-fugace": "dfbfec8495243814dcbf21ea4e4d3263731918060753c73be439215b35590afe",
-    "garde-des-caps": "a2911628773e0b200cc4a36b4f6fd876283b93b7bc3e4bfa3d730b2f3fe8c7b6",
+    "reflets-polaires": "83d2eb4948a27dd007175e86bd0c2ee069ecefa5cfa07409feadc36a4199591d",
+    "forge-des-marees": "4b5ee565fd5febbfe327217062a7c21d8ab649d0282a079f39b9f08b5127428c",
+    "orbite-fugace": "e13ee81adef10739ce407e9310d02fb0f2ee4ca6b895aeeb55a38892307d964b",
+    "garde-des-caps": "b8f9e5374e3c0b1553ae9889201a508829748f6433813bc88e0840f1a99ad335",
     "prismes-de-minuit": "3de8a12cf94c58dd2be10610f97223c3a932c5714dcda650c6e5778925c4f413",
     "mots-en-cascade": "02345bbd734058fdbdc847ee5aa4eec8e5e1224818df6eec3586dfa9617d58c1",
     "col-azur": "e432b44bf401f14c3e028c58284fa4716295b37368421b7fa8884732738cbb2d",

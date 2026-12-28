@@ -86,7 +86,7 @@ el("undo").addEventListener("click",()=>{state=api.undo(state);draw("Dernier cou
 el("next").addEventListener("click",()=>{if(state.status==="won"&&state.index<api.levels.length-1){reset(state.index+1);el("level").focus();}});
 moves.forEach(b=>b.addEventListener("click",()=>act(b.dataset.dir)));
 document.addEventListener("keydown",event=>{
-  if(!Object.hasOwn(api.directions,event.key) || event.target.closest("select,input,textarea,[contenteditable]") ||
+  if(state.status!=="playing" || !Object.hasOwn(api.directions,event.key) || event.target.closest("select,input,textarea,[contenteditable],summary,details,a[href]") ||
      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
   event.preventDefault();
   if(!event.repeat)act(event.key);

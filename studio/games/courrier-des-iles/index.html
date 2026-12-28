@@ -35,7 +35,10 @@
           <div id="markers"></div>
         </div>
         <h2 id="position">Escale : Port Azur</h2>
-        <p class="move-hint">Choisis ta prochaine traversée.</p>
+        <div class="cargo-summary" aria-label="Résumé des colis">
+          <div class="cargo-summary-counts"><span>À bord <strong id="summary-aboard"></strong></span><span>À récupérer <strong id="summary-waiting"></strong></span></div>
+          <p id="summary-deadline"></p>
+        </div>
         <div id="moves" class="moves"></div>
         <div id="feedback" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">
           <strong id="feedback-title"></strong><span id="feedback-detail"></span>
