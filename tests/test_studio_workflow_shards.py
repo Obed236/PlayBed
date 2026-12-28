@@ -17,7 +17,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/studio.yml').read_text(encoding='utf-8')
 BROWSER_SHA256 = '2ba32bd75f5575cf9a35d8c4890b6648654230094ca86cf0eb12d3afdc5d96cf'
-NODE_SHA256 = 'b85742cd44047223558ae144b37e45c5a510031785daf129446d6ec5e3f332b2'
+NODE_SHA256 = '01caa673ca2ba1dedbd34430fb8767a5d3a7e78c27a16d4500cc1a933725b0f9'
 
 
 def digest(names):
@@ -43,8 +43,8 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertEqual(digest(names), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),112)
-        self.assertEqual(len(set(node)),112)
+        self.assertEqual(len(node),113)
+        self.assertEqual(len(set(node)),113)
         self.assertEqual(digest(node), NODE_SHA256)
         self.assertEqual(static.count("python tests/archipel_des_lagunes_oracle.py"),1)
         for name in names+node:

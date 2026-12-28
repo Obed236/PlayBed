@@ -168,11 +168,11 @@
       "title": "Col Azur"
     },
     {
-      "bytes": 25003,
+      "bytes": 26501,
       "category": "strategie",
       "design_id": "livraison-insulaire-capacite-echeances",
       "origin": "original",
-      "package_sha256": "374346ef531690d9be21172de6130295b01910abe02215cb663ef2a3f131ae0f",
+      "package_sha256": "71c69254bd62f1f6f9098e5063e0f7e55ede348b232890059aadab42597a8d5e",
       "publication_allowed": false,
       "slug": "courrier-des-iles",
       "status": "preflight-only",
@@ -344,11 +344,11 @@
       "title": "Fils de minuit"
     },
     {
-      "bytes": 17606,
+      "bytes": 18568,
       "category": "strategie",
       "design_id": "moules-sequentiels-bonus-alterne",
       "origin": "original",
-      "package_sha256": "cde30ed523d4f260e50f798989d11d48279df170cacdea3d935bdd843c43d8ec",
+      "package_sha256": "6bb7172c1ae1f05356091f163640c85c2d8323b4de67901b836970371f45fe6f",
       "publication_allowed": false,
       "slug": "forge-des-marees",
       "status": "preflight-only",
@@ -366,11 +366,11 @@
       "title": "Fuseaux en escale"
     },
     {
-      "bytes": 15960,
+      "bytes": 16470,
       "category": "strategie",
       "design_id": "influence-cotiere-reserves-symetriques",
       "origin": "original",
-      "package_sha256": "3b570f1b530d23e6d551fcb4d59fb607df8e09d44bfe613dd2d67e6d719b8718",
+      "package_sha256": "2ef9df04ef00733ad60d5fa9839eb375e98fb0cf5e3f225e1448a3e387881d35",
       "publication_allowed": false,
       "slug": "garde-des-caps",
       "status": "preflight-only",
@@ -542,11 +542,11 @@
       "title": "Mots en cascade"
     },
     {
-      "bytes": 15128,
+      "bytes": 15507,
       "category": "arcade",
       "design_id": "passage-radial-anneaux-dephases",
       "origin": "original",
-      "package_sha256": "13a8c79bdf89b8410a0f6f2802d774c22cfafe4c5da4410c2f254ef7d9bcae92",
+      "package_sha256": "af9262462ac0086c297c66cf02f99cba18b3ef1091cd4e83fa24c5f8c1e847b9",
       "publication_allowed": false,
       "slug": "orbite-fugace",
       "status": "preflight-only",
@@ -652,11 +652,11 @@
       "title": "Rectangles à chiffres"
     },
     {
-      "bytes": 15293,
+      "bytes": 15345,
       "category": "logique",
       "design_id": "reflet-horizontal-abris-synchrones",
       "origin": "original",
-      "package_sha256": "660e460ca5fb8af24f18c40a59f7c060a46e071e3ebdcc6e77baae817fcfbc0b",
+      "package_sha256": "d514aa368415a49306e46ef61492e96692541e5e5daa5fb7f637ad03e8c68e05",
       "publication_allowed": false,
       "slug": "reflets-polaires",
       "status": "preflight-only",

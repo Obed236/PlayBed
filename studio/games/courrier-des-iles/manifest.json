@@ -20,9 +20,9 @@
     "rights_note": "Code et interface originaux créés pour le projet PlayBed, sans ressource externe."
   },
   "files": {
-    "game.js": "e5fad1de61b246522f87627a3d238e9a97dd0d3089c5f632d0e1eefc23ca4cb5",
-    "index.html": "60b9bfaac301e0ac35243d5a4032ed7be6706daab79745e552b8d66e54303675",
+    "game.js": "efc175226601c2cb8fefec2cfb4f90850b78ee308a239f63161abbffbd163416",
+    "index.html": "b8434b66184f229d5415b5520f02879fea342b20d022254a25d69451e933489b",
     "rules.js": "e51fbb89abcfdf64adb1fceed1f4ae251a2d1f78b3917b8d57f4cda6b3211428",
-    "style.css": "c11f1e9e97d265b7aabc63154a6b1b1230bd74b9f390cae6eee413e6432a4c4a"
+    "style.css": "a2b55733aec95b8d0914674cec6cee9ed5a6005f583115cbb1752b0215f95303"
   }
 }

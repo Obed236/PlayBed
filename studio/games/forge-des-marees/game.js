@@ -4,12 +4,24 @@ const get = id => document.getElementById(id);
 const laneName = lane => "AB"[lane];
 let order = orders[0], choices = [], ingots = [];
 
+function forgeButtons() { return [0,1].map(i=>get("lane"+i).querySelector("button")); }
+function availableForge() { return forgeButtons().find(button=>!button.disabled); }
+function restoreForgeFocus(before) {
+  const buttons=forgeButtons(), outcome=evaluate(order, choices).outcome;
+  if (!buttons.includes(before) && before!==document.body) return;
+  if (outcome!=="playing") {
+    const target=outcome==="won" ? (get("next").hidden?get("reset"):get("next")) : get("undo");
+    target.focus({preventScroll:true});
+  } else if (buttons.includes(before) && before.disabled) availableForge()?.focus({preventScroll:true});
+}
 function assign(lane) {
   if (!canAssign(order, choices, lane)) return;
+  const before=document.activeElement;
   const previous = evaluate(order, choices).plans[lane].length;
   choices.push(lane);
   const completedMold = previous > evaluate(order, choices).plans[lane].length;
   render(lane, completedMold);
+  restoreForgeFocus(before);
 }
 
 function buildBelt() {
@@ -106,15 +118,18 @@ get("next").onclick = () => {
 };
 get("undo").onclick = () => {
   if (!choices.length) return;
+  const before=document.activeElement;
   choices.pop();
   render();
+  if(before===get("undo") && before.disabled) availableForge()?.focus({preventScroll:true});
 };
 [0, 1].forEach(i => get("lane" + i).querySelector("button").onclick = () => assign(i));
 document.addEventListener("keydown", event => {
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
-      /^(SELECT|INPUT|TEXTAREA)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+      event.shiftKey || /^(SELECT|INPUT|TEXTAREA)$/.test(event.target.tagName) || event.target.isContentEditable ||
+      event.target.closest?.("summary,details,a[href],[contenteditable]")) return;
   const lane = ["a", "b"].indexOf(event.key.toLowerCase());
-  if (lane !== -1) {
+  if (lane !== -1 && canAssign(order, choices, lane)) {
     event.preventDefault();
     assign(lane);
   }

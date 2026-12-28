@@ -146,6 +146,7 @@ function act() {
   update();
 }
 function update() {
+  const before=document.activeElement;
   id("sector").textContent = sectorNames[sector];
   id("sector-count").textContent=(sector+1)+" / 3";
   id("ring-progress").value=ring;
@@ -162,6 +163,7 @@ function update() {
   id("step").disabled = phase!=="active";
   id("info").textContent = notice;
   paint();
+  if((before===id("pause")||before===id("step"))&&(before.disabled||before.hidden)) id("action").focus({preventScroll:true});
 }
 ctx.translate(250,250);
 id("action").onclick = act;
@@ -174,12 +176,14 @@ reducedMotion.addEventListener("change",event=>{
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
 document.addEventListener("keydown",event=>{
-  if(event.ctrlKey || event.altKey || event.metaKey) return;
+  if(event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  const target=event.target;
+  if(target!==document.body && ![id("action"),id("step"),id("pause"),id("reset")].includes(target)) return;
   if(event.repeat && ["Enter"," ","ArrowRight"].includes(event.key)) {
     if(event.target instanceof HTMLButtonElement || event.key==="ArrowRight") event.preventDefault();
     return;
   }
-  if(event.key==="Enter" && event.target===document.body) act();
+  if(event.key==="Enter" && event.target===document.body) {event.preventDefault();act();}
   if(event.key==="ArrowRight" && manual.checked && phase==="active") {
     event.preventDefault();advance(.1);
   }
