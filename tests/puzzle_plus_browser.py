@@ -141,6 +141,13 @@ def main():
                 page.screenshot(path=f"/tmp/plus-futoshiki-{width}.png")
                 open_game("kakuro")
                 cells=page.locator(".kak-cell")
+                # Mini 1, horizontal sum 8, reached with the second cell still empty.
+                cells.nth(0).click();page.locator('[data-number="8"]').click()
+                assert "is-conflict" in (cells.nth(0).get_attribute("class") or "").split()
+                assert not page.locator("#plus-overlay").is_visible()
+                page.locator("#plus-undo").click()
+                assert "is-conflict" not in (cells.nth(0).get_attribute("class") or "").split()
+                assert not cells.nth(0).inner_text()
                 for i,v in enumerate([7,1,8,3]):cells.nth(i).click();page.locator(f'[data-number="{v}"]').click()
                 assert page.locator("#plus-overlay").is_visible()
                 page.locator("#plus-level").select_option("3");assert page.locator(".kak-cell").count()==17

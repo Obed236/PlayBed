@@ -31,6 +31,20 @@ function kakuroCount(game){
  return search(cells,options);
 }
 P.KAKURO.forEach((_,i)=>{const game=P.kakuro(i);assert.equal(kakuroCount(game),1);assert.equal(P.kakuroWin(game.solution,game),true);});
+// Conflit Kakuro : un groupe incomplet ayant déjà atteint son total est impossible
+// (les cases libres restantes exigent des chiffres positifs, donc un dépassement).
+{const run={cells:[0,1],sum:8};
+ assert.deepEqual(P.kakuroRun([8,0],run),{bad:true,done:false});
+ assert.deepEqual(P.kakuroRun([0,8],run),{bad:true,done:false});
+ assert.deepEqual(P.kakuroRun([7,0],run),{bad:false,done:false});
+ assert.deepEqual(P.kakuroRun([0,0],run),{bad:false,done:false});
+ assert.deepEqual(P.kakuroRun([7,1],run),{bad:false,done:true});
+ assert.deepEqual(P.kakuroRun([6,1],run),{bad:true,done:false});
+ assert.deepEqual(P.kakuroRun([9,0],run),{bad:true,done:false});
+ assert.deepEqual(P.kakuroRun([4,4],run),{bad:true,done:false});
+ const game=P.kakuro(0),board=game.solution.map(v=>v<0?-1:0);board[5]=8;
+ assert.equal(P.kakuroRun(board,game.runs.find(r=>r.direction==='right'&&r.sum===8)).bad,true);
+ assert.equal(P.kakuroWin(board,game),false);}
 function hashiCount(game){
  let count=0,solution=null;const vals=game.edges.map(()=>0),rem=game.nodes.map(n=>n.n);
  function scan(i){
