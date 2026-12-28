@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Duel des blasons | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Duel des blasons</h1><p>Transfère l'influence entre les trois blasons et domine au moins deux d'entre eux après les six tours.</p></header>
+<div class="gamebar"><label for="level">Duel <select id="level"></select></label><div><span>Cartes jouées</span><strong id="progress"></strong></div></div>
+<section class="score" aria-label="Score de contrôle"><div class="player"><span>Toi</span><strong id="player-score"></strong></div><div class="rival"><span>Rival</span><strong id="rival-score"></strong></div></section>
+<section id="board" class="board" aria-label="Les trois blasons"></section>
+<div class="game-card"><div class="hand-title"><h2>Ta main</h2><span id="rival-cards"></span></div><div id="hand" class="hand"></div>
+<p id="selection" class="selection" aria-live="polite"></p></div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><button type="button" class="primary" id="play">Jouer la carte</button><button type="button" id="pass" hidden>Passer</button><button type="button" id="reset">Rejouer</button><button type="button" class="primary" id="next" hidden>Suite</button></div>
+<details><summary>Derniers tours</summary><ol id="history"></ol></details>
+<details><summary>Règles et commandes</summary><ul>
+<li>Une carte indique deux blasons et une valeur. De gauche à droite, elle déplace cette quantité d'influence de la source vers la destination pour ton camp. Ce que tu gagnes sur l'un, tu le perds sur l'autre.</li>
+<li>Le rival joue avec le signe inverse. Une influence positive est à toi, négative au rival, zéro neutre. Chaque valeur reste entre −3 et +3.</li>
+<li>Une carte n'est utilisable qu'une fois par camp. Le trajet de la carte précédente est interdit au tour suivant. Si aucune carte n'est jouable, il faut passer.</li>
+<li>Chaque camp a trois tours, même s'il faut passer. À la fin du sixième tour, le plus grand nombre de blasons contrôlés gagne. Une égalité est possible.</li>
+<li>Tab, Entrée ou Espace : choisir une carte, puis activer Jouer la carte. Tu vois son effet avant de jouer. Aucun enjeu financier.</li>
+</ul></details>
+</main></body></html>

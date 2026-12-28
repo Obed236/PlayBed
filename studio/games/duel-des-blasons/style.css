@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{color-scheme:light dark;font:16px/1.4 system-ui,sans-serif;--bg:#151619;--card:#25262c;--ink:#f7f5ef;--soft:#c4c6cc;--line:#818690;--gold:#ffcf39;--blue:#8de3e5;--red:#ffc08d;--focus:#fff;background:var(--bg);color:var(--ink)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#7f8289;--blue:#0a666b;--red:#924514;--focus:#263e8c}}
+/* If the shared PlayBed page supplies a forced theme, it takes precedence over the OS. */
+:root[data-theme=light]{color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#7f8289;--blue:#0a666b;--red:#924514;--focus:#263e8c}
+:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;min-height:100vh}
+main{width:min(100%,700px);padding:clamp(12px,4vw,25px);margin:auto}
+.eyebrow{display:block;color:var(--soft);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(1.75rem,6vw,2.7rem);line-height:1.13;letter-spacing:-.04em;margin:4px 0}
+header p{font-size:.9rem;margin:6px 0 12px;color:var(--soft)}
+button,select,summary{font:inherit;font-weight:750;cursor:pointer;min-height:44px;touch-action:manipulation}
+button,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+button:enabled:hover,select:hover{border-color:var(--gold)}
+button:disabled{opacity:.62;cursor:default}
+.primary{background:var(--gold);color:#171717;border-color:#a47b10}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+.gamebar,.game-card,.banner,.score>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gamebar{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:end;margin:10px 0}
+.gamebar label,.gamebar span,.score span{font-size:.78rem;color:var(--soft);font-weight:750}
+.gamebar select{display:block;width:100%;margin-top:4px}
+.gamebar strong,.score strong{display:block;font-variant-numeric:tabular-nums;font-size:1.2rem}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0}
+.score>div{display:flex;align-items:center;justify-content:space-between}
+.player strong{color:var(--blue)}.rival strong{color:var(--red)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.banner{text-align:center;padding:8px 5px}
+.banner h2{margin:0;font-size:.95rem}
+.banner strong{display:block;font-size:1.4rem;line-height:1.4}
+.banner[data-owner=player] strong{color:var(--blue)}
+.banner[data-owner=rival] strong{color:var(--red)}
+.banner small{font-size:.78rem;color:var(--soft);display:block}
+.banner[data-owner=player]{border-color:var(--blue)}.banner[data-owner=rival]{border-color:var(--red)}
+.scale{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:6px 0}
+.scale span{height:10px;border-radius:3px;background:var(--line)}
+.scale span[data-current=true]{background:var(--gold);outline:1px solid var(--ink)}
+.hand-title{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.hand-title h2{font-size:1rem;margin:0}.hand-title span{font-size:.8rem;color:var(--soft)}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.hand button{min-width:44px;min-height:64px;display:grid;gap:2px;justify-items:center;padding:6px 2px}
+.hand button span{font-size:.78rem;line-height:1.2}.hand button strong{font-size:1.1rem}
+.hand button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.selection,#info{font-size:.86rem;color:var(--soft);min-height:2.9em;margin:8px 0 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.actions button{flex:1 1 88px}
+details{border-top:1px solid var(--line);margin-top:9px;color:var(--soft)}
+summary{padding:9px 0}
+li{margin-block:5px}
+@media(min-width:650px){.hand{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#info[data-outcome=won]{color:var(--blue);font-weight:800}
+#info[data-outcome=lost]{color:var(--red);font-weight:800}
+#info[data-outcome=draw]{font-weight:800}
+.card-reason{font-size:.78rem!important}

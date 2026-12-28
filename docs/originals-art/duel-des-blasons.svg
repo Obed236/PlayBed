@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre desc">
+  <title id="titre">Duel des blasons</title>
+  <desc id="desc">Trois blasons stylisés et deux cartes de transfert, sur une table de jeu graphite.</desc>
+  <defs>
+    <linearGradient id="fond" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#323842"/><stop offset="1" stop-color="#101115"/></linearGradient>
+    <linearGradient id="jade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#93e9e9"/><stop offset="1" stop-color="#286f78"/></linearGradient>
+    <linearGradient id="cuivre" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#ffd1a7"/><stop offset="1" stop-color="#a55b39"/></linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="26" fill="url(#fond)"/>
+  <g stroke="#b8bec8" stroke-opacity=".13" fill="none"><circle cx="320" cy="176" r="151"/><circle cx="320" cy="176" r="136"/><path d="M56 294H584"/></g>
+  <g transform="translate(104 54)">
+    <path d="M0 0H120V84Q120 129 60 162Q0 129 0 84Z" fill="url(#jade)" stroke="#b2f3ef" stroke-width="3"/>
+    <path d="M75 26a36 36 0 1 0 14 67A43 43 0 0 1 75 26Z" fill="#16383e"/>
+  </g>
+  <g transform="translate(260 34)">
+    <path d="M0 0H120V84Q120 129 60 162Q0 129 0 84Z" fill="#4a505b" stroke="#cbcdd2" stroke-width="3"/>
+    <circle cx="60" cy="64" r="23" fill="#ffcf39"/>
+    <g stroke="#ffcf39" stroke-width="4" stroke-linecap="round"><path d="M60 26V16M60 112V102M22 64H12M108 64H98M33 37l-7-7m61 61 7 7M33 91l-7 7m61-61 7-7"/></g>
+  </g>
+  <g transform="translate(416 54)">
+    <path d="M0 0H120V84Q120 129 60 162Q0 129 0 84Z" fill="url(#cuivre)" stroke="#ffd8b3" stroke-width="3"/>
+    <path d="m60 25 11 25 27 3-20 18 5 27-23-14-23 14 5-27-20-18 27-3Z" fill="#6b391e"/>
+  </g>
+  <g transform="translate(172 190) rotate(-12 68 70)">
+    <rect x="3" y="6" width="130" height="137" rx="13" fill="#0b0c0f" opacity=".8"/>
+    <rect width="130" height="137" rx="13" fill="#f3f2eb" stroke="#ffcf39" stroke-width="3"/>
+    <circle cx="32" cy="40" r="12" fill="#286f78"/><circle cx="98" cy="40" r="12" fill="#e1ae31"/>
+    <path d="M49 40h29m-8-7 8 7-8 7" fill="none" stroke="#2c3036" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="65" y="103" font-family="system-ui,sans-serif" font-size="43" font-weight="850" fill="#1e252c" text-anchor="middle">1</text>
+  </g>
+  <g transform="translate(331 189) rotate(12 68 70)">
+    <rect x="3" y="6" width="130" height="137" rx="13" fill="#0b0c0f" opacity=".8"/>
+    <rect width="130" height="137" rx="13" fill="#f3f2eb" stroke="#ffcf39" stroke-width="3"/>
+    <circle cx="32" cy="40" r="12" fill="#a55b39"/><circle cx="98" cy="40" r="12" fill="#286f78"/>
+    <path d="M49 40h29m-8-7 8 7-8 7" fill="none" stroke="#2c3036" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="65" y="103" font-family="system-ui,sans-serif" font-size="43" font-weight="850" fill="#1e252c" text-anchor="middle">2</text>
+  </g>
+</svg>
