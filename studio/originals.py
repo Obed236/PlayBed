@@ -54,7 +54,7 @@ APPROVED = {
     "syllabes-en-file": "4679fe13cbc44fda128440fc5b425829986fccf150dec1e30c3053e8fea7e981",
     "tours-de-la-ville": "435be5f2f428918f1520ec61ac4621d57e64519f207b09c39b214b959980b938",
     "tournee-du-cavalier": "12fa82a0b0383796021c382f4e9dd27713e5b5f5d029af5052c75354eb69296f",
-    "expressions-en-scene": "5198af916e919864faa560d2553fadff15116b831872afd2b93dc55df4a90fdb",
+    "expressions-en-scene": "746e3d70f81e5b6a2767c567b0cb8816eb8aba7a7faa78ae64641f5373eb9d90",
     "solitaire-de-billes": "e6e466ab442e72d22b616433e46d3e78536b0f3012ba1e5a9e4506820b895ef9",
     "duel-des-passages": "d18af2d4bea5047f0d0e96824ef3d946c1d30ae4bab3d7b2e26dfef2ad2e2c44",
     "atelier-des-plis": "8e29fb5045e0cc9ad2b1627729afb60085494ddf9127e986536da0eb80301b93",
