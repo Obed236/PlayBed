@@ -1,0 +1,169 @@
+"""Test navigateur isolé Rimes croisées, sans dépendance réseau.
+
+Sert uniquement le paquet studio/games/rimes-croisees sur
+localhost, bloque toute requête externe, et vérifie au vrai
+clavier : choix d'un mot, placement, focus préservé, Ctrl+Z,
+validation incomplète sans essai consommé, défaite après trois
+validations, indice, victoire, plateau stable, cibles de 44 px,
+couverture SVG. Parcours rejoué aux largeurs 320, 390, 430 et
+1280 px.
+"""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import sync_playwright, expect
+from sandboxed_chromium import launch
+
+GAME = Path(__file__).resolve().parents[1] / "studio/games/rimes-croisees"
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+        else:
+            super().do_GET()
+
+    def log_message(self, *_):
+        pass
+
+
+def board_top(page):
+    return page.evaluate(
+        "document.getElementById('board')"
+        ".getBoundingClientRect().top + scrollY")
+
+
+def place(page, chip, slot):
+    page.locator('[data-focus-id="chip-%d"]' % chip).click()
+    page.locator('[data-focus-id="slot-%d"]' % slot).click()
+
+
+def check_defeat_reset(page):
+    """Trois validations ratées puis reset, plateau stable."""
+    page.locator("#level").select_option("0")
+    expect(page.locator("#info")).to_contain_text("Niveau 1")
+    top = board_top(page)
+    # fleur, jour, douceur, toujours : thèmes faux.
+    for chip, slot in ((1, 0), (0, 1), (3, 2), (2, 3)):
+        place(page, chip, slot)
+    for attempt in range(3):
+        page.locator("#validate").click()
+        expect(page.locator("#attempts")).to_contain_text(
+            "Validations %d/3" % (attempt + 1))
+        assert abs(board_top(page) - top) <= 1
+    expect(page.locator("#info")).to_contain_text(
+        "Trois validations épuisées : niveau perdu")
+    expect(page.locator("#validate")).to_be_disabled()
+    expect(page.locator("#hint")).to_be_disabled()
+    page.locator("#reset").click()
+    expect(page.locator("#info")).to_contain_text("Niveau 1")
+    expect(page.locator("#attempts")).to_contain_text(
+        "Validations 0/3")
+    expect(page.locator("#validate")).to_be_enabled()
+    assert abs(board_top(page) - top) <= 1
+
+
+def check_page(browser, origin, width, height):
+    page = browser.new_page(
+        viewport={"width": width, "height": height},
+        is_mobile=width < 700, has_touch=width < 700)
+    errors, requests = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda msg: errors.append(msg.text)
+            if msg.type == "error" else None)
+    page.on("request", lambda req: requests.append(req.url))
+    page.route("**/*", lambda route: route.continue_()
+               if route.request.url.startswith(origin)
+               else route.abort())
+    page.goto(origin)
+    expect(page.get_by_role("heading",
+                            name="Rimes croisées")).to_be_visible()
+    expect(page.locator("svg.cover")).to_be_visible()
+    assert page.locator("svg.cover path.cover-arc").count() == 2
+    assert page.evaluate(
+        "document.documentElement.scrollWidth <= innerWidth")
+    boxes = page.evaluate(
+        """[...document.querySelectorAll('button, select, summary')]
+           .filter(e => e.offsetParent !== null)
+           .map(e => [e.id || e.textContent.trim().slice(0, 24),
+                      e.getBoundingClientRect().width,
+                      e.getBoundingClientRect().height])""")
+    for name, w, h in boxes:
+        assert w >= 44 and h >= 44, (name, w, h)
+    page.locator("#level").focus()
+    assert page.evaluate("document.activeElement.id") == "level"
+    expect(page.locator("#attempts")).to_contain_text("schéma ABAB")
+    expect(page.locator("#board")).to_contain_text("rime A")
+    top = board_top(page)
+    # Vrai clavier : choisir jour, le placer au vers 1.
+    chip = page.locator('[data-focus-id="chip-0"]')
+    chip.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#info")).to_contain_text("choisi")
+    assert page.evaluate(
+        "document.activeElement.dataset.focusId") == "chip-0"
+    slot = page.locator('[data-focus-id="slot-0"]')
+    slot.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#info")).to_contain_text("placé au vers 1")
+    assert page.evaluate(
+        "document.activeElement.dataset.focusId") == "slot-0"
+    # Ctrl+Z annule et préserve le focus.
+    page.keyboard.press("Control+z")
+    expect(page.locator("#info")).to_contain_text("annulé")
+    assert page.evaluate(
+        "document.activeElement.dataset.focusId") == "slot-0"
+    # Validation incomplète : aucun essai consommé.
+    page.locator("#validate").click()
+    expect(page.locator("#info")).to_contain_text("incomplet")
+    expect(page.locator("#attempts")).to_contain_text(
+        "Validations 0/3")
+    assert abs(board_top(page) - top) <= 1
+    # Indices jusqu'à la solution puis victoire.
+    for _ in range(8):
+        page.locator("#hint").click()
+        if "déjà placé" in page.locator("#info").inner_text():
+            break
+    page.locator("#validate").click()
+    expect(page.locator("#info")).to_contain_text("Quatrain validé")
+    expect(page.locator("#next")).to_be_visible()
+    assert abs(board_top(page) - top) <= 1
+    page.locator("#next").focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#info")).to_contain_text("Niveau 2")
+    assert page.evaluate("document.activeElement.id") == "info"
+    check_defeat_reset(page)
+    assert not errors, errors
+    assert requests and all(
+        url.startswith(origin) for url in requests), requests
+    if os.getenv("RIMES_SCREENSHOT"):
+        page.screenshot(path=f"/tmp/rimes-croisees-{width}.png",
+                        full_page=True)
+    page.close()
+
+
+def main():
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 0), partial(QuietHandler, directory=GAME))
+    worker = Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    origin = f"http://127.0.0.1:{server.server_port}/"
+    try:
+        with sync_playwright() as playwright:
+            browser = launch(playwright)
+            for width, height in ((320, 720), (390, 844),
+                                  (430, 932), (1280, 900)):
+                check_page(browser, origin, width, height)
+            browser.close()
+    finally:
+        server.shutdown()
+    print("rimes_croisees_browser OK")
+
+
+if __name__ == "__main__":
+    main()
