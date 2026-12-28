@@ -27,6 +27,29 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
 
+def outline_contrast(page):
+    # Check resolved colors on actual controls and lever geometry in each
+    # OS theme: no changes to the common PlayBed theme code.
+    colors=page.evaluate("""() => {
+      const css=(s,p=null)=>getComputedStyle(document.querySelector(s),p);
+      return {
+        outline:css('#reset').borderTopColor,
+        card:css('.lever').backgroundColor,
+        surface:css('html').backgroundColor,
+        bar:css('.beam-slots','::after').backgroundColor,
+        pivot:css('.pivot','::after').borderBottomColor
+      };
+    }""")
+    def luminance(rgb):
+        values=[int(v.strip())/255 for v in rgb.removeprefix("rgb(").removesuffix(")").split(",")]
+        linear=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in values]
+        return sum(v*c for v,c in zip(linear,(.2126,.7152,.0722)))
+    assert colors["bar"]==colors["outline"]==colors["pivot"],colors
+    for background in ("card","surface"):
+        low,high=sorted((luminance(colors["outline"]),luminance(colors[background])))
+        assert (high+.05)/(low+.05)>=3,colors
+
+
 def layout(page, width):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("innerWidth") == width
@@ -116,6 +139,7 @@ def case(browser, base, width, height, theme):
         expect(page.get_by_role("heading", name="Leviers en équilibre")).to_be_visible()
         assert page.evaluate("matchMedia('(prefers-color-scheme: light)').matches") == (theme == "light")
         layout(page, width)
+        outline_contrast(page)
         # Full six levels on the smallest phone. First and hardest on each
         # other viewport/theme verify representative complete journeys.
         for index in (range(6) if width == 320 and theme == "dark" else (0, 5)):
