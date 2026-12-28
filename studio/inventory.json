@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 78,
+  "candidate_count": 79,
   "candidates": [
     {
       "bytes": 29423,
@@ -133,6 +133,17 @@
       "slug": "cases-effacees",
       "status": "preflight-only",
       "title": "Cases effacées"
+    },
+    {
+      "bytes": 34535,
+      "category": "logique",
+      "design_id": "chemin-roi-1-a-n-indices-solution-unique",
+      "origin": "original",
+      "package_sha256": "297f53feb5118b5675c5c6ccce53f6e3154c92b18707be9a75deb7ebdf3cd577",
+      "publication_allowed": false,
+      "slug": "chemin-des-nombres",
+      "status": "preflight-only",
+      "title": "Chemin des nombres"
     },
     {
       "bytes": 19051,
