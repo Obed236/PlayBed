@@ -40,6 +40,7 @@ def layout(page, width):
 def play_level(page, index, width, keyboard):
     page.locator("#level").select_option(str(index))
     before = page.locator("#progress").inner_text()
+    expect(page.locator('.slot[data-fixed="false"] .mass-value').first).to_have_text("Vide")
     expect(page.locator("#info")).to_have_attribute("data-outcome", "playing")
     page.locator("#hint").click()
     expect(page.locator("#progress")).to_have_text(before)
@@ -77,7 +78,22 @@ def play_level(page, index, width, keyboard):
     expect(page.locator(".lever[data-state=balanced]")).to_have_count(len(SOLUTIONS[index]))
     expect(page.locator("#next" if index < 5 else "#reset")).to_be_focused()
     expect(page.locator("#check")).to_be_disabled()
-    page.locator("#undo").click()
+    if index < 5:
+        # Suite has focus. Ctrl+Z hides it, so focus must land on Vérifier.
+        page.keyboard.press("Control+z")
+        expect(page.locator("#check")).to_be_focused()
+        # Fixture-only link simulates the common navigation: no keyboard shortcut
+        # while focus is on a link. The package itself adds no duplicate navigation.
+        placed = page.locator("#progress").inner_text()
+        page.evaluate("""() => {
+            const a=document.createElement('a');a.id='test-link';a.href='#rules';
+            a.textContent='Retour fictif';document.body.append(a);a.focus();
+        }""")
+        page.keyboard.press("Control+z")
+        expect(page.locator("#progress")).to_have_text(placed)
+        page.evaluate("document.getElementById('test-link').remove()")
+    else:
+        page.locator("#undo").click()
     expect(page.locator("#check")).to_be_enabled()
     expect(page.locator("#next")).to_be_hidden()
     page.locator("#reset").click()

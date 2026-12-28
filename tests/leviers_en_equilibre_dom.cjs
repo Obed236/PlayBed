@@ -24,9 +24,12 @@ for(let i=0;i<R.LEVELS.length;i++){
  get("check").click();assert.equal(get("info").dataset.outcome,"invalid");
  const before=snapshot();get("hint").click();assert.deepEqual(snapshot(),before);
  const idx=l.fixed.flat().findIndex(v=>!v),r=Math.floor(idx/4),s=idx%4,v=sol[r][s];
+ assert.equal(slot(r,s).children[1].textContent,"Vide");
  mass(v).click();assert.equal(mass(v).attrs["aria-pressed"],"true");
  slot(r,s).click();assert.equal(snapshot()[r][s],v);assert.equal(mass(v).disabled,true);
  let prevented=0;doc.keydown({key:"z",ctrlKey:true,target:{closest:()=>true},preventDefault:()=>prevented++});
+ assert.equal(prevented,0);assert.equal(snapshot()[r][s],v);
+ doc.keydown({key:"z",ctrlKey:true,target:{closest:query=>query.includes("a[href]")?{}:null},preventDefault:()=>prevented++});
  assert.equal(prevented,0);assert.equal(snapshot()[r][s],v);
  doc.keydown({key:"z",ctrlKey:true,target:{closest:()=>null},preventDefault:()=>prevented++});
  assert.equal(prevented,1);assert.deepEqual(snapshot(),before);assert.equal(doc.activeElement,get("check"));
@@ -40,7 +43,11 @@ for(let i=0;i<R.LEVELS.length;i++){
  for(let r=0;r<l.fixed.length;r++)for(let s=0;s<4;s++)assert(slot(r,s).disabled);
  assert.equal(doc.activeElement,get(i===R.LEVELS.length-1?"reset":"next"));
  // Undo after victory makes the last weight available and enables verifying.
- get("undo").click();assert(!get("check").disabled);assert(get("next").hidden);
+ if(i<R.LEVELS.length-1){
+   doc.keydown({key:"z",ctrlKey:true,target:{closest:()=>null},preventDefault:()=>{}});
+   assert.equal(doc.activeElement,get("check"),"hidden Suite must transfer focus");
+ }else get("undo").click();
+ assert(!get("check").disabled);assert(get("next").hidden);
  get("reset").click();assert.deepEqual(snapshot(),R.fresh(l));
 }
 console.log("Leviers : six niveaux, sélection/pose, indice non mutant, clavier, focus, victoire, undo et reset.");

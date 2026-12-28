@@ -44,7 +44,7 @@
      view.section.dataset.state=stats.balanced?"balanced":stats.full?"unbalanced":"incomplete";
      view.buttons.forEach(({b,label,value},s)=>{
        const fixed=!!level().fixed[r][s],v=grid[r][s];
-       text(label,(fixed?"Fixe · ":"")+placeName(s));text(value,v||"—");
+       text(label,(fixed?"Fixe · ":"")+placeName(s));text(value,v||"Vide");
        b.disabled=won||fixed; b.setAttribute("aria-label","Levier "+letter(r)+", "+placeName(s)+", "+(v?"masse "+v:"vide")+(fixed?", fixe":""));
      });
    });
@@ -74,8 +74,8 @@
      "Indice : place la masse "+h.value+" sur le levier "+letter(h.row)+" ("+placeName(h.slot)+").");
  }
  function undo(){
-   if(!history.length)return;grid=history.pop();won=false;selected=0;message("Dernier changement annulé.");render();
-   if($("undo").disabled)$("check").focus();
+   if(!history.length)return;const wasNext=document.activeElement===$("next");grid=history.pop();won=false;selected=0;message("Dernier changement annulé.");render();
+   if(wasNext||$("undo").disabled)$("check").focus();
  }
  function reset(index=levelIndex){
    levelIndex=index;levelSelect.value=String(index);grid=R.fresh(level());history=[];selected=0;won=false;
@@ -86,7 +86,7 @@
  $("check").addEventListener("click",check);$("hint").addEventListener("click",hint);$("undo").addEventListener("click",undo);
  $("reset").addEventListener("click",()=>reset());$("next").addEventListener("click",()=>{if(won&&levelIndex<R.LEVELS.length-1){reset(levelIndex+1);levelSelect.focus();}});
  document.addEventListener("keydown",event=>{
-   if(event.target?.closest?.("details,input,select,textarea,[contenteditable]"))return;
+   if(event.target?.closest?.("a[href],details,input,select,textarea,[contenteditable]"))return;
    if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==="z"){
      if(history.length){event.preventDefault();undo();}
    }else if(event.key==="Escape"&&selected){event.preventDefault();selected=0;render();}
