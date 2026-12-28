@@ -31,23 +31,33 @@ console.log("3 parcours, courant, sens, ordre, pénalités et fin vérifiés");
 // Exercise the actual event handlers with a minimal DOM and drawing surface.
 const source = name => fs.readFileSync(path.join(__dirname,"../studio/games/sillage-de-slalom",name),"utf8");
 const html = source("index.html");
-const element = () => ({addEventListener(key,fn){this[key]=fn;}});
+const element = () => ({focus(){document.activeElement=this;},addEventListener(key,fn){this[key]=fn;}});
 const nodes = Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],element()]));
 const options = [...html.matchAll(/<option value="(\d+)"/g)].map(m=>m[1]);
 assert.deepEqual(options,["0","1","2"]);
 nodes.level.value=options[0];
 const pen = {createLinearGradient(){return {addColorStop(){}};}};
 for(const name of "fillRect beginPath arc fill fillText save translate rotate moveTo quadraticCurveTo stroke restore".split(" ")) pen[name]=()=>{};
-const document = {...element(),getElementById:id=>nodes[id],querySelector:()=>({getContext:()=>pen})};
+const canvas={getContext:()=>pen,setAttribute(k,v){this[k]=v;}};
+const document = {...element(),getElementById:id=>nodes[id],querySelector:()=>canvas};
 vm.runInNewContext(source("rules.js")+"\n"+source("game.js"),{document});
 for(const option of options){
   nodes.level.value=option;
   nodes.level.change();
+  assert.match(canvas["aria-label"],/colonne 4, ligne 1, cap sud.*Porte 1/);
+  const startScore=nodes.score.textContent;
+  for(const target of [nodes.reset,nodes.level,element()]){
+    document.keydown({target,key:"ArrowRight",preventDefault(){assert.fail();}});
+  }
+  assert.equal(nodes.score.textContent,startScore);
+  nodes.left.focus();
   paths[option].split("").forEach((key,i)=>{
     const dir=key==="D"?"Right":"Left";
-    if(i%2)document.keydown({key:"Arrow"+dir,preventDefault(){}});
+    if(i%2)document.keydown({target:nodes.left,key:"Arrow"+dir,preventDefault(){}});
     else nodes[dir.toLowerCase()].click();
   });
+  assert.equal(document.activeElement,nodes.reset);
+  assert.match(canvas["aria-label"],/Victoire/);
   assert.equal(nodes.info.textContent,"Victoire");
   assert.ok(nodes.left.disabled && nodes.right.disabled);
   nodes.reset.click();

@@ -15,5 +15,5 @@ summary{padding:11px 0}
 @media(prefers-color-scheme:dark){body{background:#18181b;color:#fafafa;color-scheme:dark}}
 @media(max-height:500px) and (orientation:landscape){
  main{max-width:860px;display:grid;grid-template-columns:37% 1fr;column-gap:12px}
- canvas{grid-column:1;grid-row:1/7;width:min(100%,80vh)}
+ canvas{grid-column:1;grid-row:1/7;width:min(100%,80vh);max-width:100%}
 }

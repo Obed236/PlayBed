@@ -1,5 +1,6 @@
 """Run directly with Python and Playwright, using only local files."""
 from pathlib import Path
+from sandboxed_chromium import launch
 from playwright.sync_api import sync_playwright
 
 GAME = Path(__file__).resolve().parents[1] / "studio/games/sillage-de-slalom"
@@ -18,10 +19,25 @@ def check(browser, width, height, theme):
                else route.abort())
     page.goto("https://kayak.test/index.html")
     def layout():
-        assert page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
-        [...document.querySelectorAll('button,select,summary')].every(e=>e.offsetHeight>=44) &&
-        document.querySelector('canvas').getBoundingClientRect().bottom <=
-        document.querySelector('#left').getBoundingClientRect().top + 1""")
+        assert page.evaluate("""() => {
+          const board = document.querySelector('canvas').getBoundingClientRect();
+          const landscape = matchMedia('(max-height:500px) and (orientation:landscape)').matches;
+          const rect = selector => document.querySelector(selector).getBoundingClientRect();
+          return document.documentElement.scrollWidth <= innerWidth &&
+            board.width > 0 && board.height > 0 && board.left >= 0 && board.right <= innerWidth &&
+            [...document.querySelectorAll('button,select,summary')].every(e=>{
+              const r=e.getBoundingClientRect();
+              return r.height>=44 && r.width>=44 && r.left>=0 && r.right<=innerWidth;
+            }) && rect('#left').right <= rect('#right').left &&
+            ['#left','#right'].every(id=>landscape ? board.right<=rect(id).left :
+              board.bottom<=rect(id).top);
+        }""")
+    initial = page.inner_text("#score")
+    for selector in ("summary", "#reset"):
+        page.focus(selector)
+        page.keyboard.press("ArrowRight")
+        assert page.inner_text("#score") == initial
+    assert "cap sud. Porte 1" in page.get_attribute("canvas", "aria-label")
     layout()
     for i, path in enumerate(PATHS):
         page.select_option("#level", str(i))
@@ -29,16 +45,22 @@ def check(browser, width, height, theme):
         for j, key in enumerate(path):
             if j == 0:
                 page.locator("#right" if key == "D" else "#left").tap()
+                page.focus("#left")
                 layout()
             else:
                 page.keyboard.press("ArrowRight" if key == "D" else "ArrowLeft")
         assert page.inner_text("#info") == "Victoire"
+        assert page.evaluate("document.activeElement.id") == "reset"
+        assert "Victoire" in page.get_attribute("canvas", "aria-label")
         assert page.is_disabled("#left") and page.is_disabled("#right")
         layout()
         page.click("#reset")
         assert page.is_enabled("#right")
+    page.focus("#left")
     for _ in range(50):
         page.keyboard.press("ArrowLeft")
+    assert page.evaluate("document.activeElement.id") == "reset"
+    assert "Budget" in page.get_attribute("canvas", "aria-label")
     assert "Budget" in page.inner_text("#info")
     layout()
     page.click("#reset")
@@ -51,7 +73,7 @@ def check(browser, width, height, theme):
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = launch(pw)
         for size in [(320,568), (390,844), (430,932), (1280,800), (844,390)]:
             for theme in ("light", "dark"):
                 check(browser, *size, theme)

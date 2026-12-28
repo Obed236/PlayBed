@@ -16,7 +16,13 @@ function render() {
   const next = gates[count];
   byId("score").textContent="Portes "+count+"/"+gates.length+" · Budget "+Math.max(0,limit-cost)+" · Courant ↓ dans "+(3-turn%3);
   byId("info").textContent=result || (note ? note+" · " : "")+"Porte "+(count+1)+(next[2]>0?" ↓":" ↑");
+  const caps = ["sud","sud-ouest","ouest","nord-ouest","nord","nord-est","est","sud-est"];
+  const goal = result || ("Porte "+(count+1)+", colonne "+(next[0]+1)+
+    ", entre lignes "+next[1]+" et "+(next[1]+1)+", vers le "+(next[2]>0?"sud":"nord"));
+  river.setAttribute("aria-label","Kayak colonne "+(x+1)+", ligne "+(y+1)+", cap "+caps[h]+". "+goal);
+  const moveFocus = result && [byId("left"),byId("right")].includes(document.activeElement);
   byId("left").disabled=byId("right").disabled=Boolean(result);
+  if(moveFocus) byId("reset").focus();
   const water=ctx.createLinearGradient(0,0,700,800);
   water.addColorStop(0,"#075569");
   water.addColorStop(1,"#07394d");
@@ -73,7 +79,8 @@ level.addEventListener("change",reset);
 byId("left").addEventListener("click",()=>paddle(-1));
 byId("right").addEventListener("click",()=>paddle(1));
 document.addEventListener("keydown",event=>{
-  if(event.target===level || event.altKey || event.ctrlKey || event.metaKey || event.repeat)return;
+  if(state.result || ![byId("left"),byId("right")].includes(event.target) ||
+     event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.repeat)return;
   if(event.key==="ArrowLeft" || event.key==="ArrowRight"){
     event.preventDefault();
     paddle(event.key==="ArrowLeft"?-1:1);
