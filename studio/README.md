@@ -21,6 +21,15 @@ Le préflight compare aussi les identifiants et titres à ceux du catalogue de r
 
 Cette commande de rapport ne change pas `studio/inventory.json` : la mise à jour de l'inventaire versionné relève de l'intégration revue, pas de la soumission d'un jeu.
 
+Pour un **nouveau** jeu dans `builds/`, compléter explicitement l'auteur réel et la note de droits du manifeste (aucune déclaration automatique), puis utiliser :
+
+```sh
+python -m studio.seal builds/mon-jeu
+python -m studio.pipeline --games builds --compare-existing --require-candidate
+```
+
+La comparaison valide et contrôle en lecture seule l'ensemble de `studio/games/` de la copie locale, en plus de `builds/` et du catalogue historique. Les quatre clés de collision sont le slug, le titre normalisé, le design_id et l'empreinte du paquet. Une référence invalide, absente ou vide, un doublon ou une sélection vide entraînent un refus avec les options correspondantes. Le rapport contient uniquement les candidats de `builds/` et `compared_existing_count` pour la taille de la référence. Ne pas utiliser cette commande pour écraser l'inventaire versionné ; pour une révision d'un jeu existant, vérifier la copie complète du dépôt avec le préflight normal. L'ancien appel sans options garde son comportement et son JSON exacts.
+
 La CI actuelle est décrite par [le workflow Studio](../.github/workflows/studio.yml) :
 - `studio-static` recalcule et compare l'inventaire, lance le test du pipeline, la liste explicite des tests Node des jeux de première partie relus, les tests du moteur SDK et du générateur de squelette, puis le contrôle de couverture du workflow.
 - `studio-browser` répartit les scripts de navigateur explicitement inscrits sur trois groupes A, B, C ; les suites des jeux revus et le test du squelette SDK utilisent le lanceur Chromium sandboxé. Aucun programme n'est découvert dans un dossier candidat et exécuté automatiquement.

@@ -172,7 +172,27 @@ def baseline_catalog(path):
     return entries
 
 
-def inventory(games_dir, baseline):
+def _scan_collection(games_dir, seen):
+    games_dir = Path(games_dir)
+    require(not games_dir.is_symlink() and games_dir.is_dir(), "Répertoire de quarantaine invalide")
+    candidates = []
+    for count, folder in enumerate(sorted(games_dir.iterdir(), key=lambda p: p.name), 1):
+        require(count <= MAX_PACKAGES, "Trop de candidats")
+        candidate = validate_package(folder)
+        for key, values in seen.items():
+            value = normalized_name(candidate[key]) if key == "title" else candidate[key]
+            require(value not in values, f"Doublon {key} : {candidate['slug']}")
+            values.add(value)
+        candidates.append(candidate)
+    return candidates
+
+
+def inventory(games_dir, baseline, *, existing_games_dir=None, require_candidate=False):
+    """Validate the selection; optionally compare against another full collection.
+
+    Reference packages are validated, never executed, and seed duplicate checks.
+    Only selected candidates are returned; neither collection is modified.
+    """
     games_dir = Path(games_dir)
     require(not games_dir.is_symlink() and games_dir.is_dir(), "Répertoire de quarantaine invalide")
     entries = baseline_catalog(baseline)
@@ -182,32 +202,36 @@ def inventory(games_dir, baseline):
         "design_id": set(),
         "package_sha256": set(),
     }
-    candidates = []
-    count = 0
-    for folder in sorted(games_dir.iterdir(), key=lambda p: p.name):
-        count += 1
-        require(count <= MAX_PACKAGES, "Trop de candidats")
-        candidate = validate_package(folder)
-        for key, values in seen.items():
-            value = normalized_name(candidate[key]) if key == "title" else candidate[key]
-            require(value not in values, f"Doublon {key} : {candidate['slug']}")
-            values.add(value)
-        candidates.append(candidate)
-    return {
+    if existing_games_dir is not None:
+        existing = _scan_collection(existing_games_dir, seen)
+        require(bool(existing), "Collection Studio de référence vide")
+    candidates = _scan_collection(games_dir, seen)
+    if require_candidate:
+        require(bool(candidates), "Aucun candidat trouvé dans la sélection")
+    report = {
         "baseline_documented": len(entries),
         "candidate_count": len(candidates),
         "new_published": 0,
         "candidates": candidates,
     }
+    if existing_games_dir is not None:
+        report["compared_existing_count"] = len(existing)
+    return report
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--games", type=Path, default=ROOT / "studio" / "games")
     parser.add_argument("--baseline", type=Path, default=ROOT / "docs" / "catalogue-100.md")
+    parser.add_argument("--compare-existing", action="store_true",
+                        help="Comparer de nouveaux candidats aux paquets de studio/games (lecture seule)")
+    parser.add_argument("--require-candidate", action="store_true",
+                        help="Refuser une sélection vide")
     args = parser.parse_args(argv)
     try:
-        report = inventory(args.games, args.baseline)
+        report = inventory(args.games, args.baseline,
+                           existing_games_dir=ROOT / "studio" / "games" if args.compare_existing else None,
+                           require_candidate=args.require_candidate)
     except (OSError, PackageError, RecursionError) as error:
         print(f"Preflight refusé : {error}", file=sys.stderr)
         return 1

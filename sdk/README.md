@@ -22,16 +22,21 @@ python -m sdk.scaffold mon-jeu "Mon Jeu" logique mecanique-unique --target build
 La cible doit être neuve et porter le slug. Traversées `..`, liens symboliques (y compris les parents) et répertoires réservés sont refusés. Dans le dépôt, seul `builds/` est autorisé. Les fichiers sont créés de façon exclusive, jamais écrasés. L'option `--engine`, si utilisée, accepte uniquement une copie byte pour byte du moteur fourni. Le titre est échappé comme texte HTML ; le document inclut une CSP à ressources locales et `connect-src 'none'`.
 
 2. Remplacer la démonstration par une mécanique réellement distincte, ses illustrations et ses règles. Une variante ou une série de niveaux n'est pas un jeu distinct. Aucun compte de jeu, aucun score serveur et aucune autorisation de publication ne sont créés par le SDK.
-3. Compléter `objective`, `rules`, `controls` et les informations de droits/attribution. Ces champs commencent vides : même scellée, la démonstration brute est refusée par le pipeline.
+3. Compléter `objective`, `rules`, `controls`, `origin.author` et `origin.rights_note` dans `manifest.json`. Le nom fourni via `--author` est conservé ; sans cette option, le champ auteur est vide. La note de droits commence toujours vide : décrire volontairement les droits et la provenance des ressources. Le type `original` est une indication du modèle, pas une validation des droits. Même scellée, la démonstration brute est refusée tant que ces champs ne sont pas renseignés. Les manifestes existants ne sont pas modifiés.
 4. Sceller et prévalider la proposition dans un dossier de quarantaine dédié (ne pas éditer l'inventaire public) :
 
 ```sh
 python -m studio.seal builds/mon-jeu
-python -m studio.pipeline --games builds
+python -m studio.pipeline --games builds --compare-existing --require-candidate
 python -m unittest discover -s tests -p "test_sdk_*" -v
 node tests/sdk_engine_logic.cjs
 PYTHONPATH=. python tests/sdk_browser.py
 ```
+
+Les deux options de préflight sont facultatives et destinées aux **nouveaux** paquets locaux :
+- `--compare-existing` valide aussi les paquets existants de `studio/games/` dans cette copie stable du dépôt et refuse les collisions de slug, titre normalisé, `design_id` ou empreinte de paquet entre les deux collections, en plus du catalogue historique et des doublons internes. Un paquet de référence invalide ou une référence absente/vide entraîne un refus, et un slug déjà présent est refusé même si les autres champs diffèrent. Pour réviser un jeu existant, utiliser une copie de travail complète et le préflight normal, jamais cette option pour ignorer un doublon.
+- `--require-candidate` refuse une sélection sans aucun dossier candidat (code 1). Sans cette option, le comportement historique accepte un inventaire vide.
+- Avec `--compare-existing`, `candidate_count` et `candidates` ne concernent que la sélection (`builds/` dans cet exemple), et le champ additionnel `compared_existing_count` indique le nombre de paquets de référence vérifiés. Ce rapport local ne doit pas remplacer l'inventaire versionné. Sans les options, le JSON et le contrôle de l'inventaire restent inchangés.
 
 Le test navigateur utilise uniquement un dossier temporaire et un serveur HTTP de boucle locale. Il n'ajoute aucun jeu au catalogue.
 
@@ -60,7 +65,7 @@ Cette commande est facultative et réservée au développement local. Elle ne mo
 - `publication_allowed` vaut toujours `false`. `candidate_executed` vaut toujours `false`. Aucune preuve de qualité, de sécurité réelle en navigateur ou de droits d'auteur n'est produite.
 - Le profil vise les documents HTML locaux simples du SDK : document explicite et équilibré, CSP meta directement dans head avant les ressources, valeurs strictes pour les scripts, les styles, les formulaires et les URL de base ; noms de ressources plats, littéraux et effectivement déclarés. Les contextes ambigus ou inertes, les formulaires, certaines déclarations et types de scripts hors profil sont refusés. Une limite de complexité et d’observations évite les rapports démesurés. Pas d'URL absolue, de chemin relatif complexe, de script en ligne ni d'attribut événementiel. Les fragments sur les liens d'ancrage sont acceptés. Les styles inline et les structures complexes (dont SVG inline) font l'objet d'avertissements pour une revue manuelle, même lorsque ce contenu a été légitimement réalisé par l'auteur.
 - Ce profil d'auteur est volontairement plus étroit que HTML et CSP. Il peut signaler du contenu légal et sûr ; inversement, il ne détecte pas toute construction dangereuse. Il utilise un parseur HTML simplifié, pas la sémantique du navigateur, et ne relit pas le contenu CSS, JavaScript ou JSON. Il ne valide pas les URL générées dynamiquement ni les accès indirects. Travailler sur une copie locale stable. La lecture source est bornée et confinée au dossier ouvert : les changements de métadonnées, d’inodes et d’inventaire détectés pendant la capture entraînent un refus. Le rapport identifie les empreintes de la copie capturée, pas celles d’une version source ultérieure. La capture n’est pas atomique et ne constitue pas un bac à sable contre un processus hostile partageant les mêmes droits système. Ne pas utiliser ce contrôle sur des emplacements non confiables, des systèmes de fichiers spéciaux ou avec un autre processus modifiant le candidat. Une lecture peut modifier les dates d’accès gérées par le système sans modifier le contenu du candidat.
-- Pour rechercher des doublons dans une collection et le catalogue historique, exécuter `python -m studio.pipeline --games builds`. Le nouveau contrôle ne remplace ni cette commande ni la revue de publication et n'intervient dans aucune route publique.
+- Pour rechercher des doublons d’une sélection de nouveaux candidats entre eux, avec le catalogue historique et les paquets Studio existants de la copie locale, exécuter `python -m studio.pipeline --games builds --compare-existing --require-candidate`. Le contrôle du profil SDK ne remplace ni cette commande ni la revue de publication et n’intervient dans aucune route publique.
 
 ### Profil statique facultatif des images raster
 
