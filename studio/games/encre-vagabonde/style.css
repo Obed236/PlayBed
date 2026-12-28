@@ -25,10 +25,10 @@ line{stroke:#908775;stroke-width:3;stroke-dasharray:6 4}
 #points .indice{background:#f8cd7d;color:#482518;border-color:#773013}
 #points button:disabled:not(.ici):not(.but){color:#695f4e;background:#eee7d9}
 #etat{font-size:15px;min-height:4.5em}
-.barre:last-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
-.barre:last-child button{min-height:48px;padding:8px 4px}
+.barre.actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.barre.actions button{min-height:48px;padding:8px 4px}
 #suite[hidden]{display:block!important;visibility:hidden}
-@media(max-width:440px){.barre:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.barre.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #points .p3-0{left:12.0000%;top:12.0000%}
 #points .p3-1{left:50.0000%;top:12.0000%}
 #points .p3-2{left:88.0000%;top:12.0000%}
@@ -54,3 +54,7 @@ line{stroke:#908775;stroke-width:3;stroke-dasharray:6 4}
 #points .p4-13{left:37.3333%;top:88.0000%}
 #points .p4-14{left:62.6667%;top:88.0000%}
 #points .p4-15{left:88.0000%;top:88.0000%}
+
+.text-guide{margin-top:14px;border-top:1px solid currentColor;padding-top:4px;overflow-wrap:anywhere}
+.text-guide summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}
+.text-guide ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:4px 10px;padding-left:22px;margin:6px 0}

@@ -78,12 +78,16 @@ function interfaceJeu(slug){
   const dossier=__dirname+'/../studio/games/'+slug+'/';
   const lire=f=>fs.readFileSync(dossier+f,'utf8');
   const boutons={};
-  for(const [,id] of lire('index.html').matchAll(/id="(\w+)"/g)){
-    boutons[id]={click(){if(!this.disabled)this.onclick();}};
+  let focus=null;
+  function element(){return {children:[],append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},focus(){if(!this.disabled&&!this.hidden)focus=this;},click(){if(!this.disabled){this.focus();this.onclick();}}};}
+  for(const [,id] of lire('index.html').matchAll(/id="([^"]+)"/g)){
+    boutons[id]=element();
   }
   const pinceau=new Proxy({},{get:()=>()=>({addColorStop(){}})});
   const document={
     getElementById:id=>boutons[id],
+    createElement:()=>element(),
+    get activeElement(){return focus;},
     querySelector:()=>({getContext:()=>pinceau}),
     addEventListener(type,fn){this[type]=fn;}
   };

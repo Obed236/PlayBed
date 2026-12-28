@@ -12,6 +12,11 @@ function afficher(){
   el("aide").disabled=termine||!choix.length;
   el("suite").hidden=!termine||niveau===motifs.length-1;
   el("suite").disabled=el("suite").hidden;
+  el("trait-position").textContent="Départ : "+lettre(dessin.depart)+". Arrivée : "+lettre(dessin.arrivee)+". Position actuelle : "+lettre(ici)+".";
+  el("trait-list").replaceChildren();
+  const traceReste=dessin.liens.filter(([a,b])=>!chemin.some((x,i)=>i>0&&((x===a&&chemin[i-1]===b)||(x===b&&chemin[i-1]===a))));
+  for(const [a,b] of traceReste){const li=document.createElement("li");li.textContent=lettre(a)+" vers "+lettre(b);el("trait-list").append(li);}
+  el("trait-empty").hidden=traceReste.length!==0;
   el("traits").replaceChildren();
   el("points").replaceChildren();
   for(const [a,b] of dessin.liens){

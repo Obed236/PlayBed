@@ -27,6 +27,13 @@ function buildMap(){
     g.append(svg("text",{x:p.x,y:p.y+(node.y>70?17:-11),"text-anchor":"middle",class:"station-label"},node.label));
     el("stations").append(g);
   }
+  const routeList=el("route-list"),departures=el("departures");
+  routeList.replaceChildren();departures.replaceChildren();
+  for(const [a,b] of level().edges){
+    const kind=Object.hasOwn(level().switches,a)?"choix d'aiguillage":"liaison fixe";
+    routeList.append(html("li",label(a)+" vers "+label(b)+" : "+kind+"."));
+  }
+  for(const train of level().trains){departures.append(html("li",train.name+" : départ "+label(level().entry)+", créneau "+(train.spawn+1)+", destination "+label(train.destination)+"."));}
   switchesEl.replaceChildren();
   Object.keys(level().switches).forEach((id,index)=>{
     const button=html("button",null,"switch");button.type="button";button.dataset.switch=id;button.setAttribute("aria-keyshortcuts",String(index+1));

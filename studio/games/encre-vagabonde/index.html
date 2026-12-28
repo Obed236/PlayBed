@@ -15,5 +15,10 @@
 <div id="points"></div>
 </div>
 <p role="status" id="etat"></p>
-<div class="barre"><button id="retour">Annuler</button><button id="aide">Indice</button><button id="reset">Rejouer</button><button id="suite" hidden>Suivant</button></div>
+<div class="barre actions"><button id="retour">Annuler</button><button id="aide">Indice</button><button id="reset">Rejouer</button><button id="suite" hidden>Suivant</button></div>
+<details class="text-guide" id="trait-guide"><summary>Traits restants (texte)</summary>
+<p id="trait-position"></p><p>Chaque trait relie deux points dans les deux sens. La liste est mise à jour après chaque geste.</p>
+<ul id="trait-list" aria-label="Traits encore à tracer"></ul>
+<p id="trait-empty" hidden>Tous les traits sont tracés.</p>
+<p>Au clavier : Tab jusqu'à un point disponible, Entrée ou Espace pour tracer. Annuler revient d'un trait ; Indice propose un point.</p></details>
 </main></body></html>
