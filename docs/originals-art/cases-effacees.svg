@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <title>Cases effacées, une grille de chiffres avec des cases masquées</title>
+  <rect width="640" height="360" rx="28" fill="#222630"/>
+  <rect x="94" y="34" width="452" height="292" rx="24" fill="#151923" stroke="#424c60" stroke-width="4"/>
+  <g transform="translate(184 48)">
+    <g fill="#e8e5d8" stroke="#a9adc1" stroke-width="2">
+      <rect x="0" y="0" width="62" height="62" rx="8"/><rect x="70" y="0" width="62" height="62" rx="8"/><rect x="140" y="0" width="62" height="62" rx="8"/><rect x="210" y="0" width="62" height="62" rx="8"/>
+      <rect x="0" y="70" width="62" height="62" rx="8"/><rect x="140" y="70" width="62" height="62" rx="8"/><rect x="210" y="70" width="62" height="62" rx="8"/>
+      <rect x="0" y="140" width="62" height="62" rx="8"/><rect x="70" y="140" width="62" height="62" rx="8"/><rect x="140" y="140" width="62" height="62" rx="8"/>
+      <rect x="0" y="210" width="62" height="62" rx="8"/><rect x="70" y="210" width="62" height="62" rx="8"/><rect x="140" y="210" width="62" height="62" rx="8"/><rect x="210" y="210" width="62" height="62" rx="8"/>
+    </g>
+    <g fill="#33394a" stroke="#717990" stroke-width="2"><rect x="70" y="70" width="62" height="62" rx="8"/><rect x="210" y="140" width="62" height="62" rx="8"/></g>
+    <g text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="29" fill="#252c38">
+      <text x="31" y="41">3</text><text x="101" y="41">2</text><text x="171" y="41">1</text><text x="241" y="41">1</text>
+      <text x="31" y="111">2</text><text x="171" y="111">4</text><text x="241" y="111">3</text>
+      <text x="31" y="181">2</text><text x="101" y="181">3</text><text x="171" y="181">2</text>
+      <text x="31" y="251">1</text><text x="101" y="251">4</text><text x="171" y="251">3</text><text x="241" y="251">2</text>
+    </g>
+    <g stroke="#ffcf4b" stroke-width="5" stroke-linecap="round"><path d="M88 101h26"/><path d="M228 171h26"/></g>
+  </g>
+  <path d="M52 136v88m536-88v88" stroke="#ffcf4b" stroke-width="6" stroke-linecap="round"/>
+</svg>

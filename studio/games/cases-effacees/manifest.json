@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "cases-effacees",
+  "title": "Cases effacées",
+  "category": "logique",
+  "design_id": "masques-doublons-orthogonaux-zone-claire-connectee",
+  "objective": "Masque les chiffres répétés pour ne garder que des chiffres distincts sur chaque ligne et colonne.",
+  "rules": [
+    "Les chiffres clairs d'une même ligne ou colonne doivent être tous différents.",
+    "Deux cases noires ne peuvent jamais se toucher par un côté.",
+    "Toutes les cases claires doivent former une seule zone reliée par les côtés.",
+    "Les repères clairs sont facultatifs. Indice conseille sans modifier la grille. Annuler revient sur le dernier coup."
+  ],
+  "controls": [
+    "Touche une case pour alterner claire, noire, claire marquée. Au clavier : Tab, flèches, Entrée ou Espace, N, C ou Suppr."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation des règles classiques du Hitori. Six grilles inédites, code, interface et textes créés pour PlayBed sans ressources tierces."
+  },
+  "files": {
+    "game.js": "799cec05b6062eebd4b49be4c92971d5999e648273d8b6b8b4825546e13797fa",
+    "index.html": "7d235105d8ffd10eae1a1b2ff2f0984839e6bfa44d791767610e3ae33e3db830",
+    "rules.js": "e8cbdb00749cd092373e2b877d4b237047ad0d335ece037f9fc339db2b9c97c1",
+    "style.css": "2346464e08bb9dc9337bec9f0d86f92334310be83b5f88540a9cad0e0519c735"
+  }
+}

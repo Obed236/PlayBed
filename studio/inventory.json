@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 71,
+  "candidate_count": 72,
   "candidates": [
     {
       "bytes": 28345,
@@ -122,6 +122,17 @@
       "slug": "cartographe-des-echos",
       "status": "preflight-only",
       "title": "Cartographe des échos"
+    },
+    {
+      "bytes": 14555,
+      "category": "logique",
+      "design_id": "masques-doublons-orthogonaux-zone-claire-connectee",
+      "origin": "original",
+      "package_sha256": "735e165ef58266d46d69c2b78d0d4a5dd656f99cb71d2c45d74b5829cf0bdf80",
+      "publication_allowed": false,
+      "slug": "cases-effacees",
+      "status": "preflight-only",
+      "title": "Cases effacées"
     },
     {
       "bytes": 19051,

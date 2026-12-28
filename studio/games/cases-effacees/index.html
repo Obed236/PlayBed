@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+  <title>Cases effacées | PlayBed Originals</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <small>PLAYBED ORIGINALS</small>
+  <h1>Cases effacées</h1>
+  <header><select id="level" aria-label="Niveau"></select><strong id="progress"></strong></header>
+  <p>Masque les chiffres répétés. Sur chaque ligne et colonne, les chiffres clairs doivent être distincts.</p>
+  <div id="board" role="group" aria-label="Grille de chiffres" aria-describedby="instruction"></div>
+  <p id="instruction">Touche une case : noire, claire marquée, puis claire. Une case noire ne touche aucune autre noire par un côté. Toutes les claires restent reliées.</p>
+  <div class="actions">
+    <button id="hint">Indice</button><button id="undo">Annuler</button>
+    <button id="reset">Recommencer</button><button id="next" disabled>Suivant</button>
+  </div>
+  <section id="result" data-state="playing" role="status" aria-atomic="true"><strong id="message"></strong><p id="status"></p></section>
+  <details><summary>Règles et clavier</summary>
+    <p>Les cases noires masquent leurs chiffres. Les claires marquées sont un simple repère. La victoire arrive dès que les trois règles sont respectées.</p>
+    <p>Tab entre dans la grille, les flèches déplacent le focus. Entrée ou Espace alterne les états. N masque, C marque claire et Suppr efface le repère.</p>
+    <p>Adaptation des règles classiques du Hitori. Six grilles inédites créées pour PlayBed.</p>
+  </details>
+</main>
+</body>
+</html>
