@@ -169,6 +169,36 @@ def ludo_ui(page, view):
                 expect(button).to_be_disabled()
 
 
+def start_ludo(page, endpoint):
+    # The roll button exists enabled in the hidden lobby. Its enabled state
+    # alone cannot prove that the asynchronous start request has committed.
+    start_button = page.locator("#ludo-start")
+    expect(start_button).to_be_visible()
+    expect(start_button).to_be_enabled()
+    lobby = read(page, endpoint)
+    assert lobby["host"] and not lobby["started"] and len(lobby["players"]) == 2, lobby
+    with patch("ludo_routes.START_DELAY", 0):
+        with page.expect_response(lambda response: response.url == endpoint
+                                  and response.request.method == "POST"
+                                  and response.request.post_data_json.get("action") == "start") as started:
+            start_button.tap()
+        response = started.value
+        expected = {"action": "start", "revision": lobby["revision"]}
+        assert response.request.post_data_json == expected, (response.request.post_data_json, expected)
+        assert response.status == 200, response.status
+        ack = response.json()
+        assert ack["started"] and not ack["starting"] and ack["can_play"] and ack["die"] == 0, ack
+        assert ack["revision"] == lobby["revision"] + 1, (ack["revision"], lobby["revision"])
+        expect(page.locator(".ludo-table")).to_have_attribute("data-phase", "playing")
+        expect(page.locator("#ludo-roll")).to_be_visible()
+        expect(page.locator("#ludo-roll")).to_be_enabled()
+    # No player action has occurred after start; with START_DELAY=0 the full
+    # authoritative view, including revision and countdown, must be identical.
+    initial = read(page, endpoint)
+    assert initial == ack, (initial, ack)
+    return initial
+
+
 def ludo(browser, base, errors):
     pages = [new_guest(browser, base, "/ludo", f"qaludo{i}", width, errors)
              for i, width in enumerate((320, 390))]
@@ -186,16 +216,14 @@ def ludo(browser, base, errors):
         b.locator('form.ludo-join [name="code"]').fill(code)
         b.locator("form.ludo-join button").tap()
         b.wait_for_url(room)
-        expect(a.locator("#ludo-start")).to_be_enabled()
-        with patch("ludo_routes.START_DELAY", 0):
-            a.locator("#ludo-start").tap()
-            expect(a.locator("#ludo-roll")).to_be_enabled()
-        start = read(a, endpoint)
+        start = start_ludo(a, endpoint)
         with patch("ludo_engine.randbelow", return_value=5):
             with a.expect_response(lambda response: response.url == endpoint
                                    and response.request.method == "POST") as rolled:
                 a.locator("#ludo-roll").tap()
         assert rolled.value.status == 200
+        expected_roll = {"action": "roll", "revision": start["revision"]}
+        assert rolled.value.request.post_data_json == expected_roll, (rolled.value.request.post_data_json, expected_roll)
         pending = rolled.value.json()
         assert pending["revision"] == start["revision"] + 1
         assert pending["die"] == 6 and sorted(pending["legal"]) == [0, 1, 2, 3]
@@ -220,6 +248,8 @@ def ludo(browser, base, errors):
                                and response.request.method == "POST") as moved:
             a.locator(f'[data-piece="0:{piece}"]').tap()
         assert moved.value.status == 200
+        expected_move = {"action": "move", "piece": piece, "revision": pending["revision"]}
+        assert moved.value.request.post_data_json == expected_move, (moved.value.request.post_data_json, expected_move)
         after = moved.value.json()
         assert after["revision"] == pending["revision"] + 1
         expect(a.locator(f'[data-piece="0:{piece}"]')).to_have_attribute("data-progress", "0")

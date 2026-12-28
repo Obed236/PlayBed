@@ -13,6 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
 
 from guest_browser_onboarding import choose_guest_on_page
+from guest_active_resume_browser import start_ludo
 from sandboxed_chromium import launch
 
 
@@ -196,11 +197,7 @@ def ludo(browser, base, errors):
         b.locator('form.ludo-join [name="code"]').fill(code)
         b.locator("form.ludo-join button").tap()
         b.wait_for_url(room)
-        expect(a.locator("#ludo-start")).to_be_enabled()
-        with patch("ludo_routes.START_DELAY", 0):
-            a.locator("#ludo-start").tap()
-            expect(a.locator("#ludo-roll")).to_be_enabled()
-        initial = state(a, endpoint)
+        initial = start_ludo(a, endpoint)
         assert (initial["you"], state(b, endpoint)["you"]) == (0, 1)
         fault = LostResponse(a, endpoint)
         fault.arm(temporary_offline=True)
@@ -209,7 +206,8 @@ def ludo(browser, base, errors):
                                 r.url == endpoint and r.method == "POST"):
                 a.locator("#ludo-roll").tap()
         assert len(fault.posts) == len(fault.acks) == 1
-        assert fault.posts[0] == {"action": "roll", "revision": initial["revision"]}
+        expected_roll = {"action": "roll", "revision": initial["revision"]}
+        assert fault.posts[0] == expected_roll, (fault.posts[0], expected_roll)
         pending = state(a, endpoint)
         assert pending["revision"] == initial["revision"] + 1
         assert pending["die"] == 6 and sorted(pending["legal"]) == [0, 1, 2, 3]
@@ -225,7 +223,8 @@ def ludo(browser, base, errors):
                             r.url == endpoint and r.method == "POST"):
             a.locator(f'[data-piece="0:{piece}"]').tap()
         assert len(fault.posts) == len(fault.acks) == 2
-        assert fault.posts[1] == {"action": "move", "piece": piece, "revision": pending["revision"]}
+        expected_move = {"action": "move", "piece": piece, "revision": pending["revision"]}
+        assert fault.posts[1] == expected_move, (fault.posts[1], expected_move)
         final = state(a, endpoint)
         assert final["revision"] == pending["revision"] + 1
         assert final["pieces"][0][piece] == 0
