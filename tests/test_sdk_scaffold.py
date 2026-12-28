@@ -1,12 +1,15 @@
 """Tests du générateur de squelettes du SDK PlayBed."""
 import json
+from contextlib import redirect_stdout, redirect_stderr
+import io
 from pathlib import Path
 import tempfile
 import unittest
 
-from sdk.scaffold import ScaffoldError, build_manifest, check_inputs, create_scaffold
+from sdk.scaffold import ScaffoldError, build_manifest, check_inputs, create_scaffold, main
 from studio.pipeline import PackageError, validate_package, inventory
 from studio.seal import seal
+from sdk.verify_candidate import verify
 
 
 class SdkScaffoldTest(unittest.TestCase):
@@ -32,6 +35,8 @@ class SdkScaffoldTest(unittest.TestCase):
         self.assertEqual(manifest["schema"], 1)
         self.assertEqual(manifest["slug"], "mon-jeu")
         self.assertEqual(manifest["origin"]["type"], "original")
+        self.assertEqual(manifest["origin"]["rights_note"], "")
+        self.assertEqual(manifest["origin"]["author"], "PlayBed Studio")
         self.assertEqual(manifest["files"], {})
         self.assertIn("PB", (self.root / "mon-jeu" / "engine.js").read_text(encoding="utf-8"))
 
@@ -115,11 +120,51 @@ class SdkScaffoldTest(unittest.TestCase):
         path=folder/'manifest.json'; manifest=json.loads(path.read_text())
         manifest.update(objective='Objectif fictif de vérification du pipeline local.',rules=['Règle de test uniquement.'],controls=['Contrôle de test uniquement.'])
         path.write_text(json.dumps(manifest),encoding='utf-8')
+        with self.assertRaisesRegex(PackageError, 'rights_note'):
+            validate_package(folder)
+        manifest['origin']['rights_note'] = 'Création fictive interne sans ressource tierce.'
+        path.write_text(json.dumps(manifest),encoding='utf-8')
         report=validate_package(folder)
         self.assertEqual(report['status'],'preflight-only'); self.assertFalse(report['publication_allowed'])
         baseline=Path(__file__).resolve().parents[1]/'docs'/'catalogue-100.md'
         summary=inventory(self.root,baseline)
         self.assertEqual(summary['candidate_count'],1); self.assertEqual(summary['new_published'],0)
+
+    def test_cli_sans_auteur_ne_declare_ni_auteur_ni_droits(self):
+        folder = self.root / "mon-jeu"
+        args = ["mon-jeu", "Mon Jeu", "logique", "mecanique-unique", "--target", str(folder)]
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main(args), 0)
+        self.assertIn("note de droits", out.getvalue())
+        path = folder / "manifest.json"
+        manifest = json.loads(path.read_text())
+        self.assertEqual(manifest["origin"], {"type": "original", "author": "", "rights_note": ""})
+        manifest.update(objective="Objectif fictif de vérification du pipeline local.", rules=["Règle de test uniquement."], controls=["Contrôle de test uniquement."])
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        seal(folder)
+        with self.assertRaisesRegex(PackageError, "rights_note"):
+            validate_package(folder)
+        self.assertEqual(verify(folder)["checks"]["pipeline"], "failed")
+        manifest = json.loads(path.read_text())
+        manifest["origin"]["rights_note"] = "Création fictive interne sans ressource tierce."
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(PackageError, "author"):
+            validate_package(folder)
+        manifest["origin"]["author"] = "Auteur de la fixture"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        self.assertFalse(validate_package(folder)["publication_allowed"])
+        report = verify(folder)
+        self.assertEqual(report["checks"]["pipeline"], "passed")
+        self.assertFalse(report["publication_allowed"])
+
+    def test_cli_auteur_explicite_preserve_et_invalide_refuse(self):
+        for author in ("", " X ", "x"):
+            with self.subTest(author=author), redirect_stderr(io.StringIO()):
+                self.assertEqual(main(["mon-jeu", "Mon Jeu", "logique", "mecanique-unique", "--target", str(self.root / "mon-jeu"), "--author", author]), 1)
+                self.assertFalse((self.root / "mon-jeu").exists())
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["mon-jeu", "Mon Jeu", "logique", "mecanique-unique", "--target", str(self.root / "mon-jeu"), "--author", "Auteur réel"]), 0)
+        self.assertEqual(json.loads((self.root / "mon-jeu" / "manifest.json").read_text())["origin"], {"type":"original", "author":"Auteur réel", "rights_note":""})
 
     def test_manifest_conforme_au_schema(self):
         manifest = build_manifest("mon-jeu", "Mon Jeu", "logique",

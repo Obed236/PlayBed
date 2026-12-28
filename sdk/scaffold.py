@@ -63,7 +63,8 @@ def check_inputs(slug, title, category, design_id, author):
     require(isinstance(design_id, str) and len(design_id) <= 64
             and SLUG.fullmatch(design_id) is not None,
             "design_id invalide : minuscules, chiffres et tirets uniquement")
-    clean_text(author, "author", 2, 120)
+    if author is not None:
+        clean_text(author, "author", 2, 120)
 
 
 def build_manifest(slug, title, category, design_id, author):
@@ -78,8 +79,8 @@ def build_manifest(slug, title, category, design_id, author):
         "controls": [],
         "origin": {
             "type": "original",
-            "author": author,
-            "rights_note": "Création originale PlayBed, aucune ressource tierce utilisée.",
+            "author": "" if author is None else author,
+            "rights_note": "",
         },
         "files": {},
     }
@@ -266,7 +267,8 @@ def main(argv=None):
     parser.add_argument("design_id")
     parser.add_argument("--target", required=True,
                         help="Dossier de sortie (doit porter le slug)")
-    parser.add_argument("--author", default="PlayBed Studio")
+    parser.add_argument("--author", default=None,
+                        help="Auteur réel (si omis, à renseigner dans le manifeste)")
     parser.add_argument("--engine", type=Path, default=None,
                         help="Copie strictement identique du moteur PB embarqué")
     args = parser.parse_args(argv)
@@ -278,7 +280,7 @@ def main(argv=None):
         print(f"Squelette refusé : {error}", file=sys.stderr)
         return 1
     print("Squelette créé : " + ", ".join(created))
-    print("Étape suivante : compléter objectif, règles et contrôles, puis "
+    print("Étape suivante : compléter objectif, règles, contrôles, auteur et note de droits, puis "
           "remplir les empreintes avec python -m studio.seal.")
     return 0
 

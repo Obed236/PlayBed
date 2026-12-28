@@ -1,11 +1,14 @@
 """Contract tests for the offline publishing preflight."""
 import hashlib
+from contextlib import redirect_stdout, redirect_stderr
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from studio.pipeline import PackageError, ROOT, inventory, validate_package, baseline_catalog
+from studio.pipeline import PackageError, ROOT, inventory, validate_package, baseline_catalog, main
 from studio.seal import seal
 
 
@@ -21,11 +24,11 @@ class StudioPipelineTests(unittest.TestCase):
                                  "2. [Solo ou zéro](https://playbed.fr/salles?jeu=party&party_game=solo)\n",
                                  encoding="utf-8")
 
-    def create(self, slug="test-jeu", title="Jeu original", design="unique-mecanique"):
-        folder = self.games / slug
+    def create(self, slug="test-jeu", title="Jeu original", design="unique-mecanique", *, root=None, content="const uniqueGame = 42;"):
+        folder = (self.games if root is None else root) / slug
         folder.mkdir()
         (folder / "index.html").write_text("<!doctype html><title>Jeu</title>", encoding="utf-8")
-        (folder / "rules.js").write_text("const uniqueGame = 42;", encoding="utf-8")
+        (folder / "rules.js").write_text(content, encoding="utf-8")
         manifest = {
             "schema": 1, "slug": slug, "title": title, "category": "logique",
             "design_id": design, "objective": "Résoudre un problème original.",
@@ -138,6 +141,90 @@ class StudioPipelineTests(unittest.TestCase):
         self.create("autre-jeu", title="Autre original", design="different")
         with self.assertRaisesRegex(PackageError, "Doublon package_sha256"):
             inventory(self.games, self.baseline)
+
+    def test_compare_existing_reports_only_selection_without_writes(self):
+        existing = self.root / "existing"; existing.mkdir()
+        self.create(root=existing, slug="existing-jeu", title="Jeu existant", design="existing-design", content="const existing = 7;")
+        self.create()
+        paths = {p: p.read_bytes() for root in (existing, self.games) for p in root.glob("*/*")}
+        comparison = inventory(self.games, self.baseline, existing_games_dir=existing, require_candidate=True)
+        self.assertEqual(comparison["candidate_count"], 1)
+        self.assertEqual(comparison["compared_existing_count"], 1)
+        self.assertEqual(comparison["candidates"][0]["slug"], "test-jeu")
+        self.assertFalse(comparison["candidates"][0]["publication_allowed"])
+        self.assertEqual(comparison["new_published"], 0)
+        self.assertEqual({p: p.read_bytes() for root in (existing, self.games) for p in root.glob("*/*")}, paths)
+        self.assertNotIn("compared_existing_count", inventory(self.games, self.baseline))
+
+    def test_compare_existing_refuses_all_four_collision_keys(self):
+        for collision, changes in {
+            "slug": {"slug": "reference"},
+            "title": {"title": "JEU RÉFÉRENCE!"},
+            "design_id": {"design": "reference-design"},
+            "package_sha256": {"content": "const reference = 1;"},
+        }.items():
+            with self.subTest(collision=collision), tempfile.TemporaryDirectory(dir=self.root) as directory:
+                root = Path(directory)
+                reference = root / "reference"; reference.mkdir()
+                selection = root / "selection"; selection.mkdir()
+                self.create(root=reference, slug="reference", title="Jeu référence", design="reference-design", content="const reference = 1;")
+                values = dict(root=selection, slug="nouveau", title="Jeu nouveau", design="nouveau-design", content="const other = 2;")
+                values.update(changes)
+                self.create(**values)
+                self.assertEqual(inventory(selection, self.baseline)["candidate_count"], 1)
+                with self.assertRaisesRegex(PackageError, f"Doublon {collision}"):
+                    inventory(selection, self.baseline, existing_games_dir=reference)
+
+    def test_compare_existing_refuses_invalid_empty_and_symlink_reference(self):
+        self.create()
+        existing = self.root / "existing"; existing.mkdir()
+        with self.assertRaisesRegex(PackageError, "référence vide"):
+            inventory(self.games, self.baseline, existing_games_dir=existing)
+        folder, _ = self.create(root=existing, slug="reference", title="Jeu référence", design="reference-design")
+        (folder / "rules.js").write_text("modified")
+        with self.assertRaisesRegex(PackageError, "empreinte"):
+            inventory(self.games, self.baseline, existing_games_dir=existing)
+        link = self.root / "link"; link.symlink_to(existing)
+        with self.assertRaisesRegex(PackageError, "quarantaine invalide"):
+            inventory(self.games, self.baseline, existing_games_dir=link)
+        with self.assertRaisesRegex(PackageError, "quarantaine invalide"):
+            inventory(self.games, self.baseline, existing_games_dir=self.root / "absent")
+
+    def test_compare_existing_still_checks_reference_and_selection_against_baseline(self):
+        existing = self.root / "existing"; existing.mkdir()
+        bad, _ = self.create(root=existing, slug="ludo", title="Jeu existant", design="reference-design")
+        self.create()
+        with self.assertRaisesRegex(PackageError, "Doublon slug : ludo"):
+            inventory(self.games, self.baseline, existing_games_dir=existing)
+        for path in bad.iterdir():
+            path.unlink()
+        bad.rmdir()
+        self.create(root=existing, slug="reference", title="Jeu existant", design="reference-design", content="const reference = 1;")
+        self.create(slug="ludo", title="Titre distinct", design="other-design", content="const other = 2;")
+        with self.assertRaisesRegex(PackageError, "Doublon slug : ludo"):
+            inventory(self.games, self.baseline, existing_games_dir=existing)
+        self.create(root=existing, slug="second", title="Jeu second", design="reference-design", content="const second = 1;")
+        with self.assertRaisesRegex(PackageError, "Doublon design_id : second"):
+            inventory(self.games, self.baseline, existing_games_dir=existing)
+
+    def test_require_candidate_opt_in_and_cli(self):
+        self.assertEqual(inventory(self.games, self.baseline)["candidate_count"], 0)
+        with self.assertRaisesRegex(PackageError, "Aucun candidat"):
+            inventory(self.games, self.baseline, require_candidate=True)
+        existing = self.root / "studio" / "games"; existing.mkdir(parents=True)
+        self.create(root=existing, slug="reference", title="Jeu référence", design="reference-design", content="const reference = 1;")
+        args = ["--games", str(self.games), "--baseline", str(self.baseline)]
+        with patch("studio.pipeline.ROOT", self.root):
+            with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+                self.assertEqual(main(args + ["--compare-existing", "--require-candidate"]), 1)
+            self.assertIn("Aucun candidat", err.getvalue())
+            self.assertEqual(out.getvalue(), "")
+            self.create()
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(args + ["--compare-existing", "--require-candidate"]), 0)
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["candidate_count"], 1)
+            self.assertEqual(report["compared_existing_count"], 1)
 
     def test_license_evidence_required_and_still_not_approved(self):
         folder, manifest = self.create()
