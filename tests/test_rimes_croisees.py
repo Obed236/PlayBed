@@ -65,6 +65,18 @@ class RimesCroiseesTest(unittest.TestCase):
         css = (GAME / "style.css").read_text("utf-8")
         assert "min-height: 44px" in css
         assert "scale(" not in css
+        # Theme explicite Neo : clair/sombre, repli OS sans
+        # attribut seulement, color-scheme conforme.
+        assert ':root[data-theme="light"]' in css
+        assert ':root[data-theme="dark"]' in css
+        assert ":root:not([data-theme])" in css
+        assert "@media (prefers-color-scheme: light)" in css
+        assert "color-scheme: light" in css
+        assert "color-scheme: dark" in css
+        for token in ("--bg-1", "--surface", "--text",
+                      "--border", "--focus"):
+            assert token in css
+        assert "--bg-1: #fff7e6" in css  # clair creme
         assert ".controls button[hidden]" in css
         assert "visibility: hidden" in css
         assert "#info { min-height: 6.8em" in css

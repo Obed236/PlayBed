@@ -6,7 +6,8 @@ clavier : choix d'un mot, placement, focus préservé, Ctrl+Z,
 validation incomplète sans essai consommé, défaite après trois
 validations, indice, victoire, plateau stable, cibles de 44 px,
 couverture SVG. Parcours rejoué aux largeurs 320, 390, 430 et
-1280 px.
+1280 px, plus thème explicite clair/sombre aux cinq tailles
+dont paysage, système opposé, bascule en partie.
 """
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -147,6 +148,73 @@ def check_page(browser, origin, width, height):
     page.close()
 
 
+def check_theme(browser, origin):
+    """Thème explicite contre système opposé, bascule en partie.
+
+    Cinq tailles dont paysage 844x390 : data-theme gagne sur
+    prefers-color-scheme, le retrait de l'attribut rend le
+    repli système, et placements, sélection, focus, validation
+    et annulation survivent à la bascule.
+    """
+    for width, height in ((320, 720), (390, 844), (430, 932),
+                          (844, 390), (1280, 900)):
+        page = browser.new_page(
+            viewport={"width": width, "height": height},
+            color_scheme="dark")
+        page.route("**/*", lambda route: route.continue_()
+                   if route.request.url.startswith(origin)
+                   else route.abort())
+        page.goto(origin)
+        scheme = ("getComputedStyle(document.documentElement)"
+                  ".colorScheme")
+        # Système sombre, thème PlayBed clair explicite.
+        page.evaluate(
+            "document.documentElement.dataset.theme = 'light'")
+        assert page.evaluate(scheme) == "light"
+        light = page.evaluate(
+            "getComputedStyle(document.body).color")
+        # Un mot placé, un mot sélectionné, focus sur la case.
+        place(page, 0, 0)
+        page.locator('[data-focus-id="chip-1"]').click()
+        page.locator('[data-focus-id="slot-0"]').focus()
+        # Bascule sombre en pleine partie.
+        page.evaluate(
+            "document.documentElement.dataset.theme = 'dark'")
+        assert page.evaluate(scheme) == "dark"
+        assert page.evaluate(
+            "getComputedStyle(document.body).color") != light
+        expect(page.locator('[data-focus-id="slot-0"]')
+               ).to_contain_text("jour")
+        assert page.locator(
+            '[data-focus-id="chip-1"]').get_attribute(
+                "aria-pressed") == "true"
+        assert page.evaluate(
+            "document.activeElement.dataset.focusId") == "slot-0"
+        # Validation incomplète et annulation toujours actives.
+        page.locator("#validate").click()
+        expect(page.locator("#attempts")).to_contain_text(
+            "Validations 0/3")
+        page.keyboard.press("Control+z")
+        expect(page.locator("#info")).to_contain_text("annulé")
+        # Retrait de l'attribut : repli système sombre, puis
+        # système clair sans attribut donne le thème clair.
+        page.evaluate(
+            "delete document.documentElement.dataset.theme")
+        assert page.evaluate(scheme) == "dark"
+        page.emulate_media(color_scheme="light")
+        assert page.evaluate(scheme) == "light"
+        assert page.evaluate(
+            "document.documentElement.scrollWidth <= innerWidth")
+        boxes = page.evaluate(
+            "[...document.querySelectorAll('button, select, "
+            "summary')].filter(e => e.offsetParent !== null)"
+            ".map(e => [e.getBoundingClientRect().width, "
+            "e.getBoundingClientRect().height])")
+        for w, h in boxes:
+            assert w >= 44 and h >= 44, (width, w, h)
+        page.close()
+
+
 def main():
     server = ThreadingHTTPServer(
         ("127.0.0.1", 0), partial(QuietHandler, directory=GAME))
@@ -159,6 +227,7 @@ def main():
             for width, height in ((320, 720), (390, 844),
                                   (430, 932), (1280, 900)):
                 check_page(browser, origin, width, height)
+            check_theme(browser, origin)
             browser.close()
     finally:
         server.shutdown()
