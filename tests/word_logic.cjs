@@ -1,6 +1,9 @@
 const assert=require('node:assert/strict');
 const {normalize,feedback,makeSearch,lineBetween,initHanoi,moveHanoi,makeMaze,mazeMove,cleanAnswers,accepted}=require('../static/js/word-logic-games.js');
-assert.equal(normalize('école'),'ECOLE');assert.ok(accepted.has('ECOLE'));assert.ok(cleanAnswers.length>250);
+assert.equal(normalize('école'),'ECOLE');assert.ok(accepted.has('ECOLE'));
+for(const [raw,want] of [['cœur','COEUR'],['CŒUR','COEUR'],['sœur','SOEUR'],['æther','AETHER'],['ÆTHER','AETHER']])assert.equal(normalize(raw),want);
+assert.equal(normalize('cœur').replace(/[^A-Z]/g,'').slice(0,5),'COEUR');
+for(const w of ['AIMER','ALLER','FEMME','HOMME','JOLIE','COEUR','SOEUR'])assert.ok(accepted.has(w),w);assert.ok(cleanAnswers.length>250);
 assert.deepEqual(feedback('POMME','PAPAS'),['good','miss','miss','miss','miss']);
 assert.deepEqual(feedback('ECOLE','ELEVE'),['good','maybe','miss','miss','good']);
 for(let run=0;run<20;run++){const g=makeSearch(['ARBRE','LAPIN','FORET','PLUIE','SOLEIL','FLEUR','NUAGE','TIGRE']);assert.equal(g.board.length,100);for(const w of g.words){const path=g.positions[w];assert.equal(path.map(i=>g.board[i]).join(''),w);assert.deepEqual(lineBetween(path[0],path.at(-1),10),path);}}
