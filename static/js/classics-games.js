@@ -5,6 +5,7 @@
   const menu=$(".classics-menu"), lobby=$(".classics-lobby"), play=$(".classics-play"), grid=$(".classics-board"), resume=$(".classics-resume");
   let state=null,saved=root.dataset.resume,busy=false,polling=false,prefix=[],promotion=[],claimMode=false,errors=0;
   let cells=[],orientation=0,renderedCode="";
+  let actionIssue=null,noticeEpoch=0;
   const pieceNames={p:"pion",n:"cavalier",b:"fou",r:"tour",q:"dame",k:"roi"};
   const shapes={
     p:"M17 16a7 7 0 1 1 14 0c0 3-2 5-4 6 1 5 4 9 8 12H13c4-3 7-7 8-12-2-1-4-3-4-6ZM13 34h22l3 6H10Z",
@@ -14,7 +15,18 @@
     q:"M8 16l7 8 4-12 5 11 5-11 4 12 7-8-5 17H13Z M14 33h20l4 7H10Z M6 13a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z M15 9a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z M27 9a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z M36 13a3 3 0 1 1 6 0 3 3 0 0 1-6 0Z",
     k:"M22 5h4v6h6v4h-6v5h-4v-5h-6v-4h6Z M24 19c-4-5-10-6-13-1-4 5 2 13 5 16h16c3-3 9-11 5-16-3-5-9-4-13 1Z M15 34h18l5 6H10Z"
   };
-  const msg=t=>{const el=$(".classics-error");el.textContent=t||"";el.hidden=!t};
+  const msg=t=>{const el=$(".classics-error"),text=t||"";if(el.textContent!==text)el.textContent=text;if(el.hidden!==!t)el.hidden=!t};
+  function resetNotice(){actionIssue=null;noticeEpoch++;errors=0;msg("")}
+  function syncNotice(next,code){
+    const issue=actionIssue?.code===code?actionIssue:null;
+    if(issue?.uncertain){
+      // A newer authoritative revision resolves the uncertainty, not the
+      // HTTP success alone. Never claim that an unconfirmed move was accepted.
+      if(next.revision>issue.revision){actionIssue=null;msg("")}
+      else {issue.message="Coup non confirmé. Vérifie la table avant de réessayer.";msg(issue.message)}
+    }else if(errors){msg(issue?.message||"")}
+    errors=0;
+  }
   const screen=s=>{menu.hidden=s!==menu;lobby.hidden=s!==lobby;play.hidden=s!==play};
   const name=()=>$("#classics-name")?.value.trim()||"";
   function piece(p) {
@@ -24,14 +36,34 @@
       svg.dataset.motionKey=p;svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("class","classics-piece "+(p===p.toUpperCase()?"white":"black"));svg.setAttribute("aria-hidden","true");
       path.setAttribute("d",shapes[p.toLowerCase()]);path.setAttribute("fill","currentColor");path.setAttribute("fill-rule","evenodd");path.setAttribute("stroke","var(--edge)");path.setAttribute("stroke-width","1.5");path.setAttribute("stroke-linejoin","round");svg.append(path);return svg
   }
-  async function api(data,code){
+  // An HTTP success is not an authoritative table until its body can be read
+  // and contains the shape used by render. Keep the existing room on failure.
+  function validSnapshot(next,code){
+    return !!next&&typeof next.code==="string"&&/^(?:[0-9]{5}|[0-9a-f]{32})$/.test(next.code)&&
+      (!code||next.code===code)&&(next.game===undefined||next.game===game)&&
+      Number.isSafeInteger(next.revision)&&next.revision>=0&&
+      ["solo","local","online"].includes(next.mode)&&typeof next.ready==="boolean"&&
+      [1,2].includes(next.seat)&&[1,2].includes(next.turn)&&[null,0,1,2].includes(next.winner)&&
+      Array.isArray(next.players)&&next.players.length===(next.ready?2:1)&&next.players.every(p=>typeof p==="string")&&
+      Array.isArray(next.wins)&&next.wins.length===2&&
+      Array.isArray(next.board)&&next.board.length===size*size&&next.board.every(p=>chess?typeof p==="string"&&(p===""||/^[prnbqkPRNBQK]$/.test(p)):[-2,-1,0,1,2].includes(p))&&
+      Array.isArray(next.legal)&&next.legal.every(Array.isArray)&&Array.isArray(next.claim_moves)&&next.claim_moves.every(Array.isArray)&&
+      (next.last===null||Array.isArray(next.last))&&(next.motion_frames===undefined||Array.isArray(next.motion_frames));
+  }
+  function currentSnapshot(next,code,epoch){
+    return state?.code===code&&!busy&&epoch===noticeEpoch&&validSnapshot(next,code)&&next.revision>=state.revision;
+  }
+  async function api(data,code,pollEpoch){
     const res=await fetch(endpoint+(data?"":"?code="+encodeURIComponent(code)),{method:data?"POST":"GET",headers:data?{"Content-Type":"application/json","X-Classics-Token":root.dataset.token}:{},body:data?JSON.stringify(data):undefined,cache:"no-store"});
-    let out;try{out=await res.json()}catch{out={}}
+    let out;try{out=await res.json()}catch(e){if(res.ok)throw e;out={}}
+    const expected=data?.action==="create"?null:data?.code||code;
     if(!res.ok){
-      if(out.state) render(out.state);
-      const e=new Error(out.error||(res.status===404?"Salon indisponible.":res.status===429?"Trop de tentatives. Réessaie bientôt.":"Coup indisponible ou connexion interrompue."));
+      if(validSnapshot(out?.state,expected)&&(pollEpoch===undefined||currentSnapshot(out.state,code,pollEpoch))) render(out.state);
+      const e=new Error(out?.error||(res.status===404?"Salon indisponible.":res.status===429?"Trop de tentatives. Réessaie bientôt.":"Coup indisponible ou connexion interrompue."));
       e.status=res.status;throw e;
-    }return out
+    }
+    if(pollEpoch===undefined&&!validSnapshot(out,expected))throw new Error("Réponse de la table incomplète.");
+    return out
   }
   function same(a,b){return a.length===b.length&&a.every((v,i)=>v===b[i])}
   function validPrefix(path){return (claimMode?state.claim_moves:state.legal).filter(move=>path.every((value,index)=>move[index]===value))}
@@ -119,9 +151,10 @@
     redraw()
   }
   async function act(data){
-    if(busy)return;busy=true;msg("");
+    if(busy)return;busy=true;resetNotice();
+    let received=false;
     try{
-      const next=await api(data);
+      const next=await api(data);received=true;
       const freshLaunch=data.action==="create"||(data.action==="join"&&saved!==next.code);
       if(freshLaunch)window.PlayBedLaunch?.reset();
       if(state&&next.code===state.code&&window.PlayBedMotion?.enabled()){
@@ -132,7 +165,13 @@
       }
       render(next,freshLaunch);errors=0
     }
-    catch(e){prefix=[];promotion=[];if(state?.ready)redraw();msg(e.message)}
+    catch(e){
+      prefix=[];promotion=[];if(state?.ready)redraw();
+      const uncertain=!received&&e.status===undefined&&data.action==="move"&&state?.mode==="online"&&data.code===state.code;
+      actionIssue={code:state?.code,revision:data.revision,uncertain,
+        message:uncertain?"Réponse du coup non reçue. Actualisation de la table…":e.message};
+      msg(actionIssue.message);
+    }
     finally{busy=false}
   }
   function submit(move){
@@ -167,12 +206,12 @@
   $(".classics-offer").addEventListener("click",()=>{if(state.mode==="local"&&!confirm("Les deux joueurs acceptent la partie nulle ?"))return;act({action:"offer_draw",code:state.code,revision:state.revision})});
   $(".classics-accept").addEventListener("click",()=>act({action:"accept_draw",code:state.code,revision:state.revision}));
   $(".classics-decline").addEventListener("click",()=>act({action:"decline_draw",code:state.code,revision:state.revision}));
-  root.querySelectorAll(".classics-back").forEach(b=>b.addEventListener("click",()=>{if(busy)return;resume.hidden=!state||state.winner!==null;state=null;prefix=[];window.PlayBedLaunch?.reset();screen(menu);msg("")}));
+  root.querySelectorAll(".classics-back").forEach(b=>b.addEventListener("click",()=>{if(busy)return;resume.hidden=!state||state.winner!==null;state=null;prefix=[];window.PlayBedLaunch?.reset();screen(menu);resetNotice()}));
   $(".classics-copy").addEventListener("click",async()=>{
     const url=new URL(location.pathname,location.origin);url.searchParams.set("join",state.code);
     try{await navigator.clipboard.writeText(url.href);$(".classics-copy").textContent="Lien copié"}catch{msg("Code : "+state.code)}
   });
-  async function restore(){if(!saved||busy)return;busy=true;try{render(await api(null,saved));msg("")}catch(e){msg(e.message);if(e.status===404)resume.hidden=true}finally{busy=false}}
+  async function restore(){if(!saved||busy)return;busy=true;resetNotice();try{render(await api(null,saved));msg("")}catch(e){msg(e.message);if(e.status===404)resume.hidden=true}finally{busy=false}}
   resume.addEventListener("click",restore);
   const query=new URLSearchParams(location.search),incoming=query.get("join");
   if(incoming&&/^[0-9]{5}$/.test(incoming))$("#classics-code").value=incoming;
@@ -182,9 +221,15 @@
   }
   async function sync(){
     if(state&&state.mode==="online"&&!polling&&!busy&&!document.hidden){
-      polling=true;const code=state.code;
-      try{const next=await api(null,code);if(state&&state.code===code&&!busy&&next.revision>state.revision)render(next);if(errors)msg("");errors=0}
-      catch(e){if(++errors>=2)msg(e.message)}
+      polling=true;const code=state.code,epoch=noticeEpoch;
+      try{
+        const next=await api(null,code,epoch);
+        if(currentSnapshot(next,code,epoch)){
+          if(next.revision>state.revision)render(next);
+          syncNotice(next,code);
+        }
+      }
+      catch(e){if(state?.code===code&&!busy&&epoch===noticeEpoch&&++errors>=2)msg(e.message)}
       finally{polling=false}
     }setTimeout(sync,1300)
   }

@@ -86,6 +86,81 @@ class GuestPartyInviteTests(unittest.TestCase):
         self.assertEqual(self.join(outside,code).status_code,409);self.assertEqual(self.join(a,code).status_code,302)
         self.assertEqual(self.action(host,code,'next').status_code,200)
         self.assertEqual(self.state(a,code).json['match'],2)
+    def reopen(self, client, code):
+        """New tab/client with the same valid, fictional session cookie."""
+        resumed = self.client()
+        cookie_name = app.config['SESSION_COOKIE_NAME']
+        resumed.set_cookie(cookie_name, client.get_cookie(cookie_name).value)
+        page = resumed.get('/party/' + code)
+        self.assertEqual(page.status_code, 200)
+        self.assertIn('data-role="player"', page.text)
+        return resumed
+
+    def test_active_round_survives_reopen_and_settles_once(self):
+        host, code = self.host('solo')
+        a, b = self.guest(code), self.guest(code)
+        for player in (a, b):
+            self.assertEqual(self.join(player, code).status_code, 302)
+        self.assertEqual(self.action(host, code, 'next').status_code, 200)
+        self.assertEqual(self.action(a, code, 'vote', number=2).status_code, 200)
+        resumed = self.reopen(a, code)
+        view = self.state(resumed, code).json
+        self.assertEqual((view['game'], view['match'], view['turn'], view['phase'], view['mine']),
+                         ('solo', 1, 1, 'vote', 2))
+        self.assertEqual([p['ready'] for p in view['players']], [True, False])
+        self.assertEqual([p['me'] for p in view['players']], [True, False])
+        self.assertIsNone(self.state(b, code).json['mine'])
+        self.assertEqual(self.action(b, code, 'vote', number=3).status_code, 200)
+        # Reading the revealed scores does not commit them repeatedly.
+        for client in (host, a, resumed, b):
+            revealed = self.state(client, code).json
+            self.assertEqual(revealed['phase'], 'reveal')
+            self.assertEqual([p['score'] for p in revealed['players']], [2, 3])
+        self.assertEqual([p['score'] for p in self.room(code)['players'].values()], [0, 0])
+        self.assertEqual(self.action(host, code, 'next').status_code, 200)
+        for client in (host, self.reopen(resumed, code), b):
+            following = self.state(client, code).json
+            self.assertEqual((following['match'], following['turn'], following['phase']), (1, 2, 'vote'))
+            self.assertIsNone(following['mine'])
+            self.assertEqual([p['ready'] for p in following['players']], [False, False])
+            self.assertEqual([p['score'] for p in following['players']], [2, 3])
+        self.assertEqual([p['score'] for p in self.room(code)['players'].values()], [2, 3])
+
+    def test_bingo_keeps_personal_card_on_reopen(self):
+        host = self.client()
+        self.assertEqual(host.get('/compte/invite?next=/party').status_code, 200)
+        alias = 'bingo' + secrets.token_hex(4)
+        result = host.post('/compte/invite', data={'token': self.token(host, 'social_token'),
+                           'pseudo': alias, 'next': '/party'})
+        self.assertEqual((result.status_code, result.location), (302, '/party'))
+        self.assertEqual(host.get('/party').status_code, 200)
+        result = host.post('/party/create', data={'game': 'bingo', 'party_token': self.token(host)})
+        self.assertEqual(result.status_code, 302)
+        code = result.location.rsplit('/', 1)[1]
+        self.assertIn('data-role="host"', host.get(result.location).text)
+        a, b = self.guest(code), self.guest(code)
+        for player in (a, b):
+            self.assertEqual(self.join(player, code).status_code, 302)
+        self.assertEqual(self.action(host, code, 'next').status_code, 200)
+        room = self.room(code)
+        # Compare normal responses to the card assigned by the engine (not
+        # an assumed random card, nor any mutation to the game fixture).
+        for client, card in zip((a, b), room['group']['cards'].values()):
+            self.assertEqual(len(card), 9)
+            before = self.state(client, code).json
+            after = self.state(self.reopen(client, code), code).json
+            self.assertEqual((after['match'], after['turn'], after['phase']), (1, 1, 'vote'))
+            self.assertEqual(before['bingo_card'], card)
+            self.assertEqual(after['bingo_card'], card)
+            self.assertNotIn('cards', after)
+            self.assertNotIn('group', after)
+            self.assertEqual(sum(p['me'] for p in after['players']), 1)
+        observer = self.state(host, code).json
+        self.assertIsNone(observer['bingo_card'])
+        self.assertNotIn('cards', observer)
+        self.assertNotIn('group', observer)
+        self.assertEqual(self.room(code), room)
+
     def test_subset_legacy_and_identity_revocation(self):
         h,code=self.host();self.assertEqual(h.post('/party/create',data={'game':'telephone','party_token':self.token(h)}).status_code,302)
         self.assertEqual(h.post('/party/create',data={'game':'solo','guest_invites':'1'}).status_code,403)

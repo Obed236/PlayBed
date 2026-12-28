@@ -17,7 +17,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/studio.yml').read_text(encoding='utf-8')
 BROWSER_SHA256 = '2ba32bd75f5575cf9a35d8c4890b6648654230094ca86cf0eb12d3afdc5d96cf'
-NODE_SHA256 = '01caa673ca2ba1dedbd34430fb8767a5d3a7e78c27a16d4500cc1a933725b0f9'
+NODE_SHA256 = '3c4661725fc95af7457ef2251c6cb93726a5fdfa66507ab44f5870dd3da9d3fb'
 
 
 def digest(names):
@@ -43,14 +43,85 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertEqual(digest(names), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),113)
-        self.assertEqual(len(set(node)),113)
+        self.assertEqual(len(node),114)
+        self.assertEqual(len(set(node)),114)
         self.assertEqual(digest(node), NODE_SHA256)
         self.assertEqual(static.count("python tests/archipel_des_lagunes_oracle.py"),1)
         for name in names+node:
             self.assertTrue((ROOT/'tests'/name).is_file(),name)
         for name in names:
             self.assertIn('sandboxed_chromium',(ROOT/'tests'/name).read_text(encoding='utf-8'),name)
+        # GitHub's protected check context includes both matrix values. Pin
+        # the historical strings literally (including spaces/order) and keep
+        # new scenarios in required steps of the same four matrix jobs.
+        ci = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
+        app_job = ci.split('  new-games-browser:\n',1)[1]
+        matrix_header = '    runs-on: ubuntu-24.04\n    timeout-minutes: 25\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n'
+        packs = re.findall(r'^ {10}- pack: (\w+)\n {12}scripts: "([^"]+)"$', app_job, re.M)
+        historical = [
+            ('strategy', 'classics_browser.py naval_cards_browser.py board_games_plus_browser.py abstract_games_browser.py room_hub_browser.py'),
+            ('puzzles', 'classic_puzzle_browser.py brain_games_browser.py puzzle_plus_browser.py word_logic_browser.py general_games_browser.py'),
+            ('tabletop', 'tabletop_browser.py card_classics_browser.py casual_browser.py arcade_51_browser.py'),
+            ('party', 'party_social_browser.py party_group_browser.py party_extra_browser.py'),
+        ]
+        self.assertEqual(packs, historical)
+        matrix_decl = matrix_header + ''.join(f'          - pack: {pack}\n            scripts: "{scripts}"\n' for pack,scripts in historical)
+        self.assertEqual(app_job.split('    steps:\n',1)[0], matrix_decl)
+        self.assertNotIn('continue-on-error', app_job)
+        self.assertIn('      - uses: actions/setup-python@v6\n        with:\n          python-version: "3.13"', app_job)
+        self.assertIn('      - run: python -m playwright install --with-deps chromium', app_job)
+        scenarios = [
+            ('Guest active room resume checks', 'strategy', 'guest_active_resume_browser.py'),
+            ('Guest lost response checks', 'strategy', 'guest_lost_response_browser.py'),
+            ('Party room resume checks', 'party', 'party_resume_browser.py'),
+            ('Studio theme preference checks', 'puzzles', 'studio_theme_browser.py'),
+        ]
+        scenario_runs = {}
+        for title, pack, name in scenarios:
+            matched = re.findall(r'^      - name: '+re.escape(title)+r"\n        if: matrix.pack == '([^']+)'\n        run: ([^\n]+)$", app_job, re.M)
+            self.assertEqual(matched, [(pack, 'PYTHONPATH=. python tests/'+name)])
+            self.assertEqual(ci.count('python tests/'+name), 1)
+            self.assertIn('sandboxed_chromium', (ROOT/'tests'/name).read_text(encoding='utf-8'))
+            scenario_runs[name] = (pack, matched[0][1])
+        # Preserve the prior effective pack inventories (including the three
+        # guest/Party scripts formerly in matrix.scripts), plus theme separately.
+        expected_counts = [7, 5, 4, 4]
+        expected_hashes = ['44c9d62b91619db6c6557d7b52f003b9fb659412ebeca737bb152fa6e2cddbb2', '558920c1ff602740bb683086187ae3c4a1d8dafd8ac4a79d69a5828f33baabf6', '27eb6f7e01153083db5adb3ce894b6b031270e7250c0e85e4b5b1ffca8e9afe7', '251f33515e7eb6d83a9abd6f085a1f72c4f18957aed8d3c02a96a95773afeb05']
+        all_scripts = []
+        for (label, scripts), count, checksum in zip(packs, expected_counts, expected_hashes):
+            commands_in_pack = scripts.split()+[name for name,(pack,_) in scenario_runs.items() if pack==label and name!='studio_theme_browser.py']
+            self.assertEqual(len(commands_in_pack), count, label)
+            self.assertEqual(sha256('\n'.join(commands_in_pack).encode()).hexdigest(), checksum, label)
+            all_scripts.extend(commands_in_pack)
+        self.assertEqual(len(set(all_scripts)), len(all_scripts))
+        for name in ('guest_active_resume_browser.py', 'guest_lost_response_browser.py', 'party_resume_browser.py'):
+            self.assertEqual(all_scripts.count(name), 1)
+        self.assertEqual(node.count('studio_theme_dom.cjs'), 1)
+        # Exercise the exact historical pack loop and explicit required step
+        # commands with a dummy interpreter, including failure propagation.
+        # This models GitHub's shell/pack selection, not the real browser.
+        app_runner = commands(app_job.split('      - name: Test full game pack in Chromium\n',1)[1])
+        with tempfile.TemporaryDirectory() as folder:
+            binpath=Path(folder)/'python'
+            binpath.write_text('#!/bin/bash\nprintf "%s|%s\\n" "$1" "${PYTHONPATH-unset}" >> "$APP_CAPTURE"\nif [[ "$1" = "${APP_FAIL-unset}" ]]; then exit 7; fi\n',encoding='utf-8')
+            binpath.chmod(0o700)
+            log=Path(folder)/'capture'; env={**os.environ,'PATH':folder+os.pathsep+os.environ.get('PATH',''),'APP_CAPTURE':str(log),'PYTHONPATH':'baseline'}
+            for label,scripts in packs:
+                with self.subTest(app_pack=label):
+                    log.write_text('',encoding='utf-8'); env['SCRIPTS']=scripts
+                    self.assertEqual(subprocess.run(['bash','-e','-c',app_runner],env=env,capture_output=True,timeout=10).returncode,0)
+                    self.assertEqual(log.read_text().splitlines(),['tests/'+name+'|.' for name in scripts.split()])
+                    log.write_text('',encoding='utf-8')
+                    failed=subprocess.run(['bash','-e','-c',app_runner],env={**env,'APP_FAIL':'tests/'+scripts.split()[0]},capture_output=True,timeout=10)
+                    self.assertEqual(failed.returncode,7);self.assertEqual(len(log.read_text().splitlines()),1)
+                    log.write_text('',encoding='utf-8')
+                    selected=[(name,run) for name,(pack,run) in scenario_runs.items() if pack==label]
+                    for name,run in selected:
+                        self.assertEqual(subprocess.run(['bash','-e','-c',run],env=env,capture_output=True,timeout=10).returncode,0)
+                    self.assertEqual(log.read_text().splitlines(),['tests/'+name+'|.' for name,_ in selected])
+                    for name,run in selected:
+                        result=subprocess.run(['bash','-e','-c',run],env={**env,'APP_FAIL':'tests/'+name},capture_output=True,timeout=10)
+                        self.assertEqual(result.returncode,7,name)
         self.assertIn('name: studio-browser (${{ matrix.shard }})',browser)
         self.assertIn('fail-fast: false',browser)
         self.assertIn('max-parallel: 3',browser)

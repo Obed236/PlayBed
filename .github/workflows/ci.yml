@@ -212,6 +212,20 @@ jobs:
             PYTHONPATH=. python "tests/$script"
           done
 
+      # Keep the protected matrix check names stable; add required scenarios
+      # as steps within their existing jobs rather than changing matrix.scripts.
+      - name: Guest active room resume checks
+        if: matrix.pack == 'strategy'
+        run: PYTHONPATH=. python tests/guest_active_resume_browser.py
+
+      - name: Guest lost response checks
+        if: matrix.pack == 'strategy'
+        run: PYTHONPATH=. python tests/guest_lost_response_browser.py
+
+      - name: Party room resume checks
+        if: matrix.pack == 'party'
+        run: PYTHONPATH=. python tests/party_resume_browser.py
+
       - name: Additional strategy visual checks
         if: matrix.pack == 'strategy'
         run: PYTHONPATH=. python tests/session_layout_browser.py
@@ -219,6 +233,10 @@ jobs:
       - name: Additional puzzles visual checks
         if: matrix.pack == 'puzzles'
         run: PYTHONPATH=. python tests/studio_game_navigation_browser.py
+
+      - name: Studio theme preference checks
+        if: matrix.pack == 'puzzles'
+        run: PYTHONPATH=. python tests/studio_theme_browser.py
 
       - name: Additional party visual checks
         if: matrix.pack == 'party'
