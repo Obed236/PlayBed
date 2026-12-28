@@ -36,11 +36,15 @@
       svg.dataset.motionKey=p;svg.setAttribute("viewBox","0 0 48 48");svg.setAttribute("class","classics-piece "+(p===p.toUpperCase()?"white":"black"));svg.setAttribute("aria-hidden","true");
       path.setAttribute("d",shapes[p.toLowerCase()]);path.setAttribute("fill","currentColor");path.setAttribute("fill-rule","evenodd");path.setAttribute("stroke","var(--edge)");path.setAttribute("stroke-width","1.5");path.setAttribute("stroke-linejoin","round");svg.append(path);return svg
   }
-  async function api(data,code){
+  function currentSnapshot(next,code,epoch){
+    return state?.code===code&&!busy&&epoch===noticeEpoch&&next?.code===code&&
+      (next.game===undefined||next.game===game)&&Number.isSafeInteger(next.revision)&&next.revision>=state.revision;
+  }
+  async function api(data,code,pollEpoch){
     const res=await fetch(endpoint+(data?"":"?code="+encodeURIComponent(code)),{method:data?"POST":"GET",headers:data?{"Content-Type":"application/json","X-Classics-Token":root.dataset.token}:{},body:data?JSON.stringify(data):undefined,cache:"no-store"});
     let out;try{out=await res.json()}catch{out={}}
     if(!res.ok){
-      if(out.state) render(out.state);
+      if(out.state&&(pollEpoch===undefined||currentSnapshot(out.state,code,pollEpoch))) render(out.state);
       const e=new Error(out.error||(res.status===404?"Salon indisponible.":res.status===429?"Trop de tentatives. Réessaie bientôt.":"Coup indisponible ou connexion interrompue."));
       e.status=res.status;throw e;
     }return out
@@ -203,11 +207,11 @@
     if(state&&state.mode==="online"&&!polling&&!busy&&!document.hidden){
       polling=true;const code=state.code,epoch=noticeEpoch;
       try{
-        const next=await api(null,code);
-        if(state&&state.code===code&&!busy&&next.revision>state.revision)render(next);
-        // A poll started before another action/navigation may not replace its
-        // message. Nor may a stale or unrelated response confirm recovery.
-        if(state?.code===code&&!busy&&epoch===noticeEpoch&&next.code===code&&Number.isInteger(next.revision)&&next.revision>=state.revision)syncNotice(next,code);
+        const next=await api(null,code,epoch);
+        if(currentSnapshot(next,code,epoch)){
+          if(next.revision>state.revision)render(next);
+          syncNotice(next,code);
+        }
       }
       catch(e){if(state?.code===code&&!busy&&epoch===noticeEpoch&&++errors>=2)msg(e.message)}
       finally{polling=false}

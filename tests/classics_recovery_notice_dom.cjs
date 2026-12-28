@@ -141,6 +141,32 @@ async function run(game,{initial,accepted,afterOpponent,move}){
     resolve(ok(initial));await oldPoll;assert.equal(p.error.textContent,uncertain);
     await p.poll(ok(accepted));assert.equal(p.error.hidden,true);p.assertPosts(1,expected);
 
+    // Ignore unrelated or malformed snapshots without consuming the notice.
+    p=await boot(game,initial);
+    await p.move(move,offline());
+    const pending=p.error.textContent;
+    for(const invalid of [
+        {...accepted,code:"54321"}, {...accepted,game:game==="dames"?"echecs":"dames"},
+        ...[9,10.5,"11",Number.MAX_SAFE_INTEGER+1,null,undefined].map(revision=>({...accepted,revision})),
+        null
+    ]){
+        await p.poll(ok(invalid));
+        p.assertBoard(initial);assert.equal(p.error.textContent,pending);
+    }
+    await p.poll(ok(accepted));p.assertBoard(accepted);
+    assert.equal(p.error.hidden,true);p.assertPosts(1,expected);
+
+    // A previous poll cannot render after a newer action, even in the same room.
+    p=await boot(game,initial);
+    const previous=p.poll(new Promise(r=>resolve=r));await flush();
+    await p.move(move,offline());
+    resolve(ok(accepted));await previous;p.assertBoard(initial);
+    await p.poll(ok(accepted));p.assertBoard(accepted);p.assertPosts(1,expected);
+
+    p=await boot(game,initial);
+    await p.poll(reject(409,"Conflit",{...accepted,code:"54321"}));
+    p.assertBoard(initial);p.assertPosts(0);
+
     // Navigation resets notice history, but does not send another mutation.
     p=await boot(game,initial);
     await p.move(move,offline());p.back.click();assert.equal(p.error.hidden,true);
