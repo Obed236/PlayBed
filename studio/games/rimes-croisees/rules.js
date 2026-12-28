@@ -4,8 +4,10 @@
    les vers 1 et 3 riment ensemble (A), les vers 2 et 4
    riment ensemble (B), A et B sont deux rimes différentes.
    Chaque vers impose un nombre de syllabes pour son mot
-   final et un thème ; chaque mot affiche ses syllabes (le
-   compte affiché fait foi) et ses thèmes. La rime, elle,
+   final et un thème ; ce nombre correspond à la
+   prononciation courante du mot final, pas au vers entier.
+   Chaque mot affiche ses syllabes (le compte affiché fait
+   foi) et ses thèmes. La rime, elle,
    s'entend : elle n'est pas affichée. */
 (function (global) {
   var MAX_ATTEMPTS = 3;
@@ -99,7 +101,7 @@
           themes: ["nuit", "rêve"] },
         { word: "voix", syllables: 1, rhyme: "ois",
           themes: ["musique", "forêt"] },
-        { word: "oeil", syllables: 1, rhyme: "eil",
+        { word: "œil", syllables: 1, rhyme: "oeil",
           themes: ["lumière", "nuit"] },
         { word: "choix", syllables: 1, rhyme: "ois",
           themes: ["nuit", "décision"] }
@@ -131,7 +133,7 @@
       ] },
     { name: "Lumière et rivière",
       lines: [
-        { text: "La fenêtre laisse entrer :", syllables: 3,
+        { text: "La fenêtre laisse entrer :", syllables: 2,
           theme: "lumière" },
         { text: "Au milieu des flots, une terre :",
           syllables: 1, theme: "lieu" },
@@ -141,7 +143,7 @@
           theme: "calme" }
       ],
       words: [
-        { word: "lumière", syllables: 3, rhyme: "ère",
+        { word: "lumière", syllables: 2, rhyme: "ère",
           themes: ["lumière", "ciel"] },
         { word: "île", syllables: 1, rhyme: "ile",
           themes: ["lieu", "eau"] },

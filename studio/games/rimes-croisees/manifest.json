@@ -7,7 +7,7 @@
   "objective": "Place quatre mots de fin de vers pour croiser les rimes ABAB en respectant syllabes et thèmes.",
   "rules": [
     "Choisis un mot candidat, puis le vers où le placer. Les vers 1 et 3 riment ensemble, les vers 2 et 4 aussi, avec deux rimes différentes.",
-    "Chaque vers impose le nombre de syllabes de son mot final et un thème. Chaque mot affiche ses syllabes, compte qui fait foi, et ses thèmes.",
+    "Chaque vers impose le nombre de syllabes de son mot final, en prononciation courante, et un thème. Ce nombre vise le mot final, pas le vers entier.",
     "La rime s'entend, elle n'est pas affichée. Chaque niveau a exactement une solution.",
     "Trois validations par niveau ; valider un quatrain incomplet ne consomme pas d'essai. L'indice place un mot de la solution."
   ],
@@ -22,8 +22,8 @@
   },
   "files": {
     "game.js": "94e673031f8b56e18c5b459b028da0f54165dd073c4e034d8361d81adf1c20dc",
-    "index.html": "8a4991808aecef10280b70e52d27d8dccfd742022642a523f8d73367b6dc1fd8",
-    "rules.js": "a090957a095b8dac4c5d99965cba487ef0348a3dd459c54f5167bf4c336dc46c",
+    "index.html": "ba413b05655d07fc926f458b084e0a11b11bea8af4f84ab2c0ff3bff9f2713ff",
+    "rules.js": "7b490eeb4bae89ba2db131ce38cb5becd733da887ea9daa359ae3d4ff3d697f2",
     "style.css": "e48569fc8835f741c351380d933695cbb829fac54b299299c528df148f5d748f"
   }
 }

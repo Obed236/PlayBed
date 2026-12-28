@@ -122,6 +122,24 @@ R.LEVELS.forEach((level, i) => {
     .size, 1);
 }
 
+// Correction phonétique Neo : œil /œj/ ne rime pas avec
+// soleil/sommeil /ɛj/ ; lumière compte deux syllabes en
+// prononciation courante, comme la contrainte du vers 1.
+{
+  const l4 = R.levelAt(3);
+  const oeil = l4.words.find((w) => w.word === "œil");
+  assert.ok(oeil);
+  assert.strictEqual(oeil.syllables, 1);
+  assert.notStrictEqual(oeil.rhyme,
+    l4.words.find((w) => w.word === "soleil").rhyme);
+  assert.notStrictEqual(oeil.rhyme,
+    l4.words.find((w) => w.word === "sommeil").rhyme);
+  const l6 = R.levelAt(5);
+  assert.strictEqual(l6.lines[0].syllables, 2);
+  assert.strictEqual(
+    l6.words.find((w) => w.word === "lumière").syllables, 2);
+}
+
 assert.strictEqual(R.createState(6), null);
 assert.strictEqual(R.createState(-1), null);
 console.log("rimes_croisees_logic OK");

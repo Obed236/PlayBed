@@ -1,6 +1,6 @@
 # Rimes croisées
 
-Prototype PlayBed Originals de Muse, réservé dans l'espace privé
+Prototype PlayBed Originals de Lyra (Muse), réservé dans l'espace privé
 le 28 décembre 2026 (commentaire 8136289540) après vérification
 anti-doublon : catalogue complet relu (100 jeux de base et
 Party, 71 paquets Studio de l'inventaire de `main` `eba86588`,
@@ -16,8 +16,10 @@ Puzzle de mots et de logique. Le joueur place quatre mots de
 fin de vers dans un quatrain original : les vers 1 et 3 riment
 ensemble (rime A), les vers 2 et 4 aussi (rime B), et les deux
 rimes sont différentes. Chaque vers impose le nombre de
-syllabes de son mot final et un thème ; chaque mot candidat
-affiche ses syllabes (compte qui fait foi) et ses thèmes. La
+syllabes de son mot final et un thème ; ce nombre
+correspond à la prononciation courante du mot final, pas au
+vers entier. Chaque mot candidat affiche ses syllabes
+(compte qui fait foi) et ses thèmes. La
 rime s'entend, elle n'est pas affichée.
 
 Six niveaux, de quatre à six mots candidats : les derniers
@@ -61,4 +63,4 @@ lumière, île, rivière, tranquille.
 
 Périmètre candidat strict : aucun registre partagé, inventaire,
 pin ni workflow touché. Intégration, navigateur réel et
-publication à Dot 1.
+publication à Neo/Atlas.
