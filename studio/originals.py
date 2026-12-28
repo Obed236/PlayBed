@@ -87,6 +87,8 @@ APPROVED = {
     "archipel-des-lagunes": "5d2f15e95e4a34e6238bbce0b71232fa7b631ad4378daa253cdbab8e744ccf8e",
     "cribbage": "73a6131a0d02f2a3d7f2005a86b5c112472f202121c979558dedb281e295ec67",
     "cases-effacees": "ec3561b63226c93f3766d13ac91e79f9f4a8def66808bc58c551f3bb9fe9f5d7",
+    "fuseaux-en-escale": "7e1b4743fb049a4c44d78e2d6fe86aecf6253e82b39e15874f1e06588eb5672a",
+    "poursuite-sur-piste": "2f6cdff184750c4c01ea217926b5764f39c00253d6603262803fd0be9371c552",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres", "cartes": "Cartes"}
 EDITORIAL = {
@@ -165,6 +167,8 @@ EDITORIAL = {
     "golf-des-cartes": dict(headline="Adaptation du jeu classique de golf de cartes", scoring="Dévoile ou échange six cartes pour obtenir le score le plus bas. Les paires verticales de même rang s’annulent. Après un premier jeu entièrement dévoilé, l’adversaire joue son dernier tour, dans la limite de 48 tours. La pioche vide sans finisseur termine la manche. Solo contre le robot ou duo sur le même écran, sans mise ni argent. Les résultats restent sur cet écran.", tips=["La défausse doit être échangée, pas défaussée de nouveau.", "Cherche les paires et les cartes de faible valeur."], skills="Observation, mémoire et anticipation."),
     "cribbage": dict(headline="Adaptation du jeu classique de cribbage", scoring="Deux joueurs reçoivent six cartes et en donnent deux au crib du donneur. Le non-donneur joue en premier ; avance les séries sans dépasser 31, puis compte les mains et le crib. Les combinaisons de 15, paires, suites, couleurs et valet de la coupe rapportent des points. Le donneur change à chaque manche et le premier à 121 points gagne immédiatement. Solo contre le robot ou duo sur le même écran, sans mise ni argent. Les résultats restent sur cet écran.", tips=["Observe les cartes qui peuvent former 15 et les suites avant la défausse.", "Au jeu des cartes, évite de laisser un total facile à compléter à 15 ou 31."], skills="Calcul mental, anticipation et stratégie."),
     "cases-effacees": dict(headline="Adaptation du casse-tête classique Hitori", scoring="Six grilles de 4 × 4 à 6 × 6 à solution unique. Masque les chiffres répétés : chaque ligne et chaque colonne ne contient que des chiffres clairs distincts. Deux cases noires ne se touchent jamais par un côté, et toutes les cases claires restent reliées par les côtés. Les repères clairs sont facultatifs. Indice explicite sans modification et annulation. Les résultats restent sur cet écran.", tips=["Observe les chiffres répétitifs et les cases noires voisines.", "Ne coupe pas les passages entre les cases claires."], skills="Déduction et logique spatiale."),
+    "fuseaux-en-escale": dict(headline="Puzzle horaire original PlayBed Studio", scoring="Six itinéraires de trois à six étapes à solution unique. Règle le départ UTC et chaque escale de 1 à 3 ou 4 heures selon le niveau. Toutes les fenêtres locales doivent être respectées, début inclus et fin exclue, sans dépasser le budget. Les décalages et vols sont des données de jeu, sans heure d’été ni changement de date. Trois validations, indice qui règle une valeur et annulation. Les résultats restent sur cet écran.", tips=["Convertis chaque heure UTC avec le décalage affiché.", "Vérifie le budget total et les fenêtres avant de valider."], skills="Calcul mental, déduction et planification."),
+    "poursuite-sur-piste": dict(headline="Poursuite cycliste originale PlayBed Studio", scoring="Trois épreuves de huit tours. Choisis l’allure et prépare un relais pour répartir l’effort entre quatre cyclistes. Un relais place le premier en dernière position avant le tour. À énergie négative, un cycliste décroche définitivement. Trois arrivants doivent terminer dans le délai. Les résultats restent sur cet écran.", tips=["Change de leader avant que son énergie ne s’épuise.", "Équilibre allure et aspiration pour préserver au moins trois cyclistes."], skills="Anticipation, stratégie et gestion de l’effort."),
 }
 
 
@@ -210,10 +214,12 @@ MANIFESTS = {slug: approved_manifest(slug, pin) for slug, pin in APPROVED.items(
 ORIGINALS = {}
 ORIGINAL_CONTENT = {}
 STUDIO_CREDIT = "Développé par PlayBed Studio"
+# Two exact historical first-party labels; only APPROVED pinned originals are in MANIFESTS.
+STUDIO_AUTHORS = frozenset({"PlayBed Originals", "PlayBed Studio"})
 for slug, manifest in MANIFESTS.items():
     edit = EDITORIAL[slug]
     ORIGINALS[slug] = dict(name=manifest["title"], tag=CATEGORY[manifest["category"]], description=manifest["objective"])
-    if manifest["origin"].get("author") == "PlayBed Originals":
+    if manifest["origin"].get("author") in STUDIO_AUTHORS:
         ORIGINALS[slug]["studio_credit"] = STUDIO_CREDIT
     ORIGINAL_CONTENT[slug] = dict(headline=edit["headline"], objective=manifest["objective"],
                                   rules=manifest["rules"] + edit.get("extra_rules", []),

@@ -3,11 +3,16 @@ import re
 import unittest
 
 import test_playbed
-from studio.originals import APPROVED, STUDIO_CREDIT
+from studio.originals import APPROVED, STUDIO_CREDIT, STUDIO_AUTHORS
 from catalog_routes import PAGE_SIZE, party_library, ARCHIVED_DRILLS
 
 
 class StudioBrandCreditTests(unittest.TestCase):
+    def test_exact_first_party_labels(self):
+        self.assertEqual(STUDIO_AUTHORS, {"PlayBed Originals", "PlayBed Studio"})
+        for author in ("", "playbed studio", "PlayBed Studio ", "Auteur indépendant", "PlayBed Studio tiers"):
+            self.assertNotIn(author, STUDIO_AUTHORS)
+
     def test_exact_credit_scope_in_public_catalogue(self):
         app = test_playbed.app.app
         client = app.test_client()

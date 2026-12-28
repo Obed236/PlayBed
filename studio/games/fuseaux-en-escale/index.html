@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Fuseaux en escale | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>Fuseaux en escale</h1>
+<p>Choisis l'heure de départ et la durée de chaque escale : chaque étape doit tomber dans sa fenêtre locale, sans dépasser le budget de voyage. Une seule solution par niveau.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="budget" id="budget" aria-label="Budget de voyage"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : un globe, des arcs de vol et trois horloges de fuseaux horaires">
+<title>Fuseaux en escale</title>
+<rect width="640" height="220" rx="18" fill="#0b2440"/>
+<circle cx="320" cy="235" r="150" fill="#123c63"/>
+<g fill="none" stroke="#2f6da3" stroke-width="3">
+<ellipse cx="320" cy="235" rx="150" ry="150"/>
+<ellipse cx="320" cy="235" rx="96" ry="150"/>
+<ellipse cx="320" cy="235" rx="42" ry="150"/>
+<line x1="170" y1="235" x2="470" y2="235"/>
+<path d="M186 160 Q320 205 454 160"/>
+<path d="M186 310 Q320 265 454 310"/>
+</g>
+<g fill="none" stroke="#fbbf24" stroke-width="4" stroke-dasharray="10 8">
+<path class="cover-arc" d="M96 150 Q220 40 330 96"/>
+<path class="cover-arc" d="M330 96 Q450 150 548 62"/>
+</g>
+<g fill="#f8fafc"><circle cx="96" cy="150" r="8"/><circle cx="330" cy="96" r="8"/><circle cx="548" cy="62" r="8"/></g>
+<g class="cover-clock" font-family="Georgia, serif" font-weight="bold">
+<circle cx="96" cy="86" r="34" fill="#fffdf5" stroke="#0b2440" stroke-width="4"/>
+<line x1="96" y1="86" x2="96" y2="64" stroke="#0b2440" stroke-width="5"/>
+<line x1="96" y1="86" x2="112" y2="94" stroke="#b91c1c" stroke-width="5"/>
+<circle cx="330" cy="160" r="34" fill="#fffdf5" stroke="#0b2440" stroke-width="4"/>
+<line x1="330" y1="160" x2="312" y2="146" stroke="#0b2440" stroke-width="5"/>
+<line x1="330" y1="160" x2="330" y2="182" stroke="#b91c1c" stroke-width="5"/>
+<circle cx="548" cy="140" r="34" fill="#fffdf5" stroke="#0b2440" stroke-width="4"/>
+<line x1="548" y1="140" x2="566" y2="128" stroke="#0b2440" stroke-width="5"/>
+<line x1="548" y1="140" x2="536" y2="158" stroke="#b91c1c" stroke-width="5"/>
+</g>
+</svg>
+
+<div class="controls">
+<button type="button" class="primary" id="validate">Valider le voyage</button>
+<button type="button" id="hint">Indice</button>
+<button type="button" id="undo">Annuler</button>
+<button type="button" id="reset">Recommencer</button>
+<button type="button" id="next" hidden>Niveau suivant</button>
+</div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+
+<section class="board" id="board" aria-label="Itinéraire du voyage"></section>
+
+<details>
+<summary>Règles et commandes</summary>
+<ul>
+<li>Tu choisis l'heure de départ en temps universel (UTC) et la durée de chaque escale, de 1 h au maximum affiché à côté de chaque escale et dans la barre de budget (3 ou 4 h selon le niveau).</li>
+<li>Chaque étape, départ compris, doit tomber dans sa fenêtre locale : début inclus, fin exclue. L'heure locale vaut l'heure UTC plus le décalage affiché.</li>
+<li>La durée totale, vols et escales, ne doit pas dépasser le budget du niveau.</li>
+<li>Les décalages affichés font foi : ce sont ceux du jeu, sans heure d'été. Le changement de date n'a pas d'importance, seule l'heure locale compte.</li>
+<li>Chaque niveau a exactement une solution. Tu as trois validations par niveau ; l'indice règle une valeur à ta place.</li>
+<li>Au clavier : Tab pour naviguer, Entrée ou Espace pour les boutons, Ctrl+Z pour annuler le dernier réglage.</li>
+</ul>
+</details>
+</main>
+</body>
+</html>
