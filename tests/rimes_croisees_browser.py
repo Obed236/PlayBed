@@ -203,6 +203,56 @@ def check_theme(browser, origin):
         assert page.evaluate(scheme) == "dark"
         page.emulate_media(color_scheme="light")
         assert page.evaluate(scheme) == "light"
+        # Sombre explicite sur système clair : l'attribut gagne,
+        # état et géométrie invariants.
+        rect = page.evaluate(
+            "JSON.stringify(document.getElementById('board')"
+            ".getBoundingClientRect())")
+        page.evaluate(
+            "document.documentElement.dataset.theme = 'dark'")
+        assert page.evaluate(scheme) == "dark"
+        assert page.evaluate(
+            "JSON.stringify(document.getElementById('board')"
+            ".getBoundingClientRect())") == rect
+        # Focus et bords calculés : contraste au moins 3 dans
+        # les deux thèmes, chip sélectionné et select inclus.
+        for theme in ("light", "dark"):
+            page.evaluate(
+                "document.documentElement.dataset.theme = '%s'"
+                % theme)
+            ratios = page.evaluate(
+                r"""() => {
+                  const lum = c => {
+                    const v = c.match(/\d+(\.\d+)?/g)
+                      .slice(0, 3).map(x => x / 255)
+                      .map(x => x <= .04045 ? x / 12.92
+                        : ((x + .055) / 1.055) ** 2.4);
+                    return .2126 * v[0] + .7152 * v[1]
+                      + .0722 * v[2]; };
+                  const ratio = (a, b) => {
+                    const [x, y] = [lum(a), lum(b)]
+                      .sort((p, q) => q - p);
+                    return (x + .05) / (y + .05); };
+                  const chip = document.querySelector(
+                    '[data-focus-id="chip-1"]');
+                  const cs = getComputedStyle(chip);
+                  const sel = getComputedStyle(
+                    document.getElementById('level'));
+                  const root = getComputedStyle(
+                    document.documentElement);
+                  const bg = root.getPropertyValue('--bg-2');
+                  const hex = h => 'rgb(' + [1, 3, 5].map(
+                    i => parseInt(h.slice(i, i + 2), 16))
+                    .join(',') + ')';
+                  return [
+                    ratio(cs.borderColor, cs.backgroundColor),
+                    ratio(sel.borderColor, sel.backgroundColor),
+                    ratio(hex(root.getPropertyValue('--focus')
+                      .trim()), hex(bg.trim())),
+                    ratio(hex(root.getPropertyValue('--border')
+                      .trim()), hex(bg.trim()))]; }""")
+            for value in ratios:
+                assert value >= 3, (width, theme, ratios)
         assert page.evaluate(
             "document.documentElement.scrollWidth <= innerWidth")
         boxes = page.evaluate(
