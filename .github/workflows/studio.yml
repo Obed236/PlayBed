@@ -131,6 +131,10 @@ jobs:
           node tests/cribbage_dom.cjs
           node tests/cases_effacees_logic.cjs
           node tests/cases_effacees_dom.cjs
+          node tests/fuseaux_en_escale_logic.cjs
+          node tests/fuseaux_en_escale_dom.cjs
+          node tests/poursuite_sur_piste.cjs
+          node tests/fuseaux_poursuite_oracle.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -198,6 +202,7 @@ jobs:
               orbite_fugace_browser.py
               col_azur_browser.py
               tentes_et_arbres_browser.py
+              fuseaux_en_escale_browser.py
           - shard: C
             scripts: >-
               mosaiques_rivales_browser.py
@@ -223,6 +228,7 @@ jobs:
               muse6_a11y_browser.py
               grille_binaire_browser.py
               golf_des_cartes_browser.py
+              poursuite_sur_piste_browser.py
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

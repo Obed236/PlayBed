@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poursuite sur piste</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><b>VÉLODROME / 2 KM</b><button id="reset">Rejouer</button></header>
+<h1>Poursuite sur piste</h1>
+<label>Épreuve <select id="level"><option value="0">Qualification</option><option value="1">Demi-finale</option><option value="2">Finale</option></select></label>
+<section aria-label="Chronométrage">
+<svg viewBox="0 0 360 142" aria-hidden="true">
+<rect x="22" y="23" width="316" height="96" rx="48" stroke="#ad6541" stroke-width="42" fill="none"/>
+<g fill="none" stroke="#ffd4a1">
+<rect x="12" y="13" width="336" height="116" rx="58"/>
+<rect id="lane" x="22" y="23" width="316" height="96" rx="48" stroke-dasharray="4 5"/>
+<rect x="32" y="33" width="296" height="76" rx="38"/>
+</g>
+<path d="M70 2v42" stroke="white" stroke-width="5"/>
+<g id="markers"></g>
+</svg>
+<div><strong id="clock"></strong><small id="goal"></small></div>
+</section>
+<p id="status" role="status"></p>
+<div id="team"></div>
+<button id="relay" aria-pressed="false">Passer le relais</button>
+<div id="paces"><button>Souple</button><button>Train</button><button>Sprint</button></div>
+<details><summary>Comment courir ?</summary>
+<p>Termine 8 tours avec au moins 3 cyclistes dans le temps indiqué. Chaque bouton d’allure lance un tour. Le nombre entre parenthèses indique combien de cyclistes décrocheront pour cette allure.</p>
+<p>Le relais place le premier en dernière position pour le prochain tour. Appuie à nouveau pour annuler. De la tête à la queue, les coûts en énergie sont de 4/2/1/1 en souple, 6/3/2/2 au train et 9/5/4/4 en sprint. À zéro on tient encore, en dessous on décroche définitivement.</p>
+</details>
+</main>
+</body></html>

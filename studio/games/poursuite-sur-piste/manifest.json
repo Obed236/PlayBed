@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "poursuite-sur-piste",
+  "title": "Poursuite sur piste",
+  "category": "sport",
+  "design_id": "quatuor-aspiration-relais-chrono-troisieme",
+  "objective": "Boucle huit tours dans le temps imparti avec au moins trois cyclistes.",
+  "rules": [
+    "Choisis une allure à chaque tour. Les quatre cyclistes dépensent moins en aspiration qu’en tête.",
+    "Un relais envoie le premier à la fin de la file avant l’effort. Une énergie négative fait décrocher définitivement.",
+    "Le troisième doit franchir la ligne dans le délai. Trois épreuves sont disponibles."
+  ],
+  "controls": [
+    "Touche une allure ou utilise Tab et Entrée. Passe le relais avant le tour si nécessaire. Rejouer réinitialise la course."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Studio",
+    "rights_note": "Conception, textes, code et dessin vectoriel originaux sans ressource tierce."
+  },
+  "files": {
+    "game.js": "c3796688d672d887898d62c173771a1771d73feefc31277705fb572a92a20583",
+    "index.html": "0d3f12353ab57bbb9725538bd109932aa08b811df2b6630609052b61320de8cb",
+    "rules.js": "01ca8498c5d12e39991b819042b920ca500a8f3671af0ccf9a1c7e2e20e60bd4",
+    "style.css": "e4a3536a278a7c184171844176e3465af31fc73c4d787ae6350e2733c2ebceb1"
+  }
+}

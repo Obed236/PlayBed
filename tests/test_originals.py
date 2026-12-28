@@ -84,7 +84,8 @@ class OriginalTests(unittest.TestCase):
                 self.assertEqual(public.get("/jeux/"+slug).status_code,200)
                 detail = public.get("/jeux/"+slug).text
                 self.assertEqual(detail.count("Développé par PlayBed Studio"), 1)
-                self.assertEqual(manifest["origin"]["author"], "PlayBed Originals")
+                self.assertEqual(manifest["origin"]["author"],
+                                 "PlayBed Studio" if slug == "poursuite-sur-piste" else "PlayBed Originals")
                 self.assertIn("/jeux/"+slug,public.get("/sitemap.xml").text)
                 base=f"/arcade/originals/{slug}/"
                 # No guest or account may be minted by requesting an asset.

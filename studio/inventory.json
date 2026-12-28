@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 72,
+  "candidate_count": 74,
   "candidates": [
     {
       "bytes": 28345,
@@ -355,6 +355,17 @@
       "title": "Forge des marées"
     },
     {
+      "bytes": 28074,
+      "category": "logique",
+      "design_id": "depart-utc-escales-fenetres-locales-solution-unique",
+      "origin": "original",
+      "package_sha256": "b9b469a52c322384c9292b4714af10241d3cc4911eac591657b67fda837fc264",
+      "publication_allowed": false,
+      "slug": "fuseaux-en-escale",
+      "status": "preflight-only",
+      "title": "Fuseaux en escale"
+    },
+    {
       "bytes": 15960,
       "category": "strategie",
       "design_id": "influence-cotiere-reserves-symetriques",
@@ -584,6 +595,17 @@
       "slug": "points-et-carres",
       "status": "preflight-only",
       "title": "Points et carrés"
+    },
+    {
+      "bytes": 7755,
+      "category": "sport",
+      "design_id": "quatuor-aspiration-relais-chrono-troisieme",
+      "origin": "original",
+      "package_sha256": "69b97bc1b14bf7466b25f96bc76e69b8230c5a765bd5dafc8adb2bba79f62253",
+      "publication_allowed": false,
+      "slug": "poursuite-sur-piste",
+      "status": "preflight-only",
+      "title": "Poursuite sur piste"
     },
     {
       "bytes": 14438,
