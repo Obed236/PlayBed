@@ -42,23 +42,39 @@ function ouvrir(slug,rangee=false){
   return {...elements,delais};
 }
 const e=ouvrir("encre-vagabonde");
+const encreRules=require("../studio/games/encre-vagabonde/rules.js");
+const letter=id=>String.fromCharCode(65+id);
+const expectedTraits=(plan,used=[])=>plan.liens.filter(([a,b])=>!used.some(([x,y])=>a===x&&b===y||a===y&&b===x)).map(([a,b])=>letter(a)+" vers "+letter(b));
+const traitList=game=>game['trait-list'].children.map(li=>li.textContent);
 for(let n=0;n<8;n++){
   assert.equal(e.dessin.value,String(n));
-  const taille=e.traits.children.length;
+  const taille=e.traits.children.length, plan=encreRules.plan(n), used=[];
+  let position=plan.depart;
+  assert.deepEqual(traitList(e),expectedTraits(plan));
+  assert.match(e['trait-position'].textContent,new RegExp('Départ : '+letter(plan.depart)+'. Arrivée : '+letter(plan.arrivee)));
   for(let i=0;i<taille;i++){
     e.aide.click();
-    e.points.children.find(b=>b.classList.has("indice")).click();
+    const b=e.points.children.find(b=>b.classList.has("indice")), target=Number(b.id.slice(5));
+    b.click();used.push([position,target]);position=target;
+    assert.deepEqual(traitList(e),expectedTraits(plan,used));
+    assert.ok(e['trait-position'].textContent.includes('Position actuelle : '+letter(target)));
   }
+  assert.equal(e['trait-empty'].hidden,false);
   assert.match(e.etat.textContent,/terminé/);
   assert.equal(focus,n===7?e.reset:e.suite);
   const terminal=e.etat.textContent;e.aide.onclick();assert.equal(e.etat.textContent,terminal);
   e.retour.click();
+  assert.equal(traitList(e).length,1);assert.equal(e["trait-empty"].hidden,true);
   e.suite.onclick();
   assert.equal(Number(e.dessin.value),n);
   e.aide.click();
   e.points.children.find(b=>b.classList.has("indice")).click();
   if(n<7)e.suite.click();
 }
+const impasse=ouvrir("encre-vagabonde");
+impasse.points.children.find(b=>b.id==="point2").click();
+assert.match(impasse.etat.textContent,/Impasse/);assert.equal(traitList(impasse).length,5);
+assert.equal(focus,impasse.retour);impasse.retour.click();assert.equal(traitList(impasse).length,6);
 const undoFocus=ouvrir("encre-vagabonde");
 undoFocus.points.children.find(b=>!b.disabled).click();undoFocus.retour.click();
 assert.ok(undoFocus.retour.disabled);assert.equal(focus,undoFocus.points.children.find(b=>!b.disabled));

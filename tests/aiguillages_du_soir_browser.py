@@ -56,6 +56,20 @@ def check(browser,origin,width,height,reduced=False):
     expect(page.get_by_role("heading",name="Aiguillages du soir")).to_be_visible()
     assert page.evaluate("innerWidth")==width and page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     expect(page.locator("#advance")).to_be_disabled();expect(page.locator("#paced")).not_to_be_checked()
+    guide=page.locator("#route-guide")
+    for index,edge_count,train_count in ((0,3,2),(1,8,3),(2,10,4)):
+        page.locator("#level").select_option(str(index))
+        guide.locator("summary").focus();page.keyboard.press("Enter")
+        assert guide.evaluate("e=>e.open")
+        expect(page.locator("#route-list li")).to_have_count(edge_count)
+        expect(page.locator("#departures li")).to_have_count(train_count)
+        expect(page.locator("#route-list li").first).to_contain_text("liaison fixe")
+        if index==1:
+            expect(page.locator("#route-list li").filter(has_text="Détour vers Aig. 2")).to_have_count(1)
+            expect(page.locator("#departures li").last).to_contain_text("créneau 3")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.keyboard.press("Enter");assert not guide.evaluate("e=>e.open")
+    page.locator("#level").select_option("0")
     for ident in ("#level","#start","#advance","#reset","[data-switch]"):
         box=page.locator(ident).first.bounding_box();assert box and box["width"]>=44 and box["height"]>=44
     # Default manual cadence never advances without action. Keyboard Enter on

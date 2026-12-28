@@ -99,6 +99,7 @@ jobs:
           node tests/cimes_minuit_dom.cjs
           node tests/encre_rives.cjs
           node tests/encre_rives_dom.cjs
+          node tests/studio_text_a11y.cjs
           node tests/sablier_de_brume_logic.cjs
           node tests/sablier_de_brume_dom.cjs
           node tests/jardin_des_saisons_logic.cjs

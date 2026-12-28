@@ -1,5 +1,6 @@
 """Studio read-only portal: real Flask requests, local metadata fixtures only."""
 from contextlib import contextmanager
+from html import unescape
 import json
 import re
 from pathlib import Path
@@ -71,6 +72,7 @@ class StudioPortalTests(unittest.TestCase):
             self.assertIsNone(re.search(r'href=["\x27](?:https://playbed.fr)?/(?:admin(?:/|["\x27])|studio(?:/|[?"\x27])|createur(?:/|[?"\x27]))',r.text),path)
             self.assertNotIn('/studio/createur#person',r.text)
             self.assertNotIn('data-studio-catalogue',r.text)
+            self.assertNotIn('--compare-existing',r.text);self.assertNotIn('--require-candidate',r.text)
 
     def test_public_hidden_and_no_guest_bootstrap(self):
         c=self.client();self.assert_hidden(c)
@@ -105,6 +107,35 @@ class StudioPortalTests(unittest.TestCase):
         _,ctx=self.private_page(c,category='Lettres');self.assertTrue(ctx['inventory']);self.assertTrue(all(x['category']=='Lettres' for x in ctx['inventory']))
         _,ctx=self.private_page(c,q='zzzz-inexistant-qa');self.assertEqual(ctx['matches'],0)
         _,ctx=self.private_page(c,status='invalide',category='invalide');self.assertEqual(ctx['matches'],len(APPROVED))
+
+    def test_sdk_help_is_current_read_only_documentation(self):
+        c=self.admin()
+        with patch('studio.pipeline.inventory',side_effect=AssertionError('Help must not execute preflight')), \
+             patch('sdk.scaffold.create_scaffold',side_effect=AssertionError('Help must not execute scaffold')):
+            r,ctx=self.private_page(c)
+        docs={doc['label']:doc for doc in ctx['docs']}
+        create=docs['Créer un prototype']
+        self.assertIn('mkdir -p builds',create['command']);self.assertIn('--author "Prénom Nom"',create['command'])
+        self.assertIn('nom réel',create['description']);self.assertIn('champ auteur reste vide',create['description'])
+        manifest=docs['Renseigner le manifeste'];self.assertIsNone(manifest['command'])
+        for field in ('objective','rules','controls','origin.author','origin.rights_note','commence vide','ne prouve pas les droits'):
+            self.assertIn(field,manifest['description'])
+        self.assertLess(list(docs).index('Renseigner le manifeste'),list(docs).index('Sceller les fichiers'))
+        preflight=docs['Prévalider un nouveau paquet']
+        self.assertEqual(preflight['command'],'python -m studio.pipeline --games builds --compare-existing --require-candidate')
+        for detail in ('facultatives','studio/games','sélection vide','sans modifier l’inventaire','ni autoriser une publication'):
+            self.assertIn(detail,preflight['description'])
+        revision=docs['Réviser un titre existant (alternative)']
+        self.assertEqual(revision['command'],'python -m studio.pipeline')
+        self.assertIn('sans --compare-existing',revision['description']);self.assertIn('Ne pas remplacer',revision['description'])
+        sdk=unescape(r.text.split('id="studio-sdk"',1)[1])
+        for doc in (create,manifest,preflight,revision):
+            self.assertIn(doc['description'],sdk)
+            if doc['command']:self.assertIn(doc['command'],sdk)
+        self.assertNotIn('<form',sdk);self.assertNotIn('<button',sdk)
+        self.assertEqual(c.post('/admin/studio',data={'command':preflight['command']}).status_code,405)
+        unauthorized=self.client().get('/admin/studio')
+        self.assertEqual(unauthorized.status_code,302);self.assertNotIn('--compare-existing',unauthorized.text)
 
     def test_creator_private_and_sitemap_excluded(self):
         c=self.admin();self.assert_hidden(c)
