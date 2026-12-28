@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Recto-verso des sommes | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Recto-verso des sommes</h1><p>Retourne les cartes pour atteindre toutes les sommes cibles. Les cartes restent à leur place.</p></header>
+<div class="gamebar">
+<label for="level">Grille <select id="level"></select></label>
+<div><span>Sommes exactes</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Sommes exactes" value="0" max="1"></progress></div>
+</div>
+<section class="legend" aria-label="Légende"><span class="recto">R · Recto</span><span class="verso">V · Verso</span><span>Fixe = carte verrouillée</span></section>
+<section class="board-card" aria-label="Cartes et sommes">
+  <div id="board" class="board" aria-label="Grille des cartes"></div>
+  <p class="instruction">Chaque carte indique sa valeur visible et l'autre face. Les sommes affichent actuel / cible.</p>
+</section>
+<p id="info" role="status" aria-atomic="true" aria-live="polite"></p>
+<div class="actions">
+<button type="button" class="primary" id="check">Vérifier</button>
+<button type="button" id="hint">Indice</button>
+<button type="button" id="undo">Annuler</button>
+<button type="button" id="reset">Recommencer</button>
+<button type="button" class="primary" id="next" hidden>Suite</button>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Une carte possède deux valeurs différentes. Seule sa face visible compte dans les sommes.</li>
+<li>Retourne les cartes mobiles pour obtenir exactement la somme demandée à droite de chaque ligne et en bas de chaque colonne.</li>
+<li>Les cartes fixes sont verrouillées et leur valeur initiale ne change jamais.</li>
+<li>Vérifier ne modifie aucune carte. Indice indique une carte à retourner, sans la retourner.</li>
+<li>Tab, Entrée ou Espace utilisent les boutons. Ctrl+Z (ou Cmd+Z) annule le dernier changement.</li>
+</ul></details>
+</main></body></html>
