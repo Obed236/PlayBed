@@ -190,13 +190,13 @@ jobs:
       matrix:
         include:
           - pack: strategy
-            scripts: "classics_browser.py naval_cards_browser.py board_games_plus_browser.py abstract_games_browser.py room_hub_browser.py guest_active_resume_browser.py guest_lost_response_browser.py"
+            scripts: "classics_browser.py naval_cards_browser.py board_games_plus_browser.py abstract_games_browser.py room_hub_browser.py"
           - pack: puzzles
             scripts: "classic_puzzle_browser.py brain_games_browser.py puzzle_plus_browser.py word_logic_browser.py general_games_browser.py"
           - pack: tabletop
             scripts: "tabletop_browser.py card_classics_browser.py casual_browser.py arcade_51_browser.py"
           - pack: party
-            scripts: "party_social_browser.py party_group_browser.py party_extra_browser.py party_resume_browser.py"
+            scripts: "party_social_browser.py party_group_browser.py party_extra_browser.py"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -211,6 +211,20 @@ jobs:
           for script in $SCRIPTS; do
             PYTHONPATH=. python "tests/$script"
           done
+
+      # Keep the protected matrix check names stable; add required scenarios
+      # as steps within their existing jobs rather than changing matrix.scripts.
+      - name: Guest active room resume checks
+        if: matrix.pack == 'strategy'
+        run: PYTHONPATH=. python tests/guest_active_resume_browser.py
+
+      - name: Guest lost response checks
+        if: matrix.pack == 'strategy'
+        run: PYTHONPATH=. python tests/guest_lost_response_browser.py
+
+      - name: Party room resume checks
+        if: matrix.pack == 'party'
+        run: PYTHONPATH=. python tests/party_resume_browser.py
 
       - name: Additional strategy visual checks
         if: matrix.pack == 'strategy'
