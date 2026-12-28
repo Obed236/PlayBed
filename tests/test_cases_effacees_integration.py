@@ -30,8 +30,8 @@ def xml_signature(node):
 class CasesEffaceesIntegration(unittest.TestCase):
     def test_public_catalogue_credit_cover_and_private_studio(self):
         c=APP.test_client(); total=100+len(APPROVED)
-        self.assertEqual(total,174)
-        self.assertEqual(len(APPROVED),74)
+        self.assertEqual(total,178)
+        self.assertEqual(len(APPROVED),78)
         self.assertEqual(len(ARCHIVED_DRILLS),6)
         with APP.test_request_context('/jeux'):
             entries={**{slug:meta for slug,meta in GAMES.items() if slug not in ARCHIVED_DRILLS}, **party_library()}

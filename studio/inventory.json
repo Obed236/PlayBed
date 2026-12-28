@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 74,
+  "candidate_count": 78,
   "candidates": [
     {
       "bytes": 29423,
@@ -232,6 +232,17 @@
       "slug": "duel-de-nim",
       "status": "preflight-only",
       "title": "Duel de Nim"
+    },
+    {
+      "bytes": 15998,
+      "category": "cartes",
+      "design_id": "cartes-transfert-influence-trois-blasons-route-interdite",
+      "origin": "original",
+      "package_sha256": "2a3936adf42e168691ee18e061b0054527186f3b17e86e3df5d25c3351d8f33f",
+      "publication_allowed": false,
+      "slug": "duel-des-blasons",
+      "status": "preflight-only",
+      "title": "Duel des blasons"
     },
     {
       "bytes": 21736,
@@ -487,6 +498,17 @@
       "title": "Les enchères du phare"
     },
     {
+      "bytes": 18132,
+      "category": "logique",
+      "design_id": "leviers-statiques-couples-masse-distance-charges-stock-commun",
+      "origin": "original",
+      "package_sha256": "b21511116c670e9cc81671cbea641a18c4f59d950e080d2a7a1b9932483a3c88",
+      "publication_allowed": false,
+      "slug": "leviers-en-equilibre",
+      "status": "preflight-only",
+      "title": "Leviers en équilibre"
+    },
+    {
       "bytes": 16143,
       "category": "arcade",
       "design_id": "peche-moulinet-frein-coups-de-queue",
@@ -586,6 +608,17 @@
       "title": "Perles des abysses"
     },
     {
+      "bytes": 16434,
+      "category": "logique",
+      "design_id": "akari-phares-rayons-orthogonaux-rochers-adjacents",
+      "origin": "original",
+      "package_sha256": "02a2f50a347655cb19b00199a15b6db602c96409ca3a4dd3624603c3a511e50f",
+      "publication_allowed": false,
+      "slug": "phares-en-veille",
+      "status": "preflight-only",
+      "title": "Phares en veille"
+    },
+    {
       "bytes": 19257,
       "category": "strategie",
       "design_id": "points-traits-carres-completes-tour-bonus",
@@ -650,6 +683,17 @@
       "slug": "rectangles-a-chiffres",
       "status": "preflight-only",
       "title": "Rectangles à chiffres"
+    },
+    {
+      "bytes": 15408,
+      "category": "cartes",
+      "design_id": "cartes-bifaces-fixes-sommes-ponderees-lignes-colonnes",
+      "origin": "original",
+      "package_sha256": "9a638d8bcbbae8c05ed28ee03a18aa90f14c407f38f38f8b36ecb13ead2672da",
+      "publication_allowed": false,
+      "slug": "recto-verso-des-sommes",
+      "status": "preflight-only",
+      "title": "Recto-verso des sommes"
     },
     {
       "bytes": 15345,

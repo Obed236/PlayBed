@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="phares-en-veille-title phares-en-veille-desc">
+<title id="phares-en-veille-title">Phares en veille</title><desc id="phares-en-veille-desc">Une baie quadrillée, éclairée par deux phares entre des rochers.</desc>
+<defs><linearGradient id="phares-en-veille-bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#303742"/><stop offset="1" stop-color="#10151d"/></linearGradient><radialGradient id="phares-en-veille-glow"><stop stop-color="#ffedaa" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf39" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="360" rx="26" fill="url(#phares-en-veille-bg)"/>
+<g transform="translate(89 32)" stroke="#8195a3" stroke-width="2">
+<g fill="#203f51">
+<rect x="0" y="0" width="88" height="67" rx="9"/><rect x="94" y="0" width="88" height="67" rx="9"/><rect x="188" y="0" width="88" height="67" rx="9"/><rect x="282" y="0" width="88" height="67" rx="9"/><rect x="376" y="0" width="88" height="67" rx="9"/>
+<rect x="0" y="73" width="88" height="67" rx="9"/><rect x="94" y="73" width="88" height="67" rx="9"/><rect x="188" y="73" width="88" height="67" rx="9"/><rect x="282" y="73" width="88" height="67" rx="9"/><rect x="376" y="73" width="88" height="67" rx="9"/>
+<rect x="0" y="146" width="88" height="67" rx="9"/><rect x="94" y="146" width="88" height="67" rx="9"/><rect x="188" y="146" width="88" height="67" rx="9"/><rect x="282" y="146" width="88" height="67" rx="9"/><rect x="376" y="146" width="88" height="67" rx="9"/>
+<rect x="0" y="219" width="88" height="67" rx="9"/><rect x="94" y="219" width="88" height="67" rx="9"/><rect x="188" y="219" width="88" height="67" rx="9"/><rect x="282" y="219" width="88" height="67" rx="9"/><rect x="376" y="219" width="88" height="67" rx="9"/>
+</g>
+<g fill="#f2d189" stroke="#ffdf91"><rect x="0" y="73" width="88" height="67" rx="9"/><rect x="94" y="73" width="88" height="67" rx="9"/><rect x="188" y="73" width="88" height="67" rx="9"/><rect x="94" y="0" width="88" height="67" rx="9"/><rect x="94" y="146" width="88" height="67" rx="9"/><rect x="282" y="219" width="88" height="67" rx="9"/><rect x="376" y="219" width="88" height="67" rx="9"/><rect x="376" y="146" width="88" height="67" rx="9"/><rect x="376" y="73" width="88" height="67" rx="9"/></g>
+<g fill="#4a505b" stroke="#a9aeb6"><rect x="282" y="73" width="88" height="67" rx="9"/><rect x="94" y="219" width="88" height="67" rx="9"/><rect x="376" y="0" width="88" height="67" rx="9"/></g>
+<g fill="#fffdf3" stroke="none" text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" font-weight="850"><text x="326" y="117">1</text><text x="138" y="263">0</text><text x="420" y="44">2</text></g>
+<g stroke="none"><circle cx="138" cy="106" r="52" fill="url(#phares-en-veille-glow)"/><circle cx="420" cy="252" r="52" fill="url(#phares-en-veille-glow)"/>
+<g fill="#ffcf39" stroke="#272527" stroke-width="3"><circle cx="138" cy="106" r="23"/><circle cx="420" cy="252" r="23"/></g><g stroke="#272527" stroke-width="3" stroke-linecap="round"><path d="M138 93v26m-13-13h26M420 239v26m-13-13h26"/></g></g>
+</g>
+</svg>

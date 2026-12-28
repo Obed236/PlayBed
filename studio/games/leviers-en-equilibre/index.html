@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Leviers en équilibre | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><small class="brand-label">PlayBed Originals</small><h1>Leviers en équilibre</h1><p>Répartis les masses. Chaque levier doit porter la charge demandée et s'équilibrer autour de son pivot.</p></header>
+<div class="command-strip">
+  <div><label for="level">Atelier</label><select id="level"></select></div>
+  <div class="progress-label"><span>Masses installées</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Masses installées" value="0" max="1"></progress></div>
+</div>
+<section class="stock-card" aria-labelledby="stock-heading">
+  <div class="stock-heading"><h2 id="stock-heading">Stock de masses</h2><span id="selection" aria-live="polite">Choisis une masse</span></div>
+  <div id="stock" class="stock"></div>
+  <p class="instruction">Choisis une masse puis une place. Sans sélection, touche une masse mobile pour la rendre au stock.</p>
+</section>
+<section id="beams" class="beams" aria-label="Leviers à équilibrer"></section>
+<p id="info" role="status" aria-atomic="true" aria-live="polite"></p>
+<div class="actions">
+  <button type="button" class="primary" id="check">Vérifier</button>
+  <button type="button" id="hint">Indice</button>
+  <button type="button" id="undo">Annuler</button>
+  <button type="button" id="reset">Recommencer</button>
+  <button type="button" class="primary" id="next" hidden>Suite</button>
+</div>
+<details><summary>Règles et commandes</summary><ul>
+  <li>Chaque masse est unique et doit être utilisée une seule fois. Les masses marquées « Fixe » ne bougent pas.</li>
+  <li>La charge est la somme des quatre masses ; respecte exactement la charge cible.</li>
+  <li>Le moment d'une masse est sa valeur × sa distance au pivot. Les moments à gauche (×3 et ×1) et à droite (×1 et ×2) doivent être égaux.</li>
+  <li>Les deux côtés d'un levier ont des distances différentes. Une charge correcte ne suffit pas si le levier n'est pas équilibré.</li>
+  <li>Tab, Entrée ou Espace : sélectionner puis placer. Échap : désélectionner. Ctrl+Z (ou Cmd+Z) : annuler une pose ou un retrait. Indice conseille sans déplacer de masse.</li>
+</ul></details>
+</main>
+</body>
+</html>

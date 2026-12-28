@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre description">
+  <title id="titre">Leviers en équilibre</title>
+  <desc id="description">Un levier stylisé avec des masses cuivrées et turquoise, sur un fond graphite.</desc>
+  <defs>
+    <linearGradient id="fond" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#30343b"/><stop offset="1" stop-color="#101115"/>
+    </linearGradient>
+    <linearGradient id="cuivre" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffc995"/><stop offset="1" stop-color="#c57842"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#a8f4e8"/><stop offset="1" stop-color="#42a89c"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="26" fill="url(#fond)"/>
+  <g stroke="#ffffff" stroke-opacity=".05" stroke-width="1">
+    <path d="M32 80H608M32 140H608M32 200H608M32 260H608M32 320H608"/>
+    <path d="M80 24V336M160 24V336M240 24V336M320 24V336M400 24V336M480 24V336M560 24V336"/>
+  </g>
+  <g transform="translate(22 16)">
+    <path d="M107 247L285 224L505 195" stroke="#0c0d0f" stroke-width="25" stroke-linecap="round"/>
+    <path d="M107 239L285 216L505 187" stroke="#b8bec8" stroke-width="14" stroke-linecap="round"/>
+    <path d="M285 218L248 294H322Z" fill="#6a717b" stroke="#a9aeb6" stroke-width="3"/>
+    <circle cx="285" cy="216" r="13" fill="#ffcf39" stroke="#151619" stroke-width="4"/>
+    <g fill="url(#jade)" stroke="#164f4d" stroke-width="3">
+      <rect x="101" y="169" width="58" height="58" rx="12" transform="rotate(-7 130 198)"/>
+      <rect x="220" y="157" width="58" height="58" rx="12" transform="rotate(-7 249 186)"/>
+    </g>
+    <g fill="url(#cuivre)" stroke="#7b4928" stroke-width="3">
+      <rect x="309" y="138" width="58" height="58" rx="12" transform="rotate(-7 338 167)"/>
+      <rect x="429" y="121" width="58" height="58" rx="12" transform="rotate(-7 458 150)"/>
+    </g>
+    <g font-family="system-ui,sans-serif" font-weight="850" font-size="29" fill="#162023" text-anchor="middle">
+      <text x="130" y="207" transform="rotate(-7 130 198)">5</text>
+      <text x="249" y="195" transform="rotate(-7 249 186)">2</text>
+      <text x="338" y="176" transform="rotate(-7 338 167)">6</text>
+      <text x="458" y="159" transform="rotate(-7 458 150)">3</text>
+    </g>
+  </g>
+  <g fill="#ffcf39" opacity=".8"><circle cx="68" cy="57" r="5"/><circle cx="574" cy="303" r="5"/></g>
+  <path d="M58 313H582" stroke="#888e99" opacity=".45" stroke-width="2" stroke-linecap="round"/>
+</svg>
