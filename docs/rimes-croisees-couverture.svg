@@ -11,14 +11,14 @@
 <path class="cover-arc" d="M210 52 Q400 -10 520 136" stroke="#fbbf24" stroke-dasharray="10 8"/>
 <path class="cover-arc" d="M210 94 Q400 40 520 178" stroke="#7dd3fc" stroke-dasharray="10 8"/>
 </g>
-<g font-family="Georgia, serif" font-size="44" font-weight="bold" text-anchor="middle">
-<circle cx="545" cy="52" r="30" fill="#fbbf24"/>
-<text x="545" y="68" fill="#2b1a3e">A</text>
-<circle cx="545" cy="94" r="30" fill="#7dd3fc"/>
-<text x="545" y="110" fill="#2b1a3e">B</text>
-<circle cx="545" cy="146" r="30" fill="#fbbf24"/>
-<text x="545" y="162" fill="#2b1a3e">A</text>
-<circle cx="545" cy="188" r="30" fill="#7dd3fc"/>
-<text x="545" y="204" fill="#2b1a3e">B</text>
+<g font-family="Georgia, serif" font-size="28" font-weight="bold" text-anchor="middle">
+<circle cx="545" cy="52" r="20" fill="#fbbf24"/>
+<text x="545" y="62" fill="#2b1a3e">A</text>
+<circle cx="545" cy="94" r="20" fill="#7dd3fc"/>
+<text x="545" y="104" fill="#2b1a3e">B</text>
+<circle cx="545" cy="146" r="20" fill="#fbbf24"/>
+<text x="545" y="156" fill="#2b1a3e">A</text>
+<circle cx="545" cy="188" r="20" fill="#7dd3fc"/>
+<text x="545" y="198" fill="#2b1a3e">B</text>
 </g>
 </svg>

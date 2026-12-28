@@ -48,6 +48,16 @@ class RimesCroiseesTest(unittest.TestCase):
             .read_text("utf-8")
         assert cover.count('class="cover-arc"') == 2
         assert "ABAB" in cover
+        # Revue Vega : disques AB de rayon 20 (centres espacés
+        # de 42), police réduite et lettres recentrées, dans
+        # la couverture en ligne comme dans le SVG autonome.
+        for svg in (html, cover):
+            assert svg.count('r="20"') == 4
+            assert 'r="30"' not in svg
+            assert 'font-size="28"' in svg
+            for y, letter in ((62, "A"), (104, "B"),
+                              (156, "A"), (198, "B")):
+                assert f'y="{y}" fill="#2b1a3e">{letter}' in svg
         browser = (ROOT / "tests" / "rimes_croisees_browser.py") \
             .read_text("utf-8")
         assert "from sandboxed_chromium import launch" in browser
