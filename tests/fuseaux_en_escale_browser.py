@@ -5,7 +5,10 @@ localhost, bloque toute requête externe, et vérifie au vrai
 clavier : réglage du départ, focus préservé aux bornes min/max
 et après Ctrl+Z, plateau stable quand le statut ou le bouton
 Suivant apparaît, escale maximale explicitée, validation,
-indice, cibles de 44 px, couverture SVG. Parcours complet
+indice, cibles de 44 px, couverture SVG. Niveaux 4 et 5 :
+budget dépassé, défaite après trois validations et reset,
+avec rectangles du plateau, de chaque carte et de chaque
+étape mesurés avant/après chaque état. Parcours complet
 rejoué aux largeurs 320, 390, 430 et 1280 px.
 """
 from functools import partial
@@ -30,6 +33,83 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
     def log_message(self, *_):
         pass
+
+
+def rects(page):
+    """Rectangles absolus du plateau, des cartes et des étapes."""
+    return page.evaluate(
+        """() => {
+          const grab = (el) => {
+            const r = el.getBoundingClientRect();
+            return [r.left + scrollX, r.top + scrollY,
+                    r.width, r.height];
+          };
+          return {
+            board: grab(document.getElementById('board')),
+            stops: [...document.querySelectorAll('#board .stop')]
+              .map(grab),
+            legs: [...document.querySelectorAll('#board .leg')]
+              .map(grab),
+          };
+        }""")
+
+
+def assert_rects_stable(before, after, label):
+    assert len(before["stops"]) == len(after["stops"]), label
+    assert len(before["legs"]) == len(after["legs"]), label
+    pairs = [("plateau", before["board"], after["board"])]
+    pairs += [("carte %d" % (i + 1), b, a) for i, (b, a) in
+              enumerate(zip(before["stops"], after["stops"]))]
+    pairs += [("étape %d" % (i + 1), b, a) for i, (b, a) in
+              enumerate(zip(before["legs"], after["legs"]))]
+    for name, old, new in pairs:
+        for x, y in zip(old, new):
+            assert abs(x - y) <= 1, (label, name, old, new)
+
+
+def check_budget_defeat_reset(page, level_index, layovers,
+                              max_layover, total, budget):
+    """Budget dépassé, défaite et reset sans saut du plateau."""
+    label = "niveau %d" % (level_index + 1)
+    page.locator("#level").select_option(str(level_index))
+    expect(page.locator("#info")).to_contain_text(
+        "Niveau %d" % (level_index + 1))
+    before = rects(page)
+    assert len(before["stops"]) == layovers + 2, label
+    # Toutes les escales au maximum : budget dépassé.
+    for i in range(layovers):
+        plus = page.locator('[data-focus-id="layover-%d-plus"]' % i)
+        for _ in range(max_layover - 1):
+            plus.click()
+        expect(plus).to_be_disabled()
+    expect(page.locator("#budget")).to_contain_text(
+        "Durée %d h / budget %d h (dépassé)" % (total, budget))
+    assert_rects_stable(before, rects(page),
+                        label + " budget dépassé")
+    # Trois validations ratées : défaite, commandes fermées.
+    for attempt in range(3):
+        page.locator("#validate").click()
+        expect(page.locator("#budget")).to_contain_text(
+            "validations %d/3" % (attempt + 1))
+        assert_rects_stable(before, rects(page),
+                            label + " validation %d" % (attempt + 1))
+    expect(page.locator("#info")).to_contain_text(
+        "Trois validations épuisées : niveau perdu")
+    expect(page.locator("#info")).to_contain_text(
+        "budget dépassé (%d h sur %d h)" % (total, budget))
+    expect(page.locator("#validate")).to_be_disabled()
+    expect(page.locator("#hint")).to_be_disabled()
+    assert_rects_stable(before, rects(page), label + " défaite")
+    # Reset : niveau rejouable, plateau revenu à l'identique.
+    page.locator("#reset").click()
+    expect(page.locator("#info")).to_contain_text(
+        "Niveau %d" % (level_index + 1))
+    expect(page.locator("#budget")).to_contain_text("validations 0/3")
+    expect(page.locator("#validate")).to_be_enabled()
+    expect(page.locator("#hint")).to_be_enabled()
+    assert_rects_stable(before, rects(page), label + " reset")
+    assert page.evaluate(
+        "document.documentElement.scrollWidth <= innerWidth")
 
 
 def check_page(browser, origin, width, height):
@@ -124,6 +204,12 @@ def check_page(browser, origin, width, height):
     expect(page.locator("#info")).to_contain_text("Niveau 2")
     # Suivant masqué : focus rendu au message.
     assert page.evaluate("document.activeElement.id") == "info"
+    # Niveaux 4 (30 h sur 28) et 5 (42 h sur 41) : budget
+    # dépassé, défaite et reset, rectangles inchangés.
+    check_budget_defeat_reset(page, 3, layovers=3, max_layover=3,
+                              total=30, budget=28)
+    check_budget_defeat_reset(page, 4, layovers=3, max_layover=4,
+                              total=42, budget=41)
     assert not errors, errors
     assert requests and all(
         url.startswith(origin) for url in requests), requests

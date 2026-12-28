@@ -60,7 +60,13 @@ class FuseauxEnEscaleTest(unittest.TestCase):
         # statut réservée à chaque largeur.
         self.assertIn(".controls button[hidden]", css)
         self.assertIn("visibility: hidden", css)
-        self.assertIn("#info { min-height: 5.5em", css)
+        self.assertIn("#info { min-height: 6.8em", css)
+        # Barre budget réservée sur trois lignes (320 px,
+        # « (dépassé) ») et scénarios niveaux 4/5 du test
+        # navigateur : budget dépassé, défaite, reset.
+        self.assertIn("min-height: 3.9em", css)
+        self.assertIn("check_budget_defeat_reset", browser)
+        self.assertIn("assert_rects_stable", browser)
         game = (GAME / "game.js").read_text("utf-8")
         self.assertIn("escale max ", game)
         self.assertIn("maximum du niveau", game)
