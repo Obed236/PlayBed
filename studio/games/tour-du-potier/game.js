@@ -34,7 +34,6 @@
     silhouette(160,goal,reference,'#c7e8d9');
     const clay=ctx.createLinearGradient(355,0,605,0);
     clay.addColorStop(0,'#975c42');clay.addColorStop(.5,'#e1ae79');clay.addColorStop(1,'#865039');
-    if(state.done)silhouette(480,goal,null,'#d9ece4',[7,5]);
     silhouette(480,model,clay,'#fff0c8');
     if(state.done)silhouette(480,goal,null,'#d9ece4',[7,5]);
     else{
@@ -98,7 +97,7 @@
     const d=Number(b.dataset.direction);
     b.addEventListener('pointerdown',e=>{
       if(!running||e.button!==0)return;
-      e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,d);state=R.nudge(state,d);render();
+      e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,d);pressed();
     });
     for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,e=>{pointers.delete(e.pointerId);pressed();});
     b.addEventListener('click',e=>{if(running&&e.detail===0){state=R.nudge(state,d);render();}});
