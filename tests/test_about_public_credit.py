@@ -129,6 +129,23 @@ class AboutPublicCreditSEO(unittest.TestCase):
         self.assertNotIn('"founder":', response.text)
         self.assertNotIn('id="founder-credit"', response.text)
 
+    def test_bing_verification_meta_only_in_home_head(self):
+        client = test_playbed.app.app.test_client()
+        tag = '<meta name="msvalidate.01" content="5F9CC53E484B3FF359F96E4ED0971A49" />'
+        for path in ("/", "/?need_pseudo=1"):
+            with self.subTest(path=path):
+                response = client.get(path)
+                self.assertEqual(response.status_code, 200)
+                head, body = response.text.split("</head>", 1)
+                self.assertEqual(head.count(tag), 1)
+                self.assertEqual(head.count('name="msvalidate.01"'), 1)
+                self.assertNotIn('name="msvalidate.01"', body)
+                self.assertIn('rel="canonical" href="https://playbed.fr/"', head)
+                self.assertIn('id="games"', body)
+        response = client.get("/a-propos")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('name="msvalidate.01"', response.text)
+
     def test_public_sitemap_and_private_paths_unchanged(self):
         client = test_playbed.app.app.test_client()
         with patch("studio.founder_credit.public_credit", return_value="Obed Tassango") as credit:

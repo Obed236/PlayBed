@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}PlayBed | Jeux gratuits en solo et entre amis{% endblock %}
 {% block description %}Une sélection de vrais jeux de stratégie, d’arcade et de réflexion. Joue gratuitement en solo, sur le même écran ou avec tes amis en ligne.{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home-generalist.css') }}">{% include 'partials/advertising_head.html' %}{% if resume_ludo %}<script defer src="{{ url_for('static', filename='js/ludo-resume.js') }}"></script>{% endif %}{% endblock %}
+{% block head_extra %}<meta name="msvalidate.01" content="5F9CC53E484B3FF359F96E4ED0971A49" /><link rel="stylesheet" href="{{ url_for('static', filename='css/home-generalist.css') }}">{% include 'partials/advertising_head.html' %}{% if resume_ludo %}<script defer src="{{ url_for('static', filename='js/ludo-resume.js') }}"></script>{% endif %}{% endblock %}
 {% block content %}
 <main class="playbed-library" id="games">
     {% if resume_ludo %}<a class="library-resume" data-ludo-resume href="{{ url_for('ludo.resume') }}"><span class="resume-dot"></span><strong>Reprendre le Ludo</strong><span aria-hidden="true">→</span></a>{% endif %}
