@@ -222,6 +222,10 @@ def check_theme(browser, origin):
             assert page.locator(
                 '[data-focus-id="chip-4"]').get_attribute(
                     "aria-pressed") == "true", (width, theme)
+            expected_bg = "rgb(244, 244, 241)" if theme == "light" else "rgb(21, 22, 25)"
+            assert page.evaluate("getComputedStyle(document.documentElement).backgroundColor") == expected_bg
+            assert page.evaluate("getComputedStyle(document.body).backgroundImage") == "none"
+            assert page.locator("#validate").evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
             ratios = page.evaluate(
                 r"""() => {
                   const lum = c => {

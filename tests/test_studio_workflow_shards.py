@@ -133,6 +133,13 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertIn("path: /tmp/playbed-four-proof-sealed/proof.cms", app_job)
         self.assertNotIn("path: /tmp/playbed-four-proof/", app_job)
         self.assertIn("retention-days: 2", app_job)
+        chemin = app_job.split("      - name: Encrypt Chemin des nombres visual proof",1)[1].split("      - name: QA editorial",1)[0]
+        self.assertIn("openssl cms -encrypt -aes-256-gcm -binary -outform DER", chemin)
+        self.assertIn("tests/fixtures/chemin_visual_proof_cert.pem", chemin)
+        self.assertIn("path: /tmp/playbed-chemin-proof-sealed/proof.cms", chemin)
+        self.assertNotIn("path: /tmp/playbed-chemin-proof/", chemin)
+        self.assertIn("retention-days: 2", chemin)
+        self.assertTrue((ROOT/"tests/fixtures/chemin_visual_proof_cert.pem").is_file())
         self.assertTrue((ROOT/"tests/fixtures/studio_four_proof_cert.pem").is_file())
         self.assertIn('name: studio-browser (${{ matrix.shard }})',browser)
         self.assertIn('fail-fast: false',browser)

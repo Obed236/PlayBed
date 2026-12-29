@@ -93,7 +93,7 @@ APPROVED = {
     "duel-des-blasons": "e2a1e1172fa2b063e1591955a7108ed27c5e81bf3d537da4c72ad86588ee8d7e",
     "recto-verso-des-sommes": "b05e948e63a4176bf075b41ff5a7669c2ff7177453c10eaf865fe20fe110ebb2",
     "phares-en-veille": "2f9b775d1101ed54b64f145214406c293741efa23013d679c10007079d03332b",
-    "chemin-des-nombres": "036b3d0d3fdd81bd81295b1cc1aefbc832c666bb739c8954bd91fde8a61ea50f",
+    "chemin-des-nombres": "f4155404efe68297909124e9aa45272650184065ec7e193e291e65296ece8d62",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres", "cartes": "Cartes"}
 EDITORIAL = {

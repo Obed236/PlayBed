@@ -271,7 +271,7 @@ jobs:
           set -euo pipefail
           mkdir -m 700 /tmp/playbed-chemin-proof-sealed
           python -m zipfile -c /tmp/playbed-chemin-proof.zip /tmp/playbed-chemin-proof/*
-          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in /tmp/playbed-chemin-proof.zip -out /tmp/playbed-chemin-proof-sealed/proof.cms tests/fixtures/studio_four_proof_cert.pem
+          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in /tmp/playbed-chemin-proof.zip -out /tmp/playbed-chemin-proof-sealed/proof.cms tests/fixtures/chemin_visual_proof_cert.pem
           rm /tmp/playbed-chemin-proof.zip
 
       - name: Upload encrypted Chemin des nombres visual proof

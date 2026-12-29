@@ -1,47 +1,45 @@
-/* Theme explicite transmis par le pont PlayBed (data-theme sur
-   la racine) : sombre par defaut, clair creme, et repli sur la
-   preference du systeme uniquement sans attribut. Variables
-   reprises de la charte PlayBed (Rimes croisees). */
+/* Thème explicite PlayBed : cadre neutre, action jaune et plateau
+   propre au jeu. Repli sur la préférence système sans attribut. */
 :root {
   color-scheme: dark;
   --night: #2b1a3e; --night-2: #43265e; --ink: #241a30;
-  --bg-1: #43265e; --bg-2: #2b1a3e;
-  --paper: #fffaf0; --accent: #fbbf24; --accent-2: #7dd3fc;
-  --ok: #15803d; --bad: #b91c1c; --muted: #d9cdea;
-  --text: #f8fafc; --surface: rgba(0,0,0,.25);
-  --border: #d9cdea; --focus: #fbbf24; --eyebrow: #fbbf24;
-  --primary-border: #fbbf24;
+  --bg-1: #151619; --bg-2: #151619;
+  --paper: #fffaf0; --accent: #ffcf39; --accent-2: #7dd3fc;
+  --ok: #15803d; --bad: #b91c1c; --muted: #c4c6cc;
+  --text: #f7f5ef; --surface: #25262c;
+  --border: #a0a4ad; --focus: #ffcf39; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
+  background: var(--bg-1); color: var(--text);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-1: #43265e; --bg-2: #2b1a3e;
-  --text: #f8fafc; --muted: #d9cdea;
-  --surface: rgba(0,0,0,.25); --border: #d9cdea;
-  --focus: #fbbf24; --eyebrow: #fbbf24;
-  --primary-border: #fbbf24;
+  --bg-1: #151619; --bg-2: #151619;
+  --text: #f7f5ef; --muted: #c4c6cc;
+  --surface: #25262c; --border: #a0a4ad;
+  --focus: #ffcf39; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-1: #fff7e6; --bg-2: #fdeeda;
-  --text: #2b1a3e; --muted: #5b4a73;
-  --surface: #fffdf7; --border: #6d4c9f;
-  --focus: #92400e; --eyebrow: #92400e;
+  --bg-1: #f4f4f1; --bg-2: #f4f4f1;
+  --text: #222326; --muted: #474b54;
+  --surface: #ffffff; --border: #626872;
+  --focus: #263e8c; --eyebrow: #765800;
   --primary-border: #92400e;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
-    --bg-1: #fff7e6; --bg-2: #fdeeda;
-    --text: #2b1a3e; --muted: #5b4a73;
-    --surface: #fffdf7; --border: #6d4c9f;
-    --focus: #92400e; --eyebrow: #92400e;
+    --bg-1: #f4f4f1; --bg-2: #f4f4f1;
+    --text: #222326; --muted: #474b54;
+    --surface: #ffffff; --border: #626872;
+    --focus: #263e8c; --eyebrow: #765800;
     --primary-border: #92400e;
   }
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
   color: var(--text); min-height: 100vh;
 }
 main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
@@ -55,7 +53,7 @@ header p { margin: 0 0 14px; line-height: 1.45; color: var(--muted); }
 .level-label { font-weight: 600; display: flex; gap: 8px; align-items: center; }
 select { font: inherit; min-height: 44px; min-width: 44px; padding: 6px 8px;
   border-radius: 8px; border: 2px solid var(--border);
-  background: var(--paper); color: var(--ink); }
+  background: var(--surface); color: var(--text); }
 .progress { font-variant-numeric: tabular-nums; font-weight: 600;
   line-height: 1.3; min-height: 2.6em; flex: 1 1 200px; }
 .cover { display: block; width: 100%; height: auto; margin: 12px 0 4px;

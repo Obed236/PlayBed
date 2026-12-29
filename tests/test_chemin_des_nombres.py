@@ -67,7 +67,10 @@ class CheminDesNombresTest(unittest.TestCase):
         for token in ("--bg-1", "--surface", "--text",
                       "--border", "--focus"):
             assert token in css
-        assert "--bg-1: #fff7e6" in css  # clair creme
+        assert "--bg-1: #f4f4f1" in css  # cadre clair neutre
+        assert "--bg-1: #151619" in css  # cadre sombre neutre
+        assert "--accent: #ffcf39" in css  # jaune PlayBed
+        assert "background: linear-gradient" not in css
         assert ".controls button[hidden]" in css
         assert "visibility: hidden" in css
         assert "#info { min-height: 6.8em" in css
