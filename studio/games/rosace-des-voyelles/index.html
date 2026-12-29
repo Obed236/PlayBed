@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>La rosace des voyelles | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>La rosace des voyelles</h1>
+<p>Chaque niveau affiche une suite de voyelles, par exemple A → E. Parmi les dix mots, quatre exactement ont pour voyelles, lues lettre à lettre, cette suite et aucune autre : à toi de les poser sur la rosace. Attention aux leurres, qui commencent pareil mais portent une voyelle en trop. Les accents comptent pour leur voyelle. Une erreur compte, mais ne fait jamais perdre : réessaie librement.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="progress" id="progress" aria-label="Progression"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : une rosace de cinq pétales portant les voyelles A, E, I, O et U">
+<title>La rosace des voyelles</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<g font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
+<circle cx="320" cy="110" r="34" fill="#fbbf24"/>
+<text x="320" y="120" font-size="26" fill="#241a30">?</text>
+<ellipse cx="320" cy="38" rx="34" ry="26" fill="#fffaf0"/>
+<text x="320" y="47" font-size="24" fill="#2b1a3e">A</text>
+<ellipse cx="408" cy="82" rx="34" ry="26" fill="#7dd3fc"/>
+<text x="408" y="91" font-size="24" fill="#241a30">E</text>
+<ellipse cx="374" cy="168" rx="34" ry="26" fill="#fffaf0"/>
+<text x="374" y="177" font-size="24" fill="#2b1a3e">I</text>
+<ellipse cx="266" cy="168" rx="34" ry="26" fill="#7dd3fc"/>
+<text x="266" y="177" font-size="24" fill="#241a30">O</text>
+<ellipse cx="232" cy="82" rx="34" ry="26" fill="#fffaf0"/>
+<text x="232" y="91" font-size="24" fill="#2b1a3e">U</text>
+</g>
+</svg>
+
+<p id="shelf" aria-label="Suite de voyelles à trouver et mots déjà posés"></p>
+
+<div id="board" aria-label="Mots à essayer"></div>
+
+<p id="info" role="status" aria-live="polite"></p>
+
+<div class="controls">
+<button id="hint" class="primary" type="button">Indice</button>
+<button id="undo" type="button">Annuler</button>
+<button id="reset" type="button">Recommencer</button>
+<button id="next" type="button" hidden>Niveau suivant</button>
+</div>
+
+<section class="help">
+<h2>Comment jouer</h2>
+<ul>
+<li>Lis la suite affichée, par exemple A → E, puis touche les 4 mots dont les voyelles donnent exactement cette suite, dans cet ordre, sans voyelle en plus ni en moins.</li>
+<li>On lit les voyelles lettre à lettre : « banane » donne A → A → E, ce n’est donc pas un mot en A → E.</li>
+<li>Les accents comptent pour leur voyelle : « école » donne E → O → E.</li>
+<li>Un leurre touché compte une erreur et te montre sa vraie suite, sans limite et sans perte. L’indice pose un bon mot sur la rosace.</li>
+<li>Au clavier : Tab pour naviguer, Entrée ou Espace pour essayer un mot, Ctrl+Z pour retirer le dernier pétale posé.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
