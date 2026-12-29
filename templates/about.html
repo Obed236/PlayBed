@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}À propos de PlayBed - Plateforme de mini-jeux gratuits{% endblock %}
-{% block description %}Découvre l'histoire de PlayBed, un projet étudiant en informatique devenu une plateforme publique de mini-jeux avec niveaux, missions, défis et classements.{% endblock %}
-{% block og_description %}Découvre l'origine, les objectifs et le fonctionnement du projet PlayBed.{% endblock %}
+{% block og_title %}{{ self.title() }}{% endblock %}
+{% block description %}Découvre comment PlayBed, un projet étudiant en informatique, est devenu une plateforme indépendante de mini-jeux gratuits sur navigateur.{% endblock %}
+{% block og_description %}{{ self.description() }}{% endblock %}
 {% block content %}
 <main class="content-shell">
     <header class="content-hero">
@@ -26,7 +27,14 @@
         <p>Le projet reste vivant. Les données d'usage des principales fonctionnalités peuvent aider à comprendre quels jeux sont lancés, quels parcours sont utilisés et quelles fonctions méritent d'être améliorées, dans le respect des choix de confidentialité applicables.</p>
 
         <h2>Le créateur</h2>
-        {% if founder_credit %}<p id="founder-credit"><strong>{{ founder_credit }}</strong>, fondateur de PlayBed et de PlayBed Studio.</p>{% endif %}
+        {% if founder_credit %}
+        {% set full_name = "Obed Gelly Ousmane Tassango" %}
+        {% if founder_credit in ("Obed Tassango", full_name) %}
+        <p id="founder-credit"><strong>{{ full_name }}</strong>, étudiant en deuxième année de licence informatique à l’Université d’Artois, est le fondateur de PlayBed et de PlayBed Studio.</p>
+        {% else %}
+        <p id="founder-credit"><strong>{{ founder_credit }}</strong>, fondateur de PlayBed et de PlayBed Studio.</p>
+        {% endif %}
+        {% endif %}
         <p>PlayBed a été créé dans le cadre d’un projet d’apprentissage en informatique. La mise en ligne publique du site permet aussi de confronter le projet à de vrais usages : déploiement, sécurité, référencement, compatibilité mobile, persistance des données et évolution continue.</p>
 
         <div class="content-actions">
