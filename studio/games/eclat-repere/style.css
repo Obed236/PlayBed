@@ -56,3 +56,14 @@ main{width:min(100%,660px)}
 .options input[type=checkbox]{width:24px;height:24px;flex:0 0 auto;margin-top:2px;accent-color:#a47b10}
 #info{min-height:3.1em}
 @media(max-width:360px){main{padding:10px}.panel{padding:7px}.board{gap:3px}.board .cell{min-height:44px}.gamebar{grid-template-columns:1fr}}
+
+/* Garde responsive Neo 8192225586 : aucun débordement 320/390/430 */
+main,.panel,.gamebar,.options,.actions{max-width:100%}
+.gamebar>* ,.options>*{min-width:0;max-width:100%}
+.gamebar label,.options label{min-width:0;max-width:100%}
+.gamebar select,.options select{width:100%;min-width:0;max-width:100%}
+.options{grid-template-columns:minmax(0,1fr)}
+.actions{flex-wrap:wrap}
+.actions button{flex:1 1 112px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.primary-slot{min-width:0;max-width:100%}
+@media(max-width:430px){.gamebar{grid-template-columns:minmax(0,1fr)}}
