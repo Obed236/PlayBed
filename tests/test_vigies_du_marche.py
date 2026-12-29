@@ -41,6 +41,26 @@ class VigiesTest(unittest.TestCase):
         for word in ('Poivrons', 'Melons', 'Citrons', 'Chocolat'):
             self.assertNotIn(word, html)
 
+    def test_dom_simulated(self):
+        out = subprocess.run(
+            ["node", str(ROOT / "tests" / "vigies_du_marche_dom.cjs")],
+            capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        self.assertIn("DOM OK", out.stdout)
+
+    def test_neutral_palette(self):
+        css = (GAME / "style.css").read_text()
+        html = (GAME / "index.html").read_text()
+        for token in ("#151619", "#f4f4f1", "#ffcf39"):
+            self.assertIn(token, css)
+        for banned in ("#43265e", "#2b1a3e", "#fff7e6", "#fdeeda"):
+            self.assertNotIn(banned, css)
+            self.assertNotIn(banned, html)
+
+    def test_no_inline_style_in_markup(self):
+        rules = (GAME / "rules.js").read_text()
+        self.assertNotIn('style="', rules)
+
 
 if __name__ == "__main__":
     unittest.main()

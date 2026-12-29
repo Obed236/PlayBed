@@ -917,8 +917,8 @@
       }).map(function (j) { return level.nodes[j].name; });
       return '<button type="button" class="pick' +
         (picked ? ' picked' : covered ? ' covered' : '') +
-        '" data-index="' + i + '" style="left:' + node.x +
-        '%;top:' + node.y + '%" aria-pressed="' + picked +
+        '" data-index="' + i + '" data-x="' + node.x +
+        '" data-y="' + node.y + '" aria-pressed="' + picked +
         '" aria-label="' + (picked ? 'Retirer la vigie de'
           : 'Placer une vigie sur') + ' « ' + node.name + ' »' +
         (covered ? ', étal surveillé' : ', étal non surveillé') +
