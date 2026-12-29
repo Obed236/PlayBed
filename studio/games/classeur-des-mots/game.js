@@ -106,10 +106,12 @@
     if (state.won) focusAfter(null);
   });
   undoBtn.addEventListener('click', function () {
+    var wasNextFocused = document.activeElement === nextBtn;
     var res = R.undo(state);
     say(res.reason);
     render();
-    if (undoBtn.disabled) hintBtn.focus();
+    if (wasNextFocused && nextBtn.hidden) focusAfter(null);
+    else if (undoBtn.disabled) hintBtn.focus();
   });
   resetBtn.addEventListener('click', function () {
     state = R.createState(state.level);
@@ -124,7 +126,11 @@
     focusAfter(null);
   });
   document.addEventListener('keydown', function (event) {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+    var tag = event.target && event.target.tagName;
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey &&
+        !event.altKey && event.key.toLowerCase() === 'z' &&
+        tag !== 'SELECT' && tag !== 'INPUT' && tag !== 'TEXTAREA' &&
+        !undoBtn.disabled) {
       event.preventDefault();
       undoBtn.click();
     }
