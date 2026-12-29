@@ -1,6 +1,6 @@
 {
   "baseline_documented": 100,
-  "candidate_count": 79,
+  "candidate_count": 80,
   "candidates": [
     {
       "bytes": 29423,
@@ -804,6 +804,17 @@
       "slug": "syllabes-en-file",
       "status": "preflight-only",
       "title": "Syllabes en file"
+    },
+    {
+      "bytes": 15656,
+      "category": "logique",
+      "design_id": "relais-booleens-signaux-cibles-reseau-dirige",
+      "origin": "original",
+      "package_sha256": "0b0e06d847a3c20b39562a6089ee8db3b5015f9c12bf1074988d63c743464974",
+      "publication_allowed": false,
+      "slug": "telegraphe-des-lucioles",
+      "status": "preflight-only",
+      "title": "Télégraphe des lucioles"
     },
     {
       "bytes": 21830,

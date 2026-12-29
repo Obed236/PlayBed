@@ -148,6 +148,7 @@ jobs:
           node tests/phares_en_veille_dom.cjs
           node tests/chemin_des_nombres_logic.cjs
           node tests/chemin_des_nombres_dom.cjs
+          node tests/telegraphe_des_lucioles_logic.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -194,6 +195,7 @@ jobs:
               leviers_en_equilibre_browser.py
           - shard: B
             scripts: >-
+              telegraphe_des_lucioles_browser.py
               safari_des_cimes_moving_browser.py
               aiguillages_du_soir_browser.py
               skate_des_dunes_browser.py

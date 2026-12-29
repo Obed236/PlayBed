@@ -307,6 +307,28 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+      - name: Telegraphe des lucioles integrated guest proof
+        if: matrix.pack == 'party'
+        run: PYTHONPATH=. python tests/telegraphe_des_lucioles_integrated_browser.py
+
+      - name: Encrypt Telegraphe des lucioles visual proof
+        if: matrix.pack == 'party'
+        run: |
+          set -euo pipefail
+          mkdir -m 700 /tmp/playbed-telegraphe-proof-sealed
+          python -m zipfile -c /tmp/playbed-telegraphe-proof.zip /tmp/playbed-telegraphe-proof/*
+          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in /tmp/playbed-telegraphe-proof.zip -out /tmp/playbed-telegraphe-proof-sealed/proof.cms tests/fixtures/telegraphe_visual_proof_cert.pem
+          rm /tmp/playbed-telegraphe-proof.zip
+
+      - name: Upload encrypted Telegraphe des lucioles visual proof
+        if: matrix.pack == 'party'
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegraphe-des-lucioles-visual-encrypted-${{ github.sha }}
+          path: /tmp/playbed-telegraphe-proof-sealed/proof.cms
+          if-no-files-found: error
+          retention-days: 2
+
       - name: Additional party visual checks
         if: matrix.pack == 'party'
         run: PYTHONPATH=. python tests/av_visual_browser.py
