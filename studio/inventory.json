@@ -751,11 +751,11 @@
       "title": "Phares en veille"
     },
     {
-      "bytes": 10756,
+      "bytes": 10844,
       "category": "reflexion",
       "design_id": "perspective-convergence-segments-tronques",
       "origin": "original",
-      "package_sha256": "d5cdf139652ed0a0e95c5312a218eaea3b979b2f95950749d941293692fef97b",
+      "package_sha256": "831936be29fffa11af07b7028b6941bc7a46cb02ffd2a9b051517163f1450aea",
       "publication_allowed": false,
       "slug": "point-de-fuite",
       "status": "preflight-only",
@@ -817,11 +817,11 @@
       "title": "Pyramide des écarts"
     },
     {
-      "bytes": 15115,
+      "bytes": 16097,
       "category": "arcade",
       "design_id": "treuils-independants-amarrage-double",
       "origin": "original",
-      "package_sha256": "1ddcae9dd1cf756bc33b48f2ffbe7faf0b60df3341bd83822f9513db18b8f99e",
+      "package_sha256": "225f1d4a07881c1ee848b71e2fc1f73046b7b507e765060b668508a916cc331e",
       "publication_allowed": false,
       "slug": "quai-suspendu",
       "status": "preflight-only",
@@ -1026,11 +1026,11 @@
       "title": "Les Toits du soleil"
     },
     {
-      "bytes": 15527,
+      "bytes": 16403,
       "category": "arcade",
       "design_id": "coordination-profil-continu-rayon-modelage",
       "origin": "original",
-      "package_sha256": "1fdde8c3a9b741b96dacaa092f385dde442f3d9765dc1b63b5281c9708d8dcf3",
+      "package_sha256": "8a0a6dc8c961e8ac2930b50ead57376ec013bce56a7676dd8bbd5d5962425ee5",
       "publication_allowed": false,
       "slug": "tour-du-potier",
       "status": "preflight-only",
@@ -1092,11 +1092,11 @@
       "title": "Les vigies du marché"
     },
     {
-      "bytes": 13073,
+      "bytes": 13161,
       "category": "reflexion",
       "design_id": "perception-deux-fenetres-motif-partiel-choix",
       "origin": "original",
-      "package_sha256": "6c063526b38b0ff236d63678083c0e904b59adb5a449b80bc6dd79c2d09f0c41",
+      "package_sha256": "1fac3716995de614a19957d93c79b2f29056fccb80be324d2f1580c214e5ed43",
       "publication_allowed": false,
       "slug": "vitraux-fragmentes",
       "status": "preflight-only",

@@ -226,6 +226,28 @@ def check_atlas_victory(page,slug,level,solution,mobile):
 
 
 def exercise_continuous_controls(page,other,slug,mobile):
+    """Disable only Playwright's forced focus during the real lifecycle probe.
+
+    Playwright 1.66.1 enables Emulation.setFocusEmulationEnabled on each main
+    page by default. Genuine tab deactivate/blur cannot be proved while focus
+    is emulated. Restore the driver default after this isolated probe; no
+    synthetic event, change to game state, or sandbox override is used.
+    """
+    sessions=[]
+    try:
+        for tab in (page,other):
+            cdp=tab.context.new_cdp_session(tab);sessions.append(cdp)
+            cdp.send("Emulation.setFocusEmulationEnabled",{"enabled":False})
+        page.bring_to_front()
+        page.wait_for_function("()=>document.hasFocus()&&!document.hidden",polling=50,timeout=5000)
+        return exercise_native_lifecycle(page,other,slug,mobile)
+    finally:
+        for cdp in reversed(sessions):
+            try:cdp.send("Emulation.setFocusEmulationEnabled",{"enabled":True})
+            finally:cdp.detach()
+
+
+def exercise_native_lifecycle(page,other,slug,mobile):
     """Native pointer/keyboard hold, actual movement, blur pause, no residual input."""
     canvas=page.locator("#scene");play=page.locator("#play")
     tap(page,play,mobile)
@@ -256,19 +278,41 @@ def exercise_continuous_controls(page,other,slug,mobile):
         finally:
             for k in keys:page.keyboard.up(k)
         for b in controls:expect(b).to_have_attribute("aria-pressed","false")
-    # Switching tabs must stop the real animation and reset held inputs.
+    # Observe genuine browser lifecycle events; do not dispatch synthetic blur
+    # or visibilitychange or write game state. Headless Chromium may not
+    # actually deactivate the page when another tab is brought forward.
+    # Record that limitation distinctly instead of treating it as game proof.
+    page.evaluate("""() => {
+      const trace=[];const record=type=>trace.push({type,hidden:document.hidden,visibility:document.visibilityState,focus:document.hasFocus(),ms:Math.round(performance.now())});
+      window.addEventListener('blur',()=>record('blur'));
+      window.addEventListener('focus',()=>record('focus'));
+      document.addEventListener('visibilitychange',()=>record('visibilitychange'));
+      window.__batch200NativeLifecycle={trace,record};record('before-switch');
+    }""")
     other.bring_to_front()
-    expect(play).to_have_text("Reprendre")
+    page.wait_for_timeout(150)
+    observed=page.evaluate("""() => {const a=window.__batch200NativeLifecycle;a.record('after-switch');return a.trace;}""")
+    try:
+        expect(play).to_have_text("Reprendre")
+    except AssertionError as error:
+        final=page.evaluate("""() => {const a=window.__batch200NativeLifecycle;a.record('pause-timeout');return a.trace;}""")
+        deactivated=any(e['hidden'] or not e['focus'] or e['type']=='blur' for e in final[1:])
+        raise AssertionError(f"Native tab pause not verified; {'browser deactivation observed' if deactivated else 'browser never demonstrated deactivation'}; lifecycle={json.dumps(final,ensure_ascii=False)}; {error}") from error
+    observed=page.evaluate("""() => {const a=window.__batch200NativeLifecycle;a.record('pause-observed');return a.trace;}""")
+    assert any(e['hidden'] or not e['focus'] or e['type']=='blur' for e in observed[1:]),f"Pause text changed without observed native deactivation: {observed}"
     frozen=canvas.evaluate("e=>e.toDataURL()")
     page.wait_for_timeout(180)
     assert canvas.evaluate("e=>e.toDataURL()")==frozen
     page.bring_to_front()
+    page.wait_for_function("()=>document.hasFocus()&&!document.hidden",polling=50,timeout=5000)
+    page.evaluate("""() => window.__batch200NativeLifecycle.record('after-return')""")
     tap(page,play,mobile)
     for b in controls:expect(b).to_have_attribute("aria-pressed","false")
     page.wait_for_timeout(180)
     assert canvas.evaluate("e=>e.toDataURL()")!=frozen
     tap(page,play,mobile)
     expect(play).to_have_text("Reprendre")
+    return page.evaluate("""() => {const a=window.__batch200NativeLifecycle;a.record('manual-pause');return a.trace;}""")
 
 def play_smoke(page,other,slug,mobile):
     first=lambda s:page.locator(s).first
@@ -311,7 +355,7 @@ def play_smoke(page,other,slug,mobile):
         else:page.keyboard.press("Shift+ArrowRight")
         assert page.locator("#position").inner_text()!=before
     elif slug in ("quai-suspendu","tour-du-potier"):
-        exercise_continuous_controls(page,other,slug,mobile)
+        return exercise_continuous_controls(page,other,slug,mobile)
     elif slug=="eclat-repere":
         page.locator("#duration").select_option(index=2)
         tap(page,page.locator("#start"),mobile)
@@ -501,7 +545,7 @@ def run_case(page,other,base,slug,theme,width,height,rows):
     def console(m):
         if m.type=="error":errors.append(m.text)
     page.on("response",record);page.on("pageerror",error);page.on("console",console)
-    issues=[];probe={"mode":"not-reached","checked":0}
+    issues=[];probe={"mode":"not-reached","checked":0};lifecycle=None
     try:
         # Same verified synthetic guest session, actual start route for each title.
         response=page.goto(base+"/start/"+slug,wait_until="load")
@@ -520,7 +564,7 @@ def run_case(page,other,base,slug,theme,width,height,rows):
             issues.append("return navigation lacks visible keyboard focus")
         capture(page,slug,width,height,theme,"entry",rows)
         page.bring_to_front()
-        play_smoke(page,other,slug,mobile)
+        lifecycle=play_smoke(page,other,slug,mobile)
         geo,active_issues=layout(page,theme,width);issues.extend(active_issues)
         capture(page,slug,width,height,theme,"playing",rows)
         if slug in ATLAS:
@@ -566,7 +610,7 @@ def run_case(page,other,base,slug,theme,width,height,rows):
     finally:
         page.remove_listener("response",record);page.remove_listener("pageerror",error);page.remove_listener("console",console)
     issues.extend(errors)
-    return list(dict.fromkeys(issues)),probe
+    return list(dict.fromkeys(issues)),probe,lifecycle
 
 
 def main():
@@ -601,8 +645,8 @@ def main():
                             other.goto(base+"/jeux");set_theme(other,theme)
                             enter_guest(page,base,PACKS[pack][0],f"batch{pack[:3]}{idx}{theme[0]}")
                             for slug in PACKS[pack]:
-                                issues,probe=run_case(page,other,base,slug,theme,width,height,rows)
-                                cases.append(dict(slug=slug,viewport=[width,height],theme=theme,issues=issues,level_probe=probe))
+                                issues,probe,lifecycle=run_case(page,other,base,slug,theme,width,height,rows)
+                                cases.append(dict(slug=slug,viewport=[width,height],theme=theme,issues=issues,level_probe=probe,native_lifecycle=lifecycle))
                                 print(f"Batch200 {slug} {width} {theme}: {'HOLD '+str(issues) if issues else 'PASS guest/interaction/layout'}",flush=True)
                         finally:ctx.close()
             finally:browser.close()

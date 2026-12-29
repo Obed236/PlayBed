@@ -19,9 +19,9 @@
     "rights_note": "Mécanique, décors et code originaux conçus pour PlayBed. Aucune ressource externe."
   },
   "files": {
-    "game.js": "3de93fa925214d50c3793a4d31198ef7ee1ce670969cfac1c301711511097ea5",
+    "game.js": "dce1c4d0cfc9470027773f9ae01a31e0cf2f5070a0d6565a533845da0091e934",
     "index.html": "742591ba08cb9a30bdade01d97c0b0af76c7da4f579e1a19157e6fb524bcc251",
     "rules.js": "0aba963806de97db7f86b3ffb4ded12b8f71cc8a782a01e4fa10103e9a8b5a8b",
-    "style.css": "6cf79b56141125387699b2a2cfb3dbb6cefc72c74734316723d78d3fcc68469b"
+    "style.css": "da1d6bd72077fd34c028adff42fbc9c3fa65c42d6f1c47132d01d2d77e096877"
   }
 }

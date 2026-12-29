@@ -72,13 +72,13 @@
   {
     "n": 180,
     "title": "Studio : Quai suspendu (source isolée)",
-    "head": "e86affee4a767cc6508c630ba3cf7cf6147f6666",
-    "branch": "vega/quai-suspendu",
+    "head": "e8e29b15809f3e8f7b612e670836709a2d848f0c",
+    "branch": "neo/quai-suspendu-pause-20261229",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 6,
     "merged": false,
-    "state": "open",
-    "tree": "2fb5481f6e4232f220909be1c79b1149a2ec17c6",
+    "state": "isolated-correction",
+    "tree": "7fabe1489c004c9833603ea83e8a24325289a984",
     "changed_paths": [
       "studio/games/quai-suspendu/game.js",
       "studio/games/quai-suspendu/index.html",
@@ -88,26 +88,28 @@
       "tests/quai_suspendu_logic.cjs"
     ],
     "slug": "quai-suspendu",
-    "manifest_sha256": "ea7b3e8b7faaae9069244479e24e28ffd3361140ba45577ecd0b03136c8dc67e",
+    "manifest_sha256": "1535ed894037aeb824463152cb2f5b4ad83c210278a153beb88a8c12adbaa874",
     "blob_sha1": {
-      "studio/games/quai-suspendu/game.js": "97d91213a03e5330483b6cafa1e930dc10f8ec32",
+      "studio/games/quai-suspendu/game.js": "2f0049ebd68f3a3b2cf09d9cdb4ef8f0655343b7",
       "studio/games/quai-suspendu/index.html": "4c6c0e69c59cedbe4e2683dce5815d3778dd3263",
-      "studio/games/quai-suspendu/manifest.json": "cb76b026cf0d612de0eb4b7c053bd065a9927e17",
+      "studio/games/quai-suspendu/manifest.json": "c8001b475824f92a4c60e3c36994cca5ad3ee040",
       "studio/games/quai-suspendu/rules.js": "64e4edc3bedb9a5638117ff3e0e19d49799fc2cb",
-      "studio/games/quai-suspendu/style.css": "fc1599dbd079641e0b983cacb3bb313b44ec8fc5",
-      "tests/quai_suspendu_logic.cjs": "508fda6486eefbb24846f260cef06c6988bb9cfb"
-    }
+      "studio/games/quai-suspendu/style.css": "a81aa019f93c7137f1d84fb3ddaeb5fa4e1f15bf",
+      "tests/quai_suspendu_logic.cjs": "705e9a02047cc02380adf2079293dc777b5dd192"
+    },
+    "source_pr_head": "e86affee4a767cc6508c630ba3cf7cf6147f6666",
+    "source_pr": 180
   },
   {
     "n": 181,
     "title": "Studio : Point de fuite (source isolée)",
-    "head": "9f6cfa21e16b033ca8a65d908475d299d043bc06",
-    "branch": "vega/point-de-fuite",
+    "head": "0869af949019d07fb1ae2e19229c6ed234599cfd",
+    "branch": "neo/point-de-fuite-cta-20261229",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 7,
     "merged": false,
-    "state": "open",
-    "tree": "70be1ffbb2a5321e884be3fcb0b69257e65c9bfd",
+    "state": "isolated-correction",
+    "tree": "722b3e99a380d2be1e8d27039ab2ed4564dee6c5",
     "changed_paths": [
       "studio/games/point-de-fuite/game.js",
       "studio/games/point-de-fuite/index.html",
@@ -118,16 +120,18 @@
       "tests/test_point_de_fuite.py"
     ],
     "slug": "point-de-fuite",
-    "manifest_sha256": "472bb58738ed2bec1a074ebbc48901c14e30324232421cfa91f6f55b8ab90b23",
+    "manifest_sha256": "f6325db675aceb71eec5e03d5abb0fde1333575ef1909eb34d333c4dd931a802",
     "blob_sha1": {
       "studio/games/point-de-fuite/game.js": "cf099d725266e36a4c51155a701f9240bf25a3ce",
       "studio/games/point-de-fuite/index.html": "5747f566232c119d43d779110782f0435e86b0a5",
-      "studio/games/point-de-fuite/manifest.json": "f20fea3fef0d9d11122d56cb975398901ea8af83",
+      "studio/games/point-de-fuite/manifest.json": "f53b64de6d2efa73c784d80f096ff913725e4e2c",
       "studio/games/point-de-fuite/rules.js": "72ce9325140eb36a0b40fc06e4fecea1c12582cc",
-      "studio/games/point-de-fuite/style.css": "349c9d95f80466dd76add7c0eea3c41126009282",
+      "studio/games/point-de-fuite/style.css": "a4b6b6079db5dda11005c4ae98801aa48d644ce1",
       "tests/point_de_fuite_logic.cjs": "d1c778b5d86b06f46b5913b19b515e4e9a559c64",
       "tests/test_point_de_fuite.py": "8852aad504d217726055ba07fc70c667d028b291"
-    }
+    },
+    "source_pr_head": "9f6cfa21e16b033ca8a65d908475d299d043bc06",
+    "source_pr": 181
   },
   {
     "n": 182,
@@ -272,13 +276,13 @@
   {
     "n": 186,
     "title": "Studio : Vitraux fragmentés (source isolée)",
-    "head": "73e67c70bc6e185e38f5ae084d63118a778afc54",
-    "branch": "vega/vitraux-fragmentes",
+    "head": "7145cd96034e7c46aa044ade4972e28d89548e5a",
+    "branch": "neo/vitraux-fragmentes-cta-20261229",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 7,
     "merged": false,
-    "state": "open",
-    "tree": "af688070deb86fb31feb86455c07aab49545a49e",
+    "state": "isolated-correction",
+    "tree": "6c5fbe5c5efaacb5383c8f80f08a40d34a4086ba",
     "changed_paths": [
       "studio/games/vitraux-fragmentes/game.js",
       "studio/games/vitraux-fragmentes/index.html",
@@ -289,27 +293,29 @@
       "tests/vitraux_fragmentes_logic.cjs"
     ],
     "slug": "vitraux-fragmentes",
-    "manifest_sha256": "ac15f3da76cda809d267e136506894214f9a8a7866f2c1042950af18911ab019",
+    "manifest_sha256": "46203e02e0fa502aefa83d71e9d318dfc165ca3767854d6794bd046d8e7466d7",
     "blob_sha1": {
       "studio/games/vitraux-fragmentes/game.js": "e9a8e8d66c04cb3e7ed5622bbe437a0065bb3813",
       "studio/games/vitraux-fragmentes/index.html": "a7ebf0ec47b86d717f6549609143de7545881cf7",
-      "studio/games/vitraux-fragmentes/manifest.json": "98f56b15a28837461eda86e7fa22261b5e71b27f",
+      "studio/games/vitraux-fragmentes/manifest.json": "ed9814b055eda964b93b852d81a0f4d1bac47738",
       "studio/games/vitraux-fragmentes/rules.js": "5bae97198ce66a43af9e81ca0e49da55faf806c0",
-      "studio/games/vitraux-fragmentes/style.css": "c77584d1066b799089cbcf701dc14a3c54a0f25d",
+      "studio/games/vitraux-fragmentes/style.css": "c103ac486eaf266cb5ba6da70dca246c492eceb0",
       "tests/test_vitraux_fragmentes.py": "9dec925ec053e5cd92e0ae3e34073c6e5d9fdd12",
       "tests/vitraux_fragmentes_logic.cjs": "1a38eeef983a23c6c07c20fadc8f258523a0938c"
-    }
+    },
+    "source_pr_head": "73e67c70bc6e185e38f5ae084d63118a778afc54",
+    "source_pr": 186
   },
   {
     "n": 187,
     "title": "Studio : Tour du potier (source isolée)",
-    "head": "aff938b2604b17a6065c3ac9d0f07389ce65414a",
-    "branch": "vega/tour-du-potier",
+    "head": "fcf87d4e58a664ca398a962f17f1b414b0afa43c",
+    "branch": "neo/tour-du-potier-pause-20261229",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 7,
     "merged": false,
-    "state": "open",
-    "tree": "4b251f1cace397f413936258724bb3d8e27d216d",
+    "state": "isolated-correction",
+    "tree": "f6125326ce8ecf03ceebe8741efe8fe4cb2a6b8a",
     "changed_paths": [
       "studio/games/tour-du-potier/game.js",
       "studio/games/tour-du-potier/index.html",
@@ -320,16 +326,18 @@
       "tests/tour_du_potier_logic.cjs"
     ],
     "slug": "tour-du-potier",
-    "manifest_sha256": "31682137eb9e32685b024947878c49eda56df8d8c6a7eb39997b80891461ef3b",
+    "manifest_sha256": "334bf7a8e78ccbee1978da97999c7fdc0633feab5d6f3662c3ea0f405fb6f38e",
     "blob_sha1": {
-      "studio/games/tour-du-potier/game.js": "26001b27fb86ebf6bd9d4aac47e99d2137fe5d53",
+      "studio/games/tour-du-potier/game.js": "ffdab1cd250d394310fde1fb80d020c69f301601",
       "studio/games/tour-du-potier/index.html": "e8412d4f70b6eb51ae503ddffbcbcb503544be8c",
-      "studio/games/tour-du-potier/manifest.json": "16dd0b0b5c3627dc7a258e4968d3d6d42f302372",
+      "studio/games/tour-du-potier/manifest.json": "e7994be1849d239c0c90cf89752976e3e6820ecb",
       "studio/games/tour-du-potier/rules.js": "ee53acf69bac1987be9af4ff9461229827177f39",
-      "studio/games/tour-du-potier/style.css": "7e1633c534d01d8a760aaeaa2550e742712e37cd",
+      "studio/games/tour-du-potier/style.css": "c0fc74a096246dd50935364191649be2d36f2953",
       "tests/test_tour_du_potier.py": "510dfca0e118a41e8030798d0520e83318c9b855",
-      "tests/tour_du_potier_logic.cjs": "462386dd4edda2272abf8103339d8fabda8d7ab8"
-    }
+      "tests/tour_du_potier_logic.cjs": "507be6eb5bb3f85d80bdb3a66969b2a653b40c59"
+    },
+    "source_pr_head": "aff938b2604b17a6065c3ac9d0f07389ce65414a",
+    "source_pr": 187
   },
   {
     "n": 188,
