@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "telegraphe-des-lucioles",
+  "title": "Télégraphe des lucioles",
+  "category": "logique",
+  "design_id": "relais-booleens-signaux-cibles-reseau-dirige",
+  "objective": "Règle les interrupteurs d'un réseau de relais pour que chaque lampe affiche la cible demandée.",
+  "rules": [
+    "Chaque interrupteur fournit 0 (éteint) ou 1 (allumé). Active ou désactive librement les entrées.",
+    "ET émet 1 si ses deux signaux valent 1 ; OU si au moins un vaut 1 ; XOR si un seul vaut 1. Les relais prennent toujours des signaux précédents.",
+    "Les valeurs se recalculent dans l'ordre du réseau. Toutes les lampes doivent correspondre à leur cible au même moment ; Valider vérifie sans pénalité.",
+    "Chaque circuit a une solution unique. Indice conseille sans modifier le circuit ; Annuler restaure le dernier changement."
+  ],
+  "controls": [
+    "Touche un interrupteur pour le basculer. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six réseaux booléens originaux conçus pour PlayBed par Atlas, règles, code et interface originaux. Les opérations logiques élémentaires ET, OU et XOR sont des concepts mathématiques ; aucun jeu, ressource ou niveau tiers copié."
+  },
+  "files": {
+    "game.js": "8223e1e53157076fa6f5183290c62b9477e56a015bf5102f63ddde1bbeb841a7",
+    "index.html": "007c2b08341ff9399e80f8633430b2edfaf5c85d2a98e5b64ea340b8d275090c",
+    "rules.js": "941d2b164b3412a599b4c3dc4154ab1e907931d27c0311fa672f4262db0bac39",
+    "style.css": "d0d46894e9a042e690315d895fbf6acf2d3fbebce9bb9787ab462967f9bb333c"
+  }
+}

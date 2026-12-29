@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Télégraphe des lucioles | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Télégraphe des lucioles</h1><p>Compose le signal parfait : règle les interrupteurs pour que toutes les lampes affichent la cible demandée.</p></header>
+<div class="gamebar"><label for="level">Circuit <select id="level"></select></label><div><span>Signaux corrects</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Signaux corrects" value="0" max="1"></progress></div></div>
+<section class="panel" aria-labelledby="input-title"><h2 id="input-title">1. Interrupteurs d'entrée</h2><p>0 = éteint ; 1 = allumé. Touche un interrupteur pour changer son signal.</p><div id="inputs" class="inputs"></div></section>
+<section class="panel" aria-labelledby="relay-title"><h2 id="relay-title">2. Réseau de relais</h2><p>Chaque relais transforme deux signaux. Les résultats se mettent à jour ensemble.</p><div class="legend"><span>ET : deux 1</span><span>OU : au moins un 1</span><span>XOR : un seul 1</span></div><div id="relays" class="relays"></div></section>
+<section class="panel" aria-labelledby="output-title"><h2 id="output-title">3. Lampes cibles</h2><div id="outputs" class="outputs"></div></section>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><button type="button" class="primary" id="check">Valider le signal</button><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button><button type="button" class="primary" id="next" hidden>Suite</button></div>
+<details><summary>Règles et commandes</summary><ul>
+<li>Une entrée allumée vaut 1, une entrée éteinte vaut 0. Active ou désactive librement les entrées A, B, C et suivantes.</li>
+<li>ET émet 1 si ses deux entrées valent 1 ; OU émet 1 si au moins une vaut 1 ; XOR émet 1 si une seule vaut 1. Les autres résultats valent 0.</li>
+<li>Chaque relais prend deux signaux situés avant lui. Les valeurs sont calculées dans l'ordre des relais et ne peuvent pas être modifiées directement.</li>
+<li>Pour gagner, toutes les lampes doivent correspondre à leur cible au même moment. Valider vérifie sans pénalité. Chaque circuit a une seule solution.</li>
+<li>Indice conseille sans modifier le circuit. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z (ou Cmd+Z) annule le dernier changement.</li>
+</ul></details>
+</main></body></html>
