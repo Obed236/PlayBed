@@ -21,9 +21,9 @@
     "rights_note": "Six défis originaux conçus pour PlayBed par Neo : code, interface, illustrations et configurations originaux, aucune ressource tierce."
   },
   "files": {
-    "game.js": "817980420dcafee05e9cfbb579091e0d907376c4118834688fe9151f11054def",
-    "index.html": "53b83a59f4f0ea96f5ef992ff7018072aace73317a3453dc7fab46224715c761",
+    "game.js": "6a1e37974da9050df97ab52cf0662f37e2174456f4148d10f3401f562350a58d",
+    "index.html": "a39146831e2090d57403e6cde2cd5d285bd61b1922edeff513297c16598b0c44",
     "rules.js": "222dc7a57661ff5ab1acbaf7e9d72d3ddd7e981c4d8d69539223248c7b7bb1bb",
-    "style.css": "ce70c135ab54218dcf976f9c3c3f8b2eb134c2dae57af7fcdc60c3f6957ad578"
+    "style.css": "43085a2f84cd95a7a5da80c603ec13aadde6f9579603e573c06d0587ef2f1111"
   }
 }
