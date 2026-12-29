@@ -107,11 +107,22 @@
   });
   undoBtn.addEventListener('click', function () {
     var wasNextFocused = document.activeElement === nextBtn;
+    var wasUndoFocused = document.activeElement === undoBtn;
+    var activeWord = document.activeElement &&
+      document.activeElement.getAttribute &&
+      document.activeElement.getAttribute('data-word');
     var res = R.undo(state);
     say(res.reason);
     render();
     if (wasNextFocused && nextBtn.hidden) focusAfter(null);
-    else if (undoBtn.disabled) hintBtn.focus();
+    else if (activeWord) {
+      /* Ctrl+Z depuis un mot jouable : le plateau est reconstruit,
+         rendre le focus au nouveau bouton du meme mot. */
+      var again = board.querySelector(
+        'button.word[data-word="' + activeWord + '"]');
+      if (again && !again.disabled) again.focus();
+      else focusAfter(activeWord);
+    } else if (wasUndoFocused && undoBtn.disabled) hintBtn.focus();
   });
   resetBtn.addEventListener('click', function () {
     state = R.createState(state.level);
