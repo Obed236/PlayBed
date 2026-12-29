@@ -95,6 +95,7 @@
     if (phase === "running") {
       offset += performance.now() - startedAt;
       phase = "paused";
+      syncPosition(); // fige la position réelle à l'instant de la pause, même sans frame RAF
       if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
       message("Pause : le curseur est figé. Reprends quand tu veux.");
       render(); pause.focus();

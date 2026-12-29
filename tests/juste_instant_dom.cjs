@@ -116,4 +116,25 @@ assert.equal(get("track").dataset.position, "35");
 get("start").click(); // arrêt au retour, zone déjà dépassée
 assert.equal(get("info").dataset.outcome, "invalid");
 assert.match(get("info").textContent, /Trop tard/, "verdict retour correct");
-console.log(`DOM simulé Le juste instant : ${checks} niveaux gagnés, pause/reprise, arrêt parfait et trop tôt vérifiés, vitesse sans saut et verdict retour vérifiés`);
+// Régression HOLD Neo 8189857048 : pause entre frames. Lancement 2600 ms,
+// dernière frame RAF à t=600 (position 46), pause à t=650 sans nouvelle
+// frame : l'affichage doit figer la position réelle 50, et un changement de
+// durée pendant la pause ne doit pas déplacer le curseur.
+get("speed").value = "2600"; get("speed").handlers.change();
+get("reset").click();
+now = 0;
+get("start").click();
+tickAt(600);
+assert.equal(get("track").dataset.position, "46");
+now = 650; // aucune frame RAF entre 600 et la pause
+get("pause").click();
+assert.equal(get("track").dataset.position, "50", "pause entre frames : position réelle figée");
+get("speed").value = "1800"; get("speed").handlers.change();
+assert.equal(get("track").dataset.position, "50", "changement de durée en pause : curseur immobile");
+now += 5000;
+get("pause").click(); // reprise
+tickAt(now);
+assert.equal(get("track").dataset.position, "50", "reprise sans saut après pause entre frames");
+tickAt(now + 225); // 225/1800 de cycle : phase 0,375, position 75
+assert.equal(get("track").dataset.position, "75");
+console.log(`DOM simulé Le juste instant : ${checks} niveaux gagnés, pause/reprise, arrêt parfait et trop tôt vérifiés, vitesse sans saut, verdict retour et pause entre frames vérifiés`);
