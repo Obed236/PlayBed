@@ -89,6 +89,9 @@ def case(ctx,base,width,height,theme,rows,index):
     screenshot(page,rows,width,height,theme,"playing")
     page.keyboard.press("Control+z")
     expect(page.locator("#info")).to_contain_text("annulé")
+    expect(slot).to_have_text("à placer")
+    expect(slot).to_be_focused()
+    stable("undo")
     page.locator("#validate").click()
     expect(page.locator("#attempts")).to_contain_text("Validations 0/3")
     stable("incomplete")
@@ -105,6 +108,9 @@ def case(ctx,base,width,height,theme,rows,index):
     screenshot(page,rows,width,height,theme,"lost")
     page.locator("#reset").click();stable("reset")
     expect(page.locator("#attempts")).to_contain_text("Validations 0/3")
+    expect(page.locator("#board .slot")).to_have_count(4)
+    for empty_slot in page.locator("#board .slot").all():
+        expect(empty_slot).to_have_text("à placer")
     for _ in range(8):
         if width<700: page.locator("#hint").tap()
         else: page.locator("#hint").click()
