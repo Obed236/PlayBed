@@ -16,6 +16,11 @@ for (const level of R.levels) {
     assert.equal(R.verdict(level, attempt, center), "parfait");
     assert.equal(R.verdict(level, attempt, z.from - 1), "trop-tot");
     assert.equal(R.verdict(level, attempt, z.to + 1), "trop-tard");
+    // Au retour (100 → 0), le verdict s'inverse : à droite = pas encore
+    // atteint, à gauche = déjà dépassé.
+    assert.equal(R.verdict(level, attempt, z.to + 1, "retour"), "trop-tot");
+    assert.equal(R.verdict(level, attempt, z.from - 1, "retour"), "trop-tard");
+    assert.equal(R.verdict(level, attempt, center, "retour"), "parfait");
     assert.equal(R.distance(level, attempt, center), 0);
   }
   assert.equal(R.centerAt(level, level.centers.length), level.centers[0], "bouclage déterministe");
@@ -37,4 +42,7 @@ for (const period of [3600, 2600, 1800]) {
     previous = p;
   }
 }
+assert.equal(R.directionAt(2600 / 4, 2600), "aller");
+assert.equal(R.directionAt(3 * 2600 / 4, 2600), "retour");
+assert.equal(R.phaseAt(650, 2600), 0.25);
 console.log("Logique Le juste instant : 6 niveaux, zones resserrées, oscillation triangulaire continue vérifiée");

@@ -5,9 +5,29 @@
     start = $("start"), next = $("next"), pause = $("pause"), reset = $("reset"),
     speed = $("speed"), zoneEl = $("zone"), cursor = $("cursor"), track = $("track");
   let current = 0, attempt = 0, successes = 0, errors = 0, phase = "idle",
-    raf = null, startedAt = 0, offset = 0, position = 0;
+    raf = null, startedAt = 0, offset = 0, position = 0,
+    currentPeriod = Number(speed.value) || 2600;
   const model = () => R.levels[current];
-  const period = () => Number(speed.value) || 2600;
+  const elapsedNow = () => phase === "running" ? offset + (performance.now() - startedAt) : offset;
+  function syncPosition() {
+    const elapsed = elapsedNow();
+    position = R.positionAt(elapsed, currentPeriod);
+    return R.directionAt(elapsed, currentPeriod);
+  }
+  // Changement de vitesse sans saut : on conserve la fraction de cycle
+  // parcourue (position et sens inchangés), seule la cadence change.
+  function applySpeedChange() {
+    const nextPeriod = Number(speed.value) || 2600;
+    if (nextPeriod === currentPeriod) return;
+    if (phase === "running" || phase === "paused") {
+      const fraction = R.phaseAt(elapsedNow(), currentPeriod);
+      offset = fraction * nextPeriod;
+      if (phase === "running") startedAt = performance.now();
+    }
+    currentPeriod = nextPeriod;
+    syncPosition();
+    draw();
+  }
   function message(text, kind = "") { info.textContent = text; info.dataset.outcome = kind; }
   function draw() {
     const z = R.zone(model(), attempt);
@@ -31,7 +51,7 @@
   }
   function tick(now) {
     if (phase !== "running") return;
-    position = R.positionAt(offset + (now - startedAt), period());
+    position = R.positionAt(offset + (now - startedAt), currentPeriod);
     draw();
     raf = requestAnimationFrame(tick);
   }
@@ -44,7 +64,8 @@
   }
   function stop() {
     if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
-    const l = model(), verdict = R.verdict(l, attempt, position);
+    const direction = syncPosition();
+    const l = model(), verdict = R.verdict(l, attempt, position, direction);
     attempt += 1;
     if (verdict === "parfait" || verdict === "dans-la-zone") {
       successes += 1;
@@ -102,6 +123,7 @@
     else if (phase === "idle") launch();
   });
   pause.addEventListener("click", togglePause);
+  speed.addEventListener("change", applySpeedChange);
   next.addEventListener("click", () => {
     if (phase === "won" && current < R.levels.length - 1) load(current + 1, true);
   });

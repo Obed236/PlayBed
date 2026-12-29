@@ -87,4 +87,33 @@ for (const [i, level] of R.levels.entries()) {
   }
   checks++;
 }
-console.log(`DOM simulé Le juste instant : ${checks} niveaux gagnés, pause/reprise, arrêt parfait et trop tôt vérifiés`);
+// Régression HOLD Neo : changement de vitesse en manche active sans saut de
+// position (repro exact : 2600 → 1800 ms à position 50), pause + changement
+// de vitesse, et verdict correct au retour oscillant.
+function tickAt(t) { now = t; const cb = rafCallback; rafCallback = null; cb(now); }
+get("speed").value = "2600"; get("speed").handlers.change();
+get("reset").click();
+now = 0;
+get("start").click();
+tickAt(650); // quart de période 2600 : position 50, aller
+assert.equal(get("track").dataset.position, "50");
+get("speed").value = "1800"; get("speed").handlers.change();
+tickAt(650); // même horodatage après changement : aucun saut
+assert.equal(get("track").dataset.position, "50", "pas de saut au changement de vitesse");
+tickAt(650 + 225); // 225/1800 de cycle : phase 0,375, position 75
+assert.equal(get("track").dataset.position, "75");
+get("pause").click();
+get("speed").value = "3600"; get("speed").handlers.change(); // en pause aussi
+now += 5000;
+get("pause").click(); // reprise
+tickAt(now);
+assert.equal(get("track").dataset.position, "75", "pause + vitesse : position conservée");
+const resumeAt = now;
+tickAt(resumeAt + 900); // phase 0,625 : retour, position 75
+assert.equal(get("track").dataset.position, "75");
+tickAt(resumeAt + 900 + 720); // phase 0,825 : retour, position 35, à gauche de la zone 37–63
+assert.equal(get("track").dataset.position, "35");
+get("start").click(); // arrêt au retour, zone déjà dépassée
+assert.equal(get("info").dataset.outcome, "invalid");
+assert.match(get("info").textContent, /Trop tard/, "verdict retour correct");
+console.log(`DOM simulé Le juste instant : ${checks} niveaux gagnés, pause/reprise, arrêt parfait et trop tôt vérifiés, vitesse sans saut et verdict retour vérifiés`);
