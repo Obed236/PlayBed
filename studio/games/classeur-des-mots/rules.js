@@ -21,12 +21,12 @@
   /* words: ordre solution (alphabetique, accents ignores).
      order: ordre d'affichage deterministe, permutation sans
      mot a sa place solution et sans deux mots consecutifs de
-     la solution cote a cote. Aucun mot repete d'un niveau a
+     la solution cote a cote, dans aucun des deux sens. Aucun mot repete d'un niveau a
      l'autre : 48 mots au total. */
   var LEVELS = [
     { title: 'Premières lettres', words: [
       'banane', 'citron', 'fraise', 'kiwi', 'melon', 'pêche'
-    ], order: ['fraise', 'pêche', 'banane', 'melon', 'kiwi',
+    ], order: ['fraise', 'melon', 'banane', 'pêche', 'kiwi',
       'citron'] },
     { title: 'Animaux en L', words: [
       'lama', 'lapin', 'lièvre', 'lion', 'loup', 'loutre', 'lynx'
@@ -35,24 +35,24 @@
     { title: 'Mots en MA', words: [
       'magie', 'maison', 'maman', 'manche', 'marin', 'marteau',
       'masque', 'matin'
-    ], order: ['marteau', 'magie', 'masque', 'marin', 'matin',
-      'maman', 'maison', 'manche'] },
+    ], order: ['marteau', 'magie', 'masque', 'maman', 'matin',
+      'marin', 'maison', 'manche'] },
     { title: 'Accents ignorés', words: [
       'école', 'élan', 'éléphant', 'érable', 'escargot',
       'étoile', 'étude', 'évier'
-    ], order: ['évier', 'escargot', 'école', 'étude', 'érable',
-      'éléphant', 'étoile', 'élan'] },
+    ], order: ['éléphant', 'escargot', 'école', 'étude', 'érable',
+      'évier', 'étoile', 'élan'] },
     { title: 'Mots en CH', words: [
       'chapeau', 'charbon', 'château', 'chaton', 'chaussure',
       'chemin', 'chemise', 'cheval', 'chèvre'
-    ], order: ['chaton', 'cheval', 'chaussure', 'charbon',
-      'chapeau', 'chèvre', 'chemin', 'château', 'chemise'] },
+    ], order: ['chaton', 'cheval', 'chaussure', 'château',
+      'chapeau', 'chèvre', 'chemin', 'charbon', 'chemise'] },
     { title: 'Grand classeur en P', words: [
       'papillon', 'parapluie', 'parc', 'pardon', 'parfum',
       'partage', 'passage', 'passion', 'pastèque', 'patience'
-    ], order: ['parapluie', 'passion', 'passage', 'papillon',
-      'partage', 'patience', 'pastèque', 'parfum', 'pardon',
-      'parc'] }
+    ], order: ['parapluie', 'pardon', 'passage', 'papillon',
+      'partage', 'parc', 'pastèque', 'parfum', 'patience',
+      'passion'] }
   ];
 
   /* Normalisation dictionnaire : minuscules, accents retires,

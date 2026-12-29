@@ -1,5 +1,7 @@
 'use strict';
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const R = require('../studio/games/classeur-des-mots/rules.js');
 
 // Structure : 6 niveaux, tailles croissantes, 48 mots uniques.
@@ -34,10 +36,25 @@ for (const level of R.LEVELS) {
   for (let i = 1; i < level.order.length; i++) {
     const prev = level.words.indexOf(level.order[i - 1]);
     const cur = level.words.indexOf(level.order[i]);
-    assert.notStrictEqual(cur, prev + 1,
-      'paire consecutive de la solution affichee');
+    assert.notStrictEqual(Math.abs(cur - prev), 1,
+      'paire consecutive de la solution affichee, sens direct ou inverse');
   }
   assert.notStrictEqual(level.order[0], level.words[0]);
+}
+
+// Exemples d'aide hors des six listes : aucun mot cite entre
+// guillemets dans la page ne doit appartenir aux niveaux, pour
+// ne reveler aucun ordre a trouver.
+{
+  const html = fs.readFileSync(path.join(__dirname, '..', 'studio',
+    'games', 'classeur-des-mots', 'index.html'), 'utf8');
+  const cited = [...html.matchAll(/«\s*([^»]+?)\s*»/g)]
+    .map((m) => m[1].trim());
+  assert.ok(cited.length >= 4, 'exemples cites attendus');
+  for (const word of cited) {
+    assert.ok(!all.includes(word),
+      `exemple d'aide present dans les niveaux : ${word}`);
+  }
 }
 
 // Normalisation et comparaisons sensibles.
