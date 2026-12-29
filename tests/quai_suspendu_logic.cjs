@@ -111,3 +111,68 @@ test('DOM simulé : multitouch, clavier simultané, pause, perte de focus, progr
   get('restart').emit('click');assert.equal(get('level').textContent,'1 / 6');
   assert.equal(get('hold').value,0);
 });
+
+
+test('pause même si événement absent, uniquement sur état natif inactif; pas de pause intra-page',()=>{
+  const vm=require('node:vm');
+  const ids=new Map(),paint=new Proxy({}, {get(target,key){if(key==='createLinearGradient')return ()=>({addColorStop(){}});return target[key]||(()=>{});}});
+  class Element{
+    constructor(){this.handlers={};this.dataset={};this.attrs={};this.hidden=false;this.disabled=false;this.textContent='';}
+    addEventListener(k,f){this.handlers[k]=f;}
+    setAttribute(k,v){this.attrs[k]=String(v);}
+    getContext(){return paint;}
+    setPointerCapture(){}
+    focus(){doc.activeElement=this;}
+    emit(k,e={}){this.handlers[k]?.({preventDefault(){},button:0,...e});}
+  }
+  const get=id=>{if(!ids.has(id))ids.set(id,new Element());return ids.get(id);};
+  const buttons=['left-up','left-down','right-up','right-down'].map((id,i)=>{const b=get(id);b.dataset={side:String(i>>1),direction:i%2?'1':'-1'};return b;});
+  let pageFocused=true;
+  const doc={hidden:false,visibilityState:'visible',hasFocus:()=>pageFocused,getElementById:get,querySelectorAll:()=>buttons,addEventListener(k,f){this[k]=f;}};
+  let active=null,now=0,current;
+  const wrapped={...R,initial(i){current=R.initial(i);return current;},step(...args){current=R.step(...args);return current;},nudge(...args){current=R.nudge(...args);return current;}};
+  const win={QuaiSuspendu:wrapped,addEventListener(k,f){this[k]=f;}};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'game.js'),'utf8'),{window:win,document:doc,requestAnimationFrame(fn){active=fn;return 1;},cancelAnimationFrame(){active=null;}});
+  function tick(){const f=active;active=null;now+=1000/60;f?.(now);}
+  function key(k,down=true){doc[down?'keydown':'keyup']({key:k,preventDefault(){}});}
+
+  const play=get('play'),restart=get('restart');
+  const begin=()=>{play.emit('click');tick();tick();assert.equal(play.textContent,'Pause');assert(current.t>0);};
+  const reset=()=>{pageFocused=true;doc.hidden=false;doc.visibilityState='visible';restart.emit('click');assert.equal(play.textContent,'Commencer');};
+  begin();key('2');key('ArrowDown');tick();
+  // Moving focus between controls or pointer use while the document remains focused.
+  buttons[0].focus();doc.focusout?.({relatedTarget:buttons[0]});tick();
+  assert.equal(play.textContent,'Pause');
+  buttons[1].emit('pointerdown',{pointerId:17,pointerType:'touch'});
+  doc.focusout?.({relatedTarget:null});tick();assert.equal(play.textContent,'Pause');
+  const frozen=current;pageFocused=false;tick();
+  assert.equal(play.textContent,'Reprendre');assert.equal(active,null);
+  assert.equal(current,frozen);assert.equal(doc.activeElement,play);
+  assert(buttons.every(b=>b.disabled&&b.attrs['aria-pressed']==='false'));
+  tick();assert.equal(current,frozen);
+  pageFocused=true;play.emit('click');tick();tick();
+  assert.deepEqual(current.ends,frozen.ends,'aucune entrée clavier/tactile résiduelle');
+  reset();begin();const invisible=current;doc.hidden=true;tick();
+  assert.equal(play.textContent,'Reprendre');assert.equal(current,invisible);assert.equal(active,null);
+  reset();begin();const hidden=current;doc.visibilityState='hidden';tick();
+  assert.equal(play.textContent,'Reprendre');assert.equal(current,hidden);assert.equal(active,null);
+  reset();begin();const lost=current;pageFocused=false;doc.focusout?.({relatedTarget:null});
+  assert.equal(current,lost);assert.equal(play.textContent,'Reprendre');assert.equal(active,null);
+  reset();begin();const pageHidden=current;win.pagehide();assert.equal(current,pageHidden);assert.equal(play.textContent,'Reprendre');
+  reset();play.emit('click');pageFocused=false;tick();assert.equal(current.t,0);assert.equal(play.textContent,'Reprendre');
+  reset();assert.deepEqual(current,R.initial());
+});
+test('actions avec largeur et retour à la ligne sûrs, seuil statique toutes tailles',()=>{
+  const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
+  assert(css.includes('.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px}'));
+  const actions=css.match(/\.actions button\{([^}]*)\}/)[1];
+  for(const token of ['width:100%','min-width:44px','min-height:44px','white-space:normal','overflow-wrap:anywhere'])assert(actions.includes(token));
+  for(const width of [320,390,430,720,844,932]){
+    const outer=Math.min(width,760)-2*Math.max(12,Math.min(width*.04,25));
+    // Actions may be inside the padded panel; allow the tighter content width.
+    const available=outer-2*(Math.max(9,Math.min(width*.025,16))+1);
+    const tracks=Math.max(1,Math.floor((available+8)/(135+8)));
+    const columns=(available-(tracks-1)*8)/tracks;
+    assert(columns>=135,JSON.stringify({width,available,tracks,columns}));
+  }
+});

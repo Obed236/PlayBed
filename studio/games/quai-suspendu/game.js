@@ -5,7 +5,7 @@
   const buttons=Array.from(document.querySelectorAll('.winch-button'));
   const keys=new Map(),pointers=new Map();
   const keyMap={'1':[0,-1],'2':[0,1],ArrowUp:[1,-1],ArrowDown:[1,1]};
-  let state=R.initial(),running=false,finished=false,total=0,last=null,raf=0;
+  let state=R.initial(),running=false,started=false,finished=false,total=0,last=null,raf=0;
   function line(a,b,color,width,dash=[]){
     ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);
   }
@@ -56,15 +56,22 @@
     });
     by('hold').value=state.hold;
     by('hold-text').textContent=(Math.floor(state.hold*10+1e-8)/10).toFixed(1).replace('.',',')+' s / 1 s';
-    play.hidden=state.won;play.textContent=running?'Pause':state.t>0?'Reprendre':'Commencer';
+    play.hidden=state.won;play.textContent=running?'Pause':started?'Reprendre':'Commencer';
     next.hidden=!state.won||finished;
     next.textContent=state.index===R.levels.length-1?'Voir le résultat':'Amarrage suivant';
     buttons.forEach(b=>{b.disabled=!running;});
     if(message!==undefined)status.textContent=message;
     pressed();draw();
   }
+  // Events are primary; check the same native state before advancing as a
+  // fallback when a browser changes focus/visibility without delivering them.
+  function inactive(){
+    return document.hidden===true||document.visibilityState==='hidden'||
+      (typeof document.hasFocus==='function'&&!document.hasFocus());
+  }
   function frame(now){
     if(!running)return;
+    if(inactive()){pause('En pause : page inactive.');return;}
     const dt=last===null?0:Math.min(.05,Math.max(0,(now-last)/1000));last=now;
     state=R.step(state,axes(),dt);
     if(state.won){
@@ -79,17 +86,17 @@
   play.addEventListener('click',()=>{
     if(running){pause();return;}
     if(state.won)return;
-    running=true;last=null;render('Aligne les deux extrémités sur les appuis.');scene.focus();raf=requestAnimationFrame(frame);
+    running=true;started=true;last=null;render('Aligne les deux extrémités sur les appuis.');scene.focus();raf=requestAnimationFrame(frame);
   });
   next.addEventListener('click',()=>{
     if(!state.won||finished)return;
     if(state.index===R.levels.length-1){
       finished=true;render('Six amarrages réussis. Temps actif : '+(total+state.t).toFixed(1).replace('.',',')+' s.');restart.focus();return;
     }
-    total+=state.t;state=R.initial(state.index+1);clear();render('Prêt pour le prochain amarrage.');play.focus();
+    total+=state.t;state=R.initial(state.index+1);started=false;clear();render('Prêt pour le prochain amarrage.');play.focus();
   });
   restart.addEventListener('click',()=>{
-    running=false;cancelAnimationFrame(raf);last=null;clear();total=0;finished=false;state=R.initial();render('Nouvelle partie.');play.focus();
+    running=false;started=false;cancelAnimationFrame(raf);last=null;clear();total=0;finished=false;state=R.initial();render('Nouvelle partie.');play.focus();
   });
   for(const b of buttons){
     const input=[Number(b.dataset.side),Number(b.dataset.direction)];
@@ -106,7 +113,11 @@
     e.preventDefault();if(!keys.has(e.key)){keys.set(e.key,keyMap[e.key]);pressed();}
   });
   document.addEventListener('keyup',e=>{if(keys.delete(e.key)){e.preventDefault();pressed();}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('En pause : page masquée.');});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||document.visibilityState==='hidden')pause('En pause : page masquée.');});
+  // A move between controls inside this page (keyboard or touch) is not a pause.
+  document.addEventListener('focusout',e=>{if(!e.relatedTarget&&inactive())pause('En pause : page inactive.');});
+  document.addEventListener('freeze',()=>{if(inactive())pause('En pause : page inactive.');});
   window.addEventListener('blur',()=>pause('En pause : fenêtre inactive.'));
+  window.addEventListener('pagehide',()=>pause('En pause : page masquée.'));
   render('Commence quand tu es prêt.');
 })();
