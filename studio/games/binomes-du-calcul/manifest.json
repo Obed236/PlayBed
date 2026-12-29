@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "binomes-du-calcul",
+  "title": "Binômes du calcul",
+  "category": "logique",
+  "design_id": "paires-operandes-jetons-operateurs-cibles-disjointes",
+  "objective": "Répartis les nombres et les jetons d'opération pour que toutes les équations atteignent leur cible.",
+  "rules": [
+    "Chaque équation reçoit exactement deux nombres et une opération ; chaque jeton est utilisé une seule fois.",
+    "Addition et multiplication : ordre libre. Soustraction et division : l'ordre compte. Une division doit être entière.",
+    "Les résultats doivent égaler toutes les cibles en même temps. Valider vérifie sans pénalité ni limite d'essais.",
+    "Chaque niveau a une solution unique à l'ordre près des additions et multiplications. Indice conseille sans remplir ; Annuler restaure le dernier changement."
+  ],
+  "controls": [
+    "Choisis un jeton puis sa case, ou touche une case remplie sans jeton choisi pour la vider. Tab, Entrée ou Espace ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six puzzles arithmétiques originaux de répartition de jetons, conçus pour PlayBed et vérifiés exhaustivement. Aucun niveau, code ou ressource tierce copié."
+  },
+  "files": {
+    "game.js": "f7f63994552b09c8568d4115d0d857d6b5f7e935ebc01e2e0fa0976cbe847327",
+    "index.html": "f274c714f2560dffaf3ae9af22db1052c2d886f9d21e6056881e9060d1257362",
+    "rules.js": "fec47f06cca198d1c7b7f1bed9dd14d4dae137f74c8234b5dadb7480aac759df",
+    "style.css": "09e9c7cf98a6c3ad643e22265fb08ffaa5ccd2a324c2202c0ba9495abd7c622f"
+  }
+}

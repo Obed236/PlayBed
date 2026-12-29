@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Binômes du calcul | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Binômes du calcul</h1><p>Répartis les nombres et les opérations pour atteindre toutes les cibles. Chaque jeton n'est utilisé qu'une seule fois.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Cibles atteintes</span><strong id="progress"></strong></div></div>
+<section class="panel" aria-labelledby="board-title"><h2 id="board-title">Équations à compléter</h2><div id="board" class="board"></div></section>
+<section class="panel" aria-labelledby="numbers-title"><h2 id="numbers-title">Nombres</h2><div id="numbers" class="pool"></div><h2 id="ops-title">Opérations</h2><div id="ops" class="pool ops"></div><p>Choisis un jeton, puis touche sa case. Retouche une case pour la vider.</p></section>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="check">Valider</button><button type="button" class="primary" id="next" hidden>Niveau suivant</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<details><summary>Règles et commandes</summary><ul>
+<li>Une équation contient exactement deux nombres et une opération. Le résultat doit égaler sa cible.</li>
+<li>Chaque nombre et chaque jeton d'opération doit apparaître une seule fois dans le tableau. Tu peux reprendre un jeton déjà placé pour le déplacer.</li>
+<li>Addition et multiplication : ordre libre. Soustraction et division : le nombre de gauche est utilisé en premier. La division doit donner un nombre entier.</li>
+<li>Valider vérifie sans limite d'essais. Une solution unique existe à l'ordre près des additions et multiplications.</li>
+<li>Indice conseille sans remplir de case ; Annuler restaure le plateau précédent. Tab, Entrée et Espace utilisent les commandes natives ; Ctrl+Z (ou Cmd+Z) annule.</li>
+</ul></details>
+</main></body></html>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre">
+<title id="titre">Binômes du calcul</title>
+<rect width="640" height="360" rx="24" fill="#151619"/>
+<g fill="#e6edf9" stroke="#71829a" stroke-width="2">
+<rect x="76" y="52" width="100" height="82" rx="12"/><rect x="292" y="52" width="100" height="82" rx="12"/>
+<rect x="76" y="154" width="100" height="82" rx="12"/><rect x="292" y="154" width="100" height="82" rx="12"/>
+</g>
+<g fill="#d9ebd9"><rect x="184" y="52" width="100" height="82" rx="12"/><rect x="184" y="154" width="100" height="82" rx="12"/></g>
+<g text-anchor="middle" fill="#203250" font-family="system-ui,sans-serif" font-weight="800" font-size="38">
+<text x="126" y="105">8</text><text x="342" y="105">13</text><text x="126" y="207">6</text><text x="342" y="207">5</text>
+<text x="234" y="105" fill="#245328">+</text><text x="234" y="207" fill="#245328">−</text>
+</g>
+<g fill="#ffcf39"><rect x="406" y="52" width="154" height="82" rx="12"/><rect x="406" y="154" width="154" height="82" rx="12"/></g>
+<g text-anchor="middle" fill="#171717" font-family="system-ui,sans-serif" font-weight="800" font-size="30"><text x="483" y="103">= 21 ✓</text><text x="483" y="205">= 1 ✓</text></g>
+<text x="320" y="310" text-anchor="middle" fill="#f7f5ef" font-family="system-ui,sans-serif" font-weight="800" font-size="34">Binômes du calcul</text>
+</svg>
