@@ -1,18 +1,23 @@
+/* The explicit PlayBed theme wins; the system preference is a fallback. */
+:root{color-scheme:light;--surface:#f4f4f1;--ink:#222326;--border:#626872;--focus:#263e8c;--cta:#ffcf39}
+:root[data-theme="dark"]{color-scheme:dark;--surface:#151619;--ink:#f7f5ef;--border:#a0a4ad;--focus:#ffcf39}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]):not([data-theme="dark"]){color-scheme:dark;--surface:#151619;--ink:#f7f5ef;--border:#a0a4ad;--focus:#ffcf39}
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f6f6f7;color:#18181b;font:16px/1.35 system-ui,sans-serif}
+body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.35 system-ui,sans-serif}
 main{max-width:480px;margin:auto;padding:8px}
 header,label,.actions,#score{display:flex;align-items:center;justify-content:space-between;gap:6px}
 h1{font-size:clamp(19px,5vw,25px);letter-spacing:-.04em;margin:0}
-button,select,summary{min-height:44px;font:inherit;color:inherit;cursor:pointer}
-button,select{background:transparent;border:1px solid #888;border-radius:12px;padding:4px 9px}
+button,select,summary{min-height:44px;min-width:44px;font:inherit;color:inherit;cursor:pointer}
+button,select{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px 9px}
 label{margin-top:5px}
-.actions button{flex:1;background:#ffda35;color:#171719;font-weight:750;border:none;font-size:clamp(14px,3vw,16px);padding:3px;touch-action:manipulation}
+.actions button{flex:1;background:var(--cta);color:#171719;font-weight:750;border:none;font-size:clamp(14px,3vw,16px);padding:3px;touch-action:manipulation}
 button:disabled{opacity:.55}
-:focus-visible{outline:3px solid #3086ed;outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 canvas{display:block;width:min(100%,50vh);height:auto;margin:auto;border-radius:18px}
 #score,#info{font-size:14px;font-weight:650;margin:6px 0;text-align:center;display:block}
 summary{padding:11px 0}
-@media(prefers-color-scheme:dark){body{background:#18181b;color:#fafafa;color-scheme:dark}}
 @media(max-height:500px) and (orientation:landscape){
  main{max-width:860px;display:grid;grid-template-columns:37% 1fr;column-gap:12px}
  canvas{grid-column:1;grid-row:1/7;width:min(100%,80vh);max-width:100%}

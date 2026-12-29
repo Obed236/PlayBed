@@ -32,6 +32,34 @@ def check(browser, width, height, theme):
             ['#left','#right'].every(id=>landscape ? board.right<=rect(id).left :
               board.bottom<=rect(id).top);
         }""")
+    def assert_theme(expected):
+        colors = page.evaluate("""() => {
+          const css = selector => getComputedStyle(document.querySelector(selector));
+          return [css('body').backgroundColor, css('body').color,
+                  css('html').colorScheme, css('#left').backgroundColor,
+                  css('#left').color, css('#reset').borderTopColor];
+        }""")
+        expected_colors = {
+            "light": ["rgb(244, 244, 241)", "rgb(34, 35, 38)", "light",
+                      "rgb(255, 207, 57)", "rgb(23, 23, 25)", "rgb(98, 104, 114)"],
+            "dark": ["rgb(21, 22, 25)", "rgb(247, 245, 239)", "dark",
+                     "rgb(255, 207, 57)", "rgb(23, 23, 25)", "rgb(160, 164, 173)"],
+        }
+        assert colors == expected_colors[expected], (expected, colors)
+
+    def toggle_theme(value):
+        # The host sets this attribute on the document root.
+        page.evaluate("""value => {
+          if (value === null) delete document.documentElement.dataset.theme;
+          else document.documentElement.dataset.theme = value;
+        }""", value)
+        assert_theme(value or theme)
+
+    assert_theme(theme)
+    opposite = "light" if theme == "dark" else "dark"
+    toggle_theme(opposite)
+    toggle_theme(None)
+    toggle_theme(opposite)
     initial = page.inner_text("#score")
     for selector in ("summary", "#reset"):
         page.focus(selector)
@@ -47,6 +75,18 @@ def check(browser, width, height, theme):
                 page.locator("#right" if key == "D" else "#left").tap()
                 page.focus("#left")
                 layout()
+                # A live theme change must not reset a partly played course or
+                # steal keyboard focus. Canvas artwork stays exactly the same.
+                score = page.inner_text("#score")
+                board = page.get_attribute("canvas", "aria-label")
+                pixels = page.evaluate("document.querySelector('canvas').toDataURL()")
+                for target in (theme, opposite, None, opposite):
+                    toggle_theme(target)
+                    assert page.inner_text("#score") == score
+                    assert page.get_attribute("canvas", "aria-label") == board
+                    assert page.evaluate("document.querySelector('canvas').toDataURL()") == pixels
+                    assert page.evaluate("document.activeElement.id") == "left"
+                    layout()
             else:
                 page.keyboard.press("ArrowRight" if key == "D" else "ArrowLeft")
         assert page.inner_text("#info") == "Victoire"
