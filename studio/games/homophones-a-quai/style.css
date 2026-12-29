@@ -1,0 +1,107 @@
+/* Charte PlayBed : fond et cadres neutres clair/sombre,
+   jaune PlayBed #ffcf39 pour l'action principale. Theme
+   explicite transmis par le pont PlayBed (data-theme sur la
+   racine) : sombre par defaut, clair neutre, et repli sur la
+   preference du systeme uniquement sans attribut. */
+:root {
+  color-scheme: dark;
+  --ink: #222326;
+  --bg: #151619;
+  --paper: #ffffff; --accent: #ffcf39;
+  --ok: #15803d; --bad: #b91c1c; --muted: #c4c6cc;
+  --text: #f7f5ef; --surface: #25262c;
+  --border: #818690; --focus: #ffffff; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151619;
+  --text: #f7f5ef; --muted: #c4c6cc;
+  --surface: #25262c; --border: #818690;
+  --focus: #ffffff; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f4f1;
+  --text: #222326; --muted: #474b54;
+  --surface: #ffffff; --border: #7f8289;
+  --focus: #263e8c; --eyebrow: #7a5b00;
+  --primary-border: #7a5b00;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f4f4f1;
+    --text: #222326; --muted: #474b54;
+    --surface: #ffffff; --border: #7f8289;
+    --focus: #263e8c; --eyebrow: #7a5b00;
+    --primary-border: #7a5b00;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text); min-height: 100vh;
+}
+main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+header h1 { margin: 4px 0 6px; font-size: 1.9rem; }
+header p { margin: 0 0 14px; line-height: 1.45; color: var(--muted); }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em;
+  font-size: .72rem; color: var(--eyebrow); font-weight: 700; }
+.gamebar { display: flex; flex-wrap: wrap; gap: 10px 18px;
+  align-items: center; justify-content: space-between;
+  background: var(--surface); border-radius: 12px; padding: 10px 14px; }
+.level-label { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+select { font: inherit; min-height: 44px; min-width: 44px; padding: 6px 8px;
+  border-radius: 8px; border: 2px solid var(--border);
+  background: var(--paper); color: var(--ink); }
+.progress { font-variant-numeric: tabular-nums; font-weight: 600;
+  line-height: 1.3; min-height: 2.6em; flex: 1 1 200px; }
+.cover { display: block; width: 100%; height: auto; margin: 12px 0 4px;
+  border-radius: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px;
+  min-height: 44px; }
+.controls button {
+  font: inherit; font-weight: 700; padding: 10px 16px;
+  min-width: 44px; min-height: 44px;
+  border-radius: 10px; border: 2px solid var(--border);
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.controls button.primary { background: var(--accent);
+  border-color: var(--primary-border); color: var(--ink); }
+.controls button:disabled { opacity: .45; cursor: default; }
+#info { min-height: 4.1em; margin: 8px 2px 4px; font-size: 1.02rem;
+  font-weight: 600; line-height: 1.35; }
+.question { background: var(--surface); border: 2px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.question.correct { border-color: var(--ok); }
+.question.wrong { border-color: var(--bad); }
+.sentence { font-size: 1.12rem; line-height: 1.5; margin: 0 0 10px; }
+.blank { display: inline-block; min-width: 3.2em; text-align: center;
+  border-bottom: 3px solid var(--accent); font-weight: 800;
+  padding: 0 .2em; }
+.options { display: flex; flex-wrap: wrap; gap: 8px; }
+.options button {
+  font: inherit; font-weight: 800; padding: 8px 14px;
+  min-width: 44px; min-height: 44px;
+  border-radius: 12px; border: 2px solid var(--border);
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.options button[aria-pressed="true"] { background: var(--accent);
+  border-color: var(--primary-border); color: var(--ink); }
+.options button:disabled { opacity: .55; cursor: default; }
+.why { margin: 10px 0 0; line-height: 1.45; color: var(--muted); }
+button:focus-visible, select:focus-visible, summary:focus-visible,
+#info:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--bg); }
+details { background: var(--surface); border-radius: 12px;
+  padding: 10px 14px; line-height: 1.5; margin-top: 16px; }
+details summary { cursor: pointer; font-weight: 700; min-height: 44px;
+  display: flex; align-items: center; }
+@media (max-width: 420px) {
+  header h1 { font-size: 1.55rem; }
+  .controls button { padding: 10px 12px; }
+}

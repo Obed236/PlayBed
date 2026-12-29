@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "homophones-a-quai",
+  "title": "Homophones à quai",
+  "category": "lettres",
+  "design_id": "homophones-choix-orthographe-contexte-phrases-expliquees",
+  "objective": "Complète cinq phrases en choisissant, parmi des homophones, la seule orthographe qui convient au contexte.",
+  "rules": [
+    "Lis chaque phrase en entier, puis choisis l'orthographe qui convient : le sens et la grammaire ne laissent qu'une bonne réponse.",
+    "Tu peux changer tes choix librement avant de valider.",
+    "Validation libre et illimitée : elle indique les réponses justes et affiche l'explication de chaque phrase, sans faire perdre.",
+    "L'indice remplit la première phrase encore fausse ou vide. Aucun chronomètre."
+  ],
+  "controls": [
+    "Touche ou clique l'orthographe choisie sous chaque phrase, puis « Valider mes choix ».",
+    "Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Création originale PlayBed. Code, interface, phrases et couverture créés pour PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "9c9046c61b00aac8af999914ad7bad88a50c9f0e05a1900a294a78d89b82b742",
+    "index.html": "74810875c646b070f51fd520f5da8b4e47995981ac066af8f72da97466b19afa",
+    "rules.js": "1679ce476df1224d782b28cb79b7041e5094ca8ff566b84a1b00ad0f0fa6230f",
+    "style.css": "a5d500f5a184de8ac9b85f06eff2207357618e7cca50298930ad8b888d54a276"
+  }
+}

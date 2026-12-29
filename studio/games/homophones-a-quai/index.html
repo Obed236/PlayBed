@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Homophones à quai | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>Homophones à quai</h1>
+<p>Cinq phrases, un trou dans chacune : choisis la seule orthographe qui convient au contexte. Validation libre, avec l'explication de chaque choix.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="progress" id="progress" aria-label="Progression"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : un panneau de gare affichant des homophones, a et à, et et est, sur un quai">
+<title>Homophones à quai</title>
+<rect width="640" height="220" rx="18" fill="#151619"/>
+<g font-family="Georgia, serif" font-weight="bold">
+<text x="48" y="76" font-size="40" fill="#f7f5ef">a ou à ?</text>
+<text x="48" y="124" font-size="24" fill="#c4c6cc">et ou est ?</text>
+<text x="48" y="166" font-size="20" fill="#c4c6cc">le contexte décide</text>
+</g>
+<rect x="400" y="34" width="192" height="104" rx="10" fill="#ffffff"/>
+<rect x="416" y="52" width="160" height="16" rx="8" fill="#ffcf39"/>
+<rect x="416" y="80" width="120" height="14" rx="7" fill="#818690"/>
+<rect x="416" y="106" width="140" height="14" rx="7" fill="#818690"/>
+<rect x="486" y="138" width="20" height="48" fill="#818690"/>
+<rect x="380" y="186" width="232" height="10" rx="5" fill="#ffcf39"/>
+</svg>
+
+<div class="controls">
+<button type="button" class="primary" id="validate">Valider mes choix</button>
+<button type="button" id="hint">Indice</button>
+<button type="button" id="reset">Recommencer</button>
+</div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+
+<section id="questions" aria-label="Phrases à compléter"></section>
+
+<details>
+<summary>Comment jouer</summary>
+<p>Lis chaque phrase en entier, puis touche l'orthographe qui convient : le sens et la grammaire de la phrase ne laissent qu'une bonne réponse. Tu peux changer tes choix librement. « Valider mes choix » te dit combien de réponses sont justes et affiche l'explication de chaque phrase, sans faire perdre. « Indice » remplit la première phrase encore fausse ou vide. Aucun chronomètre : prends le temps de réfléchir, comme sur un quai.</p>
+<p>Au clavier : Tab pour naviguer entre les choix, Entrée ou Espace pour choisir.</p>
+</details>
+</main>
+</body>
+</html>
