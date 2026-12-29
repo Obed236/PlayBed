@@ -55,6 +55,17 @@ def screenshot(page,rows,width,height,theme,level,state):
 def marked(page):
     return tuple(page.locator("#board .cell[data-marked=true]").evaluate_all("els=>els.map(e=>Number(e.dataset.cell))"))
 
+def board_geometry(page):
+    # Document coordinates, independent of Playwright scrolling to a control.
+    return page.locator("#board").evaluate("""e=>{const r=e.getBoundingClientRect();
+        return [r.left+scrollX,r.top+scrollY,r.width,r.height]}""")
+
+
+def unchanged_board(page,before):
+    after=board_geometry(page)
+    assert all(abs(a-b)<=1 for a,b in zip(before,after)),(before,after)
+
+
 def case(ctx,base,width,height,theme,rows,index):
     page,other=ctx.new_page(),ctx.new_page()
     errors=[]
@@ -90,7 +101,9 @@ def case(ctx,base,width,height,theme,rows,index):
         page.locator("#hint").click();assert marked(page)==(target[0],)
         expect(page.locator("#score")).to_contain_text("indices 1")
         page.keyboard.press("Control+z");assert marked(page)==()
+        before=board_geometry(page)
         page.locator("#primary").click();expect(page.locator("#info")).to_have_attribute("data-outcome","invalid")
+        unchanged_board(page,before)
         for j in target:
             if width<700: page.locator("#board button").nth(j).tap()
             else: page.locator("#board button").nth(j).click()
