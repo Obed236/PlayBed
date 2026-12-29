@@ -22,3 +22,18 @@ class SourceTests(unittest.TestCase):
         self.assertIn('sans valeur ni solution',svg.attrib['aria-label'])
         for node in svg.iter():
             self.assertFalse(node.tag.endswith('script'));self.assertFalse(any(c.isdigit() for c in node.text or ''))
+
+    def test_action_columns_responsive(self):
+        css=(GAME/'style.css').read_text()
+        self.assertIn("repeat(auto-fit,minmax(135px,1fr))",css)
+        self.assertIn("@media(max-width:600px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}",css)
+        self.assertIn(".actions button{width:100%;min-height:44px;min-width:0;white-space:normal;overflow-wrap:anywhere}",css)
+        self.assertIn(".primary-slot{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}",css)
+        self.assertNotIn("repeat(auto-fit,minmax(90px,1fr))",css)
+        for width in (320,390,430,568,667,844,932):
+            pad=max(10,min(width*.03,24))
+            content=min(width,760)-2*pad
+            if width<=600:
+                self.assertGreaterEqual((content-7)/2,135)
+            else:
+                self.assertGreaterEqual(content,135)
