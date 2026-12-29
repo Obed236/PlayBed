@@ -15,6 +15,12 @@ for(let k=0;k<R.LEVELS.length;k++){
  eq(cells().length,l.rows*l.cols);eq(choices().length,l.pairs.length);check($('undo').disabled);
  eq($('progress').textContent,l.pairs.length+' / '+l.rows*l.cols);
  const cell0=cells()[0];let prevented=false;
+ for(const modifier of ['ctrlKey','metaKey','altKey','shiftKey']){
+  cell0.focus();prevented=false;
+  cell0.listeners.keydown({key:'ArrowRight',[modifier]:true,preventDefault(){prevented=true;}});
+  check(!prevented);eq(document.activeElement,cell0);
+ }
+ prevented=false;
  cell0.listeners.keydown({key:'ArrowRight',preventDefault(){prevented=true;}});
  check(prevented);eq(document.activeElement,cells()[1]);
  cell0.listeners.keydown({key:'ArrowLeft',preventDefault(){}});eq(document.activeElement,cells()[1]);

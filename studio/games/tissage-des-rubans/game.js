@@ -17,7 +17,7 @@ function mount(){
   const label=document.createElement('span');label.className='cell-label';b.append(label);
   for(const d of ['north','east','south','west']){const edge=document.createElement('span');edge.className='edge edge-'+d;edge.setAttribute('aria-hidden','true');b.append(edge);}
   b.addEventListener('click',()=>clickCell(v));
-  b.addEventListener('keydown',e=>{const r=Math.floor(v/l.cols),c=v%l.cols;const offsets={ArrowUp:r>0?v-l.cols:null,ArrowRight:c+1<l.cols?v+1:null,ArrowDown:r+1<l.rows?v+l.cols:null,ArrowLeft:c>0?v-1:null};if(Object.hasOwn(offsets,e.key)){e.preventDefault();if(offsets[e.key]!==null)cells[offsets[e.key]].button.focus();}});
+  b.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const r=Math.floor(v/l.cols),c=v%l.cols;const offsets={ArrowUp:r>0?v-l.cols:null,ArrowRight:c+1<l.cols?v+1:null,ArrowDown:r+1<l.rows?v+l.cols:null,ArrowLeft:c>0?v-1:null};if(Object.hasOwn(offsets,e.key)){e.preventDefault();if(offsets[e.key]!==null)cells[offsets[e.key]].button.focus();}});
   board.append(b);cells.push({button:b,label});
  }
 }
