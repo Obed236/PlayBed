@@ -65,10 +65,17 @@ def case(ctx,base,width,height,theme,rows,index):
     enter_guest(page,base,SLUG,f"telegrapheqa{index}")
     expect(page.get_by_role("heading",name=TITLE,exact=True)).to_be_visible()
     expect(page.locator('script[src^="/static/js/studio-theme.js?"]')).to_have_count(1)
+    expect(page.locator("#level")).to_have_value("0")
     for i,solution in enumerate(SOLUTIONS):
-        page.locator("#level").select_option(str(i));layout(page,theme,width)
+        # Never jump the menu to the next level: it must follow a won state.
+        expect(page.locator("#level")).to_have_value(str(i));layout(page,theme,width)
         controls=page.locator("#inputs button")
         assert controls.count()==len(solution)
+        assert page.locator('#inputs button[aria-pressed=true]').count()==0
+        expect(page.locator("#check")).to_be_enabled()
+        expect(page.locator("#hint")).to_be_enabled()
+        expect(page.locator("#undo")).to_be_disabled()
+        expect(page.locator("#next")).to_be_hidden()
         if i in (0,5): screenshot(page,rows,width,height,theme,i,"entry")
         page.locator("#check").click()
         expect(page.locator("#info")).to_have_attribute("data-outcome","invalid")
@@ -98,16 +105,38 @@ def case(ctx,base,width,height,theme,rows,index):
         assert page.locator(".output[data-match=false]").count()==0
         layout(page,theme,width)
         if i in (0,5): screenshot(page,rows,width,height,theme,i,"won")
-        page.locator("#reset").click()
-        expect(page.locator("#info")).to_have_attribute("data-outcome","playing")
-        assert page.locator('#inputs button[aria-pressed=true]').count()==0
+        expect(page.locator("#check")).to_be_disabled()
+        expect(page.locator("#hint")).to_be_disabled()
+        if i<len(SOLUTIONS)-1:
+            expect(page.locator("#next")).to_be_visible()
+            expect(page.locator("#next")).to_be_focused()
+            if width<700: page.locator("#next").tap()
+            else: page.keyboard.press("Enter")
+            expect(page.locator("#level")).to_have_value(str(i+1))
+            expect(page.locator("#level")).to_be_focused()
+            expect(page.locator("#info")).to_have_attribute("data-outcome","playing")
+            assert page.locator('#inputs button[aria-pressed=true]').count()==0
+            assert page.locator("#inputs button").count()==len(SOLUTIONS[i+1])
+        else:
+            expect(page.locator("#next")).to_be_hidden()
+            expect(page.locator("#reset")).to_be_focused()
+            expect(page.locator("#info")).to_contain_text("Tous les télégraphes sont prêts")
+            page.keyboard.press("Enter")
+            expect(page.locator("#level")).to_have_value(str(i))
+            expect(page.locator("#info")).to_have_attribute("data-outcome","playing")
+            assert page.locator('#inputs button[aria-pressed=true]').count()==0
+            expect(page.locator("#check")).to_be_enabled()
+            expect(page.locator("#hint")).to_be_enabled()
+            expect(page.locator("#undo")).to_be_disabled()
+            expect(page.locator("#next")).to_be_hidden()
     page.reload()
+    expect(page.locator("#level")).to_have_value("0")
     expect(page.locator("#info")).to_have_attribute("data-outcome","playing")
     assert page.locator('#inputs button[aria-pressed=true]').count()==0
     page.get_by_role("link",name="Retour aux jeux",exact=True).click()
     page.wait_for_url(base+"/jeux")
     assert not errors,errors
-    print(f"Telegraphe guest flow: 6 wins/replays {width}x{height} {theme}",flush=True)
+    print(f"Telegraphe guest flow: 6 sequential wins, 5 next transitions and final replay {width}x{height} {theme}",flush=True)
 
 
 def main():
@@ -143,5 +172,5 @@ def main():
     assert len(rows)==60
     (OUTPUT/"manifest.json").write_text(json.dumps(dict(checkout_commit=sha,candidate_commit=candidate,
        tree=tree,count=len(rows),images=rows),ensure_ascii=False,indent=2)+"\n")
-    print("Télégraphe : 60 guest wins/replays, 60 screenshots, tree",tree)
+    print("Télégraphe : 60 sequential guest wins, 50 next transitions, 10 final replays, 60 screenshots, tree",tree)
 if __name__=="__main__":main()
