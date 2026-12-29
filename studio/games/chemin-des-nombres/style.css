@@ -69,10 +69,13 @@ select { font: inherit; min-height: 44px; min-width: 44px; max-width: 100%; padd
 .controls button.primary { background: var(--accent);
   border-color: var(--primary-border); color: var(--ink); }
 .controls button:disabled { opacity: .45; cursor: default; }
-/* Suivant réserve sa place même masqué : le plateau ne saute
-   pas quand il apparaît après une victoire. */
-.controls button[hidden] { display: inline-block;
-  visibility: hidden; }
+/* Une seule place pour l'action principale : Valider pendant
+   la partie, Niveau suivant en cas de victoire. Pas de rangée
+   vide ni de changement de hauteur lorsque l'action bascule. */
+.primary-slot { display: grid; min-width: 0; max-width: 100%; }
+.primary-slot button { grid-area: 1 / 1; }
+.controls button[hidden] { display: inline-block; visibility: hidden; }
+.primary-slot:has(#next:not([hidden])) #validate { visibility: hidden; }
 /* Hauteur réservée pour le plus long message : le statut ne
    pousse jamais le plateau, à aucune largeur. */
 #info { min-height: 6.8em; margin: 8px 2px 4px; font-size: 1.02rem;

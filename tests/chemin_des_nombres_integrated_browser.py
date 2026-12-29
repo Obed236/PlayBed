@@ -59,7 +59,9 @@ def assert_layout(page, theme, width):
     print(f"Chemin theme {theme} {width}: {bg}", flush=True)
     expected = "rgb(244, 244, 241)" if theme == "light" else "rgb(21, 22, 25)"
     assert bg["color"] == expected and bg["bodyImage"] == bg["rootImage"] == "none", (theme, width, bg)
-    assert page.locator("#validate").evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
+    primary = page.locator("#next") if page.locator("#next").is_visible() else page.locator("#validate")
+    expect(primary).to_be_visible()
+    assert primary.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
 
 
 def screenshot(page, name, rows, width, height, theme, slug, state):
@@ -87,6 +89,10 @@ def run_case(ctx, base, width, height, theme, rows, index):
     expect(page.get_by_role("heading", name=TITLE, exact=True)).to_be_visible()
     expect(page.locator('script[src^="/static/js/studio-theme.js?"]')).to_have_count(1)
     assert_layout(page, theme, width)
+    top = page.evaluate("document.getElementById('board').getBoundingClientRect().top + scrollY")
+    def stable():
+        current = page.evaluate("document.getElementById('board').getBoundingClientRect().top + scrollY")
+        assert abs(current-top)<=1, (width, theme, top, current)
     prefix = f"{SLUG}-{width}x{height}-{theme}"
     screenshot(page, prefix + "-entry", rows, width, height, theme, SLUG, "entry")
     expect(page.locator("#progress")).to_contain_text("7/16")
@@ -103,6 +109,7 @@ def run_case(ctx, base, width, height, theme, rows, index):
     set_theme(other, theme)
     assert_layout(page, theme, width)
     expect(cell).to_contain_text("2")
+    stable()
     screenshot(page, prefix + "-playing", rows, width, height, theme, SLUG, "playing")
     for _ in range(20):
         if width < 700:
@@ -115,6 +122,7 @@ def run_case(ctx, base, width, height, theme, rows, index):
     expect(page.locator("#info")).to_contain_text("Chemin validé")
     expect(page.locator("#next")).to_be_visible()
     assert_layout(page, theme, width)
+    stable()
     screenshot(page, prefix + "-won", rows, width, height, theme, SLUG, "won")
     page.locator("#reset").click()
     expect(page.locator("#progress")).to_contain_text("7/16")

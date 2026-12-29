@@ -78,6 +78,12 @@ def check_page(browser, origin, width, height):
     expect(page.locator("#progress")).to_contain_text("7/16")
     expect(page.locator("#info")).to_contain_text(
         "Nombre suggéré : 2")
+    def stable_board(state):
+        current = board_top(page)
+        metrics = page.evaluate("""() => ({info:document.getElementById('info').getBoundingClientRect().height,
+          controls:document.querySelector('.controls').getBoundingClientRect().height,
+          progress:document.querySelector('.gamebar').getBoundingClientRect().height})""")
+        assert abs(current - top) <= 1, (width, state, top, current, metrics)
     top = board_top(page)
     # Vrai clavier : placer le 2 suggéré en ligne 4, colonne 3.
     cell = page.locator('[data-focus-id="cell-14"]')
@@ -86,6 +92,7 @@ def check_page(browser, origin, width, height):
     expect(page.locator("#info")).to_contain_text("2 placé")
     assert page.evaluate(
         "document.activeElement.dataset.focusId") == "cell-14"
+    stable_board("placed")
     # Flèches dans la grille.
     page.keyboard.press("ArrowUp")
     assert page.evaluate(
@@ -105,13 +112,14 @@ def check_page(browser, origin, width, height):
     expect(page.locator("#progress")).to_contain_text("1 conflit")
     page.locator('[data-focus-id="cell-0"]').click()
     expect(page.locator("#info")).to_contain_text("2 retiré")
+    stable_board("removed")
     # Validation libre incomplète : aucun essai consommé.
     page.locator("#validate").click()
     expect(page.locator("#info")).to_contain_text(
         "Chemin incomplet")
     expect(page.locator("#info")).to_contain_text(
         "aucun essai consommé")
-    assert abs(board_top(page) - top) <= 1
+    stable_board("incomplete")
     # Indices jusqu'à la solution puis victoire.
     for _ in range(20):
         page.locator("#hint").click()
@@ -120,7 +128,9 @@ def check_page(browser, origin, width, height):
     page.locator("#validate").click()
     expect(page.locator("#info")).to_contain_text("Chemin validé")
     expect(page.locator("#next")).to_be_visible()
-    assert abs(board_top(page) - top) <= 1
+    stable_board("won")
+    expect(page.locator("#validate")).to_be_hidden()
+    assert page.locator("#next").evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
     page.locator("#next").focus()
     page.keyboard.press("Enter")
     expect(page.locator("#info")).to_contain_text("Niveau 2")

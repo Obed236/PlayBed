@@ -166,6 +166,7 @@ jobs:
         include:
           - shard: A
             scripts: >-
+              chemin_des_nombres_browser.py
               grand_plongeon_browser.py
               rosace_des_eclats_browser.py
               syllabes_en_file_qa_browser.py
@@ -191,7 +192,6 @@ jobs:
               cribbage_browser.py
               cases_effacees_browser.py
               leviers_en_equilibre_browser.py
-              chemin_des_nombres_browser.py
           - shard: B
             scripts: >-
               safari_des_cimes_moving_browser.py

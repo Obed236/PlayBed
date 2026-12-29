@@ -25,6 +25,16 @@
       ", colonne " + (R.colOf(lv, cell) + 1);
   }
 
+  // Keep the live message compact at narrow widths. Every conflict
+  // remains marked on its cells, announced by their accessible labels,
+  // and counted in the progress summary.
+  function conflictMessage(conflicts) {
+    if (!conflicts.length) return "";
+    var first = conflicts[0];
+    return first[0] + " et " + first[1] + " ne sont pas voisins." +
+      (conflicts.length > 1 ? " " + conflicts.length + " conflits." : "");
+  }
+
   function render(keepFocus) {
     var active = document.activeElement;
     var focusId = keepFocus && active && active.dataset
@@ -119,12 +129,7 @@
             var after = R.evaluate(lv, state.grid);
             say(placed + " placé (" + cellName(lv, cell) + ")." +
                 (after.conflicts.length
-                  ? " Attention : " + after.conflicts.map(
-                      function (pair) {
-                        return pair[0] + " et " + pair[1] +
-                          " ne sont pas voisins";
-                      }).join(" ; ") + "."
-                  : "") +
+                  ? " " + conflictMessage(after.conflicts) : "") +
                 (selected > 0
                   ? " Nombre suggéré : " + selected + "."
                   : " Grille complète : valide le chemin."));
@@ -234,10 +239,7 @@
     render(false);
     if (announce)
       say("Niveau " + (index + 1) + " : " + level().name +
-          ". Complète la grille de 1 à " +
-          R.size(level()) + " : chaque nombre touche le " +
-          "suivant, même en diagonale. Nombre suggéré : " +
-          selected + ".");
+          ". Nombre suggéré : " + selected + ".");
   }
 
   els.level.addEventListener("change", function () {
@@ -248,9 +250,7 @@
     if (!result) return;
     if (!result.complete) {
       say("Chemin incomplet : " + result.filled + "/" +
-          result.total + " nombres placés, il en manque " +
-          (result.total - result.filled) +
-          ". Validation libre : aucun essai consommé.");
+          result.total + ". Validation libre, aucun essai consommé.");
     } else if (state.status === "won") {
       say("Chemin validé, de 1 à " + result.total +
           " sans rupture. " +
@@ -258,11 +258,8 @@
             ? "Niveau suivant disponible."
             : "Dernier niveau terminé, bravo."));
     } else {
-      say("Pas encore : " + result.conflicts.map(function (pair) {
-            return pair[0] + " et " + pair[1] +
-              " ne sont pas voisins";
-          }).join(" ; ") +
-          ". Corrige les cases en rouge, validation libre.");
+      say("Pas encore : " + conflictMessage(result.conflicts) +
+          " Corrige les cases en rouge.");
     }
     render(false);
     els.info.focus();
@@ -306,7 +303,5 @@
   });
 
   render(false);
-  say("Niveau 1 : " + level().name + ". Choisis un nombre, " +
-      "puis une case libre : chaque nombre touche le suivant, " +
-      "même en diagonale. Nombre suggéré : " + selected + ".");
+  say("Niveau 1 : " + level().name + ". Nombre suggéré : " + selected + ".");
 })();
