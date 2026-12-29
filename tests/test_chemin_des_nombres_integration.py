@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class CheminIntegration(unittest.TestCase):
     def test_exact_public_catalogue(self):
         client = APP.test_client()
-        self.assertEqual(len(APPROVED), 79)
+        self.assertEqual(len(APPROVED), 80)
         total = 100 + len(APPROVED)
-        self.assertEqual(total, 179)
+        self.assertEqual(total, 180)
         self.assertEqual(sha256((ROOT/"studio/games"/SLUG/"manifest.json").read_bytes()).hexdigest(), APPROVED[SLUG])
         cards = []
         for page in range(1, (total + PAGE_SIZE - 1) // PAGE_SIZE + 1):

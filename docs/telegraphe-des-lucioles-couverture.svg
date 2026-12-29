@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre">
+<title id="titre">Télégraphe des lucioles</title><desc>Schéma illustratif de relais, entrées neutres ; aucun circuit jouable ni combinaison de solution.</desc>
+<rect width="640" height="360" rx="24" fill="#151619"/>
+<g fill="none" stroke="#818690" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M92 101H138V88H190M92 181H156V150H190M92 261H138V214H190"/>
+ <path d="M280 119H332V151H388M280 211H332V181H388M482 166H520V77H550M482 166H550M482 166H520V255H550"/>
+</g>
+<g fill="#25262c" stroke="#818690" stroke-width="2">
+ <rect x="190" y="75" width="90" height="88" rx="12"/><rect x="190" y="169" width="90" height="88" rx="12"/>
+ <rect x="388" y="123" width="94" height="85" rx="12"/>
+</g>
+<g fill="#ffcf39"><circle cx="550" cy="77" r="22"/><circle cx="550" cy="255" r="22"/></g>
+<g fill="#444955" stroke="#818690" stroke-width="2"><circle cx="92" cy="101" r="20"/><circle cx="92" cy="181" r="20"/><circle cx="92" cy="261" r="20"/><circle cx="550" cy="166" r="22"/></g>
+<g font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" fill="#f7f5ef">
+ <text x="235" y="128" font-size="24">ET</text><text x="235" y="222" font-size="24">OU</text><text x="435" y="175" font-size="24">XOR</text>
+ <text x="320" y="319" font-size="30">Télégraphe des lucioles</text>
+</g>
+</svg>

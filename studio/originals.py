@@ -94,6 +94,7 @@ APPROVED = {
     "recto-verso-des-sommes": "b05e948e63a4176bf075b41ff5a7669c2ff7177453c10eaf865fe20fe110ebb2",
     "phares-en-veille": "2f9b775d1101ed54b64f145214406c293741efa23013d679c10007079d03332b",
     "chemin-des-nombres": "dd04932de29507b4234193bbfc9a5427b1346fac64fe9cd0b46f913444a17112",
+    "telegraphe-des-lucioles": "86a832dc2691797bfde0d422dc761782fac8b9b62c5d1528c650d71ee667517d",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres", "cartes": "Cartes"}
 EDITORIAL = {
@@ -179,6 +180,7 @@ EDITORIAL = {
     "recto-verso-des-sommes": dict(headline="Puzzle de cartes bifaces original", scoring="Six grilles à solution unique. Retourne les cartes mobiles pour atteindre simultanément toutes les sommes des lignes et colonnes. Indice non mutant et annulation. Les résultats restent sur cet écran.", tips=["Compare les deux valeurs de chaque carte.", "Commence par les lignes ou colonnes dont les changements possibles sont limités."], skills="Calcul mental, déduction et logique."),
     "phares-en-veille": dict(headline="Adaptation du casse-tête classique Akari", scoring="Six baies de 4 × 4 à 6 × 6 à solution unique. Les phares éclairent lignes et colonnes jusqu’aux rochers, sans se voir ; les chiffres imposent le nombre de phares adjacents. Repères facultatifs, indice non mutant et annulation. Les résultats restent sur cet écran.", tips=["Un rocher 0 interdit les phares voisins.", "Observe les segments d’eau qui ne voient aucun phare possible."], skills="Déduction, observation et logique spatiale."),
     "chemin-des-nombres": dict(headline="Chemin numéroté original PlayBed Studio", scoring="Six grilles de 4 × 4 à 6 × 7 à solution unique. Place les nombres de 1 à N pour que chacun touche le précédent et le suivant, par un côté ou par un coin, autour d’indices dorés fixes. Conflits signalés en direct, validation libre et illimitée, indice et annulation. Les résultats restent sur cet écran.", tips=["Pars des indices dorés et de leurs voisins possibles.", "Un nombre qui ne touche ni son prédécesseur ni son successeur est en conflit."], skills="Déduction, logique spatiale et planification."),
+    "telegraphe-des-lucioles": dict(headline="Puzzle de circuits booléens original PlayBed Studio", scoring="Six circuits à solution unique. Allume les entrées pour que chaque lampe atteigne sa cible ; validation libre et sans pénalité. Les résultats restent sur cet écran.", tips=["Remonte depuis les lampes cibles vers les relais qui les alimentent.", "Un XOR émet 1 exactement quand ses deux entrées diffèrent."], skills="Logique booléenne, déduction et planification."),
 }
 
 

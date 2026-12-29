@@ -37,18 +37,21 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         names = re.findall(r'^ {14}(\w+_browser\.py)$', browser, re.M)
         groups = re.findall(r'^ {10}- shard: ([ABC])\n {12}scripts: >-\n((?: {14}\w+_browser\.py\n)+)', browser, re.M)
         self.assertEqual([label for label,_ in groups], list('ABC'))
-        self.assertEqual([len(re.findall(r'\w+_browser\.py',group)) for _,group in groups], [26,25,26])
-        self.assertEqual(len(names),77)
-        self.assertEqual(len(set(names)),77)
+        self.assertEqual([len(re.findall(r'\w+_browser\.py',group)) for _,group in groups], [26,26,26])
+        self.assertEqual(len(names),78)
+        self.assertEqual(len(set(names)),78)
         self.assertEqual(names.count("chemin_des_nombres_browser.py"), 1)
-        self.assertEqual(digest(n for n in names if n != "chemin_des_nombres_browser.py"), BROWSER_SHA256)
+        self.assertEqual(names.count("telegraphe_des_lucioles_browser.py"), 1)
+        self.assertEqual(digest(n for n in names if n not in {"chemin_des_nombres_browser.py","telegraphe_des_lucioles_browser.py"}), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),124)
-        self.assertEqual(len(set(node)),124)
+        self.assertEqual(len(node),126)
+        self.assertEqual(len(set(node)),126)
         chemin = {"chemin_des_nombres_logic.cjs", "chemin_des_nombres_dom.cjs"}
         self.assertTrue(chemin <= set(node))
-        self.assertEqual(digest(n for n in node if n not in chemin), NODE_SHA256)
+        self.assertEqual(node.count("telegraphe_des_lucioles_logic.cjs"),1)
+        self.assertEqual(node.count("telegraphe_des_lucioles_dom.cjs"),1)
+        self.assertEqual(digest(n for n in node if n not in chemin | {"telegraphe_des_lucioles_logic.cjs","telegraphe_des_lucioles_dom.cjs"}), NODE_SHA256)
         self.assertEqual(static.count("python tests/archipel_des_lagunes_oracle.py"),1)
         for name in names+node:
             self.assertTrue((ROOT/'tests'/name).is_file(),name)
@@ -80,6 +83,7 @@ class StudioWorkflowShardsTests(unittest.TestCase):
             ('Studio theme preference checks', 'puzzles', 'studio_theme_browser.py'),
             ('Four Studio integrated visual proofs', 'puzzles', 'studio_four_integrated_browser.py'),
             ('Chemin des nombres integrated guest proof', 'tabletop', 'chemin_des_nombres_integrated_browser.py'),
+            ('Telegraphe des lucioles integrated guest proof', 'party', 'telegraphe_des_lucioles_integrated_browser.py'),
         ]
         scenario_runs = {}
         for title, pack, name in scenarios:
@@ -94,7 +98,7 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         expected_hashes = ['44c9d62b91619db6c6557d7b52f003b9fb659412ebeca737bb152fa6e2cddbb2', '558920c1ff602740bb683086187ae3c4a1d8dafd8ac4a79d69a5828f33baabf6', '27eb6f7e01153083db5adb3ce894b6b031270e7250c0e85e4b5b1ffca8e9afe7', '251f33515e7eb6d83a9abd6f085a1f72c4f18957aed8d3c02a96a95773afeb05']
         all_scripts = []
         for (label, scripts), count, checksum in zip(packs, expected_counts, expected_hashes):
-            commands_in_pack = scripts.split()+[name for name,(pack,_) in scenario_runs.items() if pack==label and name not in ('studio_theme_browser.py','studio_four_integrated_browser.py','chemin_des_nombres_integrated_browser.py')]
+            commands_in_pack = scripts.split()+[name for name,(pack,_) in scenario_runs.items() if pack==label and name not in ('studio_theme_browser.py','studio_four_integrated_browser.py','chemin_des_nombres_integrated_browser.py','telegraphe_des_lucioles_integrated_browser.py')]
             self.assertEqual(len(commands_in_pack), count, label)
             self.assertEqual(sha256('\n'.join(commands_in_pack).encode()).hexdigest(), checksum, label)
             all_scripts.extend(commands_in_pack)
@@ -139,6 +143,13 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertIn("path: /tmp/playbed-chemin-proof-sealed/proof.cms", chemin)
         self.assertNotIn("path: /tmp/playbed-chemin-proof/", chemin)
         self.assertIn("retention-days: 2", chemin)
+        telegraphe = app_job.split("      - name: Encrypt Telegraphe des lucioles visual proof",1)[1].split("      - name: Additional party",1)[0]
+        self.assertIn("openssl cms -encrypt -aes-256-gcm -binary -outform DER", telegraphe)
+        self.assertIn("tests/fixtures/telegraphe_visual_proof_cert.pem", telegraphe)
+        self.assertIn("path: /tmp/playbed-telegraphe-proof-sealed/proof.cms", telegraphe)
+        self.assertNotIn("path: /tmp/playbed-telegraphe-proof/", telegraphe)
+        self.assertIn("retention-days: 2", telegraphe)
+        self.assertTrue((ROOT/"tests/fixtures/telegraphe_visual_proof_cert.pem").is_file())
         self.assertTrue((ROOT/"tests/fixtures/chemin_visual_proof_cert.pem").is_file())
         self.assertTrue((ROOT/"tests/fixtures/studio_four_proof_cert.pem").is_file())
         self.assertIn('name: studio-browser (${{ matrix.shard }})',browser)
