@@ -20,7 +20,7 @@
     "rights_note": "Six réseaux booléens originaux conçus pour PlayBed par Atlas, règles, code et interface originaux. Les opérations logiques élémentaires ET, OU et XOR sont des concepts mathématiques ; aucun jeu, ressource ou niveau tiers copié."
   },
   "files": {
-    "game.js": "8223e1e53157076fa6f5183290c62b9477e56a015bf5102f63ddde1bbeb841a7",
+    "game.js": "d91876bd9bc3b6691a1144aa6bf4b96223c7f3a37d9c005111df2c1c591439f7",
     "index.html": "0b627571a9c252b8cb0f1bb2376cab7905eb1da52199e2c3f434d9e0fc46cf33",
     "rules.js": "941d2b164b3412a599b4c3dc4154ab1e907931d27c0311fa672f4262db0bac39",
     "style.css": "4ec1c2dc410a857823ffe4581a367cf4207ea2a092b25b15944e7aca0be7335a"

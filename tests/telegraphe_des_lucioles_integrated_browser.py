@@ -121,6 +121,22 @@ def case(ctx,base,width,height,theme,rows,index):
         if i in (0,5): screenshot(page,rows,width,height,theme,i,"won")
         expect(page.locator("#check")).to_be_disabled()
         expect(page.locator("#hint")).to_be_disabled()
+        victory_focus=page.locator("#next") if i<len(SOLUTIONS)-1 else page.locator("#reset")
+        expect(victory_focus).to_be_focused()
+        last=max(j for j,value in enumerate(solution) if value)
+        page.keyboard.press("Control+z")
+        expect(page.locator("#next")).to_be_hidden()
+        expect(page.locator("#check")).to_be_enabled()
+        expect(page.locator("#check")).to_be_focused()
+        expect(page.locator("#info")).to_contain_text("Dernier changement annulé")
+        expect(controls.nth(last)).to_have_attribute("aria-pressed","false")
+        assert page.locator(".output[data-match=false]").count()>0
+        layout(page,theme,width)
+        if width<700: controls.nth(last).tap()
+        else: controls.nth(last).click()
+        page.locator("#check").click()
+        expect(page.locator("#info")).to_have_attribute("data-outcome","won")
+        expect(victory_focus).to_be_focused()
         if i<len(SOLUTIONS)-1:
             expect(page.locator("#next")).to_be_visible()
             expect(page.locator("#next")).to_be_focused()
@@ -186,5 +202,5 @@ def main():
     assert len(rows)==60
     (OUTPUT/"manifest.json").write_text(json.dumps(dict(checkout_commit=sha,candidate_commit=candidate,
        tree=tree,count=len(rows),images=rows),ensure_ascii=False,indent=2)+"\n")
-    print("Télégraphe : 60 sequential guest wins, 50 next transitions, 10 final replays, 60 screenshots, tree",tree)
+    print("Télégraphe : 60 sequential guest wins + 60 undo/re-wins, 50 next transitions, 10 final replays, 60 screenshots, tree",tree)
 if __name__=="__main__":main()

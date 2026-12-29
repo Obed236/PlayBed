@@ -80,6 +80,20 @@ def case(browser, base, width, height, theme):
             expect(page.locator("#info")).to_have_attribute("data-outcome","won")
             assert page.locator(".output[data-match=false]").count()==0
             layout(page,theme,width)
+            focus=page.locator("#next") if i<len(SOLUTIONS)-1 else page.locator("#reset")
+            expect(focus).to_be_focused()
+            last=max(j for j,value in enumerate(solution) if value)
+            page.keyboard.press("Control+z")
+            expect(page.locator("#next")).to_be_hidden()
+            expect(page.locator("#check")).to_be_focused()
+            expect(page.locator("#check")).to_be_enabled()
+            expect(controls.nth(last)).to_have_attribute("aria-pressed","false")
+            assert page.locator(".output[data-match=false]").count()>0
+            if width<700: controls.nth(last).tap()
+            else: controls.nth(last).click()
+            page.locator("#check").click()
+            expect(page.locator("#info")).to_have_attribute("data-outcome","won")
+            expect(focus).to_be_focused()
             page.locator("#reset").click()
             expect(page.locator("#info")).to_have_attribute("data-outcome","playing")
             assert page.locator('#inputs button[aria-pressed=true]').count()==0
@@ -101,5 +115,5 @@ def main():
             finally: browser.close()
     finally:
         server.shutdown();worker.join(timeout=3);server.server_close()
-    print("Télégraphe : 60 victoires/reprises, 10 configurations Chromium")
+    print("Télégraphe : 60 victoires + 60 annulations et nouvelles victoires, 10 configurations Chromium")
 if __name__=="__main__": main()

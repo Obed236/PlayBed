@@ -15,6 +15,11 @@ class TelegrapheSourceTests(unittest.TestCase):
                          capture_output=True,text=True,timeout=60)
         self.assertEqual(r.returncode,0,r.stdout+r.stderr)
         self.assertIn("144 affectations",r.stdout)
+    def test_dom_focus_after_won_undo(self):
+        r=subprocess.run(["node",str(ROOT/"tests/telegraphe_des_lucioles_dom.cjs")],
+                         capture_output=True,text=True,timeout=60)
+        self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+        self.assertIn("six annulations avec restitution focus",r.stdout)
     def test_seal(self):
         manifest=json.loads((GAME/"manifest.json").read_text())
         self.assertEqual(set(manifest["files"]),{"index.html","game.js","rules.js","style.css"})

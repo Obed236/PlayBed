@@ -46,7 +46,7 @@
    else message("Il reste "+(level().outputs.length-s.count)+" lampe(s) à régler.","invalid");
  }
  function hint(){if(won)return;const h=R.hint(level(),bits);message(h?"Indice : "+(h.value?"allume":"éteins")+" l’entrée "+R.label(level(),h.index)+".":"Toutes les lampes correspondent. Valide le signal.");}
- function undo(){if(!history.length)return;bits=history.pop();won=false;render();message("Dernier changement annulé.");if($("undo").disabled)$("check").focus();}
+ function undo(){if(!history.length)return;const wasWon=won;bits=history.pop();won=false;render();message("Dernier changement annulé.");if(wasWon||$("undo").disabled)$("check").focus();}
  function reset(i=index){index=i;bits=R.fresh(level());history=[];won=false;$("level").value=String(index);mount();render();message("Règle les entrées pour atteindre les lampes cibles.");}
  R.LEVELS.forEach((l,i)=>{const o=make("option","",String(i+1)+". "+l.name);o.value=String(i);$("level").append(o);});
  $("level").addEventListener("change",()=>{const i=Number($("level").value);if(Number.isInteger(i)&&i>=0&&i<R.LEVELS.length)reset(i);});

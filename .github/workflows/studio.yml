@@ -149,6 +149,7 @@ jobs:
           node tests/chemin_des_nombres_logic.cjs
           node tests/chemin_des_nombres_dom.cjs
           node tests/telegraphe_des_lucioles_logic.cjs
+          node tests/telegraphe_des_lucioles_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs

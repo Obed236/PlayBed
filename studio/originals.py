@@ -94,7 +94,7 @@ APPROVED = {
     "recto-verso-des-sommes": "b05e948e63a4176bf075b41ff5a7669c2ff7177453c10eaf865fe20fe110ebb2",
     "phares-en-veille": "2f9b775d1101ed54b64f145214406c293741efa23013d679c10007079d03332b",
     "chemin-des-nombres": "dd04932de29507b4234193bbfc9a5427b1346fac64fe9cd0b46f913444a17112",
-    "telegraphe-des-lucioles": "15b497b2de2120d14ae7e7cffad598809b5e14b32a89a74c38042a104a9b308b",
+    "telegraphe-des-lucioles": "86a832dc2691797bfde0d422dc761782fac8b9b62c5d1528c650d71ee667517d",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres", "cartes": "Cartes"}
 EDITORIAL = {

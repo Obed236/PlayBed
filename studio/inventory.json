@@ -806,11 +806,11 @@
       "title": "Syllabes en file"
     },
     {
-      "bytes": 15656,
+      "bytes": 15681,
       "category": "logique",
       "design_id": "relais-booleens-signaux-cibles-reseau-dirige",
       "origin": "original",
-      "package_sha256": "0b0e06d847a3c20b39562a6089ee8db3b5015f9c12bf1074988d63c743464974",
+      "package_sha256": "be4405b83cd92c1a4d9a876c2b22bd50ebdf83bf67f5cd9fdf96aa58c2f1028b",
       "publication_allowed": false,
       "slug": "telegraphe-des-lucioles",
       "status": "preflight-only",

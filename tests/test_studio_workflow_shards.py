@@ -45,12 +45,13 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertEqual(digest(n for n in names if n not in {"chemin_des_nombres_browser.py","telegraphe_des_lucioles_browser.py"}), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),125)
-        self.assertEqual(len(set(node)),125)
+        self.assertEqual(len(node),126)
+        self.assertEqual(len(set(node)),126)
         chemin = {"chemin_des_nombres_logic.cjs", "chemin_des_nombres_dom.cjs"}
         self.assertTrue(chemin <= set(node))
         self.assertEqual(node.count("telegraphe_des_lucioles_logic.cjs"),1)
-        self.assertEqual(digest(n for n in node if n not in chemin | {"telegraphe_des_lucioles_logic.cjs"}), NODE_SHA256)
+        self.assertEqual(node.count("telegraphe_des_lucioles_dom.cjs"),1)
+        self.assertEqual(digest(n for n in node if n not in chemin | {"telegraphe_des_lucioles_logic.cjs","telegraphe_des_lucioles_dom.cjs"}), NODE_SHA256)
         self.assertEqual(static.count("python tests/archipel_des_lagunes_oracle.py"),1)
         for name in names+node:
             self.assertTrue((ROOT/'tests'/name).is_file(),name)
