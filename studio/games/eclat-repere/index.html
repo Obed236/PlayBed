@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Éclat repéré | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Éclat repéré</h1><p>Une seule case brille un instant, puis s'éteint : retrouve-la de mémoire. Trois éclats retrouvés valident le niveau.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Éclats retrouvés</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Éclats retrouvés" value="0" max="3"></progress></div></div>
+<section class="panel" aria-labelledby="board-title"><h2 id="board-title">Grille d'observation</h2><p>L'éclat ne clignote jamais en rafale : un seul éclair, à la durée que tu choisis, puis la grille attend ta réponse.</p><div id="board" class="board" role="group" aria-labelledby="board-title"></div></section>
+<div class="options">
+<label for="duration">Durée de l'éclat <select id="duration"><option value="2400">Lente (2,4 s)</option><option value="1600" selected>Normale (1,6 s)</option><option value="900">Rapide (0,9 s)</option></select></label>
+<label class="check" for="announce"><input type="checkbox" id="announce"> Annoncer les coordonnées pendant l'éclat (alternative sans vision du flash)</label>
+</div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="start">Montrer l'éclat</button><button type="button" class="primary" id="next" hidden>Suite</button></div><button type="button" id="hint">Indice</button><button type="button" id="reset">Recommencer</button></div>
+<details><summary>Règles et commandes</summary><ul><li>Appuie sur « Montrer l'éclat » : une seule case s'illumine pendant la durée choisie, puis s'éteint. Aucun clignotement répété.</li><li>Touche ensuite la case où l'éclat a brillé. Bonne case : un éclat de plus au compteur. Mauvaise case : l'éclat suivant brillera ailleurs, sans pénalité bloquante.</li><li>Trois éclats retrouvés valident le niveau ; les grilles grandissent de 3 × 3 à 6 × 5.</li><li>Indice donne la ligne de l'éclat, une fois par manche, jamais la colonne.</li><li>Alternative accessible : coche l'annonce des coordonnées pour entendre ligne et colonne pendant l'éclat, et règle la durée sur Lente si besoin.</li><li>Clavier : Tab pour naviguer, Entrée ou Espace pour choisir une case.</li></ul></details>
+</main></body></html>
