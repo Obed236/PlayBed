@@ -37,6 +37,63 @@ ATLAS={"dominos-du-registre": "DominosRules", "etoiles-des-secteurs": "EtoilesRu
 OUT=Path("/tmp/playbed-batch200-proof")
 
 
+def geometry_probe(page,width):
+    """One read-only DOM snapshot; name the real overflowing element."""
+    return page.evaluate(r"""width => {
+      const root=document.documentElement,body=document.body;
+      const visible=e=>e.getClientRects().length>0 && getComputedStyle(e).visibility!=='hidden' && !e.closest('[hidden],.sr-only,.visually-hidden');
+      const describe=e=>{const r=e.getBoundingClientRect();return {
+        element:e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().replace(/\s+/g,'.'):'').slice(0,100),
+        text:(e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,80),
+        left:+r.left.toFixed(1),right:+r.right.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1),
+        scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight};};
+      const issues=[],offenders=[];
+      const dimensions={viewport:innerWidth,root:root.clientWidth,rootScroll:root.scrollWidth,body:body.scrollWidth,visual:visualViewport.width};
+      if(dimensions.viewport!==width || dimensions.root!==width || Math.abs(dimensions.visual-width)>.5 || Math.max(dimensions.rootScroll,dimensions.body)>width+1)issues.push({problem:'horizontal viewport overflow',...dimensions});
+      for(const e of document.querySelectorAll('main h1,main h2,main .gamebar,main .level-label,main .actions,main .options,main label,main select,main button,main summary')){
+        if(!visible(e))continue;
+        const d=describe(e),command=e.matches('button,select,summary'),dense=e.matches('button')&&!!e.closest('#board,.board,.ribbon-board,#choices,.choices')&&!e.closest('.actions');
+        if(d.left<-.5||d.right>width+.5)issues.push({problem:'element outside viewport',...d});
+        if(command&&!dense&&Math.min(d.width,d.height)<43.99)issues.push({problem:'command under 44px',...d});
+        if(!dense&&d.scrollWidth>d.clientWidth+1)issues.push({problem:'horizontal internal overflow',...d});
+        if(command&&!dense&&d.scrollHeight>d.clientHeight+1)issues.push({problem:'vertical command overflow',...d});
+      }
+      if(issues.length){
+        for(const e of document.querySelectorAll('main,main *')){
+          if(!visible(e)||e.matches('svg,svg *,option,script,style'))continue;
+          const d=describe(e);
+          if(d.right>width+.5||d.left<-.5||d.scrollWidth>d.clientWidth+1)offenders.push(d);
+          if(offenders.length===16)break;
+        }
+      }
+      return {dimensions,issues,offenders};
+    }""",width)
+
+
+def probe_native_levels(page,width):
+    """Check every user-selectable level on narrow screens, then restore it."""
+    if width not in (320,390,430):return {"mode":"not-portrait","checked":0},[]
+    level=page.locator("select#level")
+    if level.count()==0:return {"mode":"progression-only-no-level-selector","checked":0},[]
+    assert level.count()==1
+    options=lambda:level.locator("option").evaluate_all("els=>els.map(e=>({value:e.value,label:e.textContent,disabled:e.disabled}))")
+    original=level.input_value();before=options()
+    assert len(before)==6 and len({o['value'] for o in before})==6 and all(not o['disabled'] and o['label'].strip() for o in before),before
+    issues=[];checked=[]
+    for opt in before:
+        level.select_option(value=opt["value"])
+        expect(level).to_have_value(opt["value"])
+        assert options()==before,"level options changed after selection"
+        page.evaluate("window.scrollTo(0,0)")
+        result=geometry_probe(page,width)
+        checked.append({"value":opt["value"],"label":opt["label"],"dimensions":result["dimensions"],"issues":result["issues"],"offenders":result["offenders"]})
+        if result["issues"]:issues.append(f"level {opt['label']} geometry: {json.dumps(result,ensure_ascii=False)}")
+    level.select_option(value=original);expect(level).to_have_value(original)
+    assert options()==before,"level options changed after restoration"
+    page.evaluate("window.scrollTo(0,0)")
+    return {"mode":"native-select","initial":original,"checked":len(checked),"levels":checked},issues
+
+
 def layout(page,theme,width):
     issues=[]
     root=page.locator("html")
@@ -93,6 +150,8 @@ def layout(page,theme,width):
         low,high=sorted([luminance(colors["fg"]),luminance(colors["bg"])])
         ratio=(high+.05)/(low+.05)
         if ratio<4.5:issues.append(f"sector contrast {ratio:.2f}:1, {colors}")
+    if issues:
+        issues.append("overflow diagnostic: "+json.dumps(geometry_probe(page,width),ensure_ascii=False))
     return geo,issues
 
 
@@ -325,6 +384,7 @@ def solve_static_level(page,slug,i,mobile):
         }""")
         tap(page,page.locator("#choices button").nth(index),mobile);tapid("validate")
         expect(next_button).to_be_focused()
+        assert int(page.locator("#score").inner_text().split(" /")[0])==100*(i+1)
         return next_button
     elif slug=="point-de-fuite":
         target,W,H=page.evaluate("i=>[window.PointDeFuite.levels[i].target,window.PointDeFuite.W,window.PointDeFuite.H]",i)
@@ -337,6 +397,8 @@ def solve_static_level(page,slug,i,mobile):
         return next_button
     else:
         raise AssertionError("Missing complete-play adapter: "+slug)
+    if slug in ("passages-divisibles","pyramide-des-ecarts","boucle-du-robot","tri-des-wagons","lanternes-du-ravin","tissage-des-rubans","dalles-du-givre","monnaie-du-comptoir"):
+        expect(page.locator("#info")).to_have_attribute("data-outcome","won")
     focus=page.locator("#reset" if i==5 else "#next")
     expect(focus).to_be_focused()
     if i<5:expect(next_button).to_be_visible()
@@ -439,7 +501,7 @@ def run_case(page,other,base,slug,theme,width,height,rows):
     def console(m):
         if m.type=="error":errors.append(m.text)
     page.on("response",record);page.on("pageerror",error);page.on("console",console)
-    issues=[]
+    issues=[];probe={"mode":"not-reached","checked":0}
     try:
         # Same verified synthetic guest session, actual start route for each title.
         response=page.goto(base+"/start/"+slug,wait_until="load")
@@ -449,6 +511,7 @@ def run_case(page,other,base,slug,theme,width,height,rows):
         for name,pin in manifest["files"].items():
             if name=="index.html":continue
             assert name in responses and responses[name].status==200 and hashlib.sha256(responses[name].body()).hexdigest()==pin,(slug,name)
+        probe,probe_issues=probe_native_levels(page,width);issues.extend(probe_issues)
         geo,entry_issues=layout(page,theme,width);issues.extend(entry_issues)
         # Native keyboard focus indicator, not a class or style injected by QA.
         back=page.get_by_role("link",name="Retour aux jeux",exact=True)
@@ -503,7 +566,7 @@ def run_case(page,other,base,slug,theme,width,height,rows):
     finally:
         page.remove_listener("response",record);page.remove_listener("pageerror",error);page.remove_listener("console",console)
     issues.extend(errors)
-    return list(dict.fromkeys(issues))
+    return list(dict.fromkeys(issues)),probe
 
 
 def main():
@@ -538,8 +601,8 @@ def main():
                             other.goto(base+"/jeux");set_theme(other,theme)
                             enter_guest(page,base,PACKS[pack][0],f"batch{pack[:3]}{idx}{theme[0]}")
                             for slug in PACKS[pack]:
-                                issues=run_case(page,other,base,slug,theme,width,height,rows)
-                                cases.append(dict(slug=slug,viewport=[width,height],theme=theme,issues=issues))
+                                issues,probe=run_case(page,other,base,slug,theme,width,height,rows)
+                                cases.append(dict(slug=slug,viewport=[width,height],theme=theme,issues=issues,level_probe=probe))
                                 print(f"Batch200 {slug} {width} {theme}: {'HOLD '+str(issues) if issues else 'PASS guest/interaction/layout'}",flush=True)
                         finally:ctx.close()
             finally:browser.close()

@@ -333,11 +333,11 @@
       "title": "Duel des passages"
     },
     {
-      "bytes": 14379,
+      "bytes": 14952,
       "category": "reflexion",
       "design_id": "flash-cellule-observation-rapide",
       "origin": "original",
-      "package_sha256": "fccadbe1dcd0b0f202129ffbee56982383c739991430a54063cdbc921afaa086",
+      "package_sha256": "7afc4138a610f2ece50f726039911e5926d6cee9af173e8fbef4570706cf3ed7",
       "publication_allowed": false,
       "slug": "eclat-repere",
       "status": "preflight-only",
@@ -531,11 +531,11 @@
       "title": "Jardins en terrasses"
     },
     {
-      "bytes": 15751,
+      "bytes": 16324,
       "category": "arcade",
       "design_id": "curseur-oscillant-arret-zone-centrale",
       "origin": "original",
-      "package_sha256": "95c34068958518dd437904433fc9118a486cff37a4be2a72bcbed5d0398cb7c3",
+      "package_sha256": "511017770dd1a04cda003e05a958dd9ef9d6f9e76e951e420a01eeadb5725aca",
       "publication_allowed": false,
       "slug": "juste-instant",
       "status": "preflight-only",
@@ -619,11 +619,11 @@
       "title": "Ligne de brume"
     },
     {
-      "bytes": 24925,
+      "bytes": 25232,
       "category": "strategie",
       "design_id": "optimisation-sous-ensemble-capacite-valeur",
       "origin": "original",
-      "package_sha256": "98073d96bc0df1a32354be1999e3533bb3db5b0e80fc31baa6dff6783640c83b",
+      "package_sha256": "205c699e26a622de4fbb6543177238ec71ed100dcaf50197b436850e32e30361",
       "publication_allowed": false,
       "slug": "malles-du-depart",
       "status": "preflight-only",
@@ -1081,11 +1081,11 @@
       "title": "Vents de cuivre"
     },
     {
-      "bytes": 29498,
+      "bytes": 29805,
       "category": "logique",
       "design_id": "couverture-graphe-gardiens-voisinage-minimum",
       "origin": "original",
-      "package_sha256": "93e3181111320f49a8571a3e5b21ae78516e34a5b1df3acd36e8448441882f06",
+      "package_sha256": "1fa92e297c252b30f8e28267c15f40344bab0dea5f2344f7609c78cb5da9527f",
       "publication_allowed": false,
       "slug": "vigies-du-marche",
       "status": "preflight-only",

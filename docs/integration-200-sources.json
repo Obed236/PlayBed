@@ -474,13 +474,13 @@
   {
     "n": 192,
     "title": "Les malles du départ : optimisation sous capacité (6 niveaux, optimum unique)",
-    "head": "842789eb2bbce8fee22015fd454108543a6df7fe",
+    "head": "9965d89fde22807f622054bcc9e7c995045d27a6",
     "branch": "muse/mira-malles-du-depart",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 8,
     "merged": false,
     "state": "open",
-    "tree": "f88d05aac90c2f601b26e9cc1a04ed820c5c8507",
+    "tree": "2bc93181b0f272da21688fdce3e8d5a9d225a7dd",
     "changed_paths": [
       "studio/games/malles-du-depart/game.js",
       "studio/games/malles-du-depart/index.html",
@@ -492,13 +492,13 @@
       "tests/test_malles_du_depart.py"
     ],
     "slug": "malles-du-depart",
-    "manifest_sha256": "ba717207b195830718b6822a43b74bbd6a9ff7eba5e45f4594555c5cdebc8338",
+    "manifest_sha256": "b3d5fbe0c1cb51b976ab19dfe26b79b42f66e08e5933f92be6c4903d2e890c3a",
     "blob_sha1": {
       "studio/games/malles-du-depart/game.js": "9240796ad92af8223147461df47df1122336931a",
       "studio/games/malles-du-depart/index.html": "5da1095a07c133d1cc55373444120468dbb92b7c",
-      "studio/games/malles-du-depart/manifest.json": "2b87e02c47ca8fbe43b09581ef293593299ca1b6",
+      "studio/games/malles-du-depart/manifest.json": "8b9e15aa97c412b1dbbb924d8706200bc1de98ea",
       "studio/games/malles-du-depart/rules.js": "657068ed1d090b20462630183271147fba6b69bc",
-      "studio/games/malles-du-depart/style.css": "f31fb44ce30141b6da8964769b7eea6a2bfc7aa1",
+      "studio/games/malles-du-depart/style.css": "e03facff7092e482b3b59859648b087385337896",
       "tests/malles_du_depart_dom.cjs": "5c69b677ca324096628e94afb15794dbb671238a",
       "tests/malles_du_depart_logic.cjs": "9aeb6dccf4859d8f4f72b52ea921eb2f91ff324e",
       "tests/test_malles_du_depart.py": "ab450c2609cb0dc896cd01a9d559b58f012bd62c"
@@ -507,13 +507,13 @@
   {
     "n": 193,
     "title": "Les vigies du marché : couverture minimale d’un graphe (6 niveaux, minimum unique)",
-    "head": "2493681d7ef8903096a97031aed8f46302ef1d40",
+    "head": "1eb83029c2109c442588592b8a314a1207c1e375",
     "branch": "muse/mira-vigies-du-marche",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 8,
     "merged": false,
     "state": "open",
-    "tree": "9aef6f842dc78e65f31a427531388fc0fb44515d",
+    "tree": "ebb3b88a4c12504701eb035c2e891cf9a1d4d647",
     "changed_paths": [
       "studio/games/vigies-du-marche/game.js",
       "studio/games/vigies-du-marche/index.html",
@@ -525,13 +525,13 @@
       "tests/vigies_du_marche_logic.cjs"
     ],
     "slug": "vigies-du-marche",
-    "manifest_sha256": "8484a83060b2250bd3b611b034cd7fa534012b32f70734da481a92d73fd13a96",
+    "manifest_sha256": "e30b9ab37fbba1a1df55eef7d64655f3007d663e511c45e4427ba4d5f1cdaa55",
     "blob_sha1": {
       "studio/games/vigies-du-marche/game.js": "c383e17dcfc75a3172034dbb2926ef8c0ceb8777",
       "studio/games/vigies-du-marche/index.html": "32a1dc1367c33092637f22dbb4f82d06ca3485d7",
-      "studio/games/vigies-du-marche/manifest.json": "3bf02f0a9cb005c8e4a9840985053ff62e88227d",
+      "studio/games/vigies-du-marche/manifest.json": "e263b5f722ab534a6fafd82154356ff19f76cea8",
       "studio/games/vigies-du-marche/rules.js": "a9f25003dd3baeadb1fba3433704fdfb4f70f2cf",
-      "studio/games/vigies-du-marche/style.css": "f31fb44ce30141b6da8964769b7eea6a2bfc7aa1",
+      "studio/games/vigies-du-marche/style.css": "e03facff7092e482b3b59859648b087385337896",
       "tests/test_vigies_du_marche.py": "721fa9418fd7c58e5da4e7acaafe733440606f06",
       "tests/vigies_du_marche_dom.cjs": "d11510270435b84e9f9a8bf5360b78165a3e7b95",
       "tests/vigies_du_marche_logic.cjs": "6977f68073529d25aa54912aba2ad427a23ed7e7"
@@ -540,13 +540,13 @@
   {
     "n": 194,
     "title": "Éclat repéré — source Studio isolée (Eden)",
-    "head": "377911fe2bf385527ae178061cfc4186a8ac1f02",
+    "head": "bf4d5667019fb84d78ab33622a938eea1bca8566",
     "branch": "eden/eclat-repere",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 9,
     "merged": false,
     "state": "open",
-    "tree": "6943c471ec68f29c2e6a1517b66848128a87a20f",
+    "tree": "4f2c0b716bd469371fb87775807b9b23af7ac9d2",
     "changed_paths": [
       "docs/eclat-repere-couverture.svg",
       "studio/games/eclat-repere/game.js",
@@ -559,29 +559,29 @@
       "tests/test_eclat_repere.py"
     ],
     "slug": "eclat-repere",
-    "manifest_sha256": "df3893af766d99cf898361051ee17710c8e2b1a09d53f9a2f1ceb06a2be2384a",
+    "manifest_sha256": "65539e52764d31cd884f29e550477163d3032293e02d9a7fa75c471408cf194d",
     "blob_sha1": {
-      "docs/eclat-repere-couverture.svg": "6caf195246be2456c1aca3153bb7318ca7922666",
+      "docs/eclat-repere-couverture.svg": "87c5f0fe648cd753352b5aa3e4ccd76ff00e8ed8",
       "studio/games/eclat-repere/game.js": "2cf45a513a002d09a54080741af2515b0855a9fb",
       "studio/games/eclat-repere/index.html": "592317be85f63af87e2a9fcb310d80511d8f5855",
-      "studio/games/eclat-repere/manifest.json": "1ff0b49a4ac84833e9ce081235fbc113a96edeca",
+      "studio/games/eclat-repere/manifest.json": "c789d23a76f2746996599c0b423cb492c1df8547",
       "studio/games/eclat-repere/rules.js": "2e94ca0598777de62e7623e3a57c71abf1d8e671",
-      "studio/games/eclat-repere/style.css": "d0ddc210c13ad6a8862c1d4ab3b2cfd16de30e52",
+      "studio/games/eclat-repere/style.css": "e00be1c33b06241623e2f2fe1bc351fceb9b5aa3",
       "tests/eclat_repere_dom.cjs": "113269b3039b7aa4fae1b4063b7564a3d6d28ff8",
       "tests/eclat_repere_logic.cjs": "d0c437ee655a8dbdb005957d5bf76b2412cb18b3",
-      "tests/test_eclat_repere.py": "de2dbd9cb2f504c78622868b940f4f8d2c014751"
+      "tests/test_eclat_repere.py": "f5a9915bb1fe59b24d23971bb9aa7b5097e469ef"
     }
   },
   {
     "n": 195,
     "title": "Le juste instant — source Studio isolée (Eden)",
-    "head": "fe7baf800851bf0f0dd143590fa748195ca1e42e",
+    "head": "482a2c2553bdc4359d69e8dc77911ef061b7d618",
     "branch": "eden/juste-instant",
     "base": "3e5eb657bd8e4c359871334a07bb092fdb7b260e",
     "files": 9,
     "merged": false,
     "state": "open",
-    "tree": "3b01b6475dc3be89fdca20d2f97ef1d6e2226048",
+    "tree": "45e07d9e61f14ac488c1c755a75ab1ed8914efe9",
     "changed_paths": [
       "docs/juste-instant-couverture.svg",
       "studio/games/juste-instant/game.js",
@@ -594,14 +594,14 @@
       "tests/test_juste_instant.py"
     ],
     "slug": "juste-instant",
-    "manifest_sha256": "d6191e49e52ae7d66e06beca15cb0e84c047cf2c54ce90712fc61c0bf44a19c9",
+    "manifest_sha256": "dbbfa76a111924187c4568850ed1bf74c8672902f758f7cabad02d52b0fc368f",
     "blob_sha1": {
       "docs/juste-instant-couverture.svg": "046ad55df808fbc91e5603891e8a1fc732417900",
       "studio/games/juste-instant/game.js": "e837a95cbab8279b035d8f4c7be0b667377b6679",
       "studio/games/juste-instant/index.html": "3071153ff4af71464fb841e2433a99c8566d6ca2",
-      "studio/games/juste-instant/manifest.json": "d2d2e21a341767a40171f600592b14f4d21df927",
+      "studio/games/juste-instant/manifest.json": "64fb8c98f92a4aa725f322b42759ca7c516dd645",
       "studio/games/juste-instant/rules.js": "8ff105c7c8ea7ddbbfc6007a62d94e1b3edfbfcb",
-      "studio/games/juste-instant/style.css": "5c691084cf946e4bbd2ff971c3f350de2f49bd17",
+      "studio/games/juste-instant/style.css": "63b3ceab6450ee7f68c1941e07a7ea8677a3467d",
       "tests/juste_instant_dom.cjs": "1e080b35a5a89ad4cfc4f55c94e9a8c473f452f9",
       "tests/juste_instant_logic.cjs": "2bf95f8adfc94b07787c6d17cbadd54046e6b877",
       "tests/test_juste_instant.py": "83df0105cd976f675dd0e239aed4d5e0a29a930b"

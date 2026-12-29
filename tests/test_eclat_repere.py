@@ -40,3 +40,8 @@ class SourceTests(unittest.TestCase):
         self.assertNotIn("text",tags)  # abstract artwork, no level clues
         self.assertEqual(tags.count("title"),1)
         self.assertNotIn("image",tags)
+        # Anti-divulgation (Neo 8192705335) : motif abstrait, aucune grille jouable ni cible positionnée
+        self.assertEqual(tags.count("rect"),1)  # fond uniquement, pas de cases
+        svg_text=(ROOT/"docs/eclat-repere-couverture.svg").read_text()
+        self.assertNotIn(' x="238"',svg_text)
+        self.assertNotIn(' y="148"',svg_text)
