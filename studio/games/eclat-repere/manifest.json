@@ -2,7 +2,7 @@
   "schema": 1,
   "slug": "eclat-repere",
   "title": "Éclat repéré",
-  "category": "observation",
+  "category": "reflexion",
   "design_id": "flash-cellule-observation-rapide",
   "objective": "Une seule case brille un instant : retrouve-la de mémoire, trois fois par niveau.",
   "rules": [
