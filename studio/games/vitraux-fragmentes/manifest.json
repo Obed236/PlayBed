@@ -8,7 +8,8 @@
   "rules": [
     "Deux fenêtres masquent des cases complémentaires du même motif plat. Elles restent visibles.",
     "Chacune des fenêtres correspond à deux propositions ; les deux ensemble désignent une seule solution.",
-    "Choisis puis valide. Un choix erroné est écarté et coûte 25 points sur les 100 de la verrière. Six verrières, 600 points au maximum, sans chronomètre. Les propositions sont remélangées indépendamment pour chaque partie."
+    "Choisis puis valide. Un choix erroné est écarté et coûte 25 points sur les 100 de la verrière. Six verrières, 600 points au maximum, sans chronomètre.",
+    "Les propositions sont remélangées indépendamment pour chaque partie."
   ],
   "controls": [
     "Toucher, souris ou navigation native au clavier par Tab, Entrée et Espace. Les symboles sont identifiables indépendamment des couleurs."
