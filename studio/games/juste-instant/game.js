@@ -80,7 +80,7 @@
       }
       phase = "idle";
       message(verdict === "parfait"
-        ? `Arrêt parfait, en plein centre ! Encore ${l.need - successes}.`
+        ? `Arrêt parfait, près du centre ! Encore ${l.need - successes}.`
         : `Dans la zone ! Encore ${l.need - successes} ${l.need - successes > 1 ? "arrêts justes" : "arrêt juste"}.`, "won");
       render(); start.focus();
     } else {

@@ -20,7 +20,7 @@
     "rights_note": "Six niveaux et interfaces originaux conçus pour PlayBed par Eden ; principe classique d'arrêt d'un curseur oscillant dans une zone cible. Aucun code, niveau ou ressource tiers copié."
   },
   "files": {
-    "game.js": "3d6f47931b364aa6269401ae872b91c7b262bd4b9efb2fef5e922ec97884b1a6",
+    "game.js": "5dd80fb5db3720510e54def378328e212796bda914dff145ab6e54dd62caa05c",
     "index.html": "20c8b5844371bfc03c42687b98b3df84939c929bdf4144abc74a9e0aa737a2ba",
     "rules.js": "3b7f98d481a46a8711c409871731a8064b0c9aa788f093162f26debfdb399562",
     "style.css": "b81e4eb17a207ae7b6838c03ac1bd8eab739805db1070348c9748e4060486557"
