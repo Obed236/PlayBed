@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Collier des sommes | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Collier des sommes</h1><p>Place chaque perle sur le collier : la somme de deux voisines doit égaler l'indice qui les relie. La dernière rejoint la première.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Liens corrects</span><strong id="score"></strong></div></div>
+<section class="panel" aria-labelledby="board-title"><h2 id="board-title">Collier orienté</h2><div id="board" class="board"></div></section>
+<section class="panel" aria-labelledby="pool-title"><h2 id="pool-title">Perles à placer</h2><div id="pool" class="pool"></div><p>Choisis une perle puis une place. Retouche une place sans perle sélectionnée pour la vider.</p></section>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="check">Valider</button><button type="button" class="primary" id="next" hidden>Niveau suivant</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<details><summary>Règles et commandes</summary><ul><li>La perle 1 est fixe ; les autres sont toutes différentes. Utilise chacune exactement une fois.</li><li>Chaque indice est la somme de la perle de sa place et de la suivante ; le dernier indice relie la dernière à la première.</li><li>Valider contrôle sans pénalité. Indice conseille une place sans la remplir. Annuler restaure le plateau précédent.</li><li>Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z (ou Cmd+Z) annule.</li></ul></details>
+</main></body></html>

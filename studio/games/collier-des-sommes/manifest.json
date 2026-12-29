@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "collier-des-sommes",
+  "title": "Collier des sommes",
+  "category": "logique",
+  "design_id": "collier-perles-numerotees-sommes-circulaires-jetons-uniques",
+  "objective": "Répartis les perles pour atteindre toutes les sommes voisines du collier, fermeture comprise.",
+  "rules": [
+    "La première perle est fixe et chaque perle est utilisée une seule fois.",
+    "Chaque indice indique la somme de sa perle et de la suivante. Le dernier relie la dernière perle à la première.",
+    "Valider contrôle toutes les sommes, sans limite d'essais.",
+    "Indice conseille une place sans la remplir ; Annuler restaure le placement précédent."
+  ],
+  "controls": [
+    "Choisis une perle puis sa place ; retouche une place sans perle choisie pour la vider. Tab, Entrée ou Espace ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six colliers originaux conçus pour PlayBed, sans niveaux ni ressources tierces."
+  },
+  "files": {
+    "game.js": "e63596d25bbc27765a84e63fc8b7b70dcbc709695ac870856284b10422cbcc3e",
+    "index.html": "031e44c72438d4bf8f9f37f4399271f3285fb64a68c2f6639069c7371577d505",
+    "rules.js": "6885fed9ad4b97e340ebeef74070dd89148a1abeceb5b31af6858a267806d42d",
+    "style.css": "76f987e3344e06916eaf05db60fd10248a709453afe9c645ff623233e26ff68f"
+  }
+}

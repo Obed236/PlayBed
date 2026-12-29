@@ -1,0 +1,48 @@
+*{box-sizing:border-box}
+:root{color-scheme:light dark;font:16px/1.4 system-ui,sans-serif;--bg:#151619;--card:#25262c;--ink:#f7f5ef;--soft:#c4c6cc;--line:#a0a4ad;--gold:#ffcf39;--num:#e6edf9;--num-text:#203250;--op:#d9ebd9;--op-text:#245328;--focus:#ffcf39;--good:#a2e8a9;--bad:#ffae9f;background:var(--bg);color:var(--ink)}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#626872;--focus:#263e8c;--good:#17632d;--bad:#9d2b1c}
+:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#626872;--focus:#263e8c;--good:#17632d;--bad:#9d2b1c}}
+body{margin:0;min-height:100vh}
+main{width:min(100%,660px);margin:auto;padding:clamp(12px,4vw,25px)}
+.eyebrow{display:block;color:var(--soft);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+h1{font-size:clamp(1.7rem,6vw,2.7rem);line-height:1.13;letter-spacing:-.04em;margin:4px 0}
+h2{font-size:1.04rem;margin:4px 0 7px}
+header p,.panel p{font-size:.88rem;margin:6px 0 10px;color:var(--soft)}
+button,select,summary{font:inherit;font-weight:750;cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation}
+button,select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+button:enabled:hover,select:hover{border-color:var(--gold)}
+button:disabled{opacity:.62;cursor:default}
+.primary{background:var(--gold);color:#171717;border-color:#a47b10}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+.gamebar,.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+.gamebar{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;align-items:end}
+.gamebar label,.gamebar span{font-size:.78rem;color:var(--soft);font-weight:750}
+.gamebar select{display:block;width:100%;margin-top:4px;font-size:1rem}
+.gamebar strong{display:block;font-variant-numeric:tabular-nums;font-size:1.2rem}
+ .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.link-row{display:grid;grid-template-columns:26px minmax(44px,1fr);align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:7px}
+.position{font-weight:850;font-size:.88rem;color:var(--soft)}
+.bead,.token{background:var(--num);color:var(--num-text);font-weight:850;min-height:48px;font-variant-numeric:tabular-nums;padding:5px}
+.bead[data-empty=true]{background:var(--card);color:var(--ink);border-style:dashed}
+.bead:disabled{opacity:1;cursor:default}
+.edge{grid-column:1/-1;min-height:3em;font-size:.76rem;line-height:1.28;color:var(--soft);font-weight:600;overflow-wrap:anywhere}
+.edge[data-match=true]{color:var(--good)}.edge[data-match=false]{color:var(--bad)}
+.pool{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:7px;margin:5px 0 10px}
+.token[data-used=true]{opacity:.72}.token[aria-pressed=true]{background:var(--gold);color:#171717;border:2px solid #a47b10;opacity:1}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.actions button{flex:1 1 88px}
+.primary-slot{display:grid;flex:1 1 125px;min-width:0}
+.primary-slot button{grid-area:1/1}
+.primary-slot button[hidden]{display:block!important;visibility:hidden}
+.primary-slot:has(#next:not([hidden])) #check{visibility:hidden}
+.actions:has(#check:disabled):not(:has(#next:not([hidden]))) #reset{background:var(--gold);color:#171717;border-color:#a47b10}
+#info{font-size:.9rem;min-height:4.2em;margin:8px 0;color:var(--soft)}
+#info[data-outcome=won]{color:var(--good);font-weight:800}
+#info[data-outcome=invalid]{color:var(--bad)}
+details{border-top:1px solid var(--line);padding-top:8px;color:var(--soft);margin-top:12px}
+summary{padding:9px 0}li{margin-block:8px}
+@media(max-width:520px){.gamebar{grid-template-columns:1fr}}
+@media(max-width:360px){.panel{padding:7px}.link-row{padding:5px;gap:4px}.pool{grid-template-columns:repeat(3,minmax(44px,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
