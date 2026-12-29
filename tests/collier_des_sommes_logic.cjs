@@ -9,6 +9,11 @@ for(const [i,l] of R.LEVELS.entries()){
   assert.equal(R.won(l,s),oracle);if(oracle)solutions.push(s);
  }
  assert.equal(solutions.length,1);let state=R.fresh(l);assert(R.valid(l,state));assert(!R.won(l,state));
+ const sparse=R.fresh(l);delete sparse[1];
+ assert.equal(R.valid(l,sparse),false);assert.equal(R.judge(l,sparse),null);assert.equal(R.won(l,sparse),false);
+ assert.equal(R.hint(l,sparse),null);assert.equal(R.move(l,sparse,1,l.tokens.find(x=>x!==l.anchor)),null);
+ const implicit=R.fresh(l);implicit[1]=undefined;assert.equal(R.valid(l,implicit),false);
+
  assert.equal(R.move(l,state,0,l.tokens[1]),null);assert.equal(R.move(l,state,1,l.anchor),null);
  for(let j=1;j<state.length;j++){let h=R.hint(l,state);assert.deepEqual(h,{slot:j,token:solutions[0][j]});const next=R.move(l,state,j,h.token);assert.equal(state[j],null);state=next;}
  assert(R.won(l,state));assert.equal(R.hint(l,state),null);

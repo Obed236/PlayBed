@@ -10,7 +10,15 @@
  ];
  const LEVELS=Object.freeze(levels.map(([name,arr])=>Object.freeze({name,anchor:arr[0],tokens:Object.freeze([...arr].sort((a,b)=>a-b)),sums:Object.freeze(arr.map((x,i)=>x+arr[(i+1)%arr.length]))})));
  function fresh(l){return [l.anchor,...Array(l.tokens.length-1).fill(null)];}
- function valid(l,s){return Array.isArray(s)&&s.length===l.tokens.length&&s[0]===l.anchor&&s.every(x=>x===null||l.tokens.includes(x))&&new Set(s.filter(x=>x!==null)).size===s.filter(x=>x!==null).length;}
+ function valid(l,s){
+  if(!Array.isArray(s)||s.length!==l.tokens.length||s[0]!==l.anchor)return false;
+  const seen=new Set();
+  for(let i=0;i<s.length;i++){
+   if(!Object.prototype.hasOwnProperty.call(s,i))return false;
+   const x=s[i];if(x===null)continue;if(!l.tokens.includes(x)||seen.has(x))return false;seen.add(x);
+  }
+  return true;
+ }
  function judge(l,s){if(!valid(l,s))return null;return s.map((x,i)=>{const y=s[(i+1)%s.length];return x===null||y===null?null:x+y===l.sums[i];});}
  function won(l,s){return judge(l,s)?.every(x=>x===true)===true;}
  function move(l,s,slot,token){
