@@ -20,7 +20,7 @@
     "rights_note": "Implémentation, graphismes et configurations d'entraînement créés pour PlayBed à partir des règles traditionnelles du solitaire de billes, sans dépendance ou ressource tierce."
   },
   "files": {
-    "game.js": "b002c3c0f4f749849eb1d026526ad75c356d02c0b1a09059309837f3b9049fbd",
+    "game.js": "540f923b3cd78d4cbad90ffe91168106482e6b3ed7e68de4f92cd3d006847072",
     "index.html": "c53a78dbc560079288a2e8d22ec42fba91f4a0d66935e80a5d02b748111b09af",
     "rules.js": "3903aaeb1323758735a123a4e7b8eaa93ac675613865e8f296fe0c7d18c49fdf",
     "style.css": "b5cd316764f3c7e71cc21eb49adb81ff9fbe395e63f4dd9dcd565353dbf3d1b7"

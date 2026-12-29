@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const select = $("scenario"), boardEl = $("board"), info = $("info");
   const remaining = $("remaining"), moves = $("moves"), progress = $("progress");
-  const result = $("result"), heading = $("heading"), undoButton = $("undo"), next = $("next");
+  const result = $("result"), heading = $("heading"), undoButton = $("undo"), next = $("next"), reset = $("reset");
   R.scenarios.forEach((s, i) => {
     const option = document.createElement("option");
     option.value = i;
@@ -114,31 +114,35 @@
     state = out.state;
     selected = null;
     render();
-    if (state.status === "won") say("Bravo ! La dernière bille est au centre.");
-    else if (state.status === "lost") {
+    if (state.status === "won") {
+      say("Bravo ! La dernière bille est au centre.");
+      (next.hidden ? reset : next).focus();
+    } else if (state.status === "lost") {
       say(R.count(state.board) === 1
         ? "La dernière bille n'est pas au centre. Annule un saut pour tenter un autre chemin."
         : "Il reste " + R.count(state.board) + " billes, mais aucun saut possible. Annule ou recommence.");
+      undoButton.focus();
     } else say("Bille capturée. Il en reste " + R.count(state.board) + ".");
   }
   function undo() {
     if (!state.history.length) { say("Aucun saut à annuler."); return; }
     const jump = state.history[state.history.length - 1];
+    const restoreBoard = state.status !== "playing" || boardEl.contains(document.activeElement);
     state = R.undo(state);
     selected = null;
     render();
-    // If the player was on the board, preserve a useful focus location.
-    if (boardEl.contains(document.activeElement)) setFocus(jump.from, true);
+    // Restore a playable hole after terminal actions, before Suite disappears.
+    if (restoreBoard) setFocus(jump.from, true);
     say("Dernier saut annulé.");
   }
   select.addEventListener("change", () => change(Number(select.value), false));
   undoButton.addEventListener("click", undo);
-  $("reset").addEventListener("click", () => change(state.index, false));
+  reset.addEventListener("click", () => change(state.index, false));
   next.addEventListener("click", () => {
     if (state.status === "won" && state.index + 1 < R.scenarios.length) change(state.index + 1, true);
   });
   boardEl.addEventListener("keydown", event => {
-    if (!buttons.has(focusIndex)) return;
+    if (!buttons.has(focusIndex) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (event.key === "Escape") {
       event.preventDefault(); selected = null; render(); say("Sélection annulée."); return;
     }
@@ -154,7 +158,10 @@
     }
   });
   document.addEventListener("keydown", event => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && event.target !== select) {
+    const t = event.target, tag = t?.tagName;
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey &&
+        event.key.toLowerCase() === "z" && state.history.length &&
+        !["SELECT", "INPUT", "TEXTAREA", "A", "SUMMARY"].includes(tag) && !t?.isContentEditable) {
       event.preventDefault(); undo();
     }
   });

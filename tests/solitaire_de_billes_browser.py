@@ -61,7 +61,14 @@ def exercise(browser, origin, width, height, level):
         press(cell(b))
         expect(cell(b)).to_have_attribute("data-filled", "yes")
         expect(cell(a)).to_have_attribute("data-filled", "no")
-        assert page.evaluate("document.activeElement.dataset.index") == str(b)
+        state = page.locator("#result").get_attribute("data-state")
+        if state == "won":
+            focus = page.locator("#next") if page.locator("#next").is_visible() else page.locator("#reset")
+            expect(focus).to_be_focused()
+        elif state == "lost":
+            expect(page.locator("#undo")).to_be_focused()
+        else:
+            assert page.evaluate("document.activeElement.dataset.index") == str(b)
         assert page.locator("button.hole[tabindex='0']").count() == 1
     # True keyboard continuity: navigate and play without forcing focus between steps.
     if not touch:
@@ -73,6 +80,16 @@ def exercise(browser, origin, width, height, level):
         page.keyboard.press("Enter")
         expect(cell(3)).to_have_attribute("data-filled","yes")
         assert page.evaluate("document.activeElement.dataset.index") == "3"
+        page.keyboard.press("Control+Shift+z")
+        expect(page.locator("#moves")).to_have_text("1")
+        page.keyboard.press("Control+Alt+z")
+        expect(page.locator("#moves")).to_have_text("1")
+        page.keyboard.press("Control+ArrowLeft")
+        assert page.evaluate("document.activeElement.dataset.index") == "3"
+        page.locator("summary").focus()
+        page.keyboard.press("Control+z")
+        expect(page.locator("#moves")).to_have_text("1")
+        cell(3).focus()
         page.keyboard.press("Control+z")
         expect(cell(1)).to_have_attribute("data-filled","yes")
         assert page.evaluate("document.activeElement.dataset.index") == "1"
@@ -100,9 +117,13 @@ def exercise(browser, origin, width, height, level):
     check_layout()
     if level < 2:
         expect(page.locator("#next")).to_be_visible()
-    press(page.locator("#undo"))
+    # Undo by native shortcut from the currently focused victory CTA,
+    # including the disappearing Suite button in the first two scenarios.
+    page.keyboard.press("Control+z")
     expect(page.locator("#result")).to_have_attribute("data-state","playing")
     expect(page.locator("#remaining")).to_have_text("2")
+    expect(cell(PATHS[level][-1][0])).to_be_focused()
+    expect(page.locator("#next")).to_be_hidden()
     check_layout()
     press(page.locator("#reset"))
     expect(page.locator("#moves")).to_have_text("0")
