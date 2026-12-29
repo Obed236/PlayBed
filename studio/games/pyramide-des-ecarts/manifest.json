@@ -20,9 +20,9 @@
     "rights_note": "Six énigmes originales conçues pour PlayBed par Neo. Règles mathématiques élémentaires, code, interface et couverture originaux, aucune ressource tierce copiée."
   },
   "files": {
-    "game.js": "bc184b92fe87570c2d7261196560f114c717ef1358d797329a1494fee61a6cb0",
+    "game.js": "d6c8072bcc5347cab5b59f8fabc034f448d8b224999d3da73c4ec56a03490726",
     "index.html": "0efa5e0f634e79e63cb4eae3caea04a05bc58fcfd6652d129fa1747dedf52d1d",
     "rules.js": "255a74fca003e7948836775ff4d7cc89adb646572622dab679f35c8a5b7dd665",
-    "style.css": "63a83a68927eacc1083681c215a8fd8746e2b4ef44ead25c017b276d795764dd"
+    "style.css": "6a6e46b659349d170725b363cdc6989d9c1b70d7b175c466a01df63b77ee8eab"
   }
 }

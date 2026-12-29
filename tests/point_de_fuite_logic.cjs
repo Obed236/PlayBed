@@ -72,4 +72,15 @@ test('DOM simulé : clic/toucher, clavier, focus, six validations et rejeu',()=>
   }
   assert(get('next').hidden);assert.match(get('status').textContent,/600 \/ 600/);
   get('restart').emit('click');assert.equal(get('score').textContent,'0 / 600');assert.equal(doc.activeElement,scene);
+  // From the reset centre, use only keyboard events, with coarse then precise 1-unit movements.
+  for(const [i,l] of R.levels.entries()){
+    for(const [axis,negative,positive,centre] of [[0,'ArrowLeft','ArrowRight',R.W/2],[1,'ArrowUp','ArrowDown',R.H/2]]){
+      const offset=l.target[axis]-centre,key=offset<0?negative:positive;
+      for(let k=0;k<Math.floor(Math.abs(offset)/16);k++)scene.emit('keydown',{key,shiftKey:true});
+      for(let k=0;k<Math.abs(offset)%16;k++)scene.emit('keydown',{key});
+    }
+    get('validate').emit('click');assert.equal(get('score').textContent,(i+1)*100+' / 600');
+    get('next').emit('click');
+  }
+  assert.match(get('status').textContent,/600 \/ 600/);
 });

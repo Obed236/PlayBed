@@ -12,7 +12,7 @@
     {name:'L’amphore',knots:[49,70,111,126,117,91,59,46,49,67,55]},
     {name:'La double courbe',knots:[65,105,126,92,54,67,109,115,74,45,73]}
   ];
-  const MIN=34,MAX=128,RADIAL=78,SAMPLES=101;
+  const MIN=34,MAX=128,RADIAL=78,SAMPLES=101,QUANTIZATION=1.5;
   const speeds={slow:22,normal:14,fast:9};
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const axis=n=>n<0?-1:n>0?1:0;
@@ -24,7 +24,8 @@
   function evaluate(index,profile){
     if(profile.length!==SAMPLES||profile.some(r=>!Number.isFinite(r)))return null;
     const mean=profile.reduce((sum,r,i)=>sum+Math.abs(r-target(index,i/(SAMPLES-1))),0)/SAMPLES;
-    return {mean,score:clamp(100-Math.round(mean*3),0,100)};
+    // The same 1.5-unit mean-error allowance applies to all input devices and frame rates.
+    return {mean,score:clamp(100-Math.round(Math.max(0,mean-QUANTIZATION)*3),0,100)};
   }
   function step(s,direction,seconds,speed='normal'){
     if(s.done||!Number.isFinite(seconds)||seconds<=0||!Object.hasOwn(speeds,speed))return s;
@@ -40,7 +41,7 @@
     return {...s,profile,height:done?1:height,radius:clamp(s.radius+d*RADIAL*dt,MIN,MAX),t:s.t+dt,done,result:done?evaluate(s.index,profile):null};
   }
   function nudge(s,direction){
-    return s.done?s:{...s,radius:clamp(s.radius+axis(direction)*4,MIN,MAX)};
+    return s.done?s:{...s,radius:clamp(s.radius+axis(direction)*1,MIN,MAX)};
   }
-  return {levels,MIN,MAX,RADIAL,SAMPLES,speeds,target,initial,evaluate,step,nudge};
+  return {levels,MIN,MAX,RADIAL,SAMPLES,QUANTIZATION,speeds,target,initial,evaluate,step,nudge};
 });

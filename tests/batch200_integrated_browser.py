@@ -3,8 +3,9 @@
 Each of the protected app matrix jobs runs five games, at all five viewports
 and explicit opposite-OS themes. Every candidate has genuine guest launch,
 sealed resource response, native interaction, geometry and theme evidence.
-The four Atlas puzzles also traverse victory, undo/re-win and real Suite.
-Other authors' game-specific final-state tests are separate QA requirements.
+Victory is exercised through native gameplay for every title and viewport;
+all six levels advance through real Suite at desktop light. Atlas puzzles
+also check undo/re-win focus. Real-time titles use actual rendered controls.
 Screenshots are local synthetic evidence; CI encrypts them before upload.
 """
 import hashlib
@@ -80,6 +81,18 @@ def layout(page,theme,width):
         dense=item.evaluate("e=>!!e.closest('#board,.board,.ribbon-board,#choices,.choices') && !e.closest('.actions')")
         if not dense and min(box["width"],box["height"])<43.99:
             issues.append(f"command <44px {label}: {box}")
+        if not dense and item.evaluate("e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1"):
+            issues.append(f"command label overflows its own box: {label}")
+    # Real CSS cascade check for the contrast regression in the Étoiles legend.
+    for sector in page.locator("#legend .sector").all():
+        colors=sector.evaluate("""e=>({fg:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor,used:e.dataset.used})""")
+        def luminance(rgb):
+            vals=[int(x)/255 for x in re.findall(r"\d+",rgb)[:3]]
+            linear=[x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in vals]
+            return sum(c*k for c,k in zip(linear,(.2126,.7152,.0722)))
+        low,high=sorted([luminance(colors["fg"]),luminance(colors["bg"])])
+        ratio=(high+.05)/(low+.05)
+        if ratio<4.5:issues.append(f"sector contrast {ratio:.2f}:1, {colors}")
     return geo,issues
 
 
@@ -152,7 +165,53 @@ def check_atlas_victory(page,slug,level,solution,mobile):
     return focus
 
 
-def play_smoke(page,slug,mobile):
+
+def exercise_continuous_controls(page,other,slug,mobile):
+    """Native pointer/keyboard hold, actual movement, blur pause, no residual input."""
+    canvas=page.locator("#scene");play=page.locator("#play")
+    tap(page,play,mobile)
+    controls=[page.locator("#left-down"),page.locator("#right-down")] if slug=="quai-suspendu" else [page.locator("#widen")]
+    before=canvas.evaluate("e=>e.toDataURL()")
+    if mobile:
+        # Simultaneous genuine Chromium touch points, not synthetic DOM clicks.
+        for b in controls:b.scroll_into_view_if_needed()
+        points=[]
+        for i,b in enumerate(controls):
+            box=b.bounding_box();points.append({"x":box["x"]+box["width"]/2,"y":box["y"]+box["height"]/2,"id":i+1})
+        cdp=page.context.new_cdp_session(page)
+        try:
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":points})
+            for b in controls:expect(b).to_have_attribute("aria-pressed","true")
+            page.wait_for_timeout(180)
+            assert canvas.evaluate("e=>e.toDataURL()")!=before
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+            for b in controls:expect(b).to_have_attribute("aria-pressed","false")
+        finally:cdp.detach()
+    else:
+        keys=["2","ArrowDown"] if slug=="quai-suspendu" else ["ArrowRight"]
+        try:
+            for k in keys:page.keyboard.down(k)
+            for b in controls:expect(b).to_have_attribute("aria-pressed","true")
+            page.wait_for_timeout(180)
+            assert canvas.evaluate("e=>e.toDataURL()")!=before
+        finally:
+            for k in keys:page.keyboard.up(k)
+        for b in controls:expect(b).to_have_attribute("aria-pressed","false")
+    # Switching tabs must stop the real animation and reset held inputs.
+    other.bring_to_front()
+    expect(play).to_have_text("Reprendre")
+    frozen=canvas.evaluate("e=>e.toDataURL()")
+    page.wait_for_timeout(180)
+    assert canvas.evaluate("e=>e.toDataURL()")==frozen
+    page.bring_to_front()
+    tap(page,play,mobile)
+    for b in controls:expect(b).to_have_attribute("aria-pressed","false")
+    page.wait_for_timeout(180)
+    assert canvas.evaluate("e=>e.toDataURL()")!=frozen
+    tap(page,play,mobile)
+    expect(play).to_have_text("Reprendre")
+
+def play_smoke(page,other,slug,mobile):
     first=lambda s:page.locator(s).first
     if slug in ATLAS:
         solution=atlas_solution(page,slug,0)
@@ -190,14 +249,10 @@ def play_smoke(page,slug,mobile):
         canvas.focus();before=page.locator("#position").inner_text()
         if mobile:
             box=canvas.bounding_box();canvas.tap(position={"x":box["width"]*.25,"y":box["height"]*.4})
-        else:page.keyboard.press("ArrowRight")
+        else:page.keyboard.press("Shift+ArrowRight")
         assert page.locator("#position").inner_text()!=before
     elif slug in ("quai-suspendu","tour-du-potier"):
-        tap(page,page.locator("#play"),mobile)
-        cmd=page.locator("#left-down" if slug=="quai-suspendu" else "#widen")
-        expect(cmd).to_be_enabled()
-        cmd.focus();page.keyboard.press("Enter")
-        expect(page.locator("#play")).to_be_enabled()
+        exercise_continuous_controls(page,other,slug,mobile)
     elif slug=="eclat-repere":
         page.locator("#duration").select_option(index=2)
         tap(page,page.locator("#start"),mobile)
@@ -214,6 +269,161 @@ def play_smoke(page,slug,mobile):
         tap(page,page.locator("#pause"),mobile)
     else:
         raise AssertionError("Missing real interaction: "+slug)
+
+
+
+def solve_static_level(page,slug,i,mobile):
+    """Use only the read-only rules or visible clues to choose real UI input."""
+    tapid=lambda id:tap(page,page.locator("#"+id),mobile)
+    next_button=page.locator("#next")
+    if slug in ("passages-divisibles","pyramide-des-ecarts"):
+        key="PassagesDivisiblesRules" if slug.startswith("passages") else "PyramideEcartsRules"
+        moves=page.evaluate("([key,i])=>window[key].solve(window[key].LEVELS[i])[0]",[key,i])
+        for pos,v in enumerate(moves):
+            tap(page,page.locator("#bank button").filter(has_text=__import__("re").compile("^"+str(v)+"$")).first,mobile)
+            tap(page,page.locator("#board .slots button").nth(pos),mobile)
+        tapid("check")
+    elif slug=="boucle-du-robot":
+        moves=page.evaluate("i=>{const r=window.BoucleRobotRules;return r.solve(r.LEVELS[i])[0]}",i)
+        for d in moves:tapid(d)
+        tapid("check")
+    elif slug=="tri-des-wagons":
+        moves=page.evaluate("i=>{const r=window.TriWagonsRules;return r.solve(r.LEVELS[i])[0]}",i)
+        for d in moves:tapid(d)
+    elif slug=="lanternes-du-ravin":
+        plan=page.evaluate("i=>{const r=window.RavinRules;return r.solve(r.LEVELS[i],r.initial()).plan}",i)
+        names=["Ari","Bela","Célia","Dany","Éli","Flore","Gabin","Hana"]
+        import re
+        for crew in plan:
+            for j in crew:
+                tap(page,page.get_by_role("button",name=re.compile("^"+names[j]+r" \(")),mobile)
+            tapid("cross")
+    elif slug=="tissage-des-rubans":
+        moves=page.evaluate("i=>{const r=window.TissageRubansRules,l=r.LEVELS[i];return r.solve(l,r.fresh(l),1)[0]}",i)
+        for j,path in enumerate(moves):
+            tap(page,page.locator("#ribbons button").nth(j),mobile)
+            for cell in path[1:]:tap(page,page.locator("#board button").nth(cell),mobile)
+    elif slug=="dalles-du-givre":
+        moves=page.evaluate("i=>{const r=window.GivreRules;return r.solve(r.LEVELS[i])}",i)
+        for d in moves:tapid(d)
+    elif slug=="monnaie-du-comptoir":
+        values,quantities=page.evaluate("i=>{const r=window.MonnaieComptoirRules,l=r.LEVELS[i];return [l.values,r.optimum(l).solutions[0]]}",i)
+        for v,q in zip(values,quantities):
+            for _ in range(q):tap(page,page.get_by_role("button",name=f"Ajouter une pièce de {v} éclats",exact=True),mobile)
+    elif slug in ("malles-du-depart","vigies-du-marche"):
+        key="MallesRules" if slug.startswith("malles") else "VigiesRules"
+        moves=page.evaluate("([key,i])=>window[key].OPTIMA[i].picks",[key,i])
+        for j in moves:tap(page,page.locator(f'#board button[data-index="{j}"]'),mobile)
+    elif slug=="vitraux-fragmentes":
+        index=page.evaluate("""() => {
+          const values=e=>[...e.querySelectorAll('.cell')].map(c=>c.dataset.symbol);
+          const a=values(document.querySelector('#view-a')),b=values(document.querySelector('#view-b'));
+          const choices=[...document.querySelectorAll('#choices button')];
+          const matches=choices.map((e,i)=>({i,ok:values(e).every((v,k)=>(a[k]==='masked'||a[k]===v)&&(b[k]==='masked'||b[k]===v))})).filter(x=>x.ok);
+          if(matches.length!==1)throw Error('Visible windows do not give unique choice');
+          return matches[0].i;
+        }""")
+        tap(page,page.locator("#choices button").nth(index),mobile);tapid("validate")
+        expect(next_button).to_be_focused()
+        return next_button
+    elif slug=="point-de-fuite":
+        target,W,H=page.evaluate("i=>[window.PointDeFuite.levels[i].target,window.PointDeFuite.W,window.PointDeFuite.H]",i)
+        canvas=page.locator("#scene");box=canvas.bounding_box()
+        pos={"x":target[0]*box["width"]/W,"y":target[1]*box["height"]/H}
+        if mobile:canvas.tap(position=pos)
+        else:canvas.click(position=pos)
+        tapid("validate");expect(next_button).to_be_focused()
+        assert int(page.locator("#score").inner_text().split(" /")[0])>=95*(i+1)
+        return next_button
+    else:
+        raise AssertionError("Missing complete-play adapter: "+slug)
+    focus=page.locator("#reset" if i==5 else "#next")
+    expect(focus).to_be_focused()
+    if i<5:expect(next_button).to_be_visible()
+    else:expect(next_button).to_be_hidden()
+    return focus
+
+
+def finish_flash_level(page,mobile):
+    page.locator("#duration").select_option(index=2)
+    for _ in range(3):
+        tap(page,page.locator("#start"),mobile)
+        target=page.locator("#board button[data-flash=true]")
+        expect(target).to_have_count(1)
+        idx=target.get_attribute("data-index");picked=page.locator(f'#board button[data-index="{idx}"]')
+        expect(picked).to_be_enabled(timeout=4000)
+        tap(page,picked,mobile)
+        expect(picked).to_have_attribute("data-state","found")
+    expect(page.locator("#progress")).to_have_text("3 / 3")
+    return page.locator("#next") if page.locator("#next").is_visible() else page.locator("#reset")
+
+
+def finish_instant_level(page,mobile):
+    # Real rAF timing, slow user-selectable speed and real button presses.
+    page.locator("#speed").select_option("3600")
+    for trial in range(12):
+        if page.locator("#progress").inner_text()=="3 / 3":break
+        tap(page,page.locator("#start"),mobile)
+        page.wait_for_function("""() => {
+          const p=Number(document.querySelector('#track').dataset.position);
+          const z=document.querySelector('#zone');
+          const start=parseFloat(z.style.left),width=parseFloat(z.style.width);
+          return Math.abs(p-(start+width/2))<Math.max(1,width*.18);
+        }""",timeout=5000)
+        tap(page,page.locator("#start"),mobile)
+    expect(page.locator("#progress")).to_have_text("3 / 3")
+    return page.locator("#next") if page.locator("#next").is_visible() else page.locator("#reset")
+
+
+def track_real_time(page,slug,mobile):
+    """Read the actual rendered controls/canvas and drive native keyboard input."""
+    import time
+    if slug=="tour-du-potier":
+        page.locator("#speed").select_option("slow")
+    tap(page,page.locator("#play"),mobile)
+    active=set()
+    def choose(keys):
+        nonlocal active
+        want=set(keys)
+        for k in active-want:page.keyboard.up(k)
+        for k in want-active:page.keyboard.down(k)
+        active=want
+    try:
+        until=time.monotonic()+25
+        while not page.locator("#next").is_visible() and time.monotonic()<until:
+            if slug=="tour-du-potier":
+                goal,radius=page.evaluate("()=>[Number(document.querySelector('#target').textContent),Number(document.querySelector('#radius').textContent)]")
+                diff=goal-radius
+                choose(["ArrowRight"] if diff>1 else ["ArrowLeft"] if diff< -1 else [])
+            else:
+                # The support bar and end cap have distinct flat colors.
+                # Scan their actual canvas pixels, not private game state.
+                differences=page.evaluate("""() => {
+                  const cx=document.querySelector('#scene').getContext('2d');
+                  function ys(x,colors){const a=cx.getImageData(x,85,1,242).data,out=[];for(let i=0;i<242;i++){
+                     const p=Array.from(a.slice(i*4,i*4+3));if(colors.some(c=>c.every((v,k)=>p[k]===v)))out.push(i+85);
+                  }return out;}
+                  return [0,1].map(i=>{
+                    const t=ys(i===0?110:530,[[255,206,119],[147,231,174]]);
+                    const p=ys(i===0?160:480,[[255,207,57],[170,244,181]]);
+                    if(!t.length||!p.length)return null;
+                    return Math.min(...t)-(Math.min(...p)+Math.max(...p))/2;
+                  });
+                }""")
+                keys=[]
+                for idx,diff in enumerate(differences):
+                    if diff is not None and abs(diff)>3:keys.append((("1","2"),("ArrowUp","ArrowDown"))[idx][1 if diff>0 else 0])
+                choose(keys)
+            page.wait_for_timeout(35)
+        expect(page.locator("#next")).to_be_visible(timeout=1000)
+        expect(page.locator("#next")).to_be_focused()
+        if slug=="quai-suspendu":
+            assert float(page.locator("#hold").evaluate("e=>e.value"))>=.999
+        else:
+            assert int(page.locator("#status").inner_text().split(" : ")[1].split(" /")[0])>=85
+    finally:
+        choose([])
+    return page.locator("#next")
 
 
 def run_case(page,other,base,slug,theme,width,height,rows):
@@ -240,9 +450,14 @@ def run_case(page,other,base,slug,theme,width,height,rows):
             if name=="index.html":continue
             assert name in responses and responses[name].status==200 and hashlib.sha256(responses[name].body()).hexdigest()==pin,(slug,name)
         geo,entry_issues=layout(page,theme,width);issues.extend(entry_issues)
+        # Native keyboard focus indicator, not a class or style injected by QA.
+        back=page.get_by_role("link",name="Retour aux jeux",exact=True)
+        page.keyboard.press("Tab");back.focus();expect(back).to_be_focused()
+        if not back.evaluate("e=>e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle!=='none'"):
+            issues.append("return navigation lacks visible keyboard focus")
         capture(page,slug,width,height,theme,"entry",rows)
         page.bring_to_front()
-        play_smoke(page,slug,mobile)
+        play_smoke(page,other,slug,mobile)
         geo,active_issues=layout(page,theme,width);issues.extend(active_issues)
         capture(page,slug,width,height,theme,"playing",rows)
         if slug in ATLAS:
@@ -257,6 +472,25 @@ def run_case(page,other,base,slug,theme,width,height,rows):
                     focus=check_atlas_victory(page,slug,i,solution,mobile)
                 tap(page,focus,mobile);expect(page.locator("#level")).to_have_value("5")
                 expect(page.locator("#next")).to_be_hidden()
+        else:
+            reset_id="restart" if slug in ("quai-suspendu","point-de-fuite") else "replay" if slug in ("tour-du-potier","vitraux-fragmentes") else "reset"
+            tap(page,page.locator("#"+reset_id),mobile)
+            def finish(i):
+                if slug=="eclat-repere":return finish_flash_level(page,mobile)
+                if slug=="juste-instant":return finish_instant_level(page,mobile)
+                if slug in ("quai-suspendu","tour-du-potier"):return track_real_time(page,slug,mobile)
+                return solve_static_level(page,slug,i,mobile)
+            focus=finish(0)
+            expect(focus).to_be_focused()
+            issues.extend(layout(page,theme,width)[1])
+            capture(page,slug,width,height,theme,"won",rows)
+            if width==1280 and theme=="light":
+                for i in range(1,6):
+                    tap(page,focus,mobile)
+                    focus=finish(i);expect(focus).to_be_focused()
+                if slug in ("quai-suspendu","point-de-fuite","tour-du-potier","vitraux-fragmentes"):
+                    tap(page,focus,mobile);expect(page.locator("#"+reset_id)).to_be_focused()
+                tap(page,page.locator("#"+reset_id),mobile)
         page.get_by_role("link",name="Retour aux jeux",exact=True).click()
         page.wait_for_url(base+"/jeux")
     except Exception as e:

@@ -32,14 +32,24 @@
   const levels=designs.map(build);
   const matches=(view,candidate)=>view.length===candidate.length&&view.every((v,i)=>v===null||candidate[i]===v);
   function compatible(level,choice){return level.views.every(view=>matches(view,level.choices[choice]||[]));}
-  function initial(){return {index:0,selected:null,rejected:[],scores:[],won:false,finished:false};}
+  function initial(random=Math.random){
+    // Fresh independent display order for every level and replay; the underlying puzzles stay fixed.
+    const orders=levels.map(()=>{
+      const order=[0,1,2,3];
+      for(let i=order.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+      }
+      return order;
+    });
+    return {index:0,orders,selected:null,rejected:[],scores:[],won:false,finished:false};
+  }
   function choose(s,index){
     if(s.won||s.finished||!Number.isInteger(index)||index<0||index>=4||s.rejected.includes(index))return s;
     return {...s,selected:index};
   }
   function submit(s){
     if(s.won||s.finished||s.selected===null)return s;
-    if(compatible(levels[s.index],s.selected))return {...s,won:true,scores:[...s.scores,100-25*s.rejected.length]};
+    if(compatible(levels[s.index],s.orders[s.index][s.selected]))return {...s,won:true,scores:[...s.scores,100-25*s.rejected.length]};
     return {...s,rejected:[...s.rejected,s.selected],selected:null};
   }
   function next(s){

@@ -99,7 +99,7 @@ CATALOG_META = {
     'point-de-fuite': ('solo', 'Solo', 'Place le repère au point de convergence des segments interrompus.'),
     'dominos-du-registre': ('solo', 'Solo', 'Reconstitue chaque domino du registre en reliant deux cases voisines, sans réutiliser de paire.'),
     'etoiles-des-secteurs': ('solo', 'Solo', 'Place exactement une étoile dans chaque ligne, colonne et secteur sans que deux étoiles se touchent.'),
-    'boucle-du-robot': ('solo', 'Solo', 'Compose un bloc de directions, répété deux fois pour visiter les balises et atteindre l’arrivée.'),
+    'boucle-du-robot': ('solo', 'Solo', 'Compose un bloc de directions, répété deux fois pour visiter les balises dans l’ordre et atteindre l’arrivée sans collision.'),
     'tri-des-wagons': ('solo', 'Solo', 'Expédie les wagons dans le bon ordre et respecte le budget de mouvements.'),
     'vitraux-fragmentes': ('solo', 'Solo', 'Trouve le seul vitrail complet compatible avec les deux fenêtres complémentaires.'),
     'tour-du-potier': ('solo', 'Solo', 'Ajuste le rayon de la terre pendant la montée automatique de l’outil pour reproduire une silhouette visible.'),

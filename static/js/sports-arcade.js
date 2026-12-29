@@ -51,9 +51,12 @@
         constructor(mode='solo',difficulty='normal'){
             this.mode=mode;this.difficulty=difficulty;this.scores=[0,0];this.winner=null;
             this.pads=[{x:200,y:90,r:25,vx:0,vy:0},{x:200,y:410,r:25,vx:0,vy:0}];
-            this.targets=this.pads.map(p=>({x:p.x,y:p.y}));this.serve(1);
+            this.targets=this.pads.map(p=>({x:p.x,y:p.y}));this.neutralSide=0;this.serve(1);
         }
-        serve(side){this.puck={x:200,y:250,vx:0,vy:side===1?150:-150,r:12};this.delay=.6;}
+        serve(side,neutral=false){
+            this.puck={x:200,y:250,vx:0,vy:side===1?150:-150,r:12};this.delay=.6;
+            this.stallAnchor={x:200,y:250};this.stallTime=0;this.resetNotice=neutral;
+        }
         target(side,x,y){
             this.targets[side]={x:clamp(x,28,372),y:side===0?clamp(y,30,222):clamp(y,278,470)};
         }
@@ -78,7 +81,11 @@
                 const f=d?Math.min(1,max*dt/d):0;
                 p.vx=dx*f/dt;p.vy=dy*f/dt;p.x+=dx*f;p.y+=dy*f;
             }
-            if(this.delay>0){this.delay-=dt;return;}
+            if(this.delay>0){
+                this.delay=Math.max(0,this.delay-dt);
+                if(this.delay===0)this.resetNotice=false;
+                this.stallAnchor={x:puck.x,y:puck.y};this.stallTime=0;return;
+            }
             puck.x+=puck.vx*dt;puck.y+=puck.vy*dt;
             const friction=Math.pow(.992,dt*60);puck.vx*=friction;puck.vy*=friction;
             if(puck.x<puck.r){puck.x=puck.r;puck.vx=Math.abs(puck.vx);}
@@ -102,8 +109,20 @@
                 const speed=hypot(puck.vx,puck.vy);
                 if(speed>840){puck.vx*=840/speed;puck.vy*=840/speed;}
             }
-            // Prevent the puck getting permanently stranded at the centre.
-            if(hypot(puck.vx,puck.vy)<20&&Math.abs(puck.y-250)<28)puck.vy=puck.y<250?-65:65;
+            // A pad collision may push the puck outside a wall. Keep it on the ice,
+            // except inside the goal opening, where the normal goal rule applies.
+            if(puck.x<puck.r){puck.x=puck.r;puck.vx=Math.abs(puck.vx);}
+            if(puck.x>400-puck.r){puck.x=400-puck.r;puck.vx=-Math.abs(puck.vx);}
+            const inGoal=puck.x>138+puck.r&&puck.x<262-puck.r;
+            if(!inGoal&&puck.y<puck.r){puck.y=puck.r;puck.vy=Math.abs(puck.vy);}
+            if(!inGoal&&puck.y>500-puck.r){puck.y=500-puck.r;puck.vy=-Math.abs(puck.vy);}
+            // Watch actual displacement, not speed or pad contact. Slow shots continue.
+            if(hypot(puck.x-this.stallAnchor.x,puck.y-this.stallAnchor.y)>=3){
+                this.stallAnchor={x:puck.x,y:puck.y};this.stallTime=0;
+            }else if((this.stallTime+=dt)>=2){
+                const side=puck.y<250?0:puck.y>250?1:this.neutralSide;
+                this.neutralSide=1-side;this.serve(side,true);
+            }
         }
     }
 
@@ -213,7 +232,14 @@
         if(kind==='basket'){
             if(game.score>best)saveBest(game.score);
             labels=['Paniers','Tirs','Record local'];values=[game.score,game.shots+'/10',best];
-        }else if(hockey){labels=[names()[0],'Objectif',names()[1]];values=[game.scores[0],6,game.scores[1]];}
+        }else if(hockey){
+            labels=[names()[0],'Objectif',names()[1]];values=[game.scores[0],6,game.scores[1]];
+            if(phase==='playing'){
+                const message=game.resetNotice?'Palet remis en jeu.':'';
+                if(message&&$('saStatus').textContent!==message)announce(message);
+                else if(!message&&$('saStatus').textContent==='Palet remis en jeu.')announce('');
+            }
+        }
         else if(runner){
             if(game.score>best)saveBest(game.score);
             labels=['Distance','Obstacles','Record local'];values=[game.score+' m',game.passed,best+' m'];
@@ -264,6 +290,7 @@
         rect(138,0,124,12,2,'#0d1920');rect(138,488,124,12,2,'#0d1920');
         for(let i=0;i<2;i++){const p=game.pads[i],col=i===0?'#ff9870':'#bdf764';circle(p.x,p.y+3,p.r+1,'#10252b');circle(p.x,p.y,p.r,col);circle(p.x,p.y,p.r-9,i===0?'#bd674b':'#75ad43');circle(p.x-5,p.y-5,5,'#ffffff70');}
         circle(game.puck.x,game.puck.y+3,game.puck.r+1,'#0d1e26');circle(game.puck.x,game.puck.y,game.puck.r,'#f8ebd1');circle(game.puck.x,game.puck.y,game.puck.r-5,'#b8b1a2');
+        if(game.resetNotice&&phase==='playing'){rect(92,184,216,36,8,'#0d1920');text('Palet remis en jeu',200,208,18,'#ffda35');}
     }
     function drawRunner(){
         rect(0,0,600,320,0,'#233c54');

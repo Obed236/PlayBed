@@ -91,11 +91,11 @@
       "title": "Boucle des perles"
     },
     {
-      "bytes": 19161,
+      "bytes": 19375,
       "category": "logique",
       "design_id": "programme-mouvements-repetition-parcours-unique",
       "origin": "original",
-      "package_sha256": "bf881450df33b9455fee561570a95ee3200b39ed61e4a7df5b46402b447e1b15",
+      "package_sha256": "b59f5cc9b493c9a66e47ace18e2022427bb300fc48c6fae7d8f382b62438fa57",
       "publication_allowed": false,
       "slug": "boucle-du-robot",
       "status": "preflight-only",
@@ -234,11 +234,11 @@
       "title": "Curling des glaces"
     },
     {
-      "bytes": 15156,
+      "bytes": 15256,
       "category": "logique",
       "design_id": "glisse-rectiligne-arret-obstacle-minimum",
       "origin": "original",
-      "package_sha256": "93c13e049811c984d0dee4e5feed75fe06d4c30033530fc8711d30ef7ecaf6ba",
+      "package_sha256": "9d829d3c3f4747dfd3fb367839a94236ee7e70d1edf166088f4e93f17cc378d2",
       "publication_allowed": false,
       "slug": "dalles-du-givre",
       "status": "preflight-only",
@@ -377,11 +377,11 @@
       "title": "Engrenages du moulin"
     },
     {
-      "bytes": 15946,
+      "bytes": 15854,
       "category": "logique",
       "design_id": "etoiles-secteurs-lignes-colonnes-sans-contact",
       "origin": "original",
-      "package_sha256": "9857543fe334fa2c25850258520f2d66c440ee3f4504b8cdb54c03007417ab2d",
+      "package_sha256": "13605a99ca7002594b691ed45f9891ce68e753ebe122557a8f3fc35f621d3291",
       "publication_allowed": false,
       "slug": "etoiles-des-secteurs",
       "status": "preflight-only",
@@ -531,11 +531,11 @@
       "title": "Jardins en terrasses"
     },
     {
-      "bytes": 15654,
+      "bytes": 15751,
       "category": "arcade",
       "design_id": "curseur-oscillant-arret-zone-centrale",
       "origin": "original",
-      "package_sha256": "b1701ba101f806f5c57a42bbd18996463e08c8f81d89b72ab3136abb5d726f48",
+      "package_sha256": "95c34068958518dd437904433fc9118a486cff37a4be2a72bcbed5d0398cb7c3",
       "publication_allowed": false,
       "slug": "juste-instant",
       "status": "preflight-only",
@@ -553,11 +553,11 @@
       "title": "La Veine bleue"
     },
     {
-      "bytes": 15393,
+      "bytes": 15493,
       "category": "strategie",
       "design_id": "traversee-binome-lanterne-retour-budget",
       "origin": "original",
-      "package_sha256": "1c23c2bd6fc31e724b3534283049ed8de1bdea5075ad90e1ee147ac38e77fe3c",
+      "package_sha256": "d2a4449f2c502dcc8ad71fa0e5477edc254a990fcaa1a6cef261016575fd26a2",
       "publication_allowed": false,
       "slug": "lanternes-du-ravin",
       "status": "preflight-only",
@@ -619,11 +619,11 @@
       "title": "Ligne de brume"
     },
     {
-      "bytes": 24922,
+      "bytes": 24925,
       "category": "strategie",
       "design_id": "optimisation-sous-ensemble-capacite-valeur",
       "origin": "original",
-      "package_sha256": "a8fc173ae42676f0aecef19de28f30caed36145aeb9e0639ae1f640104ce93b2",
+      "package_sha256": "98073d96bc0df1a32354be1999e3533bb3db5b0e80fc31baa6dff6783640c83b",
       "publication_allowed": false,
       "slug": "malles-du-depart",
       "status": "preflight-only",
@@ -641,11 +641,11 @@
       "title": "Le marché aux épices"
     },
     {
-      "bytes": 16031,
+      "bytes": 16246,
       "category": "logique",
       "design_id": "rendu-monnaie-stock-borne-minimum-pieces",
       "origin": "original",
-      "package_sha256": "57b0fa3b226c0edb689380cf81b996306c36b55928ae5831d2e2f86ff5ac058a",
+      "package_sha256": "c3e5a75bc0ed8787c1b5444e44032e422e7074f5f11ff11a0c1830a7467dc643",
       "publication_allowed": false,
       "slug": "monnaie-du-comptoir",
       "status": "preflight-only",
@@ -707,11 +707,11 @@
       "title": "Ordre du défilé"
     },
     {
-      "bytes": 14811,
+      "bytes": 15062,
       "category": "logique",
       "design_id": "prefixes-divisibilite-permutation-chiffres",
       "origin": "original",
-      "package_sha256": "9af21894ec7d32efe8a406d5d72bca64ab0dddc25e9d0f8f2fca13047673acfd",
+      "package_sha256": "05cb44ab40dfebfd0946f3fb85f5bf9412adb58378d438f0dbf9b72a22b38fef",
       "publication_allowed": false,
       "slug": "passages-divisibles",
       "status": "preflight-only",
@@ -751,11 +751,11 @@
       "title": "Phares en veille"
     },
     {
-      "bytes": 10732,
+      "bytes": 10756,
       "category": "reflexion",
       "design_id": "perspective-convergence-segments-tronques",
       "origin": "original",
-      "package_sha256": "47b76c7207b1d815d8610fbd53137191a7adcef7e864e22904a70f3f41538a65",
+      "package_sha256": "d5cdf139652ed0a0e95c5312a218eaea3b979b2f95950749d941293692fef97b",
       "publication_allowed": false,
       "slug": "point-de-fuite",
       "status": "preflight-only",
@@ -806,11 +806,11 @@
       "title": "Provinces en couleurs"
     },
     {
-      "bytes": 14909,
+      "bytes": 15160,
       "category": "logique",
       "design_id": "pyramide-differences-absolues-indices",
       "origin": "original",
-      "package_sha256": "0b43e60c4f565c78ff22cc042641b946239ec9d14dbabdef84ef8f1818149976",
+      "package_sha256": "7efabe4080f15908a5b32cd42a00a74e60861a59dc1767a1ac19a7987bb8a917",
       "publication_allowed": false,
       "slug": "pyramide-des-ecarts",
       "status": "preflight-only",
@@ -1004,11 +1004,11 @@
       "title": "Tentes et arbres"
     },
     {
-      "bytes": 19191,
+      "bytes": 19406,
       "category": "logique",
       "design_id": "chemins-paires-extremites-orthogonales-couverture",
       "origin": "original",
-      "package_sha256": "8e6344914fbede94721fb1c451473b197bd37318de35510ea9918d482b3ddaf2",
+      "package_sha256": "8b88322e806f6de9830d555fe791a8fd8b2875f8cde3826f1b328a642423b3ce",
       "publication_allowed": false,
       "slug": "tissage-des-rubans",
       "status": "preflight-only",
@@ -1026,11 +1026,11 @@
       "title": "Les Toits du soleil"
     },
     {
-      "bytes": 15368,
+      "bytes": 15527,
       "category": "arcade",
       "design_id": "coordination-profil-continu-rayon-modelage",
       "origin": "original",
-      "package_sha256": "99797f7b17dc078852e2834f3dc1f82f57b1940af9e52bfb5aebacacecc6e1b0",
+      "package_sha256": "1fdde8c3a9b741b96dacaa092f385dde442f3d9765dc1b63b5281c9708d8dcf3",
       "publication_allowed": false,
       "slug": "tour-du-potier",
       "status": "preflight-only",
@@ -1059,11 +1059,11 @@
       "title": "Tours de la ville"
     },
     {
-      "bytes": 15893,
+      "bytes": 16088,
       "category": "strategie",
       "design_id": "file-ferroviaire-pile-voie-attente-ordre-cible",
       "origin": "original",
-      "package_sha256": "04915d5ec0d278c5d7f9d77b120a82a9a39e372bf5df4482a435478063ba0003",
+      "package_sha256": "6b9d45e10e988f6e2ad6e8d880f8bddcf476e1168594cf6933a9cb30f03f283f",
       "publication_allowed": false,
       "slug": "tri-des-wagons",
       "status": "preflight-only",
@@ -1081,22 +1081,22 @@
       "title": "Vents de cuivre"
     },
     {
-      "bytes": 29488,
+      "bytes": 29498,
       "category": "logique",
       "design_id": "couverture-graphe-gardiens-voisinage-minimum",
       "origin": "original",
-      "package_sha256": "4ef8d69e214f9289b2d44c364b4559486033cb958c622fac7bf42033c68d33ca",
+      "package_sha256": "93e3181111320f49a8571a3e5b21ae78516e34a5b1df3acd36e8448441882f06",
       "publication_allowed": false,
       "slug": "vigies-du-marche",
       "status": "preflight-only",
       "title": "Les vigies du marché"
     },
     {
-      "bytes": 12589,
+      "bytes": 13073,
       "category": "reflexion",
       "design_id": "perception-deux-fenetres-motif-partiel-choix",
       "origin": "original",
-      "package_sha256": "8bef666e59090c5b0fb2f9f07f62c9f59257a302bd635cb51decc1203c2632e1",
+      "package_sha256": "6c063526b38b0ff236d63678083c0e904b59adb5a449b80bc6dd79c2d09f0c41",
       "publication_allowed": false,
       "slug": "vitraux-fragmentes",
       "status": "preflight-only",

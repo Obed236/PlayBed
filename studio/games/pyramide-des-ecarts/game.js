@@ -19,7 +19,7 @@
   slots.forEach(({b,value},i)=>{const v=base[i];b.disabled=won;b.dataset.filled=String(v!==null);set(value,v===null?'?':v);b.setAttribute('aria-label','Place '+(i+1)+(v===null?', vide':', jeton '+v));});
   for(const a of cards){const v=e.rows[a.r][a.c];set(a.value,v===null?'?':v);if(a.clue){if(v===null)delete a.card.dataset.match;else a.card.dataset.match=String(v===a.clue[2]);a.card.setAttribute('aria-label','Étage '+a.r+', case '+(a.c+1)+', valeur '+(v===null?'inconnue':v)+', cible '+a.clue[2]);}else a.card.setAttribute('aria-label','Étage '+a.r+', case '+(a.c+1)+', valeur '+(v===null?'inconnue':v));}
   set($('progress'),e.count+' / '+e.results.length);$('progress-bar').max=e.results.length;$('progress-bar').value=e.count;
-  $('check').disabled=won;$('hint').disabled=won;$('undo').disabled=!history.length;$('next').hidden=!(won&&index<R.LEVELS.length-1);
+  $('check').disabled=won;$('hint').disabled=won;$('undo').disabled=!history.length;$('next').hidden=!(won&&index<R.LEVELS.length-1);$('check').hidden=!$('next').hidden;
  }
  function selectToken(v){if(won)return;selected=selected===v?null:v;render();if(selected===null){msg('Sélection annulée.');return;}msg('Jeton '+v+' sélectionné. Choisis une place.');const i=base.findIndex(x=>x===null);(slots[i<0?0:i]).b.focus();}
  function chooseSlot(i){if(won)return;const v=selected===null?null:selected;const next=R.place(level(),base,i,v);if(!next){msg("Ce déplacement ne change rien ou n'est pas autorisé.",'invalid');return;}

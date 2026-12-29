@@ -88,6 +88,27 @@ def play_sports(page, slug):
     if slug == "air-hockey":
         local_multi_touch(page, page.locator("#saCanvas"), "saCanvas",
                           [[189,103,75],[117,173,67]], [100,400])
+        # Reproduce a neutral recovery with genuine native play and natural
+        # deceleration. Corner-specific forced fixtures are covered separately
+        # by sports_arcade_logic.cjs; this is the actual DOM/canvas announcement.
+        page.locator("#saReset").tap()
+        page.locator("#saStart").tap()
+        canvas = page.locator("#saCanvas")
+        bb=canvas.bounding_box()
+        assert bb
+        page.touchscreen.tap(bb["x"]+bb["width"]*.2,bb["y"]+bb["height"]*.2)
+        status=page.locator("#saStatus")
+        expect(status).to_have_text("Palet remis en jeu.",timeout=30000)
+        page.wait_for_function("""() => {
+            const ctx=document.getElementById('saCanvas').getContext('2d');
+            const px=ctx.getImageData(100,190,1,1).data;
+            return px[0]===13&&px[1]===25&&px[2]===32;
+        }""",timeout=500)
+        expect(page.locator("#saStat1")).to_have_text("0")
+        expect(page.locator("#saStat3")).to_have_text("0")
+        expect(status).to_have_text("",timeout=2500)
+        expect(page.locator("#saOverlay")).to_be_hidden()
+        expect(page.locator('[data-mode="local"]')).to_have_attribute("aria-pressed","true")
     elif slug == "basket":
         page.locator("#saAngle").fill("-75")
         page.locator("#saPower").fill("73")

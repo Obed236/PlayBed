@@ -17,12 +17,12 @@ function slots(){return $('board').children.find(e=>e.className==='slots').child
 function values(){return slots().map(b=>b.children[0].textContent);}
 let checks=0;
 for(let i=0;i<R.LEVELS.length;i++){
- $('level').value=String(i);$('level').listeners.change();let l=R.LEVELS[i],s=R.solve(l)[0];assert.equal(slots().length,s.length);assert.equal($('undo').disabled,true);assert(!key($('check')));assert(!key($('level')));checks+=4;
+ $('level').value=String(i);$('level').listeners.change();let l=R.LEVELS[i],s=R.solve(l)[0];assert.equal(slots().length,s.length);assert.equal($('undo').disabled,true);assert.equal($('check').hidden,false);assert.equal($('next').hidden,true);checks+=2;assert(!key($('check')));assert(!key($('level')));checks+=4;
  for(const [j,v] of s.entries()){const token=$('bank').children[l.tokens.indexOf(v)];token.click();assert.equal(token.attributes['aria-pressed'],'true');slots()[j].click();assert.equal(slots()[j].children[0].textContent,String(v));assert.equal(document.activeElement,slots()[j]);checks+=3;}
  const valuesBefore=values();$('hint').click();assert.deepEqual(values(),valuesBefore);assert(!key($('level')));assert(!key(slots()[0],{shiftKey:true}));assert(!key(slots()[0],{altKey:true}));checks+=4;
- $('check').click();assert.equal($('info').dataset.outcome,'won');assert.equal(document.activeElement,i===R.LEVELS.length-1?$('reset'):$('next'));assert.equal($('hint').disabled,true);checks+=3;
- assert(key(document.activeElement));assert.equal(document.activeElement,$('check'));assert.equal($('hint').disabled,false);assert.equal(values()[values().length-1],'?');checks+=4;
+ $('check').click();assert.equal($('info').dataset.outcome,'won');assert.equal(document.activeElement,i===R.LEVELS.length-1?$('reset'):$('next'));assert.equal($('hint').disabled,true);assert.equal($('check').hidden,i<R.LEVELS.length-1);assert.equal($('next').hidden,i===R.LEVELS.length-1);checks+=5;
+ assert(key(document.activeElement));assert.equal(document.activeElement,$('check'));assert.equal($('hint').disabled,false);assert.equal($('check').hidden,false);assert.equal($('next').hidden,true);assert.equal(values()[values().length-1],'?');checks+=6;
  const v=s[s.length-1];$('bank').children[l.tokens.indexOf(v)].click();slots()[s.length-1].click();$('check').click();assert.equal($('info').dataset.outcome,'won');checks++;
- if(i<R.LEVELS.length-1){$('next').click();assert.equal($('level').value,String(i+1));assert.equal(document.activeElement,$('level'));checks+=2;}else{$('reset').click();assert(values().every(v=>v==='?'));assert.equal(document.activeElement,$('level'));checks+=2;}
+ if(i<R.LEVELS.length-1){$('next').click();assert.equal($('level').value,String(i+1));assert.equal(document.activeElement,$('level'));assert.equal($('check').hidden,false);assert.equal($('next').hidden,true);checks+=4;}else{$('reset').click();assert(values().every(v=>v==='?'));assert.equal(document.activeElement,$('level'));assert.equal($('check').hidden,false);assert.equal($('next').hidden,true);checks+=4;}
 }
 console.log('DOM: '+checks+' assertions, six victoires et annulations avec focus.');

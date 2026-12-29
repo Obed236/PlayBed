@@ -11,7 +11,7 @@
     "Le score de chaque décor est max(0, 100 - arrondi(1,35 × distance)). Six décors, score maximal 600. Sans chronomètre."
   ],
   "controls": [
-    "Toucher ou cliquer dans le décor ; clavier : flèches et Maj + flèche pour un déplacement plus grand. Valider, suivant et recommencer."
+    "Toucher ou cliquer dans le décor ; clavier : flèches (1 unité) et Maj + flèche (16 unités). Valider, suivant et recommencer."
   ],
   "origin": {
     "type": "original",
@@ -19,8 +19,8 @@
     "rights_note": "Mécanique, décors et code originaux conçus pour PlayBed. Aucune ressource externe."
   },
   "files": {
-    "game.js": "1e684139ead272f794114e5880c0678787120c8e8b2c9ff1092413bc85b8c324",
-    "index.html": "aec45dfb305545ff4a0cf606731a6d304f21d5a625be723b07f298615299d1eb",
+    "game.js": "3e1e347ac642b162aba63b4eb413e23c3e4bc83871578f7e489a1e5f317900a2",
+    "index.html": "926c890a19dd189a3bdd710ae6af3e32c4a6da18ad228d8ef1d21265296c2df0",
     "rules.js": "323820ab0c0a27f3a76a1b8ef413b77c043d94ae082b85142f4f697d5eb9a104",
     "style.css": "41eb7787f7f375684b720d03d426c7dfe07532a273549c135ab8942223f40c8d"
   }

@@ -24,8 +24,8 @@
       const el=by(i?'view-b':'view-a');draw(el,v,l.size);el.setAttribute('aria-label','Fenêtre '+(i?'B':'A')+'. '+describe(v,l.size));
     });
     cards.forEach((card,i)=>{
-      draw(card.querySelector('.pattern'),l.choices[i],l.size);
-      card.setAttribute('aria-label','Vitrail '+(i+1)+'. '+describe(l.choices[i],l.size));
+      draw(card.querySelector('.pattern'),l.choices[state.orders[state.index][i]],l.size);
+      card.setAttribute('aria-label','Vitrail '+(i+1)+'. '+describe(l.choices[state.orders[state.index][i]],l.size));
     });
     shown=state.index;
   }

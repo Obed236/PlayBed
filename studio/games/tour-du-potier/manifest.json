@@ -7,11 +7,13 @@
   "objective": "Ajuste le rayon de la terre pendant la montée automatique de l’outil pour reproduire une silhouette visible.",
   "rules": [
     "Les six modèles possèdent chacun un profil radial original. L’outil remonte continûment du pied au col ; les portions sculptées restent inchangées.",
-    "Rétrécir ou élargir modifie le rayon courant. Le score est max(0, 100 - arrondi(3 × écart absolu moyen sur 101 mesures)).",
+    "Rétrécir ou élargir modifie le rayon courant. Le score est max(0, 100 - arrondi(3 × max(0, écart absolu moyen sur 101 mesures - 1,5))).",
+    "La tolérance de 1,5 unité est identique pour tout mode de commande et toute fréquence.",
     "Choisis la vitesse lente, normale ou rapide avant de commencer ou en pause ; pause et rejeu disponibles. Six formes, 600 points au maximum."
   ],
   "controls": [
-    "Maintiens Rétrécir/Élargir au toucher ou à la souris, ou les flèches gauche/droite. La pause efface les commandes tenues."
+    "Maintiens Rétrécir/Élargir au toucher ou à la souris, ou les flèches gauche/droite : même vitesse et même direction.",
+    "Activation native clavier : pas fin de 1 unité. La pause efface les commandes tenues."
   ],
   "origin": {
     "type": "original",
@@ -19,9 +21,9 @@
     "rights_note": "Mécanique, motifs, profils et code originaux conçus pour PlayBed. Aucune ressource externe."
   },
   "files": {
-    "game.js": "7c696a89d3f0b86eeecc9ff28171ac3a41475bd8ef7bae194a17cc55f7c46934",
-    "index.html": "94735e8894c0e0603256964231cf1be709068e06ac775aeb6cd84b61f793dd83",
-    "rules.js": "45039c5194ed2cce3a0dc61dcba027b3fc1e7404522bfe24d276c63ca779eccb",
+    "game.js": "81af6ccbae57e19d1f82eeb176d832ddb05d2b39fc9a0890c56f560f4dd625fb",
+    "index.html": "329941ece5eeaee05cfad75c60ebd1a0cd519db5623a8a3101d36e6f24c5b7cc",
+    "rules.js": "19e07c2f87b1387baa11478c23f9e1d6cd79c6485c60eaacb45e3258a78c2bc3",
     "style.css": "cb20fee82a1c887ddb4b35758aa9cbebab8dcf2881e2aef8714d877436832dec"
   }
 }

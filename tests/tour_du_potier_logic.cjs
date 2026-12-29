@@ -8,6 +8,7 @@ test('six profils originaux, 101 mesures, le score dépend de la silhouette enti
   for(let i=0;i<6;i++){
     const exact=Array.from({length:R.SAMPLES},(_,j)=>R.target(i,j/(R.SAMPLES-1)));
     assert(exact.every(r=>r>=R.MIN&&r<=R.MAX));assert.equal(R.evaluate(i,exact).score,100);
+    const quantized=exact.map(r=>Math.min(R.MAX,r+1.5));assert.equal(R.evaluate(i,quantized).score,100);
     const wrong=exact.map((r,j)=>j===0||j===100?r:Math.max(R.MIN,r-25));
     assert(R.evaluate(i,wrong).score<70);assert.equal(R.evaluate(i,[]),null);
     assert.equal(R.evaluate(i,exact.map((r,j)=>j===50?NaN:r)),null);
@@ -27,14 +28,14 @@ function axis(s,dt,speed){
   const next=R.target(s.index,Math.min(1,s.height+dt/R.speeds[speed]));
   const e=next-s.radius;return Math.abs(e)<R.RADIAL*dt/2?0:Math.sign(e);
 }
-test('54 simulations : six formes × trois vitesses × 30/60/120 Hz, score ≥ 94',()=>{
+test('54 simulations : six formes × trois vitesses × 30/60/120 Hz, score parfait à toutes les fréquences',()=>{
   let count=0,minScore=100;
   for(let i=0;i<6;i++)for(const speed of Object.keys(R.speeds))for(const hz of [30,60,120]){
     let s=R.initial(i);const dt=1/hz;
     for(let f=0;f<(R.speeds[speed]+1)*hz&&!s.done;f++)s=R.step(s,axis(s,dt,speed),dt,speed);
     assert(s.done,'niveau '+i+' '+speed+' '+hz);assert.equal(s.profile.length,101);assert.equal(s.height,1);
     assert(Math.abs(s.t-R.speeds[speed])<1e-6);
-    minScore=Math.min(minScore,s.result.score);assert(s.result.score>=94,'score '+s.result.score);
+    minScore=Math.min(minScore,s.result.score);assert.equal(s.result.score,100,'score '+s.result.score);
     assert.equal(R.step(s,1,dt,speed),s);assert.equal(R.nudge(s,1),s);count++;
   }
   assert.equal(count,54);
@@ -71,12 +72,15 @@ test('DOM simulé : commande tenue tactile/clavier, pause, vitesse, six formes, 
   play.emit('click');tick();assert(speed.disabled);
   controls[1].emit('pointerdown',{pointerId:1,pointerType:'touch'});
   const radius=current.radius;tick();assert(current.radius>radius);
+  assert(Math.abs(current.radius-radius-R.RADIAL/60)<1e-8);
   controls[1].emit('pointercancel',{pointerId:1});
   const released=current.radius;tick();assert.equal(current.radius,released);
   key('ArrowLeft');tick();assert(current.radius<released);key('ArrowLeft',false);
   play.emit('click');const frozen=current;tick();assert.equal(current,frozen);assert(!speed.disabled);
   speed.value='slow';play.emit('click');tick();tick();assert(current.height>frozen.height);
-  win.blur();assert.equal(active,null);assert.equal(play.textContent,'Reprendre');
+  key('ArrowRight');tick();win.blur();assert.equal(active,null);assert.equal(play.textContent,'Reprendre');
+  const blurred=current;play.emit('click');tick();tick();assert.equal(current.radius,blurred.radius);
+  doc.hidden=true;doc.visibilitychange();assert.equal(active,null);doc.hidden=false;
   get('replay').emit('click');assert.equal(current.height,0);speed.value='fast';
   for(let i=0;i<6;i++){
     play.emit('click');tick();
@@ -84,7 +88,7 @@ test('DOM simulé : commande tenue tactile/clavier, pause, vitesse, six formes, 
       key('ArrowLeft',false);key('ArrowRight',false);
       const a=axis(current,1/60,'fast');if(a)key(a<0?'ArrowLeft':'ArrowRight');tick();
     }
-    assert(current.done,'niveau DOM '+i);assert(current.result.score>=94);
+    assert(current.done,'niveau DOM '+i);assert.equal(current.result.score,100);
     assert.equal(doc.activeElement,get('next'));assert.equal(get('progress').value,1);get('next').emit('click');
     assert.equal(doc.activeElement,get(i===5?'replay':'play'));
   }

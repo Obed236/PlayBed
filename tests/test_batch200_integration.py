@@ -39,6 +39,13 @@ class Batch200Integration(unittest.TestCase):
         self.assertEqual(len(cards), 200)
         self.assertEqual(len(set(cards)), 200)
         self.assertTrue(SLUGS <= set(cards))
+        prior=json.loads((ROOT/"tests/fixtures/batch200_baseline_slugs.json").read_text())
+        self.assertEqual(prior["main"],"3e5eb657bd8e4c359871334a07bb092fdb7b260e")
+        self.assertEqual(len(set(prior["public_slugs"])),180)
+        self.assertEqual(len(set(prior["studio_slugs"])),80)
+        self.assertTrue(SLUGS.isdisjoint(prior["public_slugs"]))
+        self.assertEqual(set(cards),set(prior["public_slugs"])|SLUGS)
+        self.assertEqual(set(ORIGINALS),set(prior["studio_slugs"])|SLUGS)
         self.assertEqual(sum(bool(ORIGINALS.get(s, {}).get("studio_credit") == STUDIO_CREDIT) for s in cards), 100)
         urls = [x.text for x in ET.fromstring(client.get("/sitemap.xml").data).findall(".//{*}loc")]
         self.assertEqual(len(urls), 201)
@@ -48,6 +55,39 @@ class Batch200Integration(unittest.TestCase):
             nonce = hashlib.sha256((ROOT/"studio/games"/p["slug"]/"manifest.json").read_bytes()).hexdigest()
             self.assertEqual(nonce, p["manifest_sha256"], p["slug"])
             self.assertEqual(nonce, APPROVED[p["slug"]], p["slug"])
+
+    def test_exact_source_blobs_and_browser_coverage(self):
+        import ast
+        seen=set()
+        for source in SOURCES:
+            self.assertEqual(set(source["blob_sha1"]),set(source["changed_paths"]))
+            for path,sha in source["blob_sha1"].items():
+                self.assertNotIn(path,seen)
+                self.assertTrue(path.startswith("studio/games/"+source["slug"]+"/") or path.startswith("tests/") or path.startswith("docs/"+source["slug"]))
+                seen.add(path)
+                data=(ROOT/path).read_bytes()
+                blob=hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()
+                self.assertEqual(blob,sha,path)
+        self.assertEqual(len(seen),sum(len(s["changed_paths"]) for s in SOURCES))
+        script=ast.parse((ROOT/"tests/batch200_integrated_browser.py").read_text())
+        packs=next(ast.literal_eval(n.value) for n in script.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="PACKS")
+        self.assertEqual(set(packs),{"strategy","puzzles","tabletop","party"})
+        self.assertEqual([len(x) for x in packs.values()],[5]*4)
+        slugs=[s for p in packs.values() for s in p]
+        self.assertEqual(len(slugs),20)
+        self.assertEqual(set(slugs),SLUGS)
+        sizes=next(ast.literal_eval(n.value) for n in script.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="SIZES")
+        self.assertEqual(sizes,((320,720),(390,844),(430,932),(844,390),(1280,900)))
+
+    def test_exact_existing_air_hockey_correction(self):
+        fix=json.loads((ROOT/"docs/integration-200-existing-fix.json").read_text())
+        self.assertEqual(fix["pr"],198)
+        self.assertEqual(fix["head"],"a43df7dff2f969d5923d67650195f93f4794e4c2")
+        self.assertEqual(set(fix["blob_sha1"]),{"static/js/sports-arcade.js","tests/sports_arcade_logic.cjs"})
+        self.assertNotIn("air-hockey",SLUGS)
+        for path,sha in fix["blob_sha1"].items():
+            data=(ROOT/path).read_bytes()
+            self.assertEqual(hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),sha,path)
 
     def test_all_new_titles_guest_and_sealed_assets(self):
         client = APP.test_client()

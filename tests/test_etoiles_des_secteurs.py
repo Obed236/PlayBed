@@ -38,3 +38,27 @@ class SourceTests(unittest.TestCase):
         self.assertNotIn("text",tags)  # abstract artwork, no numeric or textual level clues
         self.assertEqual(tags.count("title"),1)
         self.assertNotIn("image",tags)
+
+    def test_used_and_unused_sector_contrast(self):
+        import re
+        css=(GAME/"style.css").read_text()
+        # The used-sector selector is the only used-state rule and defines both colors.
+        rules=re.findall(r"([^{}]+)\{([^{}]*)\}",css)
+        used=[style for selector,style in rules if "data-used=true" in selector]
+        self.assertEqual(len(used),1)
+        self.assertIn("background:#e3efdf",used[0])
+        self.assertIn("color:#163d23",used[0])
+        def lum(color):
+            rgb=[int(color[i:i+2],16)/255 for i in (0,2,4)]
+            linear=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in rgb]
+            return sum(c*k for c,k in zip(linear,(.2126,.7152,.0722)))
+        def contrast(a,b):
+            x,y=sorted((lum(a),lum(b)))
+            return (y+.05)/(x+.05)
+        for selector,style in rules:
+            if ".sector[data-region=" not in selector and "data-used=true" not in selector:
+                continue
+            bg=re.search(r"background:#([0-9a-f]{6})",style).group(1)
+            fg=re.search(r"color:#([0-9a-f]{6})",style).group(1)
+            self.assertGreaterEqual(contrast(bg,fg),4.5,selector)
+        self.assertGreaterEqual(contrast("e3efdf","163d23"),4.5)
