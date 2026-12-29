@@ -20,7 +20,7 @@
   slots.forEach(({b,value},i)=>{const v=base[i];b.disabled=won;b.dataset.filled=String(v!==null);set(value,v===null?'?':v);b.setAttribute('aria-label','Place '+(i+1)+(v===null?', vide':', jeton '+v));});
   e.results.forEach((r,i)=>{const {card,actual,res}=cards[i];set(actual,r.actual===null?'Préfixe incomplet':'Nombre '+r.actual);set(res,r.match===null?'Porte en attente':r.match?'Ouverte, reste 0':'Fermée, reste '+r.remainder);if(r.match===null)delete card.dataset.match;else card.dataset.match=String(r.match);});
   set($('progress'),e.count+' / '+e.results.length);$('progress-bar').max=e.results.length;$('progress-bar').value=e.count;
-  $('check').disabled=won;$('hint').disabled=won;$('undo').disabled=!history.length;$('next').hidden=!(won&&index<R.LEVELS.length-1);
+  $('check').disabled=won;$('hint').disabled=won;$('undo').disabled=!history.length;$('next').hidden=!(won&&index<R.LEVELS.length-1);$('check').hidden=!$('next').hidden;
  }
  function selectToken(v){if(won)return;selected=selected===v?null:v;render();if(selected===null){msg('Sélection annulée.');return;}msg('Jeton '+v+' sélectionné. Choisis une place.');const i=base.findIndex(x=>x===null);(slots[i<0?0:i]).b.focus();}
  function chooseSlot(i){if(won)return;const v=selected===null?null:selected;const next=R.place(level(),base,i,v);if(!next){msg(v===0&&i===0?"Le premier chiffre ne peut pas être zéro.":"Ce déplacement ne change rien ou n'est pas autorisé.",'invalid');return;}
