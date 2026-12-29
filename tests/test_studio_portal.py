@@ -141,8 +141,16 @@ class StudioPortalTests(unittest.TestCase):
         c=self.admin();self.assert_hidden(c)
         with c.session_transaction() as state:sid=state.sid; csrf=state['admin_csrf']
         page=c.get('/admin/studio/createur');self.assertEqual(page.status_code,200)
-        self.assertIn('Créateur de PlayBed',page.text)
-        self.assertIn('Responsabilités du créateur',page.text)
+        self.assertIn('Fondateur de PlayBed',page.text)
+        self.assertIn('Responsabilités du fondateur',page.text)
+        self.assertIn('<title>Fondateur | PlayBed Studio · PlayBed</title>',page.text)
+        self.assertIn('aria-current="page">Fondateur</a>',page.text)
+        self.assertIn('sa biographie publique approuvée apparaît également.',page.text)
+        for path in ('/admin/studio','/admin/studio?tab=catalogue'):
+            nav=c.get(path)
+            self.assertEqual(nav.status_code,200)
+            self.assertIn('href="/admin/studio/createur">Fondateur</a>',nav.text)
+            self.assertNotIn('href="/admin/studio/createur">Créateur</a>',nav.text)
         self.assertIn('Présentation privée',page.text)
         self.assertIn('href="/admin/studio?tab=catalogue"',page.text)
         # No profile picture, personal details, external profile links or JSON-LD.

@@ -53,10 +53,16 @@
         <p>PlayBed fonctionne aussi comme une Progressive Web App : sur les appareils compatibles, la plateforme peut être installée depuis le navigateur et bénéficie d'un cache de ses ressources essentielles.</p>
         <p>Le projet reste vivant. Les données d'usage des principales fonctionnalités peuvent aider à comprendre quels jeux sont lancés, quels parcours sont utilisés et quelles fonctions méritent d'être améliorées, dans le respect des choix de confidentialité applicables.</p>
 
-        <h2>Le créateur</h2>
-        {% if founder_credit %}<p id="founder-credit"><strong>{{ public_founder_name }}</strong>, fondateur de PlayBed et de PlayBed Studio.</p>
-        {% if recognized_founder %}<p>Il est étudiant en deuxième année de licence informatique (L2) à l’Université d’Artois.</p>{% endif %}{% endif %}
+        <h2>Le fondateur</h2>
+        {% if recognized_founder %}
+        <p id="founder-credit"><strong>{{ public_founder_name }}</strong> est le fondateur de PlayBed et de PlayBed Studio. Passionné par l’informatique, les nouvelles technologies et l’intelligence artificielle, il nourrit également un intérêt profond pour l’écriture, notamment la poésie.</p>
+        <p>Pour lui, écrire un poème et développer une application relèvent d’une même démarche créative : imaginer quelque chose qui n’existe pas encore, lui donner une forme, puis le partager avec les autres. Dans un texte, cette imagination prend vie à travers les mots. Dans un projet informatique, elle se concrétise à travers le code, la conception et l’expérimentation.</p>
+        <p>C’est au cours de ses études en informatique, dans le cadre d’un projet universitaire de développement web, qu’il a commencé à concevoir PlayBed. Initialement composé de quelques jeux en Python, le projet a progressivement évolué pour devenir une plateforme de jeux en ligne à part entière.</p>
+        <p>À travers PlayBed Studio, il souhaite réunir ses passions pour la création et la technologie, en développant des expériences numériques originales, accessibles et ouvertes à tous.</p>
+        {% else %}
+        {% if founder_credit %}<p id="founder-credit"><strong>{{ public_founder_name }}</strong>, fondateur de PlayBed et de PlayBed Studio.</p>{% endif %}
         <p>PlayBed a été créé dans le cadre d’un projet d’apprentissage en informatique. La mise en ligne publique du site permet aussi de confronter le projet à de vrais usages : déploiement, sécurité, référencement, compatibilité mobile, persistance des données et évolution continue.</p>
+        {% endif %}
 
         <div class="content-actions">
             <a class="primary-button" href="{{ url_for('home') }}#games">Voir les jeux</a>
