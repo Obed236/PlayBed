@@ -86,8 +86,9 @@ def check_page(browser, origin, width, height):
                             name="Rimes croisées")).to_be_visible()
     expect(page.locator("svg.cover")).to_be_visible()
     assert page.locator("svg.cover path.cover-arc").count() == 2
-    assert page.evaluate(
-        "document.documentElement.scrollWidth <= innerWidth")
+    geometry=page.evaluate("""() => [innerWidth, document.documentElement.clientWidth,
+      document.documentElement.scrollWidth, document.body.scrollWidth]""")
+    assert geometry[0] == geometry[1] == width and max(geometry[2:]) <= width, (width,geometry)
     boxes = page.evaluate(
         """[...document.querySelectorAll('button, select, summary')]
            .filter(e => e.offsetParent !== null)
@@ -124,7 +125,7 @@ def check_page(browser, origin, width, height):
     expect(page.locator("#info")).to_contain_text("incomplet")
     expect(page.locator("#attempts")).to_contain_text(
         "Validations 0/3")
-    assert abs(board_top(page) - top) <= 1
+    assert abs(board_top(page) - top) <= 1, (width,"incomplete",top,board_top(page))
     # Indices jusqu'à la solution puis victoire.
     for _ in range(8):
         page.locator("#hint").click()
@@ -133,7 +134,9 @@ def check_page(browser, origin, width, height):
     page.locator("#validate").click()
     expect(page.locator("#info")).to_contain_text("Quatrain validé")
     expect(page.locator("#next")).to_be_visible()
-    assert abs(board_top(page) - top) <= 1
+    assert abs(board_top(page) - top) <= 1, (width, "won", top, board_top(page))
+    expect(page.locator("#validate")).to_be_hidden()
+    assert page.locator("#next").evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
     page.locator("#next").focus()
     page.keyboard.press("Enter")
     expect(page.locator("#info")).to_contain_text("Niveau 2")
@@ -231,6 +234,10 @@ def check_theme(browser, origin):
             assert page.locator(
                 '[data-focus-id="chip-1"]').get_attribute(
                     "aria-pressed") == "true", (width, theme)
+            expected_bg = "rgb(244, 244, 241)" if theme == "light" else "rgb(21, 22, 25)"
+            assert page.evaluate("getComputedStyle(document.documentElement).backgroundColor") == expected_bg
+            assert page.evaluate("getComputedStyle(document.body).backgroundImage") == "none"
+            assert page.locator("#validate").evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
             ratios = page.evaluate(
                 r"""() => {
                   const lum = c => {
@@ -266,8 +273,9 @@ def check_theme(browser, origin):
                       .trim()), hex(bg.trim()))]; }""")
             for value in ratios:
                 assert value >= 3, (width, theme, ratios)
-        assert page.evaluate(
-            "document.documentElement.scrollWidth <= innerWidth")
+        geometry=page.evaluate("""() => [innerWidth,document.documentElement.clientWidth,
+          document.documentElement.scrollWidth,document.body.scrollWidth]""")
+        assert geometry[0]==geometry[1]==width and max(geometry[2:])<=width,(width,geometry)
         boxes = page.evaluate(
             "[...document.querySelectorAll('button, select, "
             "summary')].filter(e => e.offsetParent !== null)"

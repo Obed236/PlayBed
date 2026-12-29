@@ -21,9 +21,9 @@
     "rights_note": "Création originale PlayBed. Code, interface, quatrains, mots et couverture créés pour PlayBed, sans ressource tierce."
   },
   "files": {
-    "game.js": "94e673031f8b56e18c5b459b028da0f54165dd073c4e034d8361d81adf1c20dc",
-    "index.html": "fdf404357deef56bd9dee0364c3e643eeeefc86dbb8371bfd3d2cc2d003f5749",
+    "game.js": "555cf8b26b6e64c51c9aa4711a94f2d125a78653ea963777a90c7cd085460703",
+    "index.html": "f204ff1e1dd26b342d9184653f933f37115a23c9dec914d50a096971cd69847c",
     "rules.js": "7b490eeb4bae89ba2db131ce38cb5becd733da887ea9daa359ae3d4ff3d697f2",
-    "style.css": "1bf568bf912d4db4edaac0925839aadeaeaf215cfa130c37151302b7b9d93cbf"
+    "style.css": "01b8330df8eef7a0be895ed32cc53fb8f56a7834b74099745525963fcf4a2b55"
   }
 }

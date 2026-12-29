@@ -175,8 +175,7 @@
     render(false);
     if (announce)
       say("Niveau " + (index + 1) + " : " + level().name +
-          ". Place quatre mots : rimes ABAB, syllabes et " +
-          "thèmes de chaque vers.");
+          ". Place quatre mots.");
   }
 
   els.level.addEventListener("change", function () {
@@ -186,8 +185,7 @@
     var result = R.validate(state);
     if (!result) return;
     if (!result.filled) {
-      say("Quatrain incomplet : place un mot sur chaque vers. " +
-          "Cette validation ne compte pas.");
+      say("Quatrain incomplet : quatre mots requis, aucun essai consommé.");
     } else if (state.status === "won") {
       say("Quatrain validé, rimes croisées parfaites. " +
           (state.levelIndex < R.LEVELS.length - 1
@@ -200,24 +198,19 @@
       var badTheme = result.lines.filter(function (l) {
         return !l.themeOk; }).length;
       if (!result.rhymeA)
-        reasons.push("les vers 1 et 3 ne riment pas");
+        reasons.push("A (1/3) fausse");
       if (!result.rhymeB)
-        reasons.push("les vers 2 et 4 ne riment pas");
+        reasons.push("B (2/4) fausse");
       if (result.rhymeA && result.rhymeB &&
           !result.rhymeDistinct)
-        reasons.push("les deux rimes sont les mêmes");
+        reasons.push("rimes A/B identiques");
       if (badSyll)
-        reasons.push(badSyll + (badSyll > 1
-          ? " vers avec un mauvais nombre de syllabes"
-          : " vers avec un mauvais nombre de syllabes"));
+        reasons.push("syllabes : " + badSyll + " vers");
       if (badTheme)
-        reasons.push(badTheme + (badTheme > 1
-          ? " vers hors thème" : " vers hors thème"));
+        reasons.push(badTheme + " vers hors thème");
       say((state.status === "lost"
             ? "Trois validations épuisées : niveau perdu. "
-            : "Pas encore : ") + reasons.join(", ") + "." +
-          (state.status === "lost"
-            ? " Recommence le niveau pour réessayer." : ""));
+            : "Pas encore : ") + reasons.join(" · ") + ".");
     }
     render(false);
     els.info.focus();
@@ -261,6 +254,5 @@
   });
 
   render(false);
-  say("Niveau 1 : " + level().name + ". Choisis un mot, puis " +
-      "le vers où le placer : rimes ABAB, syllabes et thèmes.");
+  say("Niveau 1 : " + level().name + ". Choisis un mot puis un vers.");
 })();

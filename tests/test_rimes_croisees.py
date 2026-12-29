@@ -76,7 +76,11 @@ class RimesCroiseesTest(unittest.TestCase):
         for token in ("--bg-1", "--surface", "--text",
                       "--border", "--focus"):
             assert token in css
-        assert "--bg-1: #fff7e6" in css  # clair creme
+        assert "--bg-1: #f4f4f1" in css
+        assert "--bg-1: #151619" in css
+        assert "--accent: #ffcf39" in css
+        assert "background: linear-gradient" not in css
+        assert ".primary-slot button { grid-area: 1 / 1; }" in css
         assert ".controls button[hidden]" in css
         assert "visibility: hidden" in css
         assert "#info { min-height: 6.8em" in css
