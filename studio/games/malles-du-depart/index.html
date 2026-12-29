@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Les malles du départ | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>Les malles du départ</h1>
+<p>La malle part demain et elle a une limite de poids. Chaque objet pèse quelques kilos et vaut des points : à toi de choisir le chargement qui atteint le maximum de points possible sans faire déborder la malle. Attention, prendre d’abord les objets au meilleur rapport points par kilo ne suffit pas toujours.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="progress" id="progress" aria-label="Progression"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : une malle fermée entourée de points d’interrogation">
+<title>Les malles du départ</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<g font-family="Georgia, serif" font-weight="bold" text-anchor="middle">
+<rect x="170" y="70" width="300" height="110" rx="14" fill="#7dd3fc"/>
+<rect x="170" y="70" width="300" height="26" rx="13" fill="#fbbf24"/>
+<rect x="300" y="70" width="40" height="110" fill="#2b1a3e" opacity="0.35"/>
+<circle cx="120" cy="80" r="26" fill="#fffaf0"/><text x="120" y="89" font-size="22" fill="#2b1a3e">?</text>
+<circle cx="520" cy="80" r="26" fill="#fffaf0"/><text x="520" y="89" font-size="22" fill="#2b1a3e">?</text>
+<text x="320" y="145" font-size="24" fill="#241a30">kg → points</text>
+</g>
+</svg>
+
+<p id="shelf" aria-label="Contenu actuel de la malle"></p>
+
+<div id="board" aria-label="Objets à emporter ou à retirer"></div>
+
+<p id="info" role="status" aria-live="polite"></p>
+
+<div class="controls">
+<button id="hint" class="primary" type="button">Indice</button>
+<button id="undo" type="button">Annuler</button>
+<button id="reset" type="button">Recommencer</button>
+<button id="next" type="button" hidden>Niveau suivant</button>
+</div>
+
+<section class="help">
+<h2>Comment jouer</h2>
+<ul>
+<li>Touche un objet pour l’ajouter à la malle, touche-le à nouveau pour le retirer. Tu peux dépasser le poids pour réfléchir, mais la malle ne sera parfaite qu’en dessous de la limite.</li>
+<li>Tu gagnes quand la valeur totale atteint le maximum affiché sans dépasser la capacité en kilos. Il n’y a qu’un seul chargement parfait par niveau.</li>
+<li>Compare les rapports points par kilo, mais méfie-toi : le meilleur rapport ne fait pas toujours partie du chargement parfait.</li>
+<li>L’indice rapproche la malle du chargement parfait d’un objet à la fois. Annuler défait le dernier choix, au tactile comme au clavier (Tab, Entrée ou Espace, Ctrl+Z).</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
