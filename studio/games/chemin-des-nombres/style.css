@@ -42,7 +42,7 @@ body {
   margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--text); min-height: 100vh;
 }
-main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+main { width: min(100%, 640px); margin: 0 auto; padding: 16px 14px 40px; }
 header h1 { margin: 4px 0 6px; font-size: 1.9rem; }
 header p { margin: 0 0 14px; line-height: 1.45; color: var(--muted); }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em;
@@ -50,8 +50,8 @@ header p { margin: 0 0 14px; line-height: 1.45; color: var(--muted); }
 .gamebar { display: flex; flex-wrap: wrap; gap: 10px 18px;
   align-items: center; justify-content: space-between;
   background: var(--surface); border-radius: 12px; padding: 10px 14px; }
-.level-label { font-weight: 600; display: flex; gap: 8px; align-items: center; }
-select { font: inherit; min-height: 44px; min-width: 44px; padding: 6px 8px;
+.level-label { font-weight: 600; display: flex; gap: 8px; align-items: center; max-width: 100%; min-width: 0; }
+select { font: inherit; min-height: 44px; min-width: 44px; max-width: 100%; padding: 6px 8px;
   border-radius: 8px; border: 2px solid var(--border);
   background: var(--surface); color: var(--text); }
 .progress { font-variant-numeric: tabular-nums; font-weight: 600;
@@ -140,6 +140,12 @@ details { background: var(--surface); border-radius: 12px;
   padding: 10px 14px; line-height: 1.5; margin-top: 16px; }
 details summary { cursor: pointer; font-weight: 700; min-height: 44px;
   display: flex; align-items: center; }
+@media (max-width: 480px) {
+  .gamebar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .level-label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .level-label select { width: 100%; min-width: 44px; }
+  .progress { min-width: 0; overflow-wrap: anywhere; }
+}
 @media (max-width: 420px) {
   header h1 { font-size: 1.55rem; }
   .controls button { padding: 10px 12px; }

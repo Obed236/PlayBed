@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import hashlib
+import struct
 import tempfile
 from threading import Thread
 
@@ -11,8 +13,7 @@ from werkzeug.serving import make_server
 
 from sandboxed_chromium import launch
 from studio_game_navigation_browser import enter_guest
-from studio_four_integrated_browser import screenshot, set_theme
-import studio_four_integrated_browser as proof
+from studio_four_integrated_browser import set_theme
 
 SLUG = "chemin-des-nombres"
 TITLE = "Chemin des nombres"
@@ -24,7 +25,19 @@ OUTPUT = Path("/tmp/playbed-chemin-proof")
 def assert_layout(page, theme, width):
     expect(page.locator("html")).to_have_attribute("data-theme", theme)
     assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == theme
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    viewport = page.evaluate("""() => ({
+      inner:innerWidth, client:document.documentElement.clientWidth,
+      scroll:document.documentElement.scrollWidth, body:document.body.scrollWidth,
+      visual:visualViewport.width, scale:devicePixelRatio,
+      outside:[...document.querySelectorAll('body *')].filter(e=>{
+        if(e.closest('.board-wrap') || e.closest('svg') || !e.getClientRects().length)return false;
+        const b=e.getBoundingClientRect();return b.right>innerWidth+.5 || b.left<-.5;
+      }).map(e=>[e.id || e.className || e.tagName, Math.round(e.getBoundingClientRect().right)]).slice(0,12)
+    })""")
+    print(f"Chemin geometry {theme} {width}: {viewport}", flush=True)
+    assert viewport["inner"] == viewport["client"] == width, (width, viewport)
+    assert viewport["scroll"] <= width and viewport["body"] <= width, (width, viewport)
+    assert abs(viewport["visual"]-width) <= .5 and viewport["scale"] == 1, (width, viewport)
     nav = page.get_by_role("navigation", name="Navigation PlayBed")
     expect(nav).to_have_count(1)
     back = nav.get_by_role("link", name="Retour aux jeux", exact=True)
@@ -47,6 +60,19 @@ def assert_layout(page, theme, width):
     expected = "rgb(244, 244, 241)" if theme == "light" else "rgb(21, 22, 25)"
     assert bg["color"] == expected and bg["bodyImage"] == bg["rootImage"] == "none", (theme, width, bg)
     assert page.locator("#validate").evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 207, 57)"
+
+
+def screenshot(page, name, rows, width, height, theme, slug, state):
+    page.bring_to_front()
+    target = OUTPUT / (name + ".png")
+    assert not target.exists()
+    data = page.screenshot(path=str(target), full_page=True, animations="disabled", scale="css")
+    assert data.startswith(b"\x89PNG\r\n\x1a\n")
+    actual_width, actual_height = struct.unpack(">II", data[16:24])
+    print(f"Chemin PNG {name}: {actual_width}x{actual_height}", flush=True)
+    assert actual_width == width and actual_height >= height, (name, width, height, actual_width, actual_height)
+    rows.append(dict(file=target.name, slug=slug, state=state, theme=theme,
+        viewport=[width,height], pixels=[actual_width,actual_height], sha256=hashlib.sha256(data).hexdigest()))
 
 
 def run_case(ctx, base, width, height, theme, rows, index):
@@ -105,7 +131,6 @@ def run_case(ctx, base, width, height, theme, rows, index):
 
 def main():
     OUTPUT.mkdir(mode=0o700, exist_ok=False)
-    proof.OUTPUT = OUTPUT
     rows = []
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
@@ -127,7 +152,7 @@ def main():
                     for theme in ("light", "dark"):
                         ctx = browser.new_context(viewport={"width": width, "height": height},
                             color_scheme="dark" if theme == "light" else "light",
-                            has_touch=width < 700, is_mobile=width < 700,
+                            has_touch=width < 700, is_mobile=width < 700, device_scale_factor=1,
                             reduced_motion="reduce", service_workers="block")
                         ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base+"/") else r.abort())
                         try:

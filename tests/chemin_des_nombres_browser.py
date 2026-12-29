@@ -42,8 +42,9 @@ def board_top(page):
 
 
 def check_targets(page, width):
-    assert page.evaluate(
-        "document.documentElement.scrollWidth <= innerWidth"), width
+    geometry = page.evaluate("""() => [innerWidth, document.documentElement.clientWidth,
+      document.documentElement.scrollWidth, document.body.scrollWidth]""")
+    assert geometry[0] == geometry[1] == width and max(geometry[2:]) <= width, (width, geometry)
     boxes = page.evaluate(
         """[...document.querySelectorAll('button, select, summary')]
            .filter(e => e.offsetParent !== null)
