@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "tissage-des-rubans",
+  "title": "Le tissage des rubans",
+  "category": "logique",
+  "design_id": "chemins-paires-extremites-orthogonales-couverture",
+  "objective": "Relie les extrémités assorties et couvre toutes les cases sans croisement.",
+  "rules": [
+    "Chaque ruban part de son extrémité 1 et atteint son extrémité 2.",
+    "Prolonge un ruban par une case libre adjacente, horizontalement ou verticalement. Un chemin ne peut pas traverser un autre chemin ni une extrémité étrangère.",
+    "Sélectionne les rubans à tout moment. Pour gagner, relie chaque paire et couvre toutes les cases.",
+    "Annuler restaure un prolongement, tandis que Indice conseille sans agir."
+  ],
+  "controls": [
+    "Touche les cases et les boutons de rubans. Tab, Entrée ou Espace activent les boutons ; les flèches parcourent la grille ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six défis originaux conçus pour PlayBed par Neo : code, interface, illustrations et configurations originaux, aucune ressource tierce."
+  },
+  "files": {
+    "game.js": "831954248085a47ff2648e55e5192f2dfd0240c81f35c28212eaa553ff5a32d3",
+    "index.html": "042ed0b02ccce1b41910515016b8a1f3406cc245c38f1f2525f2092ae0e7b04a",
+    "rules.js": "3792342666e8d454c0d7cdcfc228c67cd01358c5326e771dd7ed6053acddfff9",
+    "style.css": "03f04653636d49f787e2c132875275d1c3dd01ea6c2a67a02ad14aff830990e9"
+  }
+}

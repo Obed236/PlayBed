@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Le tissage des rubans, illustration abstraite sans grille ni solution">
+ <rect width="640" height="360" rx="18" fill="#151619"/>
+ <g fill="none" stroke-width="24" stroke-linecap="round">
+ <path d="M75 132 C164 52 224 207 320 132 S472 52 565 132" stroke="#46acda"/>
+ <path d="M75 182 C165 102 230 257 325 182 S474 102 565 182" stroke="#f0a449"/>
+ <path d="M75 232 C165 152 230 307 325 232 S474 152 565 232" stroke="#a4d663"/>
+ </g>
+ <text x="320" y="310" text-anchor="middle" fill="#ffcf39" font-family="system-ui,sans-serif" font-size="35" font-weight="800">Le tissage des rubans</text>
+</svg>
