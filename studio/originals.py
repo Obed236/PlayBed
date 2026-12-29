@@ -93,6 +93,7 @@ APPROVED = {
     "duel-des-blasons": "e2a1e1172fa2b063e1591955a7108ed27c5e81bf3d537da4c72ad86588ee8d7e",
     "recto-verso-des-sommes": "b05e948e63a4176bf075b41ff5a7669c2ff7177453c10eaf865fe20fe110ebb2",
     "phares-en-veille": "2f9b775d1101ed54b64f145214406c293741efa23013d679c10007079d03332b",
+    "chemin-des-nombres": "ed546d8c308e9c5cef017199d0a535ac45916139c677cef4377b6a2b98e27484",
 }
 CATEGORY = {"strategie": "Stratégie", "logique": "Logique", "arcade": "Arcade", "reflexion": "Logique", "sport": "Arcade", "lettres": "Lettres", "cartes": "Cartes"}
 EDITORIAL = {
@@ -177,6 +178,7 @@ EDITORIAL = {
     "duel-des-blasons": dict(headline="Duel de cartes tactique original", scoring="Trois duels. Joue trois tours contre le rival déterministe ; contrôle les blasons en transférant l’influence sans dépasser les bornes. Le même trajet orienté est interdit au tour suivant. Égalité possible, sans mise ni argent. Les résultats restent sur cet écran.", tips=["Anticipe la réponse du rival.", "Vérifie le trajet précédent et la valeur de chaque transfert."], skills="Anticipation, stratégie et calcul."),
     "recto-verso-des-sommes": dict(headline="Puzzle de cartes bifaces original", scoring="Six grilles à solution unique. Retourne les cartes mobiles pour atteindre simultanément toutes les sommes des lignes et colonnes. Indice non mutant et annulation. Les résultats restent sur cet écran.", tips=["Compare les deux valeurs de chaque carte.", "Commence par les lignes ou colonnes dont les changements possibles sont limités."], skills="Calcul mental, déduction et logique."),
     "phares-en-veille": dict(headline="Adaptation du casse-tête classique Akari", scoring="Six baies de 4 × 4 à 6 × 6 à solution unique. Les phares éclairent lignes et colonnes jusqu’aux rochers, sans se voir ; les chiffres imposent le nombre de phares adjacents. Repères facultatifs, indice non mutant et annulation. Les résultats restent sur cet écran.", tips=["Un rocher 0 interdit les phares voisins.", "Observe les segments d’eau qui ne voient aucun phare possible."], skills="Déduction, observation et logique spatiale."),
+    "chemin-des-nombres": dict(headline="Chemin numéroté original PlayBed Studio", scoring="Six grilles de 4 × 4 à 6 × 7 à solution unique. Place les nombres de 1 à N pour que chacun touche le précédent et le suivant, par un côté ou par un coin, autour d’indices dorés fixes. Conflits signalés en direct, validation libre et illimitée, indice et annulation. Les résultats restent sur cet écran.", tips=["Pars des indices dorés et de leurs voisins possibles.", "Un nombre qui ne touche ni son prédécesseur ni son successeur est en conflit."], skills="Déduction, logique spatiale et planification."),
 }
 
 

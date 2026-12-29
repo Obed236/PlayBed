@@ -1,0 +1,153 @@
+/* Charte PlayBed : fond et cadres neutres clair/sombre,
+   jaune PlayBed #ffcf39 pour l'action principale. Theme
+   explicite transmis par le pont PlayBed (data-theme sur la
+   racine) : sombre par defaut, clair neutre, et repli sur la
+   preference du systeme uniquement sans attribut. */
+:root {
+  color-scheme: dark;
+  --ink: #222326;
+  --bg: #151619;
+  --paper: #ffffff; --accent: #ffcf39; --accent-2: #7dd3fc;
+  --ok: #15803d; --bad: #b91c1c; --muted: #c4c6cc;
+  --text: #f7f5ef; --surface: #25262c;
+  --border: #818690; --focus: #ffffff; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151619;
+  --text: #f7f5ef; --muted: #c4c6cc;
+  --surface: #25262c; --border: #818690;
+  --focus: #ffffff; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f4f1;
+  --text: #222326; --muted: #474b54;
+  --surface: #ffffff; --border: #7f8289;
+  --focus: #263e8c; --eyebrow: #7a5b00;
+  --primary-border: #7a5b00;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f4f4f1;
+    --text: #222326; --muted: #474b54;
+    --surface: #ffffff; --border: #7f8289;
+    --focus: #263e8c; --eyebrow: #7a5b00;
+    --primary-border: #7a5b00;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text); min-height: 100vh;
+}
+main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+header h1 { margin: 4px 0 6px; font-size: 1.9rem; }
+header p { margin: 0 0 14px; line-height: 1.45; color: var(--muted); }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em;
+  font-size: .72rem; color: var(--eyebrow); font-weight: 700; }
+.gamebar { display: flex; flex-wrap: wrap; gap: 10px 18px;
+  align-items: center; justify-content: space-between;
+  background: var(--surface); border-radius: 12px; padding: 10px 14px; }
+.level-label { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+select { font: inherit; min-height: 44px; min-width: 44px; padding: 6px 8px;
+  border-radius: 8px; border: 2px solid var(--border);
+  background: var(--paper); color: var(--ink); }
+.progress { font-variant-numeric: tabular-nums; font-weight: 600;
+  line-height: 1.3; min-height: 2.6em; flex: 1 1 200px; }
+.cover { display: block; width: 100%; height: auto; margin: 12px 0 4px;
+  border-radius: 14px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px;
+  min-height: 44px; }
+.controls button {
+  font: inherit; font-weight: 700; padding: 10px 16px;
+  min-width: 44px; min-height: 44px;
+  border-radius: 10px; border: 2px solid var(--border);
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.controls button.primary { background: var(--accent);
+  border-color: var(--primary-border); color: var(--ink); }
+.controls button:disabled { opacity: .45; cursor: default; }
+/* Suivant réserve sa place même masqué : le plateau ne saute
+   pas quand il apparaît après une victoire. */
+.controls button[hidden] { display: inline-block;
+  visibility: hidden; }
+/* Hauteur réservée pour le plus long message : le statut ne
+   pousse jamais le plateau, à aucune largeur. */
+#info { min-height: 6.8em; margin: 8px 2px 4px; font-size: 1.02rem;
+  font-weight: 600; line-height: 1.35; }
+@media (min-width: 480px) { #info { min-height: 5.4em; } }
+@media (min-width: 640px) { #info { min-height: 4.1em; } }
+/* La grille défile horizontalement dans son cadre plutôt que
+   de réduire les cases sous 44 px (7 colonnes à 320 px). */
+.board-wrap { overflow-x: auto; padding: 4px 2px 8px; }
+.board { display: grid; gap: 6px; margin: 4px auto 0;
+  width: max-content; max-width: none; }
+.board.cols-4 { grid-template-columns: repeat(4, minmax(44px, 64px));
+  min-width: 212px; }
+.board.cols-5 { grid-template-columns: repeat(5, minmax(44px, 64px));
+  min-width: 262px; }
+.board.cols-6 { grid-template-columns: repeat(6, minmax(44px, 64px));
+  min-width: 312px; }
+.board.cols-7 { grid-template-columns: repeat(7, minmax(44px, 64px));
+  min-width: 362px; }
+.cell {
+  font: inherit; font-weight: 800; font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px; min-height: 44px; aspect-ratio: 1;
+  padding: 4px; border-radius: 10px;
+  border: 2px dashed #7f8289;
+  background: var(--paper); color: var(--ink); cursor: pointer;
+}
+.cell.filled { border-style: solid; border-color: var(--ink);
+  background: #dbeafe; }
+.cell.clue { border-style: solid; border-color: #92400e;
+  background: #fde68a; cursor: default; }
+.cell.conflict { border-style: solid; border-color: var(--bad);
+  background: #fee2e2; color: #7f1d1d;
+  box-shadow: inset 0 0 0 2px var(--bad); }
+.cell.target { border-color: #0369a1;
+  box-shadow: inset 0 0 0 2px #0369a1; }
+.cell:disabled { opacity: .75; cursor: default; }
+.cell.clue:disabled { opacity: 1; }
+.pool-title { font-size: 1.1rem; margin: 18px 0 8px; }
+.pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+.chip {
+  font: inherit; font-weight: 800; text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 8px 10px; min-width: 44px; min-height: 44px;
+  border-radius: 12px; border: 2px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer;
+  line-height: 1.2;
+}
+.chip .detail { font-size: .68rem; font-weight: 600;
+  color: var(--muted); display: block; min-height: 1.2em; }
+.chip[aria-pressed="true"] { background: var(--accent);
+  border-color: var(--primary-border); color: var(--ink); }
+.chip[aria-pressed="true"] .detail { color: var(--ink); }
+.chip.used { opacity: .55; }
+.chip.clue-chip { background: #fde68a; border-color: #92400e;
+  color: var(--ink); opacity: 1; }
+.chip.clue-chip .detail { color: #474b54; }
+.chip:disabled { opacity: .45; cursor: default; }
+.chip.clue-chip:disabled { opacity: 1; }
+button:focus-visible, select:focus-visible, summary:focus-visible,
+#info:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--bg); }
+details { background: var(--surface); border-radius: 12px;
+  padding: 10px 14px; line-height: 1.5; margin-top: 16px; }
+details summary { cursor: pointer; font-weight: 700; min-height: 44px;
+  display: flex; align-items: center; }
+@media (max-width: 420px) {
+  header h1 { font-size: 1.55rem; }
+  .controls button { padding: 10px 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cell { transition: border-color .15s ease,
+    background-color .15s ease; }
+}
