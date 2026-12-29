@@ -102,12 +102,20 @@
   undoBtn.addEventListener('click', function () {
     var wasNextFocused = document.activeElement === nextBtn;
     var wasUndoFocused = document.activeElement === undoBtn;
+    var activeRow = document.activeElement &&
+      document.activeElement.getAttribute &&
+      document.activeElement.getAttribute('data-row');
+    var activeWord = document.activeElement &&
+      document.activeElement.getAttribute &&
+      document.activeElement.getAttribute('data-word');
     var res = R.undo(state);
     say(res.ok ? 'Choix annulé. Initiales : ' + R.spelled(state) + '.' : res.reason);
     render();
     if ((wasNextFocused && nextBtn.hidden) ||
         (wasUndoFocused && undoBtn.disabled)) {
       validateBtn.focus();
+    } else if (activeRow !== null && activeRow !== undefined && activeWord) {
+      focusWord(Number(activeRow), activeWord);
     }
   });
   resetBtn.addEventListener('click', function () {
