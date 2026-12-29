@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "dominos-du-registre",
+  "title": "Les dominos du registre",
+  "category": "logique",
+  "design_id": "dominosa-appariement-orthogonal-types-uniques",
+  "objective": "Reconstitue chaque domino du registre en reliant deux cases voisines, sans réutiliser de paire.",
+  "rules": [
+    "Les chiffres sont fixes. Choisis deux cases voisines horizontalement ou verticalement ; pas de diagonale.",
+    "Une case n’appartient qu’à un domino. Une paire de valeurs est la même dans les deux sens : 1–2 et 2–1 sont identiques.",
+    "Les dominos autorisés sont listés dans le registre. Il faut utiliser chacun exactement une fois et couvrir toute la grille.",
+    "Indice propose une paire qui prolonge la solution ou conseille d’annuler si un choix bloque. Annuler retire la dernière paire ; Recommencer vide la grille."
+  ],
+  "controls": [
+    "Touche les cases du plateau. Utilise Tab, Entrée ou Espace pour jouer au clavier ; Ctrl+Z ou Cmd+Z annule le dernier changement."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six grilles et interfaces originales conçues pour PlayBed par Atlas ; principe mathématique classique de couverture par appariement de dominos. Aucun code, niveau ou ressource tiers copié."
+  },
+  "files": {
+    "game.js": "2a12058dd1c8065d8faebc56d96b7a4b8b4c94ae8770a30b94d72312ab4381ab",
+    "index.html": "bf2368639fc2d5d3205870695f4a7a0e8bb180d78a6b483bc5b18d443e496e66",
+    "rules.js": "ff4929e501c6d837690a9dc337f25c4577453211e9e552019aa0cbb7d70ee856",
+    "style.css": "ad3ba77c7693523840e93ec80e120e74cc499bcc94348b51d7858d1799b0b517"
+  }
+}

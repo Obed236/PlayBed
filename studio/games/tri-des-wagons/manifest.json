@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "tri-des-wagons",
+  "title": "Le tri des wagons",
+  "category": "strategie",
+  "design_id": "file-ferroviaire-pile-voie-attente-ordre-cible",
+  "objective": "Expédie les wagons dans le bon ordre et respecte le budget de mouvements.",
+  "rules": [
+    "Les wagons arrivent en file. Expédier directement envoie le premier wagon si sa lettre est celle attendue.",
+    "Mettre en attente envoie le premier wagon sur une voie de capacité limitée. Le dernier wagon mis en attente est toujours le premier disponible à la sortie.",
+    "Sortir de l’attente expédie le wagon disponible s’il correspond au prochain attendu. Chaque action coûte un mouvement.",
+    "Le convoi est réussi quand tous les wagons sont expédiés dans l’ordre cible, sans dépasser le budget. Annuler restaure une action ; Indice conseille sans agir."
+  ],
+  "controls": [
+    "Touche les boutons de commande. Tab, Entrée ou Espace activent les boutons ; Ctrl+Z/Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six défis originaux conçus pour PlayBed par Neo : code, interface, illustrations et configurations originaux, aucune ressource tierce."
+  },
+  "files": {
+    "game.js": "78e7327fe959bc1b1b28a24f7919704d472ec3580bb410c3a2c86e90d9357db9",
+    "index.html": "a16ad5a6c63906a2edc8b63a627d97392803fbb5d69b0f0338374cae1cfd7366",
+    "rules.js": "77d9b0909c75850144fe2ea9b58e40b7f7362573ecbcc1d6ecc3253e50a76d59",
+    "style.css": "8249c328941db4f92a0045671d71527dc7d3508cd841f207fec87e910edc03e2"
+  }
+}

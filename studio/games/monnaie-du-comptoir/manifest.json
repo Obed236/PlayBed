@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "monnaie-du-comptoir",
+  "title": "La monnaie du comptoir",
+  "category": "logique",
+  "design_id": "rendu-monnaie-stock-borne-minimum-pieces",
+  "objective": "Rends exactement le montant en monnaie fictive avec le minimum de pièces malgré un stock limité.",
+  "rules": [
+    "Les pièces ont des valeurs en éclats, une monnaie entièrement fictive.",
+    "Ajoute ou retire les pièces en respectant les disponibilités du comptoir.",
+    "Le rendu doit être exact et employer le nombre minimal indiqué de pièces, pas simplement atteindre le montant.",
+    "Annuler restaure une sélection et Indice conseille sans agir."
+  ],
+  "controls": [
+    "Touche les boutons + et − de chaque valeur. Tab, Entrée ou Espace activent les boutons ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six défis originaux conçus pour PlayBed par Neo : code, interface, illustrations et configurations originaux, aucune ressource tierce."
+  },
+  "files": {
+    "game.js": "4989bcb4264e79eb49d570831c7234bb0ef80338c344e15a3a9e0b80fbbdf5f2",
+    "index.html": "bc7efc20736808b9c2466d0993316288019e085e437aff641e80be5f618e6711",
+    "rules.js": "88c75568aefe217684440d860e13b225b80c1873f02ca730a608023315328dd6",
+    "style.css": "a77e5104a2d7da51e96952d4c6f3a01450247903dce8c84d942ce03b7b6e0927"
+  }
+}

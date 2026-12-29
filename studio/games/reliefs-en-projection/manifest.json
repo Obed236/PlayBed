@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "reliefs-en-projection",
+  "title": "Reliefs en projection",
+  "category": "logique",
+  "design_id": "reconstruction-relief-hauteurs-projections-orthogonales",
+  "objective": "Reconstitue les hauteurs de colonnes de cubes grâce aux sommes et hauteurs maximales des projections.",
+  "rules": [
+    "Chaque case représente une colonne de zéro à trois cubes. Les indices fixes sont verrouillés.",
+    "Pour chaque ligne et chaque colonne, le total des cubes doit égaler Σ et la hauteur la plus élevée doit égaler ↑. Les hauteurs peuvent se répéter.",
+    "Toutes les cases doivent recevoir une hauteur, y compris les cases vides de hauteur zéro. Les ? ne sont pas des zéros.",
+    "Indice propose une prochaine hauteur ou conseille d’annuler si tes choix ne peuvent pas aboutir. Il ne modifie pas le plateau."
+  ],
+  "controls": [
+    "Choisis une commande puis touche les cases. Tab, Entrée ou Espace permettent de jouer au clavier ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six cartes de déduction originales conçues pour PlayBed par Atlas ; code, niveaux et interface originaux, principes mathématiques généraux de projection et reconstruction de volumes. Aucun code ou ressource tiers copié."
+  },
+  "files": {
+    "game.js": "4e31948b078dfa8e7d40e49318c883cb01e5bfc58eb25e1d2c448db1e91827ac",
+    "index.html": "4a4691c37f9a7af42af8efa9bc00a332476d9c8a5a73828cd65d482437d9b860",
+    "rules.js": "244fe38fdce93cce68d0458241e46ef862b60576fb509fb43cb7aaec9c0ff4d3",
+    "style.css": "6a48ca2f5066bfd4dab2930f480638a95f713e8056fa9d6597334eb3ac96d6c6"
+  }
+}

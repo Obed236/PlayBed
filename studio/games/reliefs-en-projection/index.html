@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Reliefs en projection | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Reliefs en projection</h1><p>Reconstitue les hauteurs de colonnes de cubes grâce aux sommes et hauteurs maximales des projections.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Projections conformes</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Projections conformes" value="0" max="1"></progress></div></div>
+<section class="panel legend-panel" aria-labelledby="legend-title"><h2 id="legend-title">Hauteur à poser</h2><p>Choisis une hauteur de 0 à 3, puis touche une case. Effacer rétablit une case inconnue.</p><div id="legend" class="legend" role="group" aria-labelledby="legend-title"></div></section>
+<section class="panel board-panel" aria-labelledby="board-title"><h2 id="board-title">Carte des hauteurs</h2><p>Les en-têtes donnent Σ = nombre total de cubes et ↑ = hauteur maximale. Une case ? est encore inconnue ; 0 est une case vide confirmée.</p><div id="board" class="board" role="group" aria-labelledby="board-title"></div></section>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="check">Valider</button><button type="button" class="primary" id="next" hidden>Suite</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<details><summary>Règles et commandes</summary><ul><li>Chaque case représente une colonne de zéro à trois cubes. Les indices fixes sont verrouillés.</li><li>Pour chaque ligne et chaque colonne, le total des cubes doit égaler Σ et la hauteur la plus élevée doit égaler ↑. Les hauteurs peuvent se répéter.</li><li>Toutes les cases doivent recevoir une hauteur, y compris les cases vides de hauteur zéro. Les ? ne sont pas des zéros.</li><li>Indice propose une prochaine hauteur ou conseille d’annuler si tes choix ne peuvent pas aboutir. Il ne modifie pas le plateau.</li><li>Valider vérifie sans pénalité. Chaque niveau possède une solution unique. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z ou Cmd+Z annule.</li></ul></details>
+</main></body></html>

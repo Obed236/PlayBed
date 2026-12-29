@@ -113,7 +113,7 @@ class Catalogue100Tests(unittest.TestCase):
         with app.test_request_context():
             actual = len((set(GAMES)-ARCHIVED_DRILLS) | set(party_library()))
         self.assertLessEqual(actual, MAX_PUBLIC_TITLES)
-        # Recompute increments as new titles ship; current catalogue contains 178.
+        # Recompute increments as new titles ship; current catalogue contains 200.
         fixture = cap_fixture(MAX_PUBLIC_TITLES - actual)
         self.assertTrue(set(fixture).isdisjoint(GAMES))
         with patch.dict(GAMES,fixture):

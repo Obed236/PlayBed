@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Tour du potier | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><h1>Tour du potier</h1><p>Fais évoluer le rayon de l’argile pendant la montée de l’outil pour sculpter un vase aussi proche que possible du modèle.</p></header>
+<div class="scoreboard"><div><span>Forme</span><strong id="level"></strong></div><div><span>Score</span><strong id="score">0 / 600</strong></div></div>
+<section class="panel" aria-labelledby="round-name"><h2 id="round-name"></h2>
+<div class="vase-labels"><span>Modèle</span><span>Ton vase</span></div>
+<canvas id="scene" width="640" height="360" tabindex="0" aria-label="Silhouette modèle à gauche, vase en construction à droite" aria-describedby="commands">Ce jeu nécessite un navigateur prenant en charge Canvas.</canvas>
+<div class="metrics"><div><span>Rayon cible</span><strong id="target"></strong></div><div><span>Ton rayon</span><strong id="radius"></strong></div><div><span>Progression</span><strong id="percent">0 %</strong></div></div>
+<progress id="progress" value="0" max="1" aria-label="Hauteur déjà modelée"></progress>
+<div class="controls" id="commands">
+<button type="button" class="shape" data-direction="-1" id="narrow" aria-label="Rétrécir le rayon">Rétrécir <span>←</span></button>
+<button type="button" class="shape" data-direction="1" id="widen" aria-label="Élargir le rayon">Élargir <span>→</span></button>
+</div>
+<label class="speed-label" for="speed">Vitesse de montée <select id="speed"><option value="slow">Lente</option><option value="normal" selected>Normale</option><option value="fast">Rapide</option></select></label>
+<p class="instruction">Maintiens un bouton ou la flèche correspondante pour ajuster progressivement le rayon. Choisis la vitesse avant de démarrer ou en pause.</p>
+<div class="actions"><button type="button" class="primary" id="play">Commencer</button><button type="button" class="primary" id="next" hidden>Forme suivante</button><button type="button" id="replay">Recommencer</button></div>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p></section>
+<details><summary>Règles</summary><ul><li>L’outil remonte automatiquement du pied au col ; la prochaine portion est sculptée avec le rayon actuel.</li><li>Rétrécir et Élargir modifient le rayon, mais pas les portions déjà modelées.</li><li>Le score d’une forme dépend de l’écart moyen de 101 mesures sur toute la silhouette. Une tolérance commune de 1,5 unité compense la précision des commandes et de l’animation. Six formes, 600 points au maximum.</li><li>La vitesse est ajustable. En pause, ni l’outil ni l’argile ne bougent. Tu peux reprendre ou recommencer la partie.</li></ul></details>
+</main></body></html>

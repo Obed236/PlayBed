@@ -150,6 +150,42 @@ jobs:
           node tests/chemin_des_nombres_dom.cjs
           node tests/telegraphe_des_lucioles_logic.cjs
           node tests/telegraphe_des_lucioles_dom.cjs
+          node tests/malles_du_depart_dom.cjs
+          node tests/vigies_du_marche_dom.cjs
+          node tests/boucle_du_robot_dom.cjs
+          node tests/boucle_du_robot_logic.cjs
+          node tests/dalles_du_givre_dom.cjs
+          node tests/dalles_du_givre_logic.cjs
+          node tests/dominos_du_registre_dom.cjs
+          node tests/dominos_du_registre_logic.cjs
+          node tests/eclat_repere_dom.cjs
+          node tests/eclat_repere_logic.cjs
+          node tests/etoiles_des_secteurs_dom.cjs
+          node tests/etoiles_des_secteurs_logic.cjs
+          node tests/galaxies_symetriques_dom.cjs
+          node tests/galaxies_symetriques_logic.cjs
+          node tests/juste_instant_dom.cjs
+          node tests/juste_instant_logic.cjs
+          node tests/lanternes_du_ravin_dom.cjs
+          node tests/lanternes_du_ravin_logic.cjs
+          node tests/malles_du_depart_logic.cjs
+          node tests/monnaie_du_comptoir_dom.cjs
+          node tests/monnaie_du_comptoir_logic.cjs
+          node tests/passages_divisibles_dom.cjs
+          node tests/passages_divisibles_logic.cjs
+          node tests/point_de_fuite_logic.cjs
+          node tests/pyramide_des_ecarts_dom.cjs
+          node tests/pyramide_des_ecarts_logic.cjs
+          node tests/quai_suspendu_logic.cjs
+          node tests/reliefs_en_projection_dom.cjs
+          node tests/reliefs_en_projection_logic.cjs
+          node tests/tissage_des_rubans_dom.cjs
+          node tests/tissage_des_rubans_logic.cjs
+          node tests/tour_du_potier_logic.cjs
+          node tests/tri_des_wagons_dom.cjs
+          node tests/tri_des_wagons_logic.cjs
+          node tests/vigies_du_marche_logic.cjs
+          node tests/vitraux_fragmentes_logic.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "juste-instant",
+  "title": "Le juste instant",
+  "category": "arcade",
+  "design_id": "curseur-oscillant-arret-zone-centrale",
+  "objective": "Arrête le curseur oscillant dans la zone dorée, trois fois par niveau.",
+  "rules": [
+    "Lance le curseur : il oscille de gauche à droite, toujours visible, à la vitesse choisie.",
+    "Arrête-le dans la zone dorée. Près du centre, c'est un arrêt parfait ; hors zone, le message dit trop tôt ou trop tard.",
+    "Trois arrêts justes valident le niveau ; la zone se resserre de 26 à 10 points sur six niveaux.",
+    "Pause fige et relance le curseur exactement où il s'était arrêté ; changer de vitesse en manche ne déplace pas le curseur ; vitesse lente disponible."
+  ],
+  "controls": [
+    "Boutons Lancer/Arrêter et Pause, au tactile ou au clavier avec Tab, Entrée ou Espace."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six niveaux et interfaces originaux conçus pour PlayBed par Eden ; principe classique d'arrêt d'un curseur oscillant dans une zone cible. Aucun code, niveau ou ressource tiers copié."
+  },
+  "files": {
+    "game.js": "49dd7254943447dc899aee1364cd296035896649dd9e976515b4fa14de306e5c",
+    "index.html": "20c8b5844371bfc03c42687b98b3df84939c929bdf4144abc74a9e0aa737a2ba",
+    "rules.js": "3b7f98d481a46a8711c409871731a8064b0c9aa788f093162f26debfdb399562",
+    "style.css": "f33665093a2394b950614ae1beec2bb9b479e27a12da64bbbd424723e5f1385c"
+  }
+}

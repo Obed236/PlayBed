@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "dalles-du-givre",
+  "title": "Les dalles du givre",
+  "category": "logique",
+  "design_id": "glisse-rectiligne-arret-obstacle-minimum",
+  "objective": "Fais glisser le pion jusqu’à son arrivée exacte avec le moins de glissades possible.",
+  "rules": [
+    "Chaque commande fait glisser le pion tout droit jusqu’à un obstacle ou au bord.",
+    "Le pion doit s’arrêter exactement sur A ; le passer sans arrêt ne suffit pas.",
+    "Les rochers sont infranchissables. Un mouvement bloqué ne compte pas.",
+    "Respecte le budget minimal de glissades. Annuler restaure une glissade ; Indice conseille sans agir."
+  ],
+  "controls": [
+    "Touche les quatre boutons de direction ou utilise les flèches du clavier. Tab, Entrée ou Espace actionnent les commandes natives ; Ctrl+Z/Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six terrains originaux conçus pour PlayBed par Neo : code, interface, illustrations et configurations originaux, aucune ressource tierce."
+  },
+  "files": {
+    "game.js": "83e79a43824ace58ffbc3b7b415bd347a3bfb9f13c2c525ca92ede946d32d970",
+    "index.html": "c28fa730c817f3bef324d36aff32215eef80e1e593f3aaa750af1a18a03d3885",
+    "rules.js": "7b96425facd42c77481ab3b55eed9e8559eb1137040c686382d6187b8b4a3a27",
+    "style.css": "2651799f25a97350896877ba1f1ee330b6f8baf4d094a1d3dd4a45b23b1a651f"
+  }
+}

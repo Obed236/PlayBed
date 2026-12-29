@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "etoiles-des-secteurs",
+  "title": "Étoiles des secteurs",
+  "category": "logique",
+  "design_id": "etoiles-secteurs-lignes-colonnes-sans-contact",
+  "objective": "Place exactement une étoile dans chaque ligne, colonne et secteur sans que deux étoiles se touchent.",
+  "rules": [
+    "Chaque ligne et chaque colonne doit contenir exactement une étoile.",
+    "Chaque région repérée par une lettre doit aussi contenir exactement une étoile.",
+    "Deux étoiles ne peuvent jamais se toucher, y compris en diagonale. Touche à nouveau une étoile pour la retirer.",
+    "Indice propose une case qui permet de poursuivre ou conseille de revenir en arrière si la carte est bloquée. Annuler restaure le dernier changement."
+  ],
+  "controls": [
+    "Touche les cases du plateau. Utilise Tab, Entrée ou Espace pour jouer au clavier ; Ctrl+Z ou Cmd+Z annule le dernier changement."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six grilles et interfaces originales conçues pour PlayBed par Atlas ; principe mathématique classique de placement d’étoiles sous contraintes. Aucun code, niveau ou ressource tiers copié."
+  },
+  "files": {
+    "game.js": "3aa342c0b6f01746ef5c14bb6fc257ae10b1ca7d8950122f7db7298a7e5bf9d9",
+    "index.html": "79482d65aba49fd3acf6b3bb9f011243e65bf1b005d43fe7b336f8ee1a80a44c",
+    "rules.js": "2c5a9873dbfb1cbcb9f11bb2749d0b7ed440cb3d16e1b7a30e7b8df8eca2a2b0",
+    "style.css": "28be007f85a593d4ef648366c89c334afbc4ed79208eacaefd50a264c1fd2e42"
+  }
+}

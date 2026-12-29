@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "eclat-repere",
+  "title": "Éclat repéré",
+  "category": "reflexion",
+  "design_id": "flash-cellule-observation-rapide",
+  "objective": "Une seule case brille un instant : retrouve-la de mémoire, trois fois par niveau.",
+  "rules": [
+    "Appuie sur « Montrer l'éclat » : une seule case s'illumine pendant la durée choisie, sans clignotement répété, puis s'éteint.",
+    "Touche ensuite la case où l'éclat a brillé. Mauvaise case : l'éclat suivant brillera ailleurs, sans blocage.",
+    "Trois éclats retrouvés valident le niveau ; les grilles grandissent de 3 × 3 à 6 × 5.",
+    "Indice donne la ligne, une fois par manche. Durée réglable et annonce des coordonnées en alternative accessible."
+  ],
+  "controls": [
+    "Touche les cases du plateau. Tab, Entrée ou Espace au clavier."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six niveaux et interfaces originaux conçus pour PlayBed par Eden ; principe classique d'observation et de mémoire visuelle d'une case unique. Aucun code, niveau ou ressource tiers copié."
+  },
+  "files": {
+    "game.js": "91d8559809ea83da5ff7ec704c4c312be897a1c5d56601b62783b9c8dc20a52c",
+    "index.html": "23a7e0964ba27b497f75992cca08abdbe87b3cedac08ddfd49e528d298652aa9",
+    "rules.js": "a513844271614d2ade44a9432d85681f665fe96e20160ea75ec093888a1d3210",
+    "style.css": "c638631297446cecb630bc348fb2fc47f9fdb2c09c1d9e3102bc61ce2f229433"
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Les galaxies symétriques | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Les galaxies symétriques</h1><p>Répartis les cases entre les centres fixes : chaque galaxie doit être connexe et symétrique par demi-tour.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Cases attribuées</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Cases attribuées" value="0" max="1"></progress></div></div>
+<section class="panel legend-panel" aria-labelledby="legend-title"><h2 id="legend-title">Galaxie sélectionnée</h2><p>Choisis une lettre puis une case. Sa jumelle obtenue par un demi-tour est attribuée avec elle. Le repère ! signale une galaxie non connexe.</p><div id="legend" class="legend" role="group" aria-labelledby="legend-title"></div></section>
+<section class="panel board-panel" aria-labelledby="board-title"><h2 id="board-title">Carte galactique</h2><p>Les cases portant un point ● sont les ancrages fixes. Lorsqu’un centre est entre des cases, tous ses ancrages portent la même lettre.</p><div id="board" class="board" role="group" aria-labelledby="board-title"></div></section>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="check">Valider</button><button type="button" class="primary" id="next" hidden>Suite</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<details><summary>Règles et commandes</summary><ul><li>Chaque case doit appartenir à exactement une galaxie. Les lettres des centres et leurs ancrages sont fixes.</li><li>Un demi-tour autour du centre transforme toute case d’une galaxie en une autre case de la même galaxie.</li><li>Il faut une région connexe par voisinage horizontal ou vertical. Le voisinage diagonal ne suffit pas.</li><li>Une case et sa jumelle sont attribuées ensemble. Retouche une paire de la galaxie choisie pour la retirer. Indice conseille sans modifier la carte.</li><li>Valider vérifie sans pénalité. Chaque niveau possède une solution unique. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z ou Cmd+Z annule.</li></ul></details>
+</main></body></html>

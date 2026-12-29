@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "point-de-fuite",
+  "title": "Point de fuite",
+  "category": "reflexion",
+  "design_id": "perspective-convergence-segments-tronques",
+  "objective": "Place le repère au point de convergence des segments interrompus.",
+  "rules": [
+    "Les huit segments de chaque décor convergent vers un seul point.",
+    "Place le repère puis valide pour révéler les prolongements et le point exact.",
+    "Le score de chaque décor est max(0, 100 - arrondi(1,35 × distance)). Six décors, score maximal 600. Sans chronomètre."
+  ],
+  "controls": [
+    "Toucher ou cliquer dans le décor ; clavier : flèches (1 unité) et Maj + flèche (16 unités). Valider, suivant et recommencer."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mécanique, décors et code originaux conçus pour PlayBed. Aucune ressource externe."
+  },
+  "files": {
+    "game.js": "3e1e347ac642b162aba63b4eb413e23c3e4bc83871578f7e489a1e5f317900a2",
+    "index.html": "926c890a19dd189a3bdd710ae6af3e32c4a6da18ad228d8ef1d21265296c2df0",
+    "rules.js": "323820ab0c0a27f3a76a1b8ef413b77c043d94ae082b85142f4f697d5eb9a104",
+    "style.css": "44bb2b227a390832438004bbbccacfff9936d4e3011b98024e52d5651c380933"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "tour-du-potier",
+  "title": "Tour du potier",
+  "category": "arcade",
+  "design_id": "coordination-profil-continu-rayon-modelage",
+  "objective": "Ajuste le rayon de la terre pendant la montée automatique de l’outil pour reproduire une silhouette visible.",
+  "rules": [
+    "Les six modèles possèdent chacun un profil radial original. L’outil remonte continûment du pied au col ; les portions sculptées restent inchangées.",
+    "Rétrécir ou élargir modifie le rayon courant. Le score est max(0, 100 - arrondi(3 × max(0, écart absolu moyen sur 101 mesures - 1,5))).",
+    "La tolérance de 1,5 unité est identique pour tout mode de commande et toute fréquence.",
+    "Choisis la vitesse lente, normale ou rapide avant de commencer ou en pause ; pause et rejeu disponibles. Six formes, 600 points au maximum."
+  ],
+  "controls": [
+    "Maintiens Rétrécir/Élargir au toucher ou à la souris, ou les flèches gauche/droite : même vitesse et même direction.",
+    "Activation native clavier : pas fin de 1 unité. La pause efface les commandes tenues."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mécanique, motifs, profils et code originaux conçus pour PlayBed. Aucune ressource externe."
+  },
+  "files": {
+    "game.js": "f82e16e0bf4bdc8b02f3d49e5bbbaa639164a831b06b613dc1849e0043aa5d77",
+    "index.html": "329941ece5eeaee05cfad75c60ebd1a0cd519db5623a8a3101d36e6f24c5b7cc",
+    "rules.js": "19e07c2f87b1387baa11478c23f9e1d6cd79c6485c60eaacb45e3258a78c2bc3",
+    "style.css": "1c8d2b2252dbfff0bbf5d150ca8aa138cb022e1d81031e80cda255877c138130"
+  }
+}

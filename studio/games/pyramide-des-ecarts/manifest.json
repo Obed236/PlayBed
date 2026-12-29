@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "pyramide-des-ecarts",
+  "title": "Pyramide des écarts",
+  "category": "logique",
+  "design_id": "pyramide-differences-absolues-indices",
+  "objective": "Place les jetons à la base pour obtenir les écarts indiqués dans la pyramide.",
+  "rules": [
+    "Chaque jeton est utilisé une seule fois à la base. Touche un jeton, puis la case de destination.",
+    "Chaque case au-dessus vaut la différence absolue entre les deux cases situées juste en dessous. Les cases à cible indiquent la valeur attendue.",
+    "Pour gagner, place tous les jetons et respecte toutes les cibles au même moment. Il existe une solution unique par niveau.",
+    "Indice indique une place à corriger sans déplacer de jeton. Annuler restaure le dernier déplacement."
+  ],
+  "controls": [
+    "Touche un jeton, puis une place. Tab, Entrée ou Espace et Ctrl+Z/Cmd+Z fonctionnent."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six énigmes originales conçues pour PlayBed par Neo. Règles mathématiques élémentaires, code, interface et couverture originaux, aucune ressource tierce copiée."
+  },
+  "files": {
+    "game.js": "d6c8072bcc5347cab5b59f8fabc034f448d8b224999d3da73c4ec56a03490726",
+    "index.html": "0efa5e0f634e79e63cb4eae3caea04a05bc58fcfd6652d129fa1747dedf52d1d",
+    "rules.js": "255a74fca003e7948836775ff4d7cc89adb646572622dab679f35c8a5b7dd665",
+    "style.css": "6a6e46b659349d170725b363cdc6989d9c1b70d7b175c466a01df63b77ee8eab"
+  }
+}

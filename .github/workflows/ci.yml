@@ -184,7 +184,7 @@ jobs:
 
   new-games-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -356,3 +356,28 @@ jobs:
       - name: Generalist home visual checks
         if: matrix.pack == 'puzzles'
         run: PYTHONPATH=. python tests/home_generalist_browser.py
+
+      - name: Twenty Studio games integrated guest and layout proof
+        env:
+          BATCH200_PACK: ${{ matrix.pack }}
+        run: PYTHONPATH=. python tests/batch200_integrated_browser.py
+
+      # Synthetic candidate captures may only leave the runner encrypted.
+      - name: Encrypt Batch200 visual proof
+        if: ${{ !cancelled() && hashFiles('tests/fixtures/batch200_visual_proof_cert.pem') != '' }}
+        run: |
+          set -euo pipefail
+          test -f /tmp/playbed-batch200-proof/manifest.json
+          mkdir -m 700 /tmp/playbed-batch200-proof-sealed
+          python -m zipfile -c /tmp/playbed-batch200-proof.zip /tmp/playbed-batch200-proof/*
+          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in /tmp/playbed-batch200-proof.zip -out /tmp/playbed-batch200-proof-sealed/proof.cms tests/fixtures/batch200_visual_proof_cert.pem
+          rm /tmp/playbed-batch200-proof.zip
+
+      - name: Upload encrypted Batch200 visual proof
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: batch200-visual-encrypted-${{ matrix.pack }}-${{ github.sha }}
+          path: /tmp/playbed-batch200-proof-sealed/proof.cms
+          if-no-files-found: error
+          retention-days: 2
