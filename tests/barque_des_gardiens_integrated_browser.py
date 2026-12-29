@@ -130,6 +130,17 @@ def cross(page,load,target,level,trips,width):
     assert not selection(page)
 
 
+def board_geometry(page):
+    # Document coordinates, independent of Playwright scrolling to a control.
+    return page.locator(".route").evaluate("""e=>{const r=e.getBoundingClientRect();
+        return [r.left+scrollX,r.top+scrollY,r.width,r.height]}""")
+
+
+def unchanged_board(page,before):
+    after=board_geometry(page)
+    assert all(abs(a-b)<=1 for a,b in zip(before,after)),(before,after)
+
+
 def case(ctx,base,width,height,theme,rows,index):
     page,other=ctx.new_page(),ctx.new_page()
     errors=[]
@@ -148,8 +159,10 @@ def case(ctx,base,width,height,theme,rows,index):
         assert read_state(page,level)==start
         score(page,0,level,start)
         if i in (0,5): screenshot(page,rows,width,height,theme,i,"entry")
+        before=board_geometry(page)
         page.locator("#cross").click()
         expect(page.locator("#info")).to_have_attribute("data-outcome","invalid")
+        unchanged_board(page,before)
         score(page,0,level,start);assert read_state(page,level)==start
         cell=page.locator('.crate[data-item="0"]')
         page.keyboard.press("Tab");cell.focus();expect(cell).to_be_focused()
@@ -157,8 +170,10 @@ def case(ctx,base,width,height,theme,rows,index):
         page.keyboard.press("Enter");expect(cell).to_have_attribute("aria-pressed","true")
         cap=level[1]
         set_load(page,range(cap),width)
+        before=board_geometry(page)
         page.locator(f'.crate[data-item="{cap}"]').click()
         expect(page.locator("#info")).to_have_attribute("data-outcome","invalid")
+        unchanged_board(page,before)
         assert selection(page)==frozenset(range(cap));score(page,0,level,start)
         page.locator("#hint").click()
         expect(page.locator("#info")).to_contain_text("Indice")
