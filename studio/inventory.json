@@ -333,11 +333,11 @@
       "title": "Engrenages du moulin"
     },
     {
-      "bytes": 15393,
+      "bytes": 15392,
       "category": "lettres",
       "design_id": "expressions-francaises-situation",
       "origin": "original",
-      "package_sha256": "6b05e6a082e76fea3a28b82442448d4e75ab8923fea17b67b8fbb4d00bd56385",
+      "package_sha256": "d575210862e5ac2dcd06b8ef3868058312c39a0dec178cdd8755cb55ad35baeb",
       "publication_allowed": false,
       "slug": "expressions-en-scene",
       "status": "preflight-only",

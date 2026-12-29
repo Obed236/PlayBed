@@ -24,7 +24,7 @@
       meaning: "« Coûter les yeux de la tête » : coûter très cher." },
     { situation: "En plein cours, Hugo regarde par la fenêtre et n'entend pas la question du professeur.",
       before: "Hugo est dans la", after: ".",
-      choices: ["brume", "pluie", "ombre", "lune"], answer: "lune",
+      choices: ["neige", "pluie", "ombre", "lune"], answer: "lune",
       hint: "L'expression décrit quelqu'un de distrait, perdu dans ses pensées.",
       meaning: "« Être dans la lune » : être distrait, rêveur." },
     { situation: "À peine le chien du voisin a-t-il aboyé que le chat a filé à toute vitesse par-dessus la clôture.",
@@ -44,7 +44,7 @@
       meaning: "« Mettre les pieds dans le plat » : commettre une gaffe, dire ce qu'il ne fallait pas." },
     { situation: "Depuis dix minutes, Sofia hésite et parle de tout sauf de la vraie raison de sa visite.",
       before: "Sofia tourne autour du", after: ".",
-      choices: ["jardin", "pot", "sujet", "table"], answer: "pot",
+      choices: ["jardin", "pot", "rond", "table"], answer: "pot",
       hint: "L'expression signifie hésiter à dire ou à faire l'essentiel, sans aller droit au but.",
       meaning: "« Tourner autour du pot » : hésiter, ne pas aller droit au but." }
   ];

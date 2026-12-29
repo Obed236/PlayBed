@@ -56,4 +56,6 @@ for (const [i, round] of R.rounds.entries()) {
   assert.strictEqual(R.pick(s2, round.answer).reason, "won",
     `manche ${i + 1} gagnable après annulation`);
 }
+assert.ok(!R.rounds[3].choices.includes("brume") && R.rounds[3].choices.includes("neige"), "manche 4 : distracteur clairement faux");
+assert.ok(!R.rounds[7].choices.includes("sujet") && R.rounds[7].choices.includes("rond"), "manche 8 : distracteur clairement faux");
 console.log("expressions_en_scene_logic: OK (8 manches, réponses uniques, aucune fuite)");
