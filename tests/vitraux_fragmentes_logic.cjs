@@ -22,7 +22,7 @@ function permutations(a){return a.length===0?[[]]:a.flatMap((v,i)=>permutations(
 test('144 ordres de choix : score exact, mauvaises réponses irréversibles, victoire unique',()=>{
   let paths=0;
   for(let i=0;i<6;i++)for(const order of permutations([0,1,2,3])){
-    let s={...R.initial(),index:i};const good=solution(R.levels[i]);
+    let s={...R.initial(()=>.999),index:i};const good=solution(R.levels[i]);
     assert.equal(R.submit(s),s);assert.equal(R.choose(s,-1),s);assert.equal(R.choose(s,4),s);
     for(const c of order){
       s=R.choose(s,c);s=R.submit(s);
@@ -34,9 +34,9 @@ test('144 ordres de choix : score exact, mauvaises réponses irréversibles, vic
   assert.equal(paths,144);
 });
 test('six niveaux et score maximal, rejeu, transitions verrouillées',()=>{
-  let s=R.initial();assert.equal(R.next(s),s);
+  let s=R.initial(()=>.999);assert.equal(R.next(s),s);
   for(let i=0;i<6;i++){s=R.submit(R.choose(s,solution(R.levels[i])));assert.equal(R.score(s),(i+1)*100);s=R.next(s);}
-  assert(s.finished);assert.equal(R.next(s),s);assert.equal(R.score(R.initial()),0);
+  assert(s.finished);assert.equal(R.next(s),s);assert.equal(R.score(R.initial(()=>.999)),0);
 });
 test('manifeste scellé, aucune ressource externe, contrat d’accessibilité',()=>{
   const m=JSON.parse(fs.readFileSync(path.join(root,'manifest.json')));
@@ -63,7 +63,8 @@ test('DOM simulé : lecture des motifs, choix, rejet, focus, six victoires et re
   const get=id=>{if(!ids.has(id))ids.set(id,new El());return ids.get(id);};
   const cards=[0,1,2,3].map(i=>get('card'+i));
   const doc={getElementById:get,querySelectorAll:()=>cards,createElement:()=>new El()};
-  vm.runInNewContext(fs.readFileSync(path.join(root,'game.js'),'utf8'),{window:{VitrauxFragmentes:R},document:doc});
+  let runs=0;
+  vm.runInNewContext(fs.readFileSync(path.join(root,'game.js'),'utf8'),{window:{VitrauxFragmentes:{...R,initial:()=>{const r=runs++===0?.999:0;return R.initial(()=>r);}}},document:doc});
   for(const [i,l] of R.levels.entries()){
     const good=solution(l),bad=(good+1)%4;
     assert.equal(get('view-a').children.length,l.size**2);assert(get('view-a').attrs['aria-label'].includes('masqué'));
@@ -74,4 +75,22 @@ test('DOM simulé : lecture des motifs, choix, rejet, focus, six victoires et re
     assert(cards.every(c=>c.disabled));get('next').click();assert.equal(doc.activeElement,get(i===5?'replay':'card0'));
   }
   assert.match(get('status').textContent,/450 \/ 600/);get('replay').click();assert.equal(get('score').textContent,'0 / 600');assert(cards.every(c=>!c.disabled));
+  const order=R.initial(()=>0).orders[0],level=R.levels[0];
+  cards.forEach((card,i)=>assert.deepEqual(card.querySelector('.pattern').children.map(c=>Number(c.dataset.symbol)),level.choices[order[i]]));
+  cards[order.indexOf(solution(level))].click();get('validate').click();assert.equal(get('score').textContent,'100 / 600');
+});
+
+test('ordre mélangé à chaque partie : 24 permutations possibles, sans modifier la solution logique',()=>{
+  const observed=new Set();
+  for(let i=0;i<4;i++)for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+    const values=[(i+.5)/4,(j+.5)/3,(k+.5)/2];let n=0;
+    const s=R.initial(()=>values[n++%3]);observed.add(s.orders[0].join(','));
+    for(let level=0;level<6;level++){
+      assert.deepEqual(s.orders[level].slice().sort(),[0,1,2,3]);
+      const good=s.orders[level].indexOf(solution(R.levels[level]));
+      const won=R.submit(R.choose({...s,index:level},good));assert(won.won);assert.equal(R.score(won),100);
+    }
+  }
+  assert.equal(observed.size,24);
+  assert.notDeepEqual(R.initial(()=>0).orders,R.initial(()=>.999).orders);
 });
