@@ -31,9 +31,10 @@
     { title: 'Dans la maison', words: [
       ['table', 'une'], ['fauteuil', 'un'], ['lampe', 'une'],
       ['miroir', 'un'], ['chaise', 'une'], ['canapé', 'un'],
-      ['fenêtre', 'une'], ['tapis', 'un']
+      ['fenêtre', 'une'], ['tapis', 'un'], ['bureau', 'un'],
+      ['porte', 'une']
     ], order: ['miroir', 'fenêtre', 'tapis', 'table', 'canapé',
-      'lampe', 'fauteuil', 'chaise'] },
+      'lampe', 'fauteuil', 'porte', 'bureau', 'chaise'] },
     { title: 'Nature et ciel', words: [
       ['soleil', 'un'], ['lune', 'une'], ['arbre', 'un'],
       ['fleur', 'une'], ['nuage', 'un'], ['rivière', 'une'],
@@ -51,18 +52,18 @@
     { title: 'Pièges classiques', words: [
       ['squelette', 'un'], ['planète', 'une'], ['incendie', 'un'],
       ['autoroute', 'une'], ['pétale', 'un'], ['étoile', 'une'],
-      ['parapluie', 'un'], ['ombre', 'une'], ['modèle', 'un'],
+      ['parapluie', 'un'], ['ombre', 'une'], ['problème', 'un'],
       ['horloge', 'une']
     ], order: ['planète', 'pétale', 'ombre', 'incendie',
-      'autoroute', 'modèle', 'étoile', 'squelette', 'horloge',
+      'autoroute', 'problème', 'étoile', 'squelette', 'horloge',
       'parapluie'] },
     { title: 'Mots abstraits', words: [
       ['courage', 'un'], ['patience', 'une'], ['bonheur', 'un'],
       ['liberté', 'une'], ['silence', 'un'], ['musique', 'une'],
-      ['voyage', 'un'], ['mémoire', 'une'], ['travail', 'un'],
+      ['voyage', 'un'], ['confiance', 'une'], ['travail', 'un'],
       ['lumière', 'une'], ['sourire', 'un'], ['victoire', 'une']
     ], order: ['musique', 'voyage', 'patience', 'silence',
-      'lumière', 'courage', 'victoire', 'travail', 'mémoire',
+      'lumière', 'courage', 'victoire', 'travail', 'confiance',
       'bonheur', 'liberté', 'sourire'] }
   ];
 
