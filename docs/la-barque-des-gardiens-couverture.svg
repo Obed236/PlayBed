@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre">
+<title id="titre">La barque des gardiens</title><rect width="640" height="360" rx="24" fill="#151619"/>
+<rect x="30" y="36" width="192" height="210" rx="15" fill="#638a5e"/><rect x="418" y="36" width="192" height="210" rx="15" fill="#638a5e"/>
+<rect x="222" y="36" width="196" height="210" fill="#244554"/>
+<path d="M239 100H400M239 140H400M239 180H400M239 220H400" stroke="#71829a" stroke-width="3" stroke-linecap="round"/>
+<g fill="#e6d3ac" stroke="#92794b" stroke-width="2">
+<rect x="68" y="80" width="55" height="50" rx="6"/><rect x="130" y="80" width="55" height="50" rx="6"/>
+<rect x="460" y="155" width="55" height="50" rx="6"/><rect x="522" y="155" width="55" height="50" rx="6"/>
+</g>
+<path d="M265 164H375L347 204H293Z" fill="#ffcf39"/><circle cx="320" cy="128" r="20" fill="#f7f5ef"/>
+<path d="M320 148V170M300 149L343 186" stroke="#151619" stroke-width="8" stroke-linecap="round"/>
+<path d="M244 70H395M375 55L395 70L375 85" fill="none" stroke="#ffcf39" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320" y="314" fill="#f7f5ef" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" font-size="32">La barque des gardiens</text>
+</svg>

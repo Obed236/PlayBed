@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "la-barque-des-gardiens",
+  "title": "La barque des gardiens",
+  "category": "logique",
+  "design_id": "barque-traversees-incompatibilites-rives-sans-gardien",
+  "objective": "Fais traverser toutes les caisses sans laisser une paire incompatible sur une rive non surveillée.",
+  "rules": [
+    "Le gardien pilote la barque et change de rive à chaque traversée. Emporte au maximum la capacité indiquée ; une traversée à vide est permise.",
+    "Une paire incompatible peut cohabiter sur la rive du gardien, jamais sur celle sans gardien. Une traversée invalide est refusée sans compter de coup.",
+    "Gagne lorsque toutes les caisses et le gardien sont sur la rive droite. Le minimum est exact ; davantage de traversées sont permises.",
+    "Indice sélectionne un prochain chargement minimal sans traverser. Annuler restaure le dernier état."
+  ],
+  "controls": [
+    "Touche une caisse de la rive du gardien pour la sélectionner, puis Traverser. Tab, Entrée ou Espace ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation originale PlayBed des problèmes classiques de traversée sous contraintes. Six réseaux d'incompatibilités et interface originaux, aucune ressource tierce copiée."
+  },
+  "files": {
+    "game.js": "54e886c10ba2a9eb093e41816f48704c6e6058e3631117becfbd0504dc7ac460",
+    "index.html": "bfc1b633e115ed147e7a803f099e9900511039adf57c54cda6599f56579fa365",
+    "rules.js": "5c698c3739441404d50d163ee0ab4563199c7dbb93fb468bc5abb900c034d4a9",
+    "style.css": "5eba6709a807c2eee97aba051b6279f7bf9e3abf9e37882a10c79c26ab60275f"
+  }
+}

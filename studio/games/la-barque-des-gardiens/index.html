@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>La barque des gardiens | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>La barque des gardiens</h1><p>Fais passer les caisses sur l'autre rive sans laisser ensemble deux caisses incompatibles loin du gardien.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Traversées</span><strong id="score"></strong></div></div>
+<section class="panel" aria-labelledby="constraints-title"><h2 id="constraints-title">Paires à ne pas laisser seules</h2><p>Sur la rive du gardien, toutes les caisses peuvent cohabiter.</p><div id="pairs" class="pairs"></div></section>
+<section class="panel route" aria-label="Rives et barque"><div class="shore"><h2>Rive gauche</h2><span id="left-guard" class="guard"></span><div id="left" class="cargo"></div></div>
+<div class="shore"><h2>Rive droite</h2><span id="right-guard" class="guard"></span><div id="right" class="cargo"></div></div></section>
+<p id="selection" class="selection"></p>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="cross">Traverser</button><button type="button" class="primary" id="next" hidden>Niveau suivant</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<details><summary>Règles et commandes</summary><ul>
+<li>Le gardien pilote la barque et change de rive à chaque traversée. Choisis au maximum autant de caisses que la capacité du niveau le permet ; tu peux aussi traverser à vide.</li>
+<li>Les caisses d'une paire incompatible ne peuvent rester ensemble que si le gardien est sur leur rive. Une traversée qui violerait cette contrainte est refusée, sans consommer de coup.</li>
+<li>Gagne lorsque le gardien et toutes les caisses se trouvent sur la rive droite. Le minimum indiqué est exact, mais davantage de coups restent possibles.</li>
+<li>Indice sélectionne le prochain chargement d'un trajet minimal sans traverser. Annuler restaure l'état précédent. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z (ou Cmd+Z) annule.</li>
+</ul></details>
+</main></body></html>
