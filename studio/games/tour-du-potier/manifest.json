@@ -7,11 +7,13 @@
   "objective": "Ajuste le rayon de la terre pendant la montée automatique de l’outil pour reproduire une silhouette visible.",
   "rules": [
     "Les six modèles possèdent chacun un profil radial original. L’outil remonte continûment du pied au col ; les portions sculptées restent inchangées.",
-    "Rétrécir ou élargir modifie le rayon courant. Le score est max(0, 100 - arrondi(3 × max(0, écart absolu moyen sur 101 mesures - 1,5))). La tolérance de 1,5 unité est identique pour tout mode de commande et toute fréquence.",
+    "Rétrécir ou élargir modifie le rayon courant. Le score est max(0, 100 - arrondi(3 × max(0, écart absolu moyen sur 101 mesures - 1,5))).",
+    "La tolérance de 1,5 unité est identique pour tout mode de commande et toute fréquence.",
     "Choisis la vitesse lente, normale ou rapide avant de commencer ou en pause ; pause et rejeu disponibles. Six formes, 600 points au maximum."
   ],
   "controls": [
-    "Maintiens Rétrécir/Élargir au toucher ou à la souris, ou les flèches gauche/droite : même vitesse et même direction. Activation native clavier : pas fin de 1 unité. La pause efface les commandes tenues."
+    "Maintiens Rétrécir/Élargir au toucher ou à la souris, ou les flèches gauche/droite : même vitesse et même direction.",
+    "Activation native clavier : pas fin de 1 unité. La pause efface les commandes tenues."
   ],
   "origin": {
     "type": "original",
