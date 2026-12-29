@@ -60,7 +60,7 @@
   });
   scene.addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||state.revealed)return;
-    const d=e.shiftKey?16:4;
+    const d=e.shiftKey?16:1;
     const offsets={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]};
     if(!offsets[e.key])return;
     e.preventDefault();move(state.marker[0]+offsets[e.key][0],state.marker[1]+offsets[e.key][1]);
