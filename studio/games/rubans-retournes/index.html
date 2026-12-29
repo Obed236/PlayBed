@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Rubans retournés | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Rubans retournés</h1><p>Range les rubans de 1 à N, tous face claire. Un retournement inverse leur ordre et retourne leur face.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Retournements</span><strong id="score"></strong></div></div>
+<section class="panel" aria-labelledby="target-title"><h2 id="target-title">Objectif</h2><div id="target" class="target"></div><p>Les numéros doivent être dans l'ordre et porter le symbole ✓.</p></section>
+<section class="panel" aria-labelledby="board-title"><h2 id="board-title">Rubans à retourner</h2><p>Choisis jusqu'à quel ruban retourner, en partant de la gauche.</p><div id="board" class="board"></div><p id="selection" class="instruction"></p></section>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="flip">Retourner</button><button type="button" class="primary" id="next" hidden>Niveau suivant</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<details><summary>Règles et commandes</summary><ul>
+<li>Chaque ruban a un numéro et deux faces : claire (✓) ou sombre (↻).</li>
+<li>Choisis un ruban à la position k, puis Retourner. Les k premiers rubans s'inversent en ordre et chacun change de face. Les autres ne bougent pas.</li>
+<li>Gagne lorsque le rang des numéros est 1, 2, 3… de gauche à droite et toutes les faces sont claires.</li>
+<li>Le minimum affiché est calculé exactement pour la configuration initiale. Tu peux gagner en davantage de retournements, sans pénalité imposée ni chronomètre.</li>
+<li>Indice propose un prochain retournement minimal depuis la configuration actuelle sans l'effectuer. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z ou Cmd+Z annule.</li>
+</ul></details>
+</main></body></html>

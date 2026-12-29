@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "rubans-retournes",
+  "title": "Rubans retournés",
+  "category": "logique",
+  "design_id": "rubans-permutation-retournement-prefixe-double-face",
+  "objective": "Range les rubans de 1 à N, tous face claire, en retournant des groupes depuis la gauche.",
+  "rules": [
+    "Chaque ruban numéroté a deux faces : claire (✓) et sombre (↻).",
+    "Choisis une position k puis Retourner : les k premiers rubans inversent leur ordre et changent chacun de face ; les suivants ne bougent pas.",
+    "Gagne lorsque les numéros sont croissants de 1 à N et toutes les faces claires. Le minimum est exact ; davantage de coups restent permis.",
+    "Indice sélectionne un prochain retournement minimal sans l'appliquer. Annuler restaure la configuration et le compteur précédents."
+  ],
+  "controls": [
+    "Touche une position puis Retourner. Tab, Entrée ou Espace utilisent les commandes natives. Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Adaptation originale PlayBed du problème algorithmique classique des permutations signées par retournements de préfixes. Six configurations et interface propres, aucune ressource tierce copiée."
+  },
+  "files": {
+    "game.js": "44a81a134747e0bb9de37581a460ad5854a85361b595efe5c7c5cbfed9c9aa38",
+    "index.html": "43394ecc704ed9a79f3e2251122d8b7444eb927473259c9e3aa99b816774ec57",
+    "rules.js": "7c5822743dcd232f1613ccac552188f9951fd3abbe2a13de52111cce5f7662d9",
+    "style.css": "6abfc9f241a8e71488270c46e06af0828e62ca337794a4dc63cb7a7fd3c8098d"
+  }
+}

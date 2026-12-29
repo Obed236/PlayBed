@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre">
+<title id="titre">Rubans retournés</title>
+<rect width="640" height="360" rx="24" fill="#151619"/>
+<g stroke-width="3">
+<rect x="76" y="52" width="106" height="154" rx="12" fill="#36475f" stroke="#71829a"/>
+<rect x="203" y="52" width="106" height="154" rx="12" fill="#e8f4dc" stroke="#638a5e"/>
+<rect x="330" y="52" width="106" height="154" rx="12" fill="#36475f" stroke="#71829a"/>
+<rect x="457" y="52" width="106" height="154" rx="12" fill="#e8f4dc" stroke="#638a5e"/>
+</g>
+<g text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="54">
+<text x="129" y="123" fill="#edf5ff">3</text><text x="256" y="123" fill="#234421">1</text>
+<text x="383" y="123" fill="#edf5ff">4</text><text x="510" y="123" fill="#234421">2</text>
+<g font-size="31"><text x="129" y="170" fill="#edf5ff">↻</text><text x="256" y="170" fill="#234421">✓</text><text x="383" y="170" fill="#edf5ff">↻</text><text x="510" y="170" fill="#234421">✓</text></g>
+</g>
+<path d="M383 231C260 282 130 282 129 229M112 244L129 228L146 246" fill="none" stroke="#ffcf39" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320" y="319" fill="#f7f5ef" font-family="system-ui,sans-serif" font-weight="800" font-size="32" text-anchor="middle">Rubans retournés</text>
+</svg>
