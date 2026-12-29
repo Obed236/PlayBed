@@ -60,6 +60,17 @@ def choose(page,kind,i,slot,width):
         else: page.locator(target).click()
 
 
+def board_geometry(page):
+    # Document coordinates, independent of Playwright scrolling to a control.
+    return page.locator("#board").evaluate("""e=>{const r=e.getBoundingClientRect();
+        return [r.left+scrollX,r.top+scrollY,r.width,r.height]}""")
+
+
+def unchanged_board(page,before):
+    after=board_geometry(page)
+    assert all(abs(a-b)<=1 for a,b in zip(before,after)),(before,after)
+
+
 def case(ctx,base,width,height,theme,rows,index):
     page,other=ctx.new_page(),ctx.new_page()
     errors=[]
@@ -96,7 +107,9 @@ def case(ctx,base,width,height,theme,rows,index):
         page.keyboard.press("Control+z");expect(slot).to_have_text(str(NUMBERS[i][0]))
         page.keyboard.press("Control+z");expect(slot).to_have_text("?")
         assert page.locator('[data-empty=false]').count()==0
+        before=board_geometry(page)
         page.locator("#check").click();expect(page.locator("#info")).to_have_attribute("data-outcome","invalid")
+        unchanged_board(page,before)
         for kind,values,pool in (("numbers",solution[0],NUMBERS[i]),("ops",solution[1],OPS[i])):
             # For commutative rows, deliberately use the exchanged
             # operand order in odd configurations to verify equivalence.
