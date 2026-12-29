@@ -62,10 +62,10 @@
       ['début', 'fin', 'ordre'],
       ['ami', 'ennemi', 'relation'],
       ['bruit', 'silence', 'son'],
-      ['question', 'réponse', 'échange']
+      ['amour', 'haine', 'sentiment']
     ], intruders: [['jardin', 'lieu'], ['fenêtre', 'objet']],
-    order: ['nuit', 'début', 'jardin', 'ennemi', 'bruit', 'réponse',
-      'jour', 'fin', 'ami', 'fenêtre', 'silence', 'question'] },
+    order: ['nuit', 'début', 'jardin', 'ennemi', 'bruit', 'haine',
+      'jour', 'fin', 'ami', 'fenêtre', 'silence', 'amour'] },
     { title: 'La grande girouette', pairs: [
       ['public', 'privé', 'accès'],
       ['visible', 'invisible', 'perception'],
