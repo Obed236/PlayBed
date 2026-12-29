@@ -49,6 +49,10 @@ class AboutPublicCreditSEO(unittest.TestCase):
         "C’est au cours de ses études en informatique, dans le cadre d’un projet universitaire de développement web, qu’il a commencé à concevoir PlayBed. Initialement composé de quelques jeux en Python, le projet a progressivement évolué pour devenir une plateforme de jeux en ligne à part entière.",
         "À travers PlayBed Studio, il souhaite réunir ses passions pour la création et la technologie, en développant des expériences numériques originales, accessibles et ouvertes à tous.",
     )
+    blog_links = (
+        ("https://lapoesiemavie.blogspot.com/", "La poésie, ma vie"),
+        ("https://obedgelly.blogspot.com/", "Au fin fond de ma vie"),
+    )
     generic_history = "PlayBed a été créé dans le cadre d’un projet d’apprentissage en informatique. La mise en ligne publique du site permet aussi de confronter le projet à de vrais usages : déploiement, sécurité, référencement, compatibilité mobile, persistance des données et évolution continue."
 
     def about(self, credit):
@@ -112,6 +116,9 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 self.assertNotIn(self.generic_history, body)
                 self.assertEqual(studio["founder"], {"@type": "Person", "name": self.full_name})
                 self.assertEqual(html.count(self.full_name), 2)
+                for url, label in self.blog_links:
+                    self.assertEqual(html.count(url), 1)
+                    self.assertIn(f'href="{url}">{label}</a>', body)
 
     def test_withdrawn_and_unrecognized_credits(self):
         # No founder data may survive withdrawing the public credit.
@@ -124,6 +131,9 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 self.assertNotIn("Artois", html)
                 self.assertNotIn("founder", studio)
                 self.assertIn(self.generic_history, body)
+                for url, label in self.blog_links:
+                    self.assertNotIn(url, html)
+                    self.assertNotIn(label, html)
                 for paragraph in self.biography:
                     self.assertNotIn(paragraph.replace(self.full_name, "").strip(), body)
         for value, rendered in (
@@ -138,6 +148,9 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 self.assertNotIn("Artois", html)
                 self.assertNotIn("founder", studio)
                 self.assertIn(self.generic_history, body)
+                for url, label in self.blog_links:
+                    self.assertNotIn(url, html)
+                    self.assertNotIn(label, html)
                 for paragraph in self.biography:
                     self.assertNotIn(paragraph.replace(self.full_name, "").strip(), body)
 
@@ -151,6 +164,9 @@ class AboutPublicCreditSEO(unittest.TestCase):
         self.assertNotIn('"founder":', response.text)
         self.assertNotIn('id="founder-credit"', response.text)
         self.assertIn(self.generic_history, response.text)
+        for url, label in self.blog_links:
+            self.assertNotIn(url, response.text)
+            self.assertNotIn(label, response.text)
         for paragraph in self.biography:
             self.assertNotIn(paragraph.replace(self.full_name, "").strip(), response.text)
 
