@@ -23,9 +23,13 @@
   function say(message) { info.textContent = message; }
 
   function refocus(index) {
+    if (state.won) {
+      if (!nextBtn.hidden) { nextBtn.focus(); return true; }
+      resetBtn.focus();
+      return true;
+    }
     var btn = board.querySelector('button.pick[data-index="' + index + '"]');
     if (btn && !btn.disabled) { btn.focus(); return true; }
-    if (state.won && !nextBtn.hidden) { nextBtn.focus(); return true; }
     hintBtn.focus();
     return false;
   }
@@ -84,6 +88,7 @@
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey &&
         !event.altKey && event.key.toLowerCase() === 'z' &&
         tag !== 'SELECT' && tag !== 'INPUT' && tag !== 'TEXTAREA' &&
+        tag !== 'A' && tag !== 'SUMMARY' &&
         !editable && !undoBtn.disabled) {
       event.preventDefault();
       undoBtn.click();
