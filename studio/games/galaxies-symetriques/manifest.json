@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "galaxies-symetriques",
+  "title": "Les galaxies symétriques",
+  "category": "logique",
+  "design_id": "partition-centres-symetrie-rotation-180-connexite",
+  "objective": "Répartis les cases entre les centres fixes : chaque galaxie doit être connexe et symétrique par demi-tour.",
+  "rules": [
+    "Chaque case doit appartenir à exactement une galaxie. Les lettres des centres et leurs ancrages sont fixes.",
+    "Un demi-tour autour du centre transforme toute case d’une galaxie en une autre case de la même galaxie.",
+    "Il faut une région connexe par voisinage horizontal ou vertical. Le voisinage diagonal ne suffit pas.",
+    "Une case et sa jumelle sont attribuées ensemble. Retouche une paire de la galaxie choisie pour la retirer. Indice conseille sans modifier la carte."
+  ],
+  "controls": [
+    "Choisis une commande puis touche les cases. Tab, Entrée ou Espace permettent de jouer au clavier ; Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six cartes de déduction originales conçues pour PlayBed par Atlas ; code, niveaux et interface originaux, principes mathématiques généraux de symétrie centrale et connexité. Aucun code ou ressource tiers copié."
+  },
+  "files": {
+    "game.js": "e8bde87eb8e4e3af74c7b3ba04d8d52baa58e7597ba2fd56f7d1da5206289e2a",
+    "index.html": "4ae938f461296820953aff3b72359f5b0515ae5af2740ff40e993b3cd3ec4ed6",
+    "rules.js": "9c8b11d0e936a9e03568a5e88a75d5503e09b90c770273d65d645754165f5edb",
+    "style.css": "2832aa9c2fed15d42ad4a84c38d179d931dd39576c053ad44cd5e8f747ac8a3a"
+  }
+}
