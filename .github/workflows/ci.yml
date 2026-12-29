@@ -261,6 +261,28 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
+      - name: Chemin des nombres integrated guest proof
+        if: matrix.pack == 'tabletop'
+        run: PYTHONPATH=. python tests/chemin_des_nombres_integrated_browser.py
+
+      - name: Encrypt Chemin des nombres visual proof
+        if: matrix.pack == 'tabletop'
+        run: |
+          set -euo pipefail
+          mkdir -m 700 /tmp/playbed-chemin-proof-sealed
+          python -m zipfile -c /tmp/playbed-chemin-proof.zip /tmp/playbed-chemin-proof/*
+          openssl cms -encrypt -aes-256-gcm -binary -outform DER -in /tmp/playbed-chemin-proof.zip -out /tmp/playbed-chemin-proof-sealed/proof.cms tests/fixtures/studio_four_proof_cert.pem
+          rm /tmp/playbed-chemin-proof.zip
+
+      - name: Upload encrypted Chemin des nombres visual proof
+        if: matrix.pack == 'tabletop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: chemin-des-nombres-visual-encrypted-${{ github.sha }}
+          path: /tmp/playbed-chemin-proof-sealed/proof.cms
+          if-no-files-found: error
+          retention-days: 2
+
       - name: QA editorial and related guides visual checks
         if: matrix.pack == 'tabletop'
         env:
