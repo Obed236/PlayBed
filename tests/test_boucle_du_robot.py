@@ -18,3 +18,16 @@ class SourceTests(unittest.TestCase):
         for token in ['fetch(','localStorage','innerHTML']:self.assertNotIn(token,script)
         svg=ET.parse(ROOT/'docs/boucle-du-robot-couverture.svg').getroot();self.assertIn('sans parcours ni solution',svg.attrib['aria-label'])
         for node in svg.iter():self.assertFalse(node.tag.endswith('script'));self.assertFalse(any(c.isdigit() for c in node.text or ''))
+
+class AccessibilityTextTests(unittest.TestCase):
+    def test_text_alternatives_and_semantics(self):
+        html=(GAME/'index.html').read_text()
+        self.assertIn('id="board" class="gridboard" aria-hidden="true"',html)
+        self.assertIn('id="program" class="program" aria-hidden="true"',html)
+        for id in ('position-text','map-text','result-text'):
+            self.assertIn('<p id="'+id+'"',html)
+        for id in ('program-text','path-text'):
+            self.assertIn('<ol id="'+id+'"',html)
+        for label in ('Repères du terrain','Programme détaillé','Dernier parcours exécuté'):
+            self.assertIn('<summary>'+label+'</summary>',html)
+        self.assertIn('role="status" aria-live="polite"',html)
