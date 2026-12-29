@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Point de fuite | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><h1>Point de fuite</h1><p>Imagine le prolongement des lignes. Place leur point de rencontre avec le plus de précision possible.</p></header>
+<div class="scoreboard"><div><span>Décor</span><strong id="level"></strong></div><div><span>Score</span><strong id="score">0 / 600</strong></div></div>
+<section class="panel" aria-labelledby="scene-name">
+<div class="scenehead"><h2 id="scene-name"></h2><span id="position"></span></div>
+<canvas id="scene" width="640" height="420" tabindex="0" aria-label="Décor en perspective. Place le repère avec les flèches ou au toucher." aria-describedby="instructions">Ce jeu visuel nécessite un navigateur prenant en charge Canvas.</canvas>
+<p id="instructions">Touche le décor ou déplace le repère avec les flèches. Maj + flèche pour aller plus vite.</p>
+<div class="actions"><button type="button" class="primary" id="validate">Valider mon repère</button><button type="button" class="primary" id="next" hidden>Décor suivant</button><button type="button" id="restart">Recommencer</button></div>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+<details><summary>Règles</summary><ul><li>Les segments visibles de chaque décor convergent vers un seul point.</li><li>Place le repère à leur intersection imaginaire puis valide. Les prolongements et le point exact apparaissent.</li><li>Chaque décor rapporte jusqu'à 100 points selon la distance du repère au point de fuite. Six décors, 600 points au maximum.</li><li>Il n'y a pas de chronomètre. Recommencer remet tous les scores à zéro.</li></ul></details>
+</main></body></html>

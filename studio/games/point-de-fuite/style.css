@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+:root{color-scheme:light dark;font:16px/1.45 system-ui,sans-serif;--bg:#151619;--card:#25262c;--ink:#f7f5ef;--soft:#c4c6cc;--line:#777b86;--gold:#ffcf39;--focus:#ffcf39;background:var(--bg);color:var(--ink)}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#626872;--focus:#263e8c}
+:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme]){color-scheme:light;--bg:#f4f4f1;--card:#fff;--ink:#222326;--soft:#474b54;--line:#626872;--focus:#263e8c}}
+body{margin:0}main{width:min(100%,760px);margin:auto;padding:clamp(12px,4vw,25px)}
+h1{font-size:clamp(1.7rem,6vw,2.7rem);line-height:1.13;letter-spacing:-.04em;margin:4px 0}
+h2{font-size:1.05rem;margin:0}header p,#instructions,details{color:var(--soft);font-size:.9rem}
+.scoreboard,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(9px,2.5vw,16px);margin:12px 0}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scoreboard span,.scenehead span{font-size:.8rem;color:var(--soft)}.scoreboard strong{display:block;font-variant-numeric:tabular-nums;font-size:1.28rem}
+.scenehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:640/420;border-radius:10px;background:#172330;touch-action:manipulation;cursor:crosshair}
+button,summary{font:inherit;font-weight:750;cursor:pointer;min-height:44px;min-width:44px;touch-action:manipulation}
+button{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+button.primary{color:#161616;background:var(--gold);border-color:#a47b10}
+button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1 1 125px}
+#status{min-height:3em;font-weight:650;margin-bottom:0}details{border-top:1px solid var(--line);margin-top:14px}summary{padding:10px 0}li{margin-block:8px}
