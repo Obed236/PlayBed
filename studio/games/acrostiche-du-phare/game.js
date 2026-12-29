@@ -22,6 +22,19 @@
 
   function say(message) { info.textContent = message; }
 
+  function focusWord(rowIndex, word) {
+    var buttons = board.querySelectorAll('button.word');
+    for (var k = 0; k < buttons.length; k++) {
+      if (buttons[k].getAttribute('data-row') === String(rowIndex) &&
+          buttons[k].getAttribute('data-word') === word &&
+          !buttons[k].disabled) {
+        buttons[k].focus();
+        return;
+      }
+    }
+    validateBtn.focus();
+  }
+
   function render() {
     var level = R.LEVELS[state.level];
     levelSelect.value = String(state.level);
@@ -51,10 +64,15 @@
         btn.setAttribute('aria-pressed', state.picks[i] === word ? 'true' : 'false');
         btn.setAttribute('aria-label', 'Ligne ' + (i + 1) + ', ' + row[0] +
           ' : choisir ' + word);
+        btn.setAttribute('data-row', String(i));
+        btn.setAttribute('data-word', word);
         btn.addEventListener('click', function () {
           var res = R.choose(state, i, word);
           say(res.ok ? 'Initiales : ' + R.spelled(state) + '.' : res.reason);
           render();
+          /* Le plateau est reconstruit : restituer le focus au bouton
+             equivalent pour ne pas le perdre au clavier. */
+          focusWord(i, word);
         });
         line.appendChild(btn);
       });
@@ -73,6 +91,7 @@
     var res = R.validate(state);
     say(res.reason);
     render();
+    if (state.won) (nextBtn.hidden ? resetBtn : nextBtn).focus();
   });
   hintBtn.addEventListener('click', function () {
     var res = R.hint(state);
@@ -81,9 +100,15 @@
     render();
   });
   undoBtn.addEventListener('click', function () {
+    var wasNextFocused = document.activeElement === nextBtn;
+    var wasUndoFocused = document.activeElement === undoBtn;
     var res = R.undo(state);
     say(res.ok ? 'Choix annulé. Initiales : ' + R.spelled(state) + '.' : res.reason);
     render();
+    if ((wasNextFocused && nextBtn.hidden) ||
+        (wasUndoFocused && undoBtn.disabled)) {
+      validateBtn.focus();
+    }
   });
   resetBtn.addEventListener('click', function () {
     state = R.createState(state.level);
@@ -94,9 +119,15 @@
     state = R.createState(state.level + 1);
     say('Niveau suivant. Indice : ' + R.LEVELS[state.level].theme);
     render();
+    levelSelect.focus();
   });
   document.addEventListener('keydown', function (event) {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
+    var tag = event.target && event.target.tagName;
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey &&
+        !event.altKey && event.key.toLowerCase() === 'z' &&
+        tag !== 'SELECT' && tag !== 'INPUT' && tag !== 'TEXTAREA' &&
+        !(event.target && event.target.isContentEditable) &&
+        state.history.length > 0) {
       event.preventDefault();
       undoBtn.click();
     }

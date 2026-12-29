@@ -21,8 +21,8 @@
     "rights_note": "Création originale PlayBed. Code, interface, niveaux et couverture créés pour PlayBed, sans ressource tierce."
   },
   "files": {
-    "game.js": "b6ba6c2baed4115df9e1f3c50b27fd2242bac217be7afcd13e4424acef2ca484",
-    "index.html": "14c21ff1b34f6d4f8f0dcc99628b23862e077d3732d358bf61ff9e625010a64f",
+    "game.js": "e5af6236c282e48cbbd9819a48a34666311f37043d2c286c1982079cf7a2d00c",
+    "index.html": "78a7143d08c8cc24209e7c78fe76d77f83c0dae361fd86b23bb7a89f8047fedc",
     "rules.js": "4c74aaa5ab8bb294c894b4a289f112d84d2ff4d974325cf32259ccdfb12ff545",
     "style.css": "99a1adc75afef720e816f7a3168038ba7a562a1f9277263b5a119bf2afc57a6e"
   }
