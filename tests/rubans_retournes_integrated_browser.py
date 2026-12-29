@@ -112,6 +112,28 @@ def case(ctx,base,width,height,theme,rows,index):
         assert read_board(page)==tuple(range(1,len(start)+1))
         layout(page,theme,width)
         if i in (0,5): screenshot(page,rows,width,height,theme,i,"won")
+        if i==0:
+            expect(page.locator("#next")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("#level")).to_have_value("1")
+            expect(page.locator("#level")).to_be_focused()
+            assert read_board(page)==STARTS[1]
+            assert page.locator("#score").inner_text()==f"0 · minimum {len(PATHS[1])}"
+            page.locator("#level").select_option("0")
+            # Two legal extra flips cancel exactly. The level must still
+            # accept the same optimal route, and report a non-optimal win.
+            for _ in range(2):
+                page.locator("#board button").nth(0).click()
+                page.locator("#flip").click()
+            assert read_board(page)==start
+            expect(page.locator("#score")).to_have_text(f"2 · minimum {len(path)}")
+            for k in path:
+                page.locator("#board button").nth(k-1).click()
+                page.locator("#flip").click()
+            assert read_board(page)==tuple(range(1,len(start)+1))
+            expect(page.locator("#info")).to_have_attribute("data-outcome","won")
+            expect(page.locator("#info")).to_contain_text("2 au-dessus du minimum")
+            expect(page.locator("#score")).to_have_text(f"{len(path)+2} · minimum {len(path)}")
         page.locator("#reset").click();assert read_board(page)==start
         assert page.locator("#score").inner_text()==f"0 · minimum {len(path)}"
     page.reload()
@@ -155,5 +177,5 @@ def main():
     assert len(rows)==60
     (OUTPUT/"manifest.json").write_text(json.dumps(dict(checkout_commit=sha,candidate_commit=candidate,
        tree=tree,count=len(rows),images=rows),ensure_ascii=False,indent=2)+"\n")
-    print("Rubans : 60 guest optimal wins/replays, 60 screenshots, tree",tree)
+    print("Rubans : 60 guest optimal wins/replays, 10 non-optimal wins, 60 screenshots, tree",tree)
 if __name__=="__main__":main()
