@@ -50,7 +50,7 @@ main{width:min(100%,660px)}
 .board .cell:focus-visible{z-index:2;outline-offset:1px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .legend span{font-size:.82rem;border:1px solid var(--line);border-radius:8px;padding:5px 8px;white-space:nowrap;min-height:28px}
-.legend span[data-used=true]{background:var(--card);border:2px solid var(--good);color:var(--good);font-weight:750}
+
 #info{min-height:3.1em}
 @media(max-width:360px){main{padding:10px}.panel{padding:7px}.board{gap:3px}.board .cell{min-height:44px;aspect-ratio:1}.gamebar{grid-template-columns:1fr}}
 .board{gap:2px}
@@ -68,4 +68,4 @@ main{width:min(100%,660px)}
 .board .cell[data-star=true] .star{color:#302100;background:#ffcf39;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:1.12rem}
 .board .region-letter{position:absolute;top:3px;left:4px}
 .board .star{font-size:1.42rem}
-.sector[data-used=true]{border:2px solid #17632d!important;color:#163d23!important}
+.legend .sector[data-used=true]{background:#e3efdf;color:#163d23;border:2px solid #17632d;font-weight:800}
