@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Vitraux fragmentés | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><h1>Vitraux fragmentés</h1><p>Observe les deux fenêtres. Quel vitrail complet correspond à tous les fragments visibles ?</p></header>
+<div class="scoreboard"><div><span>Verrière</span><strong id="level"></strong></div><div><span>Score</span><strong id="score">0 / 600</strong></div></div>
+<section class="panel" aria-labelledby="round-name"><h2 id="round-name"></h2>
+<div class="views"><div><h3>Fenêtre A</h3><div id="view-a" class="pattern" role="img"></div></div><div><h3>Fenêtre B</h3><div id="view-b" class="pattern" role="img"></div></div></div>
+<p class="instruction">Les cases hachurées cachent un symbole. Les deux fenêtres restent visibles.</p>
+<h2>Choisis un vitrail</h2>
+<div class="choices" id="choices">
+<button type="button" class="option" data-choice="0" aria-pressed="false"><span class="option-label">Vitrail 1</span><span class="pattern"></span></button>
+<button type="button" class="option" data-choice="1" aria-pressed="false"><span class="option-label">Vitrail 2</span><span class="pattern"></span></button>
+<button type="button" class="option" data-choice="2" aria-pressed="false"><span class="option-label">Vitrail 3</span><span class="pattern"></span></button>
+<button type="button" class="option" data-choice="3" aria-pressed="false"><span class="option-label">Vitrail 4</span><span class="pattern"></span></button>
+</div>
+<div class="actions"><button type="button" class="primary" id="validate">Valider</button><button type="button" class="primary" id="next" hidden>Verrière suivante</button><button type="button" id="replay">Recommencer</button></div>
+<p id="status" role="status" aria-live="polite" aria-atomic="true"></p></section>
+<details><summary>Règles</summary><ul><li>Chaque fenêtre révèle des cases différentes du même vitrail. Une seule des quatre propositions correspond aux deux.</li><li>Choisis et valide un vitrail. Une mauvaise réponse est écartée, sans révéler la bonne.</li><li>Six verrières, 100 points chacune, 25 points retirés par choix incorrect. Pas de limite de temps. Les propositions sont mélangées à chaque partie.</li><li>Utilise le toucher ou Tab, Entrée et Espace. Les symboles sont identifiables sans couleur.</li></ul></details>
+</main></body></html>
