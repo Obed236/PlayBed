@@ -43,7 +43,13 @@ def parse_jsonld(html):
 
 class AboutPublicCreditSEO(unittest.TestCase):
     full_name = "Obed Gelly Ousmane Tassango"
-    education = "deuxième année de licence informatique (L2) à l’Université d’Artois"
+    biography = (
+        "Obed Gelly Ousmane Tassango est le fondateur de PlayBed et de PlayBed Studio. Passionné par l’informatique, les nouvelles technologies et l’intelligence artificielle, il nourrit également un intérêt profond pour l’écriture, notamment la poésie.",
+        "Pour lui, écrire un poème et développer une application relèvent d’une même démarche créative : imaginer quelque chose qui n’existe pas encore, lui donner une forme, puis le partager avec les autres. Dans un texte, cette imagination prend vie à travers les mots. Dans un projet informatique, elle se concrétise à travers le code, la conception et l’expérimentation.",
+        "C’est au cours de ses études en informatique, dans le cadre d’un projet universitaire de développement web, qu’il a commencé à concevoir PlayBed. Initialement composé de quelques jeux en Python, le projet a progressivement évolué pour devenir une plateforme de jeux en ligne à part entière.",
+        "À travers PlayBed Studio, il souhaite réunir ses passions pour la création et la technologie, en développant des expériences numériques originales, accessibles et ouvertes à tous.",
+    )
+    generic_history = "PlayBed a été créé dans le cadre d’un projet d’apprentissage en informatique. La mise en ligne publique du site permet aussi de confronter le projet à de vrais usages : déploiement, sécurité, référencement, compatibilité mobile, persistance des données et évolution continue."
 
     def about(self, credit):
         with patch("studio.founder_credit.public_credit", return_value=credit):
@@ -59,6 +65,10 @@ class AboutPublicCreditSEO(unittest.TestCase):
         self.assertEqual(head.count("le studio indépendant qui la développe."), 2)
         self.assertIn("PlayBed est la plateforme de mini-jeux en ligne développée par PlayBed Studio", body)
         self.assertIn('href="/#games"', body)
+        self.assertIn("<h2>Le fondateur</h2>", body)
+        self.assertNotIn("<h2>Le créateur</h2>", body)
+        self.assertNotIn("Artois", html)
+        self.assertNotIn("(L2)", html)
         for link in ('href="/studio', 'href="/createur', 'href="/admin'):
             self.assertNotIn(link, body)
         structured = parse_jsonld(html)
@@ -93,7 +103,13 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 html, body, studio = self.about(name)
                 self.assertEqual(body.count('id="founder-credit"'), 1)
                 self.assertIn(f"<strong>{self.full_name}</strong>", body)
-                self.assertIn(self.education, body)
+                plain = body.replace("<strong>", "").replace("</strong>", "")
+                positions = []
+                for paragraph in self.biography:
+                    self.assertEqual(plain.count(paragraph), 1)
+                    positions.append(plain.index(paragraph))
+                self.assertEqual(positions, sorted(positions))
+                self.assertNotIn(self.generic_history, body)
                 self.assertEqual(studio["founder"], {"@type": "Person", "name": self.full_name})
                 self.assertEqual(html.count(self.full_name), 2)
 
@@ -107,6 +123,9 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 self.assertNotIn("Obed Tassango", html)
                 self.assertNotIn("Artois", html)
                 self.assertNotIn("founder", studio)
+                self.assertIn(self.generic_history, body)
+                for paragraph in self.biography:
+                    self.assertNotIn(paragraph.replace(self.full_name, "").strip(), body)
         for value, rendered in (
             ("Étoile d'Atelier", "Étoile d&#39;Atelier"),
             ("obed tassango", "obed tassango"),
@@ -118,6 +137,9 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 self.assertNotIn(self.full_name, html)
                 self.assertNotIn("Artois", html)
                 self.assertNotIn("founder", studio)
+                self.assertIn(self.generic_history, body)
+                for paragraph in self.biography:
+                    self.assertNotIn(paragraph.replace(self.full_name, "").strip(), body)
 
     def test_credit_failure_is_closed(self):
         with patch("studio.founder_credit.public_credit", side_effect=RuntimeError("QA outage")):
@@ -128,6 +150,9 @@ class AboutPublicCreditSEO(unittest.TestCase):
         self.assertNotIn("Artois", response.text)
         self.assertNotIn('"founder":', response.text)
         self.assertNotIn('id="founder-credit"', response.text)
+        self.assertIn(self.generic_history, response.text)
+        for paragraph in self.biography:
+            self.assertNotIn(paragraph.replace(self.full_name, "").strip(), response.text)
 
     def test_bing_verification_meta_only_in_home_head(self):
         client = test_playbed.app.app.test_client()

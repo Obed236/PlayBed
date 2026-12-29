@@ -127,9 +127,9 @@ def check(browser, base):
             assert urlsplit(page.url).path=='/admin/studio' and not urlsplit(page.url).query
             expect(page.locator('[data-studio-inventory]').first).to_be_visible()
             # Creator lives inside the existing admin shell; public playing pages remain clean even with admin cookie.
-            page.get_by_role('link',name='Créateur',exact=True).click()
+            page.get_by_role('link',name='Fondateur',exact=True).click()
             assert urlsplit(page.url).path=='/admin/studio/createur'
-            expect(page.locator('#creator-title')).to_have_text('Créateur de PlayBed')
+            expect(page.locator('#creator-title')).to_have_text('Fondateur de PlayBed')
             expect(page.locator('meta[name=robots]')).to_have_attribute('content','noindex,nofollow,noarchive')
             assert not page.locator('.studio-creator img,.studio-creator a[href^="http"]').count()
             geometry(page,'.studio-creator .studio-nav a,.studio-creator .studio-button')
@@ -191,4 +191,4 @@ if __name__ == '__main__':
                 browser.close()
         finally:
             server.shutdown();worker.join();server.server_close()
-    print('Studio privé : accès, inventaires, créateur, filtres, clavier, 320/390/1280 et empreintes.')
+    print('Studio privé : accès, inventaires, fondateur, filtres, clavier, 320/390/1280 et empreintes.')

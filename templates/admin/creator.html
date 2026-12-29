@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% block title %}Créateur | PlayBed Studio{% endblock %}
+{% block title %}Fondateur | PlayBed Studio{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/studio-portal.css') }}">{% endblock %}
 {% block content %}
 <article class="studio-portal studio-admin studio-creator">
@@ -7,14 +7,14 @@
         <a href="{{ url_for('admin_studio', tab='catalogue') }}">Catalogue complet</a>
         <a href="{{ url_for('admin_studio') }}#studio-inventory">Inventaire des paquets</a>
         <a href="{{ url_for('admin_studio') }}#studio-sdk">SDK</a>
-        <a href="{{ url_for('admin_creator_page') }}" aria-current="page">Créateur</a>
+        <a href="{{ url_for('admin_creator_page') }}" aria-current="page">Fondateur</a>
     </nav>
     <p class="studio-notice"><strong>Espace privé.</strong> Visible uniquement depuis l’administration.</p>
     <section class="studio-panel" aria-labelledby="creator-title">
         <p class="studio-eyebrow">PlayBed Studio</p>
-        <h1 id="creator-title">Créateur de PlayBed</h1>
+        <h1 id="creator-title">Fondateur de PlayBed</h1>
         <p>PlayBed est une plateforme indépendante de jeux accessibles depuis un navigateur. Son développement réunit la programmation, les interfaces, les bases de données, la sécurité et le déploiement.</p>
-        <h2>Responsabilités du créateur</h2>
+        <h2>Responsabilités du fondateur</h2>
         <p>Concevoir les jeux, assurer leur qualité, maintenir le catalogue et veiller au fonctionnement de la plateforme.</p>
         <p>Tu peux ajouter une présentation de travail facultative. Ce texte est enregistré dans la base PlayBed et visible par les super-administrateurs autorisés. Il n’est jamais affiché sur une page de jeu.</p>
         <p>N’indique ni mot de passe, ni adresse privée, ni lien de profil externe.</p>
@@ -34,8 +34,8 @@
     </section>
     <section class="studio-section studio-panel" aria-labelledby="founder-credit-title">
         <h2 id="founder-credit-title">Crédit public du fondateur</h2>
-        <p>Cette attribution est indépendante de la présentation privée. Seul le nom choisi ci-dessous pourra apparaître sur la page À propos, comme fondateur de PlayBed et de PlayBed Studio, sans lien vers Studio ni les comptes.</p>
-        <p>Un nom publié peut être indexé ou copié par des tiers. Le masquer retire le crédit du site lors d’une nouvelle consultation, mais ne supprime pas les copies externes.</p>
+        <p>Cette attribution est indépendante de la présentation privée. Le nom choisi ci-dessous pourra apparaître sur la page À propos, comme fondateur de PlayBed et de PlayBed Studio. Lorsque le nom public correspond au fondateur reconnu, sa biographie publique approuvée apparaît également. Sinon, seul le nom choisi est affiché. Aucun lien vers Studio ni les comptes.</p>
+        <p>Un nom publié peut être indexé ou copié par des tiers. Le masquer retire le crédit et la biographie du site lors d’une nouvelle consultation, mais ne supprime pas les copies externes.</p>
         {% if credit_invalid %}<p role="alert" class="studio-notice studio-warning">Le nom ou la visibilité ne respecte pas le format autorisé. Rien n’a été modifié.</p>{% endif %}
         {% if credit_saved %}<p role="status" class="studio-notice">Crédit fondateur enregistré.</p>{% endif %}
         <p>État actuel : <strong>{{ 'Publié sur À propos' if credit.published else 'Non publié' }}</strong>.</p>
