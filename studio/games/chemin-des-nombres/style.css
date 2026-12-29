@@ -1,47 +1,48 @@
-/* Theme explicite transmis par le pont PlayBed (data-theme sur
-   la racine) : sombre par defaut, clair creme, et repli sur la
-   preference du systeme uniquement sans attribut. Variables
-   reprises de la charte PlayBed (Rimes croisees). */
+/* Charte PlayBed : fond et cadres neutres clair/sombre,
+   jaune PlayBed #ffcf39 pour l'action principale. Theme
+   explicite transmis par le pont PlayBed (data-theme sur la
+   racine) : sombre par defaut, clair neutre, et repli sur la
+   preference du systeme uniquement sans attribut. */
 :root {
   color-scheme: dark;
-  --night: #2b1a3e; --night-2: #43265e; --ink: #241a30;
-  --bg-1: #43265e; --bg-2: #2b1a3e;
-  --paper: #fffaf0; --accent: #fbbf24; --accent-2: #7dd3fc;
-  --ok: #15803d; --bad: #b91c1c; --muted: #d9cdea;
-  --text: #f8fafc; --surface: rgba(0,0,0,.25);
-  --border: #d9cdea; --focus: #fbbf24; --eyebrow: #fbbf24;
-  --primary-border: #fbbf24;
+  --ink: #222326;
+  --bg: #151619;
+  --paper: #ffffff; --accent: #ffcf39; --accent-2: #7dd3fc;
+  --ok: #15803d; --bad: #b91c1c; --muted: #c4c6cc;
+  --text: #f7f5ef; --surface: #25262c;
+  --border: #818690; --focus: #ffffff; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg-1: #43265e; --bg-2: #2b1a3e;
-  --text: #f8fafc; --muted: #d9cdea;
-  --surface: rgba(0,0,0,.25); --border: #d9cdea;
-  --focus: #fbbf24; --eyebrow: #fbbf24;
-  --primary-border: #fbbf24;
+  --bg: #151619;
+  --text: #f7f5ef; --muted: #c4c6cc;
+  --surface: #25262c; --border: #818690;
+  --focus: #ffffff; --eyebrow: #ffcf39;
+  --primary-border: #ffcf39;
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg-1: #fff7e6; --bg-2: #fdeeda;
-  --text: #2b1a3e; --muted: #5b4a73;
-  --surface: #fffdf7; --border: #6d4c9f;
-  --focus: #92400e; --eyebrow: #92400e;
-  --primary-border: #92400e;
+  --bg: #f4f4f1;
+  --text: #222326; --muted: #474b54;
+  --surface: #ffffff; --border: #7f8289;
+  --focus: #263e8c; --eyebrow: #7a5b00;
+  --primary-border: #7a5b00;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
     color-scheme: light;
-    --bg-1: #fff7e6; --bg-2: #fdeeda;
-    --text: #2b1a3e; --muted: #5b4a73;
-    --surface: #fffdf7; --border: #6d4c9f;
-    --focus: #92400e; --eyebrow: #92400e;
-    --primary-border: #92400e;
+    --bg: #f4f4f1;
+    --text: #222326; --muted: #474b54;
+    --surface: #ffffff; --border: #7f8289;
+    --focus: #263e8c; --eyebrow: #7a5b00;
+    --primary-border: #7a5b00;
   }
 }
 * { box-sizing: border-box; }
 body {
   margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  background: var(--bg);
   color: var(--text); min-height: 100vh;
 }
 main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
@@ -99,10 +100,10 @@ select { font: inherit; min-height: 44px; min-width: 44px; padding: 6px 8px;
   font-variant-numeric: tabular-nums;
   min-width: 44px; min-height: 44px; aspect-ratio: 1;
   padding: 4px; border-radius: 10px;
-  border: 2px dashed #8b7aa8;
+  border: 2px dashed #7f8289;
   background: var(--paper); color: var(--ink); cursor: pointer;
 }
-.cell.filled { border-style: solid; border-color: var(--night-2);
+.cell.filled { border-style: solid; border-color: var(--ink);
   background: #dbeafe; }
 .cell.clue { border-style: solid; border-color: #92400e;
   background: #fde68a; cursor: default; }
@@ -131,13 +132,13 @@ select { font: inherit; min-height: 44px; min-width: 44px; padding: 6px 8px;
 .chip.used { opacity: .55; }
 .chip.clue-chip { background: #fde68a; border-color: #92400e;
   color: var(--ink); opacity: 1; }
-.chip.clue-chip .detail { color: #5b4a73; }
+.chip.clue-chip .detail { color: #474b54; }
 .chip:disabled { opacity: .45; cursor: default; }
 .chip.clue-chip:disabled { opacity: 1; }
 button:focus-visible, select:focus-visible, summary:focus-visible,
 #info:focus-visible {
   outline: 3px solid var(--focus); outline-offset: 2px;
-  box-shadow: 0 0 0 6px var(--ink); }
+  box-shadow: 0 0 0 6px var(--bg); }
 details { background: var(--surface); border-radius: 12px;
   padding: 10px 14px; line-height: 1.5; margin-top: 16px; }
 details summary { cursor: pointer; font-weight: 700; min-height: 44px;

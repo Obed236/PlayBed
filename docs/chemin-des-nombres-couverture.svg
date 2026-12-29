@@ -1,61 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : une grille et le chemin numéroté de 1 à 16 qui la traverse en touchant chaque case voisine, même en diagonale">
 <title>Chemin des nombres</title>
-<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<rect width="640" height="220" rx="18" fill="#151619"/>
 <g font-family="Georgia, serif" font-weight="bold">
-<text x="48" y="72" font-size="34" fill="#f8fafc">1, 2, 3…</text>
-<text x="48" y="116" font-size="21" fill="#d9cdea">chaque nombre touche</text>
-<text x="48" y="146" font-size="21" fill="#d9cdea">le suivant, même</text>
-<text x="48" y="176" font-size="21" fill="#d9cdea">en diagonale</text>
+<text x="48" y="72" font-size="34" fill="#f7f5ef">1, 2, 3…</text>
+<text x="48" y="116" font-size="21" fill="#c4c6cc">chaque nombre touche</text>
+<text x="48" y="146" font-size="21" fill="#c4c6cc">le suivant, même</text>
+<text x="48" y="176" font-size="21" fill="#c4c6cc">en diagonale</text>
 </g>
-<rect x="392" y="14" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="440" y="14" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="488" y="14" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="536" y="14" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="392" y="62" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="440" y="62" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="488" y="62" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="536" y="62" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="392" y="110" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="440" y="110" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="488" y="110" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="536" y="110" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="392" y="158" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="440" y="158" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="488" y="158" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<rect x="536" y="158" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
-<polyline class="cover-path" points="560,182 512,182 560,134 560,86 560,38 512,38 512,86 464,38 416,38 416,86 464,86 512,134 464,182 416,134 464,134 416,182" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="392" y="14" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="440" y="14" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="488" y="14" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="536" y="14" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="392" y="62" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="440" y="62" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="488" y="62" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="536" y="62" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="392" y="110" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="440" y="110" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="488" y="110" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="536" y="110" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="392" y="158" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="440" y="158" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="488" y="158" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<rect x="536" y="158" width="48" height="48" fill="#ffffff" stroke="#818690" stroke-width="2"/>
+<polyline class="cover-path" points="560,182 512,182 560,134 560,86 560,38 512,38 512,86 464,38 416,38 416,86 464,86 512,134 464,182 416,134 464,134 416,182" fill="none" stroke="#ffcf39" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
 <g font-family="system-ui, sans-serif" font-size="14" font-weight="bold" text-anchor="middle">
-<circle cx="560" cy="182" r="15" fill="#fbbf24"/>
-<text x="560" y="187" fill="#241a30">1</text>
+<circle cx="560" cy="182" r="15" fill="#ffcf39"/>
+<text x="560" y="187" fill="#222326">1</text>
 <circle cx="512" cy="182" r="15" fill="#7dd3fc"/>
-<text x="512" y="187" fill="#241a30">2</text>
+<text x="512" y="187" fill="#222326">2</text>
 <circle cx="560" cy="134" r="15" fill="#7dd3fc"/>
-<text x="560" y="139" fill="#241a30">3</text>
+<text x="560" y="139" fill="#222326">3</text>
 <circle cx="560" cy="86" r="15" fill="#7dd3fc"/>
-<text x="560" y="91" fill="#241a30">4</text>
+<text x="560" y="91" fill="#222326">4</text>
 <circle cx="560" cy="38" r="15" fill="#7dd3fc"/>
-<text x="560" y="43" fill="#241a30">5</text>
+<text x="560" y="43" fill="#222326">5</text>
 <circle cx="512" cy="38" r="15" fill="#7dd3fc"/>
-<text x="512" y="43" fill="#241a30">6</text>
+<text x="512" y="43" fill="#222326">6</text>
 <circle cx="512" cy="86" r="15" fill="#7dd3fc"/>
-<text x="512" y="91" fill="#241a30">7</text>
+<text x="512" y="91" fill="#222326">7</text>
 <circle cx="464" cy="38" r="15" fill="#7dd3fc"/>
-<text x="464" y="43" fill="#241a30">8</text>
+<text x="464" y="43" fill="#222326">8</text>
 <circle cx="416" cy="38" r="15" fill="#7dd3fc"/>
-<text x="416" y="43" fill="#241a30">9</text>
+<text x="416" y="43" fill="#222326">9</text>
 <circle cx="416" cy="86" r="15" fill="#7dd3fc"/>
-<text x="416" y="91" fill="#241a30">10</text>
+<text x="416" y="91" fill="#222326">10</text>
 <circle cx="464" cy="86" r="15" fill="#7dd3fc"/>
-<text x="464" y="91" fill="#241a30">11</text>
+<text x="464" y="91" fill="#222326">11</text>
 <circle cx="512" cy="134" r="15" fill="#7dd3fc"/>
-<text x="512" y="139" fill="#241a30">12</text>
+<text x="512" y="139" fill="#222326">12</text>
 <circle cx="464" cy="182" r="15" fill="#7dd3fc"/>
-<text x="464" y="187" fill="#241a30">13</text>
+<text x="464" y="187" fill="#222326">13</text>
 <circle cx="416" cy="134" r="15" fill="#7dd3fc"/>
-<text x="416" y="139" fill="#241a30">14</text>
+<text x="416" y="139" fill="#222326">14</text>
 <circle cx="464" cy="134" r="15" fill="#7dd3fc"/>
-<text x="464" y="139" fill="#241a30">15</text>
-<circle cx="416" cy="182" r="15" fill="#fbbf24"/>
-<text x="416" y="187" fill="#241a30">16</text>
+<text x="464" y="139" fill="#222326">15</text>
+<circle cx="416" cy="182" r="15" fill="#ffcf39"/>
+<text x="416" y="187" fill="#222326">16</text>
 </g>
 </svg>

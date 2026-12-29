@@ -64,10 +64,16 @@ class CheminDesNombresTest(unittest.TestCase):
         assert "@media (prefers-color-scheme: light)" in css
         assert "color-scheme: light" in css
         assert "color-scheme: dark" in css
-        for token in ("--bg-1", "--surface", "--text",
+        for token in ("--bg", "--surface", "--text",
                       "--border", "--focus"):
             assert token in css
-        assert "--bg-1: #fff7e6" in css  # clair creme
+        # Charte PlayBed : fond/cadres neutres, CTA jaune.
+        assert "--bg: #f4f4f1" in css  # clair neutre
+        assert "--bg: #151619" in css  # sombre neutre
+        assert "--accent: #ffcf39" in css
+        for violet in ("#43265e", "#2b1a3e", "#fff7e6",
+                       "#fdeeda", "#fbbf24"):
+            assert violet not in css
         assert ".controls button[hidden]" in css
         assert "visibility: hidden" in css
         assert "#info { min-height: 6.8em" in css
