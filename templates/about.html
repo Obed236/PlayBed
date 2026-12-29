@@ -1,7 +1,32 @@
 {% extends "base.html" %}
-{% block title %}À propos de PlayBed - Plateforme de mini-jeux gratuits{% endblock %}
-{% block description %}Découvre l'histoire de PlayBed, un projet étudiant en informatique devenu une plateforme publique de mini-jeux avec niveaux, missions, défis et classements.{% endblock %}
-{% block og_description %}Découvre l'origine, les objectifs et le fonctionnement du projet PlayBed.{% endblock %}
+{# Expand only the two explicitly authorized public credit names. #}
+{% set recognized_founder = founder_credit in ("Obed Tassango", "Obed Gelly Ousmane Tassango") %}
+{% set public_founder_name = "Obed Gelly Ousmane Tassango" if recognized_founder else founder_credit %}
+{% block title %}À propos de PlayBed et de PlayBed Studio{% endblock %}
+{% block description %}Découvrez PlayBed, la plateforme de mini-jeux gratuits en ligne, et PlayBed Studio, le studio indépendant qui la développe.{% endblock %}
+{% block og_title %}À propos de PlayBed et de PlayBed Studio{% endblock %}
+{% block og_description %}Découvrez PlayBed, la plateforme de mini-jeux gratuits en ligne, et PlayBed Studio, le studio indépendant qui la développe.{% endblock %}
+{% block head_extra %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://playbed.fr/#studio",
+  "name": "PlayBed Studio",
+  "url": "https://playbed.fr/a-propos",
+  "description": "Studio indépendant de développement de jeux et de la plateforme PlayBed.",
+  "brand": {
+    "@type": "Brand",
+    "name": "PlayBed",
+    "url": "https://playbed.fr/"
+  }{% if recognized_founder %},
+  "founder": {
+    "@type": "Person",
+    "name": {{ public_founder_name | tojson }}
+  }{% endif %}
+}
+</script>
+{% endblock %}
 {% block content %}
 <main class="content-shell">
     <header class="content-hero">
@@ -11,6 +36,9 @@
     </header>
 
     <article class="content-card prose">
+        <h2>PlayBed et PlayBed Studio</h2>
+        <p>PlayBed est la plateforme de mini-jeux en ligne développée par PlayBed Studio, un studio indépendant de développement de jeux. PlayBed Studio conçoit les jeux et développe la plateforme PlayBed.</p>
+
         <h2>Pourquoi PlayBed a été créé</h2>
         <p>À l'origine, PlayBed est né comme un projet informatique permettant de mettre en pratique plusieurs compétences : programmation Python, développement web, gestion des routes d'une application, création d'une interface en HTML et CSS, déploiement sur un serveur et mise en ligne d'un service accessible au public.</p>
         <p>Le projet a ensuite évolué au-delà de sa version initiale. L'idée n'était plus seulement de faire fonctionner quelques jeux localement, mais de construire une véritable plateforme capable d'accueillir des joueurs, d'enregistrer des scores et de proposer une expérience agréable sur ordinateur comme sur téléphone.</p>
@@ -26,7 +54,8 @@
         <p>Le projet reste vivant. Les données d'usage des principales fonctionnalités peuvent aider à comprendre quels jeux sont lancés, quels parcours sont utilisés et quelles fonctions méritent d'être améliorées, dans le respect des choix de confidentialité applicables.</p>
 
         <h2>Le créateur</h2>
-        {% if founder_credit %}<p id="founder-credit"><strong>{{ founder_credit }}</strong>, fondateur de PlayBed et de PlayBed Studio.</p>{% endif %}
+        {% if founder_credit %}<p id="founder-credit"><strong>{{ public_founder_name }}</strong>, fondateur de PlayBed et de PlayBed Studio.</p>
+        {% if recognized_founder %}<p>Il est étudiant en deuxième année de licence informatique (L2) à l’Université d’Artois.</p>{% endif %}{% endif %}
         <p>PlayBed a été créé dans le cadre d’un projet d’apprentissage en informatique. La mise en ligne publique du site permet aussi de confronter le projet à de vrais usages : déploiement, sécurité, référencement, compatibilité mobile, persistance des données et évolution continue.</p>
 
         <div class="content-actions">
