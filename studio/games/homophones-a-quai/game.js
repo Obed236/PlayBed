@@ -118,7 +118,10 @@
     } else if (result.solved) {
       setInfo("Bravo, cinq sur cinq ! " +
         (state.hints ? "Indices utilisés : " + state.hints + ". " : "") +
-        "Lis les explications, puis passe au niveau suivant.");
+        (state.levelIndex + 1 < R.LEVELS.length
+          ? "Lis les explications, puis passe au niveau suivant."
+          : "Dernier niveau terminé : lis les explications, " +
+            "puis rejoue le niveau 1 si tu veux."));
     } else {
       setInfo(result.correct + " réponse(s) juste(s) sur cinq. " +
         "Les phrases entourées en rouge sont à revoir : " +

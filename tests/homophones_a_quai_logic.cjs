@@ -72,4 +72,25 @@ R.LEVELS.forEach((level, li) => {
   assert.strictEqual(R.createState(6), null);
   assert.strictEqual(R.createState(-1), null);
 }
+// Message de victoire du dernier niveau (signal Vega) : le texte
+// final ne doit pas annoncer un niveau suivant inexistant, il doit
+// s'aligner sur le bouton « Rejouer le niveau 1 ».
+{
+  const fs = require("node:fs");
+  const gameSrc = fs.readFileSync(path.join(__dirname, "..", "studio",
+    "games", "homophones-a-quai", "game.js"), "utf8");
+  assert.ok(gameSrc.includes("Dernier niveau terminé"),
+            "message final du niveau 6 present");
+  assert.ok(gameSrc.includes("rejoue le niveau 1"),
+            "message final aligne sur le bouton de rejeu");
+  const solvedAt = gameSrc.indexOf("Bravo, cinq sur cinq");
+  const branchAt = gameSrc.indexOf(
+    "state.levelIndex + 1 < R.LEVELS.length", solvedAt);
+  const nextAt = gameSrc.indexOf("passe au niveau suivant", solvedAt);
+  const finalAt = gameSrc.indexOf("Dernier niveau terminé", solvedAt);
+  assert.ok(solvedAt >= 0 && branchAt > solvedAt,
+            "message de victoire conditionne au niveau");
+  assert.ok(nextAt > branchAt && finalAt > nextAt,
+            "niveau suivant seulement hors dernier niveau");
+}
 console.log("homophones_a_quai_logic OK : 6 niveaux, 30 phrases");
