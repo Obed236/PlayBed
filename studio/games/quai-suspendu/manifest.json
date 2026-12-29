@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "quai-suspendu",
+  "title": "Quai suspendu",
+  "category": "arcade",
+  "design_id": "treuils-independants-amarrage-double",
+  "objective": "Pilote les deux treuils et maintiens les contacts avec les appuis mobiles pendant une seconde.",
+  "rules": [
+    "Chaque treuil commande indépendamment une extrémité de la passerelle.",
+    "Les appuis oscillent à des rythmes distincts. Atteindre les deux zones pointillées et conserver le double contact pendant une seconde continue.",
+    "La perte de l’un des contacts remet le maintien à zéro. Six amarrages progressifs, sans limite de temps. La pause fige la simulation."
+  ],
+  "controls": [
+    "Maintiens Monter ou Descendre pour chaque treuil, tactile multitouch ou clavier 1/2 pour gauche et flèche haut/bas pour droit. Commencer, pause, reprendre et recommencer."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mécanique, décors et code originaux conçus pour PlayBed. Aucune ressource externe."
+  },
+  "files": {
+    "game.js": "3de93fa925214d50c3793a4d31198ef7ee1ce670969cfac1c301711511097ea5",
+    "index.html": "742591ba08cb9a30bdade01d97c0b0af76c7da4f579e1a19157e6fb524bcc251",
+    "rules.js": "0aba963806de97db7f86b3ffb4ded12b8f71cc8a782a01e4fa10103e9a8b5a8b",
+    "style.css": "6cf79b56141125387699b2a2cfb3dbb6cefc72c74734316723d78d3fcc68469b"
+  }
+}
