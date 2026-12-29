@@ -21,6 +21,19 @@ R.LEVELS.forEach((level, li) => {
     const sentence = q.before + "___" + q.after;
     assert.ok(!seenSentences.has(sentence), "phrase en double");
     seenSentences.add(sentence);
+    // Casse coherente avec la position dans la phrase (signal
+    // Helios/Neo) : majuscule seulement en debut de phrase,
+    // minuscule en milieu de phrase, pour toutes les options.
+    q.options.forEach((option) => {
+      const first = option.charAt(0);
+      if (q.before === "") {
+        assert.strictEqual(first, first.toUpperCase(),
+          "majuscule en debut de phrase : " + sentence);
+      } else {
+        assert.strictEqual(first, first.toLowerCase(),
+          "minuscule en milieu de phrase : " + sentence);
+      }
+    });
   });
   // Rejeu gagnant par l'API publique.
   const state = R.createState(li);
