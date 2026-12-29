@@ -146,6 +146,8 @@ jobs:
           node tests/recto_verso_des_sommes_dom.cjs
           node tests/phares_en_veille_logic.cjs
           node tests/phares_en_veille_dom.cjs
+          node tests/chemin_des_nombres_logic.cjs
+          node tests/chemin_des_nombres_dom.cjs
       - name: Test SDK rules and quarantine scaffolder
         run: |
           node tests/sdk_engine_logic.cjs
@@ -164,6 +166,7 @@ jobs:
         include:
           - shard: A
             scripts: >-
+              chemin_des_nombres_browser.py
               grand_plongeon_browser.py
               rosace_des_eclats_browser.py
               syllabes_en_file_qa_browser.py

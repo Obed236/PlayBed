@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="cover" viewBox="0 0 640 220" role="img" aria-label="Exemple partiel sur une grille de 3 par 3 : quatre nombres successifs se touchent par un côté ou un coin, sans montrer la solution d'un niveau.">
+<title>Chemin des nombres : exemple partiel</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<g font-family="Georgia, serif" font-weight="bold">
+<text x="48" y="72" font-size="34" fill="#f8fafc">1, 2, 3…</text>
+<text x="48" y="116" font-size="21" fill="#d9cdea">chaque nombre touche</text>
+<text x="48" y="146" font-size="21" fill="#d9cdea">le suivant, même</text>
+<text x="48" y="176" font-size="21" fill="#d9cdea">en diagonale</text>
+<text x="48" y="203" font-size="21" fill="#fbbf24">Exemple partiel</text>
+</g>
+<rect x="416" y="38" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="464" y="38" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="512" y="38" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="416" y="86" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="464" y="86" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="512" y="86" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="416" y="134" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="464" y="134" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<rect x="512" y="134" width="48" height="48" fill="#fffaf0" stroke="#8b7aa8" stroke-width="2"/>
+<polyline class="cover-path" data-example="partial-3x3" points="440,62 488,110 536,110 536,158" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<g font-family="system-ui, sans-serif" font-size="17" font-weight="bold" text-anchor="middle">
+<circle cx="440" cy="62" r="16" fill="#fbbf24"/>
+<text data-example-value="1" x="440" y="68" fill="#241a30">1</text>
+<circle cx="488" cy="110" r="16" fill="#7dd3fc"/>
+<text data-example-value="2" x="488" y="116" fill="#241a30">2</text>
+<circle cx="536" cy="110" r="16" fill="#7dd3fc"/>
+<text data-example-value="3" x="536" y="116" fill="#241a30">3</text>
+<circle cx="536" cy="158" r="16" fill="#7dd3fc"/>
+<text data-example-value="4" x="536" y="164" fill="#241a30">4</text>
+</g>
+</svg>

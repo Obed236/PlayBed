@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "chemin-des-nombres",
+  "title": "Chemin des nombres",
+  "category": "logique",
+  "design_id": "chemin-roi-1-a-n-indices-solution-unique",
+  "objective": "Complète la grille de 1 à N : chaque nombre touche le précédent et le suivant, même en diagonale, autour d'indices fixes.",
+  "rules": [
+    "Choisis un nombre (le prochain du chemin est suggéré), puis une case libre. Touche une case remplie, hors indice, pour retirer son nombre.",
+    "Chaque nombre doit toucher le précédent et le suivant, par un côté ou par un coin : voisins du roi. Les conflits sont signalés en rouge.",
+    "Les nombres dorés sont des indices fixes, non modifiables. Chaque niveau a exactement une solution.",
+    "Validation libre et illimitée : incomplète ou en conflit, elle informe sans faire perdre. L'indice place un nombre de la solution."
+  ],
+  "controls": [
+    "Touche un nombre de la réserve, puis une case libre. Touche une case remplie, hors indice, pour retirer son nombre.",
+    "Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, flèches dans la grille, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Création originale PlayBed. Code, interface, grilles et couverture créés pour PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "fe33c5a77edc9bdb89dc30b62efa070c6c8e42dc18d338193a12675b11bd23e6",
+    "index.html": "69a79c72613c3d44a67254f1dddd1fb6d65c7bdf70187dbe994c1f1f0087d0b8",
+    "rules.js": "f8ff67fbc9325ccc0e5451718d70600c3f23618480e8261612c783255f9d8750",
+    "style.css": "b3d01c242f0e2e94a504d1ed09092dfdc21e7090db14b14b0117158a9571116a"
+  }
+}
