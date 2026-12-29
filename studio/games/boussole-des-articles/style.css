@@ -1,0 +1,96 @@
+/* Charte PlayBed : theme explicite transmis par le pont
+   (data-theme sur la racine), sombre par defaut, clair creme,
+   repli sur la preference du systeme sans attribut. */
+:root {
+  color-scheme: dark;
+  --night: #2b1a3e; --night-2: #43265e; --ink: #241a30;
+  --bg-1: #43265e; --bg-2: #2b1a3e;
+  --paper: #fffaf0; --accent: #fbbf24; --accent-2: #7dd3fc;
+  --ok: #15803d; --bad: #b91c1c; --muted: #d9cdea;
+  --text: #f8fafc; --surface: rgba(0,0,0,.25);
+  --border: #d9cdea; --focus: #fbbf24; --eyebrow: #fbbf24;
+  --primary-border: #fbbf24;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-1: #43265e; --bg-2: #2b1a3e;
+  --text: #f8fafc; --muted: #d9cdea;
+  --surface: rgba(0,0,0,.25); --border: #d9cdea;
+  --focus: #fbbf24; --eyebrow: #fbbf24;
+  --primary-border: #fbbf24;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-1: #fff7e6; --bg-2: #fdeeda;
+  --text: #2b1a3e; --muted: #5b4a73;
+  --surface: #fffdf7; --border: #6d4c9f;
+  --focus: #92400e; --eyebrow: #92400e;
+  --primary-border: #92400e;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg-1: #fff7e6; --bg-2: #fdeeda;
+    --text: #2b1a3e; --muted: #5b4a73;
+    --surface: #fffdf7; --border: #6d4c9f;
+    --focus: #92400e; --eyebrow: #92400e;
+    --primary-border: #92400e;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  color: var(--text); min-height: 100vh;
+}
+main { max-width: 640px; margin: 0 auto; padding: 16px 14px 40px; }
+header h1 { margin: 4px 0 6px; font-size: 1.9rem; }
+header p { margin: 0 0 14px; line-height: 1.45; color: var(--muted); }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em;
+  font-size: .72rem; color: var(--eyebrow); font-weight: 700; }
+.gamebar { display: flex; flex-wrap: wrap; gap: 10px 18px;
+  align-items: center; justify-content: space-between;
+  background: var(--surface); border-radius: 12px; padding: 10px 14px; }
+.level-label { font-weight: 600; display: flex; gap: 8px; align-items: center; }
+select { font: inherit; min-height: 44px; min-width: 44px; padding: 6px 8px;
+  border-radius: 8px; border: 2px solid var(--border);
+  background: var(--paper); color: var(--ink); }
+.progress { font-variant-numeric: tabular-nums; font-weight: 600;
+  line-height: 1.3; min-height: 2.6em; flex: 1 1 200px; }
+.cover { display: block; width: 100%; height: auto; margin: 12px 0 4px;
+  border-radius: 14px; }
+#board { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 10px; margin-top: 12px; }
+.card { border: 2px solid var(--border); border-radius: 12px;
+  background: var(--surface); padding: 12px 10px 10px;
+  display: flex; flex-direction: column; gap: 10px; }
+.card.found { background: var(--ok); border-color: var(--ok); color: #ffffff; }
+.card-word { font-weight: 700; font-size: 1.12rem; text-align: center;
+  min-height: 1.5em; line-height: 1.5; }
+.choices { display: flex; gap: 8px; }
+.choice { flex: 1; font: inherit; font-weight: 700; padding: 10px 6px;
+  min-width: 44px; min-height: 44px; border-radius: 10px;
+  border: 2px solid var(--border); background: transparent;
+  color: var(--text); cursor: pointer; }
+.card.found .choice { border-color: rgba(255,255,255,.65);
+  color: #ffffff; opacity: .75; }
+.choice:disabled { cursor: default; }
+button:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 2px; }
+#info { min-height: 3.4em; margin: 12px 2px 4px; font-size: 1.02rem;
+  line-height: 1.45; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 4px;
+  min-height: 44px; }
+.controls button { font: inherit; font-weight: 700; padding: 10px 16px;
+  min-width: 44px; min-height: 44px; border-radius: 10px;
+  border: 2px solid var(--border); background: transparent;
+  color: var(--text); cursor: pointer; }
+.controls button.primary { background: var(--accent);
+  border-color: var(--primary-border); color: var(--ink); }
+.controls button:disabled { opacity: .45; cursor: default; }
+.controls button[hidden] { display: inline-block; visibility: hidden; }
+.help { margin-top: 22px; line-height: 1.5; color: var(--muted); }
+.help h2 { color: var(--text); font-size: 1.15rem; }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
