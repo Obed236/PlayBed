@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="titre">
+<title id="titre">Empreintes en rotation</title><rect width="640" height="360" rx="24" fill="#151619"/>
+<g fill="#364152" stroke="#71829a" stroke-width="2">
+<rect x="70" y="58" width="54" height="54" rx="8"/><rect x="130" y="58" width="54" height="54" rx="8"/><rect x="190" y="58" width="54" height="54" rx="8"/>
+<rect x="70" y="118" width="54" height="54" rx="8"/><rect x="130" y="118" width="54" height="54" rx="8"/><rect x="190" y="118" width="54" height="54" rx="8"/>
+<rect x="70" y="178" width="54" height="54" rx="8"/><rect x="130" y="178" width="54" height="54" rx="8"/><rect x="190" y="178" width="54" height="54" rx="8"/>
+<rect x="396" y="58" width="54" height="54" rx="8"/><rect x="456" y="58" width="54" height="54" rx="8"/><rect x="516" y="58" width="54" height="54" rx="8"/>
+<rect x="396" y="118" width="54" height="54" rx="8"/><rect x="456" y="118" width="54" height="54" rx="8"/><rect x="516" y="118" width="54" height="54" rx="8"/>
+<rect x="396" y="178" width="54" height="54" rx="8"/><rect x="456" y="178" width="54" height="54" rx="8"/><rect x="516" y="178" width="54" height="54" rx="8"/>
+</g>
+<g fill="#dbeed6"><circle cx="97" cy="85" r="18"/><circle cx="97" cy="145" r="18"/><circle cx="157" cy="145" r="18"/><circle cx="217" cy="205" r="18"/><circle cx="483" cy="85" r="18"/><circle cx="543" cy="85" r="18"/><circle cx="483" cy="145" r="18"/><circle cx="423" cy="205" r="18"/></g>
+<path d="M288 115C320 87 356 120 344 154C336 175 316 179 295 167M307 190L293 166L319 164" fill="none" stroke="#ffcf39" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="320" y="315" fill="#f7f5ef" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle" font-size="32">Empreintes en rotation</text>
+</svg>

@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "empreintes-en-rotation",
+  "title": "Empreintes en rotation",
+  "category": "logique",
+  "design_id": "memorisation-motif-transformation-geometrique-reconstruction",
+  "objective": "Reconstruis de mémoire une empreinte après la rotation ou le miroir annoncé.",
+  "rules": [
+    "Observe la grille originale autant que nécessaire ; Masquer et reconstruire retire le modèle.",
+    "Applique la transformation indiquée. Si deux étapes sont annoncées, applique-les dans l'ordre.",
+    "Touche les cases pour les marquer ou les vider. Valider compte les différences ; une empreinte exacte remporte le niveau.",
+    "Revoir montre le modèle en préservant la reconstruction et compte une aide. Indice conseille sans modifier ; Annuler restaure le dernier changement."
+  ],
+  "controls": [
+    "Tab, Entrée ou Espace utilisent les commandes natives ; touche les cases pour alterner vide et marquée. Ctrl+Z ou Cmd+Z annule."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six motifs et parcours de transformation originaux conçus pour PlayBed, règles, code et interface originaux, aucune ressource tierce copiée."
+  },
+  "files": {
+    "game.js": "3cc95fbc0ccca9f8512d11453326c1c042125b59dc9948a7048c0d54c5c9d654",
+    "index.html": "f0b0117ac4a7edf9f55c9afa2de8f5e7e0f633ec1126a6770380c9b5f3cef86c",
+    "rules.js": "73e6b01a1e972ca3174f455f56080f38f3210756b952f3fc52775b5e3357480e",
+    "style.css": "2a3e9c5d7253d9ffb71d15364f7e7fcb599ce234c28810547d373368e83b2283"
+  }
+}

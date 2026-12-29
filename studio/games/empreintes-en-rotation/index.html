@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Empreintes en rotation | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Empreintes en rotation</h1><p>Observe une empreinte, puis reproduis-la après la transformation annoncée. Prends ton temps : aucun chronomètre.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Aides utilisées</span><strong id="score"></strong></div></div>
+<section class="panel" aria-labelledby="transformation-title"><h2 id="transformation-title">Transformation</h2><p id="instruction"></p></section>
+<section class="panel" aria-labelledby="board-title"><h2 id="board-title">Empreinte à observer</h2><div id="board" class="board"></div><p id="board-help">● = marquée, ○ = vide.</p></section>
+<div class="actions"><button type="button" class="primary" id="primary">Masquer et reconstruire</button><button type="button" id="review">Revoir</button><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<details><summary>Règles et commandes</summary><ul>
+<li>Observe la grille originale autant que nécessaire. Masquer et reconstruire retire le modèle.</li>
+<li>Applique mentalement la rotation ou le miroir décrit. Si deux étapes sont indiquées, respecte leur ordre.</li>
+<li>Touche une case pour la marquer ou la vider. Valider compte les cases différentes, sans limite d'essais.</li>
+<li>Revoir affiche à nouveau le modèle sans effacer ta reconstruction et comptabilise une aide. Indice indique une case à modifier, sans la modifier pour toi.</li>
+<li>Une empreinte parfaite remporte le niveau. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z (ou Cmd+Z) annule le dernier changement.</li>
+</ul></details>
+</main></body></html>
