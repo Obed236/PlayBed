@@ -1,11 +1,44 @@
 """Public identity SEO, without consulting the private creator profile."""
 import json
-import re
 import unittest
+from html.parser import HTMLParser
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 import test_playbed
+
+
+class JSONLDParser(HTMLParser):
+    """Read JSON-LD script elements regardless of HTML attribute order."""
+    def __init__(self):
+        super().__init__(convert_charrefs=False)
+        self.documents = []
+        self.pending = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script" and dict(attrs).get("type") == "application/ld+json":
+            self.pending = []
+
+    def handle_data(self, data):
+        if self.pending is not None:
+            self.pending.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self.pending is not None:
+            self.documents.append(json.loads("".join(self.pending)))
+            self.pending = None
+
+    def close(self):
+        super().close()
+        if self.pending is not None:
+            raise ValueError("Unclosed JSON-LD script")
+
+
+def parse_jsonld(html):
+    parser = JSONLDParser()
+    parser.feed(html)
+    parser.close()
+    return parser.documents
 
 
 class AboutPublicCreditSEO(unittest.TestCase):
@@ -28,8 +61,7 @@ class AboutPublicCreditSEO(unittest.TestCase):
         self.assertIn('href="/#games"', body)
         for link in ('href="/studio', 'href="/createur', 'href="/admin'):
             self.assertNotIn(link, body)
-        structured = [json.loads(raw) for raw in re.findall(
-            r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S)]
+        structured = parse_jsonld(html)
         self.assertEqual([x["@type"] for x in structured].count("WebSite"), 1)
         organizations = [x for x in structured if x["@type"] == "Organization"]
         self.assertEqual(len(organizations), 1)
@@ -42,6 +74,18 @@ class AboutPublicCreditSEO(unittest.TestCase):
         for forbidden in ("sameAs", "address", "email", "telephone", "legalName"):
             self.assertNotIn(forbidden, studio)
         return html, body, studio
+
+    def test_jsonld_parser_handles_csp_nonce_and_fails_closed(self):
+        html = (
+            '<script nonce="qa" type="application/ld+json">{"@type":"WebSite"}</script>'
+            '<script type="application/ld+json" nonce="qa">{"@type":"Organization"}</script>'
+            '<script nonce="qa" type="text/javascript">ignored()</script>'
+        )
+        self.assertEqual(parse_jsonld(html), [{"@type": "WebSite"}, {"@type": "Organization"}])
+        with self.assertRaises(ValueError):
+            parse_jsonld('<script type="application/ld+json">invalid</script>')
+        with self.assertRaises(ValueError):
+            parse_jsonld('<script type="application/ld+json">{"@type":"WebSite"}')
 
     def test_exact_published_names_match_visible_founder(self):
         for name in ("Obed Tassango", self.full_name):
