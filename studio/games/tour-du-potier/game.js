@@ -3,7 +3,7 @@
   const R=window.TourDuPotier,by=id=>document.getElementById(id);
   const scene=by('scene'),ctx=scene.getContext('2d'),play=by('play'),next=by('next'),replay=by('replay'),speed=by('speed'),status=by('status');
   const controls=Array.from(document.querySelectorAll('.shape')),keys=new Set(),pointers=new Map();
-  let state=R.initial(),results=[],running=false,finished=false,last=null,raf=0;
+  let state=R.initial(),results=[],running=false,started=false,finished=false,last=null,raf=0;
   const sum=()=>results.reduce((a,b)=>a+b.score,0);
   const y=h=>312-264*h;
   function line(a,b,color,width,dash=[]){
@@ -60,14 +60,20 @@
     by('target').textContent=Math.round(R.target(state.index,state.height));
     by('radius').textContent=Math.round(state.radius);
     by('percent').textContent=Math.floor(state.height*100+1e-8)+' %';by('progress').value=state.height;
-    play.hidden=state.done;play.textContent=running?'Pause':state.height>0?'Reprendre':'Commencer';
+    play.hidden=state.done;play.textContent=running?'Pause':started?'Reprendre':'Commencer';
     next.hidden=!state.done||finished;next.textContent=state.index===R.levels.length-1?'Voir le résultat':'Forme suivante';
     speed.disabled=running||state.done;
     controls.forEach(b=>{b.disabled=!running;});pressed();draw();
     if(message!==undefined)status.textContent=message;
   }
+  // Check real document state before stepping if events were not delivered.
+  function inactive(){
+    return document.hidden===true||document.visibilityState==='hidden'||
+      (typeof document.hasFocus==='function'&&!document.hasFocus());
+  }
   function frame(now){
     if(!running)return;
+    if(inactive()){pause('En pause : page inactive.');return;}
     const dt=last===null?0:Math.min(.05,Math.max(0,(now-last)/1000));last=now;
     state=R.step(state,direction(),dt,speed.value);
     if(state.done){
@@ -83,15 +89,15 @@
   play.addEventListener('click',()=>{
     if(running){pause();return;}
     if(state.done)return;
-    running=true;last=null;render('Ajuste le rayon au modèle pendant la montée.');scene.focus();raf=requestAnimationFrame(frame);
+    running=true;started=true;last=null;render('Ajuste le rayon au modèle pendant la montée.');scene.focus();raf=requestAnimationFrame(frame);
   });
   next.addEventListener('click',()=>{
     if(!state.done||finished)return;
     if(state.index===R.levels.length-1){finished=true;render('Partie terminée : '+sum()+' / 600 points.');replay.focus();return;}
-    state=R.initial(state.index+1);clear();render('Choisis la vitesse puis commence.');play.focus();
+    state=R.initial(state.index+1);started=false;clear();render('Choisis la vitesse puis commence.');play.focus();
   });
   replay.addEventListener('click',()=>{
-    running=false;cancelAnimationFrame(raf);last=null;clear();state=R.initial();results=[];finished=false;render('Nouvelle partie.');play.focus();
+    running=false;started=false;cancelAnimationFrame(raf);last=null;clear();state=R.initial();results=[];finished=false;render('Nouvelle partie.');play.focus();
   });
   for(const b of controls){
     const d=Number(b.dataset.direction);
@@ -107,7 +113,11 @@
     e.preventDefault();keys.add(e.key);pressed();
   });
   document.addEventListener('keyup',e=>{if(keys.delete(e.key)){e.preventDefault();pressed();}});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause('En pause : page masquée.');});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||document.visibilityState==='hidden')pause('En pause : page masquée.');});
+  // Focus changes inside the page must not pause keyboard or touch play.
+  document.addEventListener('focusout',e=>{if(!e.relatedTarget&&inactive())pause('En pause : page inactive.');});
+  document.addEventListener('freeze',()=>{if(inactive())pause('En pause : page inactive.');});
   window.addEventListener('blur',()=>pause('En pause : fenêtre inactive.'));
+  window.addEventListener('pagehide',()=>pause('En pause : page masquée.'));
   render('Choisis la vitesse puis commence.');
 })();
