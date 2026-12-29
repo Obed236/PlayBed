@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Le classeur des mots | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>Le classeur des mots</h1>
+<p>Les fiches du classeur sont toutes mélangées. Range-les dans l’ordre alphabétique du dictionnaire : touche d’abord le mot qui vient en premier, puis le suivant, jusqu’au dernier. Les accents sont ignorés pour comparer — « école » se classe comme « ecole ». Une erreur compte, mais ne fait jamais perdre : réessaie librement. Attention aux derniers niveaux, où les mots se ressemblent presque tous.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="progress" id="progress" aria-label="Progression"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : trois fiches de classeur rangées dans l’ordre, arbre, bateau, cerise, sous les lettres A, B et C">
+<title>Le classeur des mots</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<g font-family="Georgia, serif" font-weight="bold">
+<rect x="70" y="52" width="140" height="118" rx="10" fill="#fffaf0"/>
+<rect x="70" y="52" width="56" height="30" rx="8" fill="#fbbf24"/>
+<text x="88" y="76" font-size="24" fill="#241a30">A</text>
+<text x="92" y="132" font-size="25" fill="#2b1a3e">arbre</text>
+<rect x="250" y="52" width="140" height="118" rx="10" fill="#fffaf0"/>
+<rect x="250" y="52" width="56" height="30" rx="8" fill="#7dd3fc"/>
+<text x="268" y="76" font-size="24" fill="#241a30">B</text>
+<text x="266" y="132" font-size="25" fill="#2b1a3e">bateau</text>
+<rect x="430" y="52" width="140" height="118" rx="10" fill="#fffaf0"/>
+<rect x="430" y="52" width="56" height="30" rx="8" fill="#fbbf24"/>
+<text x="448" y="76" font-size="24" fill="#241a30">C</text>
+<text x="448" y="132" font-size="25" fill="#2b1a3e">cerise</text>
+</g>
+<g fill="#fbbf24">
+<polygon points="218,104 240,116 218,128"/>
+<polygon points="398,104 420,116 398,128"/>
+</g>
+</svg>
+
+<p id="shelf" aria-label="Mots déjà rangés, dans l’ordre"></p>
+
+<div id="board" aria-label="Mots à ranger"></div>
+
+<p id="info" role="status" aria-live="polite"></p>
+
+<div class="controls">
+<button id="hint" class="primary" type="button">Indice</button>
+<button id="undo" type="button">Annuler</button>
+<button id="reset" type="button">Recommencer</button>
+<button id="next" type="button" hidden>Niveau suivant</button>
+</div>
+
+<section class="help">
+<h2>Comment jouer</h2>
+<ul>
+<li>Touche les mots dans l’ordre alphabétique : le bon mot suivant se range en vert avec son rang.</li>
+<li>Compare lettre à lettre, comme dans un dictionnaire : « loup » vient avant « loutre » car p précède t.</li>
+<li>Les accents sont ignorés : « école » se classe comme « ecole », « château » comme « chateau ».</li>
+<li>Un mot touché trop tôt compte une erreur, sans limite et sans perte. L’indice range le mot suivant.</li>
+<li>Au clavier : Tab pour naviguer, Entrée ou Espace pour ranger un mot, Ctrl+Z pour défaire le dernier mot rangé.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
