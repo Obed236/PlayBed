@@ -59,7 +59,7 @@ confrontée à celle de l'oracle par les tests.
 - `studio/games/chemin-des-nombres/` : paquet scellé
   (`index.html`, `style.css`, `rules.js`, `game.js`,
   `manifest.json`), couverture SVG originale en ligne
-  (grille 4×4 et chemin numéroté de 1 à 16).
+  (exemple partiel de quatre nombres sur une grille 3×3, distinct des six niveaux).
 - `tests/chemin_des_nombres_logic.cjs`,
   `tests/chemin_des_nombres_dom.cjs`,
   `tests/test_chemin_des_nombres.py`,

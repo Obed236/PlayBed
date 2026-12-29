@@ -135,11 +135,11 @@
       "title": "Cases effacées"
     },
     {
-      "bytes": 34806,
+      "bytes": 33122,
       "category": "logique",
       "design_id": "chemin-roi-1-a-n-indices-solution-unique",
       "origin": "original",
-      "package_sha256": "dc4d2267f80aa41c5863cf58f41673cb2a11643443ccb6881ebd96b4b858bde5",
+      "package_sha256": "44b922559d38108d94b8615d8214d1247da93829d887a5651cfe50ead516fc67",
       "publication_allowed": false,
       "slug": "chemin-des-nombres",
       "status": "preflight-only",
