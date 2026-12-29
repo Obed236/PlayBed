@@ -2,7 +2,7 @@
   "schema": 1,
   "slug": "acrostiche-du-phare",
   "title": "L'acrostiche du phare",
-  "category": "mots",
+  "category": "lettres",
   "design_id": "acrostiche-vertical-initiales-mot-cache",
   "objective": "Choisis un mot par ligne : les initiales, de haut en bas, épellent le mot caché annoncé par l'indice.",
   "rules": [
