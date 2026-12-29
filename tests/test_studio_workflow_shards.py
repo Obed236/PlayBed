@@ -45,13 +45,16 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         self.assertEqual(digest(n for n in names if n not in {"chemin_des_nombres_browser.py","telegraphe_des_lucioles_browser.py"}), BROWSER_SHA256)
         self.assertEqual(names.count('sdk_browser.py'),1)
         node = re.findall(r'^\s+node tests/(.+\.cjs)$',static,re.M)
-        self.assertEqual(len(node),126)
-        self.assertEqual(len(set(node)),126)
+        batch200 = {'eclat_repere_dom.cjs', 'quai_suspendu_logic.cjs', 'etoiles_des_secteurs_dom.cjs', 'reliefs_en_projection_logic.cjs', 'passages_divisibles_dom.cjs', 'malles_du_depart_dom.cjs', 'vitraux_fragmentes_logic.cjs', 'monnaie_du_comptoir_logic.cjs', 'galaxies_symetriques_dom.cjs', 'vigies_du_marche_logic.cjs', 'galaxies_symetriques_logic.cjs', 'boucle_du_robot_dom.cjs', 'tri_des_wagons_dom.cjs', 'lanternes_du_ravin_dom.cjs', 'reliefs_en_projection_dom.cjs', 'tour_du_potier_logic.cjs', 'point_de_fuite_logic.cjs', 'dominos_du_registre_dom.cjs', 'pyramide_des_ecarts_logic.cjs', 'dalles_du_givre_logic.cjs', 'juste_instant_logic.cjs', 'pyramide_des_ecarts_dom.cjs', 'eclat_repere_logic.cjs', 'lanternes_du_ravin_logic.cjs', 'juste_instant_dom.cjs', 'vigies_du_marche_dom.cjs', 'passages_divisibles_logic.cjs', 'dalles_du_givre_dom.cjs', 'malles_du_depart_logic.cjs', 'tri_des_wagons_logic.cjs', 'tissage_des_rubans_logic.cjs', 'monnaie_du_comptoir_dom.cjs', 'tissage_des_rubans_dom.cjs', 'etoiles_des_secteurs_logic.cjs', 'boucle_du_robot_logic.cjs', 'dominos_du_registre_logic.cjs'}
+        self.assertEqual(len(batch200),36)
+        self.assertTrue(batch200 <= set(node))
+        self.assertEqual(len(node),126+len(batch200))
+        self.assertEqual(len(set(node)),126+len(batch200))
         chemin = {"chemin_des_nombres_logic.cjs", "chemin_des_nombres_dom.cjs"}
         self.assertTrue(chemin <= set(node))
         self.assertEqual(node.count("telegraphe_des_lucioles_logic.cjs"),1)
         self.assertEqual(node.count("telegraphe_des_lucioles_dom.cjs"),1)
-        self.assertEqual(digest(n for n in node if n not in chemin | {"telegraphe_des_lucioles_logic.cjs","telegraphe_des_lucioles_dom.cjs"}), NODE_SHA256)
+        self.assertEqual(digest(n for n in node if n not in chemin | batch200 | {"telegraphe_des_lucioles_logic.cjs","telegraphe_des_lucioles_dom.cjs"}), NODE_SHA256)
         self.assertEqual(static.count("python tests/archipel_des_lagunes_oracle.py"),1)
         for name in names+node:
             self.assertTrue((ROOT/'tests'/name).is_file(),name)
@@ -62,7 +65,7 @@ class StudioWorkflowShardsTests(unittest.TestCase):
         # new scenarios in required steps of the same four matrix jobs.
         ci = (ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8')
         app_job = ci.split('  new-games-browser:\n',1)[1]
-        matrix_header = '    runs-on: ubuntu-24.04\n    timeout-minutes: 25\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n'
+        matrix_header = '    runs-on: ubuntu-24.04\n    timeout-minutes: 35\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n'
         packs = re.findall(r'^ {10}- pack: (\w+)\n {12}scripts: "([^"]+)"$', app_job, re.M)
         historical = [
             ('strategy', 'classics_browser.py naval_cards_browser.py board_games_plus_browser.py abstract_games_browser.py room_hub_browser.py'),
@@ -85,6 +88,17 @@ class StudioWorkflowShardsTests(unittest.TestCase):
             ('Chemin des nombres integrated guest proof', 'tabletop', 'chemin_des_nombres_integrated_browser.py'),
             ('Telegraphe des lucioles integrated guest proof', 'party', 'telegraphe_des_lucioles_integrated_browser.py'),
         ]
+        self.assertIn("      - name: Twenty Studio games integrated guest and layout proof\n        env:\n          BATCH200_PACK: ${{ matrix.pack }}\n        run: PYTHONPATH=. python tests/batch200_integrated_browser.py", app_job)
+        self.assertEqual(ci.count("python tests/batch200_integrated_browser.py"), 1)
+        batch_script = (ROOT / "tests/batch200_integrated_browser.py").read_text(encoding="utf-8")
+        self.assertIn("sandboxed_chromium", batch_script)
+        self.assertIn("Twenty Studio games integrated guest and layout proof", app_job)
+        batch_encryption = app_job.split("      - name: Encrypt Batch200 visual proof", 1)[1]
+        self.assertIn("openssl cms -encrypt -aes-256-gcm -binary -outform DER", batch_encryption)
+        self.assertIn("tests/fixtures/batch200_visual_proof_cert.pem", batch_encryption)
+        self.assertIn("path: /tmp/playbed-batch200-proof-sealed/proof.cms", batch_encryption)
+        self.assertNotIn("path: /tmp/playbed-batch200-proof/", batch_encryption)
+        self.assertIn("retention-days: 2", batch_encryption)
         scenario_runs = {}
         for title, pack, name in scenarios:
             matched = re.findall(r'^      - name: '+re.escape(title)+r"\n        if: matrix.pack == '([^']+)'\n        run: ([^\n]+)$", app_job, re.M)

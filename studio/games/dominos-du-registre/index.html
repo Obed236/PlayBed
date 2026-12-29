@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Les dominos du registre | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Les dominos du registre</h1><p>Reconstitue chaque domino du registre en reliant deux cases voisines, sans réutiliser de paire.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Dominos reliés</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Dominos reliés" value="0" max="1"></progress></div></div>
+<section class="panel board-panel" aria-labelledby="board-title"><h2 id="board-title">Grille des chiffres</h2><p>Touche deux cases voisines pour les relier. Chaque combinaison du registre doit être utilisée une seule fois.</p><div id="board" class="board" role="group" aria-labelledby="board-title"></div></section>
+<section class="panel legend-panel" aria-labelledby="legend-title"><h2 id="legend-title">Registre des dominos</h2><p>Tous les couples du registre sont uniques. Les cases appariées portent le même repère.</p><div id="legend" class="legend"></div></section>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="check">Valider</button><button type="button" class="primary" id="next" hidden>Suite</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<details><summary>Règles et commandes</summary><ul><li>Les chiffres sont fixes. Choisis deux cases voisines horizontalement ou verticalement ; pas de diagonale.</li><li>Une case n’appartient qu’à un domino. Une paire de valeurs est la même dans les deux sens : 1–2 et 2–1 sont identiques.</li><li>Les dominos autorisés sont listés dans le registre. Il faut utiliser chacun exactement une fois et couvrir toute la grille.</li><li>Indice propose une paire qui prolonge la solution ou conseille d’annuler si un choix bloque. Annuler retire la dernière paire ; Recommencer vide la grille.</li><li>Valider vérifie sans pénalité. Chaque niveau possède une solution unique. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z ou Cmd+Z annule.</li></ul></details>
+</main></body></html>

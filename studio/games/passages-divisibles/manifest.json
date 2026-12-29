@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "passages-divisibles",
+  "title": "Passages divisibles",
+  "category": "logique",
+  "design_id": "prefixes-divisibilite-permutation-chiffres",
+  "objective": "Ordonne les chiffres pour franchir toutes les portes de divisibilité.",
+  "rules": [
+    "Chaque chiffre est utilisé une seule fois. Touche un chiffre, puis une case. Le premier chiffre ne peut pas être zéro.",
+    "Une porte portant un nombre k concerne les k premiers chiffres, lus de gauche à droite. Le nombre formé doit être divisible par le diviseur indiqué.",
+    "Par exemple, 84 est divisible par 7 : le reste de sa division par 7 est zéro. Toutes les portes doivent être ouvertes à la fois.",
+    "Indice conseille sans déplacer de chiffre. Annuler restaure le dernier déplacement. Chaque niveau possède une solution unique."
+  ],
+  "controls": [
+    "Touche un jeton, puis une place. Tab, Entrée ou Espace et Ctrl+Z/Cmd+Z fonctionnent."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six énigmes originales conçues pour PlayBed par Neo. Règles mathématiques élémentaires, code, interface et couverture originaux, aucune ressource tierce copiée."
+  },
+  "files": {
+    "game.js": "1e807a2c09fca57cec21795dd98f0f269fb96faecef57f388082ed3ad5236a23",
+    "index.html": "3e3b37b18686112b6e193ed92a250768875d1be5396869fbcb5a373ef2f4b3ea",
+    "rules.js": "2861d2533ea1b9e408cf9451ba4f5d625e7462c03dcab4bfc62e1d5556180fc7",
+    "style.css": "63a83a68927eacc1083681c215a8fd8746e2b4ef44ead25c017b276d795764dd"
+  }
+}

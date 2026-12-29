@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "vitraux-fragmentes",
+  "title": "Vitraux fragmentés",
+  "category": "reflexion",
+  "design_id": "perception-deux-fenetres-motif-partiel-choix",
+  "objective": "Trouve le seul vitrail complet compatible avec les deux fenêtres complémentaires.",
+  "rules": [
+    "Deux fenêtres masquent des cases complémentaires du même motif plat. Elles restent visibles.",
+    "Chacune des fenêtres correspond à deux propositions ; les deux ensemble désignent une seule solution.",
+    "Choisis puis valide. Un choix erroné est écarté et coûte 25 points sur les 100 de la verrière. Six verrières, 600 points au maximum, sans chronomètre."
+  ],
+  "controls": [
+    "Toucher, souris ou navigation native au clavier par Tab, Entrée et Espace. Les symboles sont identifiables indépendamment des couleurs."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Mécanique, motifs, profils et code originaux conçus pour PlayBed. Aucune ressource externe."
+  },
+  "files": {
+    "game.js": "357c7b64822f18243ab9792a1fddb814ec40d0c235609f6ec6460877ee5cbaa7",
+    "index.html": "bfd686682d5213494c7d37c66ba92cc6fd626e87860a63774b25d201eb036a30",
+    "rules.js": "567f79fe77b4551a8386135aec8ee08b3674d190fdf75c96036fdeeccff158a6",
+    "style.css": "85330f6ba09cf97d6ab233d7c26f4b96d9270fdd47f6a61bd94ef3b947933128"
+  }
+}

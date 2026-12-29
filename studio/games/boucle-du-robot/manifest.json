@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "boucle-du-robot",
+  "title": "La boucle du robot",
+  "category": "logique",
+  "design_id": "programme-mouvements-repetition-parcours-unique",
+  "objective": "Compose un bloc de directions, répété deux fois pour visiter les balises et atteindre l’arrivée.",
+  "rules": [
+    "Choisis les directions absolues Nord, Est, Sud et Ouest. Le bloc complet est exécuté exactement deux fois.",
+    "Le robot doit visiter B1, B2 et les suivantes dans l’ordre. Il peut revenir sur une balise déjà visitée, mais pas découvrir une balise suivante trop tôt.",
+    "Les obstacles sont interdits, le robot ne peut pas sortir de la grille. Il doit terminer sur FIN après l’exécution complète des deux blocs.",
+    "Teste le programme, observe le parcours, annule ou recommence pour corriger. Indice indique une commande sans modifier le programme."
+  ],
+  "controls": [
+    "Touche les boutons de commande. Tab, Entrée ou Espace activent les boutons ; Ctrl+Z/Cmd+Z annule.",
+    "Repères du terrain, Programme détaillé et Dernier parcours exécuté proposent les informations et les listes textuelles ; les coordonnées du robot et le résultat sont indiqués en toutes lettres."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Six défis originaux conçus pour PlayBed par Neo : code, interface, illustrations et configurations originaux, aucune ressource tierce."
+  },
+  "files": {
+    "game.js": "817980420dcafee05e9cfbb579091e0d907376c4118834688fe9151f11054def",
+    "index.html": "53b83a59f4f0ea96f5ef992ff7018072aace73317a3453dc7fab46224715c761",
+    "rules.js": "222dc7a57661ff5ab1acbaf7e9d72d3ddd7e981c4d8d69539223248c7b7bb1bb",
+    "style.css": "ce70c135ab54218dcf976f9c3c3f8b2eb134c2dae57af7fcdc60c3f6957ad578"
+  }
+}
