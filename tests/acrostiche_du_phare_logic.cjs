@@ -46,4 +46,43 @@ let guard = 0;
 while (!R.validate(s).ok && guard++ < 20) R.hint(s);
 assert.ok(s.won, 'victoire par indices');
 
-console.log('acrostiche logic: OK (6 niveaux, unicite oracle, rejeux, indice)');
+// Champs corriges (audit Mira) : les deux mots appartiennent au champ
+assert.deepStrictEqual(R.LEVELS[3].rows[1],
+  ['Terre entourée d’eau', 'Île', 'Atoll'], 'champ RIVAGE ligne 2');
+assert.deepStrictEqual(R.LEVELS[4].rows[4],
+  ['Quand il fait noir', 'Nuit', 'Minuit'], 'champ CABANE ligne 5');
+
+// Annulation apres indice : jamais de ligne vide verrouillee
+const t = R.createState(0);
+assert.ok(R.choose(t, 0, R.LEVELS[0].rows[0][2]).ok, 'leurre ligne 1');
+const th = R.hint(t);
+assert.ok(th.ok && th.row === 0 && t.locked[0] &&
+  t.picks[0] === R.LEVELS[0].rows[0][1], 'indice verrouille ligne 1');
+assert.strictEqual(R.undo(t).ok, false,
+  'historique de la ligne verrouillee purge');
+assert.ok(t.locked[0] && t.picks[0] === R.LEVELS[0].rows[0][1],
+  'ligne verrouillee jamais vide apres annulation');
+// L'annulation vise le choix precedent non verrouille, pas la ligne verrouillee
+const u = R.createState(0);
+assert.ok(R.choose(u, 1, R.LEVELS[0].rows[1][1]).ok);
+assert.ok(R.choose(u, 0, R.LEVELS[0].rows[0][2]).ok);
+assert.ok(R.hint(u).ok && u.locked[0]);
+assert.ok(R.undo(u).ok, 'annule le choix ligne 2');
+assert.strictEqual(u.picks[1], null);
+assert.ok(u.locked[0] && u.picks[0] === R.LEVELS[0].rows[0][1],
+  'ligne verrouillee intacte');
+// Invariant sur tous les niveaux : leurres, indices et annulations meles
+R.LEVELS.forEach((level, i) => {
+  const v = R.createState(i);
+  level.rows.forEach((row, j) => assert.ok(R.choose(v, j, row[2]).ok));
+  for (let k = 0; k < level.rows.length; k++) {
+    R.hint(v);
+    R.undo(v);
+    v.picks.forEach((pick, j) => {
+      assert.ok(!v.locked[j] || pick === level.rows[j][1],
+        'jamais vide verrouillee niveau ' + (i + 1) + ' ligne ' + (j + 1));
+    });
+  }
+});
+
+console.log('acrostiche logic: OK (6 niveaux, unicite oracle, rejeux, indice, annulation apres indice)');

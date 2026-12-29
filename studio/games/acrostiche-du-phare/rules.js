@@ -45,7 +45,7 @@
     ] },
     { target: 'RIVAGE', theme: 'Là où la terre rencontre l’eau.', rows: [
       ['Poisson', 'Raie', 'Sole'],
-      ['Terre entourée d’eau', 'Île', 'Presqu’île'],
+      ['Terre entourée d’eau', 'Île', 'Atoll'],
       ['Plante grimpante', 'Vigne', 'Lierre'],
       ['Oiseau', 'Aigrette', 'Héron'],
       ['Pierre précieuse', 'Grenat', 'Rubis'],
@@ -56,7 +56,7 @@
       ['Animal', 'Âne', 'Cheval'],
       ['Fleur', 'Bleuet', 'Coquelicot'],
       ['Fruit', 'Abricot', 'Pêche'],
-      ['Quand il fait noir', 'Nuit', 'Jour'],
+      ['Quand il fait noir', 'Nuit', 'Minuit'],
       ['Dans le ciel', 'Étoile', 'Lune']
     ] },
     { target: 'LANTERNE', theme: 'Elle éclaire le chemin la nuit.', rows: [
@@ -138,7 +138,11 @@
   }
 
   function undo(state) {
+    /* Une ligne verrouillee par un indice ne doit jamais etre
+       videe par l'annulation : on ecarte toute entree d'historique
+       qui la concerne et on annule le choix precedent non verrouille. */
     var last = state.history.pop();
+    while (last && state.locked[last.row]) last = state.history.pop();
     if (!last) return { ok: false, reason: 'Rien à annuler.' };
     state.picks[last.row] = last.prev;
     state.won = false;
@@ -153,6 +157,12 @@
       if (state.picks[i] !== rows[i][1]) {
         state.picks[i] = rows[i][1];
         state.locked[i] = true;
+        /* L'indice remplace le choix du joueur sur cette ligne :
+           son historique est purge pour que l'annulation ne puisse
+           pas laisser une ligne vide verrouillee. */
+        state.history = state.history.filter(function (entry) {
+          return entry.row !== i;
+        });
         return { ok: true, row: i };
       }
     }
