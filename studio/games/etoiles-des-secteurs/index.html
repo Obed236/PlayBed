@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Étoiles des secteurs | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Étoiles des secteurs</h1><p>Place exactement une étoile dans chaque ligne, colonne et secteur sans que deux étoiles se touchent.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Étoiles posées</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Étoiles posées" value="0" max="1"></progress></div></div>
+<section class="panel board-panel" aria-labelledby="board-title"><h2 id="board-title">Carte des secteurs</h2><p>Chaque secteur est indiqué par une lettre et délimité par des bordures épaisses. Touche une case pour y poser ou retirer une étoile.</p><div id="board" class="board" role="group" aria-labelledby="board-title"></div></section>
+<section class="panel legend-panel" aria-labelledby="legend-title"><h2 id="legend-title">Secteurs de la carte</h2><p>Un repère ✓ signifie que le secteur contient une étoile. Les étoiles ne peuvent partager une ligne, une colonne ni se toucher.</p><div id="legend" class="legend"></div></section>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="check">Valider</button><button type="button" class="primary" id="next" hidden>Suite</button></div><button type="button" id="hint">Indice</button><button type="button" id="undo">Annuler</button><button type="button" id="reset">Recommencer</button></div>
+<details><summary>Règles et commandes</summary><ul><li>Chaque ligne et chaque colonne doit contenir exactement une étoile.</li><li>Chaque région repérée par une lettre doit aussi contenir exactement une étoile.</li><li>Deux étoiles ne peuvent jamais se toucher, y compris en diagonale. Touche à nouveau une étoile pour la retirer.</li><li>Indice propose une case qui permet de poursuivre ou conseille de revenir en arrière si la carte est bloquée. Annuler restaure le dernier changement.</li><li>Valider vérifie sans pénalité. Chaque niveau possède une solution unique. Tab, Entrée ou Espace utilisent les commandes natives ; Ctrl+Z ou Cmd+Z annule.</li></ul></details>
+</main></body></html>
