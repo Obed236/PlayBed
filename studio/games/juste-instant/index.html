@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Le juste instant | PlayBed Originals</title><link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head><body><main>
+<header><small class="eyebrow">PlayBed Originals</small><h1>Le juste instant</h1><p>Un curseur visible oscille sans relâche : arrête-le dans la zone dorée. Trois arrêts justes valident le niveau.</p></header>
+<div class="gamebar"><label for="level">Niveau <select id="level"></select></label><div><span>Arrêts justes</span><strong id="progress"></strong><progress id="progress-bar" aria-label="Arrêts justes" value="0" max="3"></progress></div></div>
+<section class="panel" aria-labelledby="track-title"><h2 id="track-title">Piste du curseur</h2><p>Le curseur fait des allers-retours réguliers. La zone dorée se déplace à chaque manche et se resserre d'un niveau à l'autre.</p><div id="track" class="track" role="img" aria-label="Curseur à 0 sur 100"><div id="zone" class="zone"></div><div id="cursor" class="cursor"></div></div></section>
+<div class="options">
+<label for="speed">Vitesse du curseur <select id="speed"><option value="3600">Lente</option><option value="2600" selected>Normale</option><option value="1800">Rapide</option></select></label>
+</div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true"></p>
+<div class="actions"><div class="primary-slot"><button type="button" class="primary" id="start">Lancer le curseur</button><button type="button" class="primary" id="next" hidden>Suite</button></div><button type="button" id="pause">Pause</button><button type="button" id="reset">Recommencer</button></div>
+<details><summary>Règles et commandes</summary><ul><li>Appuie sur « Lancer le curseur » : il oscille de gauche à droite, toujours visible, à la vitesse choisie.</li><li>Appuie sur « Arrêter ! » quand le curseur traverse la zone dorée. Dans la zone : un arrêt juste de plus ; au centre, c'est un arrêt parfait.</li><li>Hors zone, le message dit si tu étais trop tôt ou trop tard, puis une nouvelle manche commence avec une zone déplacée.</li><li>Trois arrêts justes valident le niveau ; la zone passe de 26 à 10 points de large sur six niveaux.</li><li>Pause fige le curseur et le relance exactement où il s'était arrêté ; la vitesse Lente rend le jeu accessible sans réflexe éclair.</li><li>Clavier : Tab pour naviguer, Entrée ou Espace sur le bouton pour lancer et arrêter.</li></ul></details>
+</main></body></html>
