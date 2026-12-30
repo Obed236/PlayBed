@@ -5,7 +5,7 @@ from secrets import randbelow
 SAFE = {0, 8, 13, 21, 26, 34, 39, 47}
 FINISH = 56
 TRACK_STEPS = 51
-RULES_VERSION = 3
+RULES_VERSION = 4
 
 @dataclass
 class Ludo:
@@ -39,7 +39,9 @@ class Ludo:
         return (self.slot(seat)*13 + progress) % 52 if 0 <= progress < self.track_steps else None
 
     def blocked(self, seat, origin, target):
-        """Opponent stacks block the track, except a pawn entering its own safe start."""
+        """Legacy blockades only; new games allow crossing any occupied square."""
+        if self.rules_version >= 4:
+            return False
         if self.rules_version == 1 or (self.rules_version >= 3 and origin == -1 and target == 0):
             return False
         from collections import Counter
@@ -63,6 +65,13 @@ class Ludo:
                 target = p+self.die
             else:
                 continue
+            if self.rules_version >= 4:
+                # The shared track permits stacking only on safe stars/starts;
+                # the private lane also requires distinct positions, except at
+                # the finish where all four pawns must arrive.
+                if (target != self.finish and self.square(self.turn,target) not in SAFE
+                        and any(j != i and q == target for j,q in enumerate(self.pieces[self.turn]))):
+                    continue
             if not self.blocked(self.turn,p,target):
                 legal.append(i)
         return legal
@@ -130,7 +139,7 @@ class Ludo:
             square = self.square(seat,target)
             value = (target-max(0,p))*2 + 25*(p == -1)
             value += 100*(target == self.finish) + 60*len(self.captures(seat,target))
-            if square is not None and self.rules_version >= 2:
+            if square is not None and 2 <= self.rules_version < 4:
                 value += 18*any(j != i and self.square(seat,q)==square for j,q in enumerate(self.pieces[seat]))
             if square is None or square in SAFE:
                 return value+20
