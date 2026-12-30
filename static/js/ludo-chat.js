@@ -8,7 +8,7 @@
   let messages = [], you = null, knownMessage = 0, unread = 0, first = true;
   let polling = false, timer = null, stopped = false, sending = false;
   const seenMessages = new Set();
-  let toastTimer = null;
+  const toastActive = new Map();
   const toastQueue = [];
   let voiceId = null, stream = null, micOn = false, generation = 0, joining = false, joinPromise = null, speakingPending = false, permissionPending = false;
   let iceServers = [], after = 0, voiceRoster = [];
@@ -20,26 +20,33 @@
     if (node === voice("status")) node.classList.toggle("is-routine",
       text === "Écoute active. Micro coupé." || text === "Micro actif. Tu peux parler.");
   };
-  function nextToast() {
-    const toast=chat("toast"),message=toastQueue.shift();
-    toast.replaceChildren();
-    if(!message){toastTimer=null;return;}
-    const author=document.createElement("strong"),body=document.createElement("span");
-    author.textContent=message.name;
-    body.textContent=message.text;
-    toast.append(author,body);
-    // Give short messages eight seconds. Longer ones get up to twelve,
-    // counting Unicode code points; the full text stays in room history.
-    const length=Array.from(message.text).length;
-    const duration=Math.min(12000,8000+1000*Math.ceil(Math.max(0,length-60)/50));
-    toastTimer=setTimeout(nextToast,duration);
+  function fillToasts() {
+    const toast=chat("toast");
+    while(toastActive.size<2 && toastQueue.length){
+      const message=toastQueue.shift();
+      const item=document.createElement("div"),author=document.createElement("strong"),body=document.createElement("span");
+      item.className="ludo-chat-toast-item";
+      author.textContent=message.name;
+      body.textContent=message.text;
+      item.append(author,body);
+      // Each visible message gets its own full reading time.
+      const length=Array.from(message.text).length;
+      const duration=Math.min(12000,8000+1000*Math.ceil(Math.max(0,length-60)/50));
+      const timeout=setTimeout(()=>{
+        toastActive.delete(item);
+        fillToasts();
+      },duration);
+      toastActive.set(item,timeout);
+    }
+    toast.replaceChildren(...toastActive.keys());
   }
   function flashMessages(rows) {
-    if(root.querySelector(".ludo-table")?.dataset.phase!=="playing"||!rows.length)return;
+    if(stopped||root.querySelector(".ludo-table")?.dataset.phase!=="playing"||!rows.length)return;
     toastQueue.push(...rows);
-    // Keep a short backlog during bursts; all other messages remain in history.
-    if(toastQueue.length>8)toastQueue.splice(0,toastQueue.length-8);
-    if(!toastTimer)nextToast();
+    // Keep at most eight waiting messages, in addition to the two visible.
+    const capacity=8+2-toastActive.size;
+    if(toastQueue.length>capacity)toastQueue.splice(0,toastQueue.length-capacity);
+    fillToasts();
   }
 
   async function request(data = null, keepalive = false) {
@@ -577,8 +584,8 @@
   window.addEventListener("pagehide", () => {
     stopped = true;
     clearTimeout(timer);
-    clearTimeout(toastTimer);
-    toastTimer=null;
+    for(const timeout of toastActive.values())clearTimeout(timeout);
+    toastActive.clear();
     toastQueue.length=0;
     chat("toast").replaceChildren();
     stopVoice(true);
