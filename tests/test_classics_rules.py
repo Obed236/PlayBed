@@ -95,6 +95,18 @@ class DraughtsRules(unittest.TestCase):
         self.assertIn([21,3,25],d.legal(s));self.assertEqual(d.play(s,[21,3,25])['board'][25],1)
         fresh=d.new();self.assertEqual(len(d.legal(fresh)),9);self.assertIn(d.ai(fresh,'difficile'),d.legal(fresh))
 
+    def test_draw_help_matches_engine(self):
+        from classics_games import CLASSICS_CONTENT
+        rules=CLASSICS_CONTENT['dames']['rules']
+        self.assertIn('Trois répétitions, 25 coups de dames sans prise et certaines finales à petit matériel peuvent donner une partie nulle.',rules)
+        # Engine behaviour unchanged: the three announced draw cases still draw.
+        s=self.pos({70:2,29:-2});s['history'][d.key(s)]=3
+        self.assertEqual(d.result(s),(0,'Trois répétitions'))
+        s=self.pos({70:2,29:-2});s['kingmoves']=50
+        self.assertEqual(d.result(s),(0,'25 coups de dames sans prise'))
+        s=self.pos({70:2,29:-2});s['limit_type']=16;s['limit_count']=32
+        self.assertEqual(d.result(s),(0,'Finale sans décision'))
+
 
 class ClassicsAPI(unittest.TestCase):
     def setUp(self):
