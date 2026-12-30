@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Rimes croisées | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>Rimes croisées</h1>
+<p>Complète le quatrain : les vers 1 et 3 riment ensemble, les vers 2 et 4 aussi, avec deux rimes différentes. Chaque vers impose le nombre de syllabes de son mot final, en prononciation courante, et son thème. Une seule solution par niveau.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="attempts" id="attempts" aria-label="Validations"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : quatre vers et leurs rimes croisées ABAB qui se répondent">
+<title>Rimes croisées</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<g font-family="Georgia, serif" font-size="30" font-weight="bold">
+<text x="70" y="62" fill="#f8fafc">vers 1</text>
+<text x="70" y="104" fill="#f8fafc">vers 2</text>
+<text x="70" y="146" fill="#f8fafc">vers 3</text>
+<text x="70" y="188" fill="#f8fafc">vers 4</text>
+</g>
+<g fill="none" stroke-width="5">
+<path class="cover-arc" d="M210 52 Q400 -10 520 136" stroke="#fbbf24" stroke-dasharray="10 8"/>
+<path class="cover-arc" d="M210 94 Q400 40 520 178" stroke="#7dd3fc" stroke-dasharray="10 8"/>
+</g>
+<g font-family="Georgia, serif" font-size="28" font-weight="bold" text-anchor="middle">
+<circle cx="545" cy="52" r="20" fill="#fbbf24"/>
+<text x="545" y="62" fill="#2b1a3e">A</text>
+<circle cx="545" cy="94" r="20" fill="#7dd3fc"/>
+<text x="545" y="104" fill="#2b1a3e">B</text>
+<circle cx="545" cy="146" r="20" fill="#fbbf24"/>
+<text x="545" y="156" fill="#2b1a3e">A</text>
+<circle cx="545" cy="188" r="20" fill="#7dd3fc"/>
+<text x="545" y="198" fill="#2b1a3e">B</text>
+</g>
+</svg>
+
+<div class="controls">
+<button type="button" class="primary" id="validate">Valider le quatrain</button>
+<button type="button" id="hint">Indice</button>
+<button type="button" id="undo">Annuler</button>
+<button type="button" id="reset">Recommencer</button>
+<button type="button" id="next" hidden>Niveau suivant</button>
+</div>
+<p id="info" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></p>
+
+<section class="board" id="board" aria-label="Quatrain à compléter"></section>
+
+<h2 class="pool-title">Mots candidats</h2>
+<div class="pool" id="pool" aria-label="Mots candidats"></div>
+
+<details>
+<summary>Règles et commandes</summary>
+<ul>
+<li>Choisis un mot candidat, puis touche le vers où le placer. Touche un vers déjà rempli, sans mot choisi, pour retirer son mot.</li>
+<li>Les vers 1 et 3 doivent rimer ensemble (rime A), les vers 2 et 4 aussi (rime B), et les deux rimes doivent être différentes : c'est le schéma ABAB.</li>
+<li>Chaque vers indique le nombre de syllabes de son mot final et son thème. Ce nombre correspond à la prononciation courante du mot final, pas au vers entier. Chaque mot affiche ses syllabes, compte qui fait foi, et ses thèmes. La rime s'entend, elle n'est pas affichée.</li>
+<li>Chaque niveau a exactement une solution. Tu as trois validations par niveau ; valider un quatrain incomplet ne consomme pas d'essai. L'indice place un mot de la solution.</li>
+<li>Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, Ctrl+Z pour annuler le dernier placement.</li>
+</ul>
+</details>
+</main>
+</body>
+</html>

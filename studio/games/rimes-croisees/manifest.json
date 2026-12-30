@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "slug": "rimes-croisees",
+  "title": "Rimes croisées",
+  "category": "lettres",
+  "design_id": "quatrain-abab-syllabes-themes-solution-unique",
+  "objective": "Place quatre mots de fin de vers pour croiser les rimes ABAB en respectant syllabes et thèmes.",
+  "rules": [
+    "Choisis un mot candidat, puis le vers où le placer. Les vers 1 et 3 riment ensemble, les vers 2 et 4 aussi, avec deux rimes différentes.",
+    "Chaque vers impose le nombre de syllabes de son mot final, en prononciation courante, et un thème. Ce nombre vise le mot final, pas le vers entier.",
+    "La rime s'entend, elle n'est pas affichée. Chaque niveau a exactement une solution.",
+    "Trois validations par niveau ; valider un quatrain incomplet ne consomme pas d'essai. L'indice place un mot de la solution."
+  ],
+  "controls": [
+    "Touche un mot candidat, puis un vers. Touche un vers rempli, sans mot choisi, pour retirer son mot.",
+    "Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, Ctrl+Z pour annuler."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Création originale PlayBed. Code, interface, quatrains, mots et couverture créés pour PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "94e673031f8b56e18c5b459b028da0f54165dd073c4e034d8361d81adf1c20dc",
+    "index.html": "fdf404357deef56bd9dee0364c3e643eeeefc86dbb8371bfd3d2cc2d003f5749",
+    "rules.js": "7b490eeb4bae89ba2db131ce38cb5becd733da887ea9daa359ae3d4ff3d697f2",
+    "style.css": "1bf568bf912d4db4edaac0925839aadeaeaf215cfa130c37151302b7b9d93cbf"
+  }
+}
