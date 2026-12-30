@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>La boussole des articles | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>La boussole des articles</h1>
+<p>Chaque nom français a perdu son article. À toi de le retrouver : dit-on « un » ou « une » ? Touche le bon article pour verrouiller la carte. Une erreur compte, mais ne fait jamais perdre : réessaie librement. Attention aux pièges des derniers niveaux, où la terminaison du mot trompe parfois.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="progress" id="progress" aria-label="Progression"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : une boussole dont l'aiguille hésite entre les mots un et une, au-dessus de noms comme soleil et lune">
+<title>La boussole des articles</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<circle cx="320" cy="110" r="84" fill="#fffaf0"/>
+<circle cx="320" cy="110" r="84" fill="none" stroke="#fbbf24" stroke-width="6"/>
+<polygon points="320,44 338,110 320,126 302,110" fill="#b91c1c"/>
+<polygon points="320,176 338,110 320,94 302,110" fill="#7dd3fc"/>
+<circle cx="320" cy="110" r="10" fill="#241a30"/>
+<g font-family="Georgia, serif" font-weight="bold" font-size="30" fill="#fbbf24">
+<text x="96" y="96">un</text>
+<text x="478" y="96">une</text>
+</g>
+<g font-family="Georgia, serif" font-size="22" fill="#d9cdea">
+<text x="70" y="140">soleil</text>
+<text x="492" y="140">lune</text>
+</g>
+</svg>
+
+<div id="board" aria-label="Cartes de noms"></div>
+
+<p id="info" role="status" aria-live="polite"></p>
+
+<div class="controls">
+<button id="hint" class="primary" type="button">Indice</button>
+<button id="undo" type="button">Annuler</button>
+<button id="reset" type="button">Recommencer</button>
+<button id="next" type="button" hidden>Niveau suivant</button>
+</div>
+
+<section class="help">
+<h2>Comment jouer</h2>
+<ul>
+<li>Pour chaque nom, touche « un » ou « une » : le bon article verrouille la carte en vert.</li>
+<li>Un mauvais choix compte une erreur, sans limite et sans perte. L'indice verrouille une carte avec son article.</li>
+<li>Chaque niveau contient autant de noms en « un » qu'en « une ».</li>
+<li>Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, Ctrl+Z pour défaire la dernière carte.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

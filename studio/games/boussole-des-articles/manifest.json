@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "boussole-des-articles",
+  "title": "La boussole des articles",
+  "category": "lettres",
+  "design_id": "tri-un-une-genre",
+  "objective": "Retrouve l'article de chaque nom : dit-on « un » ou « une » ?",
+  "rules": [
+    "Pour chaque nom, touche « un » ou « une » : le bon article verrouille la carte.",
+    "Tous les noms ont un genre grammatical univoque et chaque niveau équilibre un/une.",
+    "Un mauvais choix compte une erreur, sans limite et sans perte. L'indice verrouille une carte."
+  ],
+  "controls": [
+    "Touche l'article de ton choix sous chaque nom.",
+    "Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, Ctrl+Z pour défaire la dernière carte."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Création originale PlayBed. Code, interface, niveaux et couverture créés pour PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "75683b4a18cc4b3db92114bd58f03ee4ca95639cbfcdc45b1f31e80580d426bf",
+    "index.html": "20c5e41fbe3aa873bbe2e4f2664681901569e6e8d7e72858896c64908ef6c129",
+    "rules.js": "b62d3cacf38743ced27f46f9d56b86065efdc2ed2e8068ca241dcf5097291723",
+    "style.css": "00a9e193e39420e581bf88e9a3365bee8961008e396f69ca6b87744cc7c40854"
+  }
+}
