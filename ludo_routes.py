@@ -131,6 +131,7 @@ def view(room, key):
             message = label + message[len(raw["name"]):]
             break
     return dict(mode=room["mode"], capacity=room["capacity"], revision=room["revision"],
+                 rules_version=room.get("rules_version", 1),
                 players=[dict(name=label, bot=p["bot"], avatar=p.get("avatar")) for p,label in zip(room["players"], labels)],
                 you=index, host=host, started=game is not None, starting=starting, start_remaining_ms=remaining_ms,
                 pieces=game.pieces if game else [],
