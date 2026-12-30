@@ -55,17 +55,20 @@ class Ludo:
                    for step in range(0 if origin < 0 else origin + 1, target + 1))
 
     def legal(self):
-        if not self.die or self.winner is not None or self.turn in self.ranking:
+        return self._legal_for(self.die)
+
+    def _legal_for(self, die, *, ignore_own_collision=False):
+        if not die or self.winner is not None or self.turn in self.ranking:
             return []
         legal = []
         for i,p in enumerate(self.pieces[self.turn]):
-            if p == -1 and self.die == 6:
+            if p == -1 and die == 6:
                 target = 0
-            elif 0 <= p < self.finish and p+self.die <= self.finish:
-                target = p+self.die
+            elif 0 <= p < self.finish and p+die <= self.finish:
+                target = p+die
             else:
                 continue
-            if self.rules_version >= 4:
+            if self.rules_version >= 4 and not ignore_own_collision:
                 # The shared track permits stacking only on safe stars/starts;
                 # the private lane also requires distinct positions, except at
                 # the finish where all four pawns must arrive.
@@ -76,10 +79,18 @@ class Ludo:
                 legal.append(i)
         return legal
 
+    def dice_faces(self):
+        """Exclude only a face whose every otherwise playable move hits an ally."""
+        if self.rules_version < 4:
+            return tuple(range(1,7))
+        return tuple(face for face in range(1,7)
+                     if self._legal_for(face) or not self._legal_for(face, ignore_own_collision=True))
+
     def roll(self):
         if self.die or self.winner is not None or self.turn in self.ranking:
             raise ValueError("Cannot roll now")
-        self.die = randbelow(6)+1
+        faces = self.dice_faces()
+        self.die = faces[randbelow(len(faces))]
         result = self.die
         if not self.legal():
             self.advance(result == 6)
