@@ -11,7 +11,7 @@ CLASSIC_PUZZLE_CONTENT = {
         headline="Neuf lignes, neuf colonnes, une seule solution.",
         objective="Complète chaque ligne, colonne et carré avec les chiffres de 1 à 9.",
         rules=["Les chiffres déjà présents ne peuvent pas être modifiés.", "Chaque chiffre doit apparaître une seule fois dans chaque ligne, colonne et carré.", "Utilise les notes pour indiquer les possibilités, puis valide les chiffres.", "Une grille générée possède une solution unique."],
-        scoring="Ton meilleur temps dans chaque difficulté est enregistré localement, sans classement en ligne.",
+        scoring="Ton meilleur temps dans chaque difficulté est enregistré localement, sans classement en ligne. Un indice exclut la partie du record.",
         tips=["Commence par les zones où il manque peu de chiffres.", "Élimine les possibilités incompatibles avec une ligne ou une colonne."],
         skills="Déduction logique, concentration et patience.",
     ),

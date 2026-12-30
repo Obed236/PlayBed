@@ -15,3 +15,8 @@ class BrainGamesTests(unittest.TestCase):
         with app.test_request_context():
             for game in BRAIN_GAMES:
                 self.assertEqual(url_for("brain_game", game=game), f"/arcade/brain/{game}")
+
+    def test_help_texts_match_record_behaviour(self):
+        self.assertIn("sans reprise de la progression", BRAIN_GAME_CONTENT["nonogramme"]["scoring"])
+        self.assertIn("sans indice ni mélange", BRAIN_GAME_CONTENT["mahjong"]["scoring"])
+        self.assertIn("ne modifie pas le record", BRAIN_GAME_CONTENT["mahjong"]["scoring"])
