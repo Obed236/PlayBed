@@ -62,6 +62,24 @@ class GuestAliasChoiceTests(unittest.TestCase):
             self.assertNotIn("guest_token",state);self.assertNotIn("current_game",state)
         self.assertEqual({t:self.count(t) for t in before},before)
 
+    def test_fresh_guest_from_home_goes_to_catalogue_and_profile_edit_stays_local(self):
+        c=self.client()
+        home=c.get("/")
+        self.assertIn('href="/compte/invite">Choisir mon pseudo',home.text)
+        self.assertEqual(c.get("/compte/invite").status_code,200)
+        alias="homeguest"+secrets.token_hex(4)
+        picked=c.post("/compte/invite",data={"token":self.token(c),"pseudo":alias})
+        self.assertEqual((picked.status_code,picked.location),(302,"/jeux"))
+        self.assertEqual(c.get(picked.location).status_code,200)
+        proof=self.proof(c)
+        with c.session_transaction() as state:self.assertNotIn("handle",state)
+        profile=c.get("/profil")
+        self.assertEqual(profile.status_code,200)
+        self.assertIn(alias,profile.text)
+        renamed=c.post("/compte/invite",data={"token":self.token(c),"pseudo":"new"+secrets.token_hex(4),"next":"/profil"})
+        self.assertEqual((renamed.status_code,renamed.location),(302,"/profil"))
+        self.assertEqual(self.proof(c),proof)
+
     def test_require_valid_alias_and_csrf_and_preserve_exact_game_return(self):
         c=self.client();target="/arcade/strategy/puissance4?mode=solo"
         form=c.get("/compte/invite",query_string={"next":target});self.assertEqual(form.status_code,200)
