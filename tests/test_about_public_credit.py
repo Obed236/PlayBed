@@ -44,7 +44,7 @@ def parse_jsonld(html):
 class AboutPublicCreditSEO(unittest.TestCase):
     full_name = "Obed Gelly Ousmane Tassango"
     biography = (
-        "Obed Gelly Ousmane Tassango est le fondateur de PlayBed et de PlayBed Studio. Passionné par l’informatique, les nouvelles technologies et l’intelligence artificielle, il nourrit également un intérêt profond pour l’écriture, notamment la poésie.",
+        "Obed Gelly Ousmane Tassango est un auteur et développeur centrafricain résidant en France, fondateur de PlayBed et de PlayBed Studio. Passionné par l’informatique, les nouvelles technologies et l’intelligence artificielle, il nourrit également un intérêt profond pour l’écriture, notamment la poésie.",
         "Pour lui, écrire un poème et développer une application relèvent d’une même démarche créative : imaginer quelque chose qui n’existe pas encore, lui donner une forme, puis le partager avec les autres. Dans un texte, cette imagination prend vie à travers les mots. Dans un projet informatique, elle se concrétise à travers le code, la conception et l’expérimentation.",
         "C’est au cours de ses études en informatique, dans le cadre d’un projet universitaire de développement web, qu’il a commencé à concevoir PlayBed. Initialement composé de quelques jeux en Python, le projet a progressivement évolué pour devenir une plateforme de jeux en ligne à part entière.",
         "À travers PlayBed Studio, il souhaite réunir ses passions pour la création et la technologie, en développant des expériences numériques originales, accessibles et ouvertes à tous.",
@@ -114,7 +114,10 @@ class AboutPublicCreditSEO(unittest.TestCase):
                     positions.append(plain.index(paragraph))
                 self.assertEqual(positions, sorted(positions))
                 self.assertNotIn(self.generic_history, body)
-                self.assertEqual(studio["founder"], {"@type": "Person", "name": self.full_name})
+                self.assertEqual(studio["founder"], {
+                    "@type": "Person", "name": self.full_name,
+                    "description": "Auteur et développeur centrafricain résidant en France, fondateur de PlayBed et de PlayBed Studio.",
+                })
                 self.assertEqual(html.count(self.full_name), 2)
                 for url, label in self.blog_links:
                     self.assertEqual(html.count(url), 1)
@@ -130,6 +133,7 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 self.assertNotIn("Obed Tassango", html)
                 self.assertNotIn("Artois", html)
                 self.assertNotIn("founder", studio)
+                self.assertNotIn("centrafricain résidant en France", html)
                 self.assertIn(self.generic_history, body)
                 for url, label in self.blog_links:
                     self.assertNotIn(url, html)
@@ -147,6 +151,7 @@ class AboutPublicCreditSEO(unittest.TestCase):
                 self.assertNotIn(self.full_name, html)
                 self.assertNotIn("Artois", html)
                 self.assertNotIn("founder", studio)
+                self.assertNotIn("centrafricain résidant en France", html)
                 self.assertIn(self.generic_history, body)
                 for url, label in self.blog_links:
                     self.assertNotIn(url, html)
@@ -162,6 +167,7 @@ class AboutPublicCreditSEO(unittest.TestCase):
         self.assertNotIn(self.full_name, response.text)
         self.assertNotIn("Artois", response.text)
         self.assertNotIn('"founder":', response.text)
+        self.assertNotIn("centrafricain résidant en France", response.text)
         self.assertNotIn('id="founder-credit"', response.text)
         self.assertIn(self.generic_history, response.text)
         for url, label in self.blog_links:
