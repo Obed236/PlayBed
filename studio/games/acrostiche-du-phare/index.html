@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>L'acrostiche du phare | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>L'acrostiche du phare</h1>
+<p>Chaque ligne propose un champ et deux mots qui y appartiennent tous les deux. Choisis le bon mot par ligne : les initiales, lues de haut en bas, épellent un mot caché annoncé par l'indice. Une seule combinaison par niveau, validation libre et illimitée.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="progress" id="progress" aria-label="Progression"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : une tour lumineuse dont le faisceau éclaire un exemple abstrait, les lettres M, O, N, T alignées verticalement">
+<title>L'acrostiche du phare</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<polygon points="150,52 620,10 620,96" fill="#fbbf24" opacity="0.35"/>
+<rect x="118" y="52" width="64" height="140" fill="#fffaf0"/>
+<rect x="118" y="86" width="64" height="24" fill="#b91c1c"/>
+<rect x="118" y="134" width="64" height="24" fill="#b91c1c"/>
+<rect x="130" y="30" width="40" height="24" fill="#fbbf24"/>
+<g font-family="Georgia, serif" font-weight="bold" font-size="30" fill="#f8fafc">
+<text x="300" y="62">M</text>
+<text x="300" y="112">O</text>
+<text x="300" y="162">N</text>
+<text x="300" y="212">T</text>
+</g>
+<g font-family="Georgia, serif" font-size="21" fill="#d9cdea">
+<text x="348" y="62">oulin</text>
+<text x="348" y="112">céan</text>
+<text x="348" y="162">eige</text>
+<text x="348" y="212">our</text>
+</g>
+</svg>
+
+<div id="board" aria-label="Lignes du niveau"></div>
+
+<p id="info" role="status" aria-live="polite"></p>
+
+<div class="controls">
+<button id="validate" class="primary" type="button">Valider</button>
+<button id="hint" type="button">Indice</button>
+<button id="undo" type="button">Annuler</button>
+<button id="reset" type="button">Recommencer</button>
+<button id="next" type="button" hidden>Niveau suivant</button>
+</div>
+
+<section class="help">
+<h2>Comment jouer</h2>
+<ul>
+<li>Sur chaque ligne, les deux mots appartiennent au champ indiqué : c'est l'initiale qui fait la différence.</li>
+<li>Les initiales choisies s'affichent à gauche, de haut en bas : elles doivent épeler le mot caché de l'indice.</li>
+<li>Validation libre et illimitée : elle informe sans faire perdre. L'indice verrouille une ligne sur le bon mot.</li>
+<li>Au clavier : Tab pour naviguer, Entrée ou Espace pour choisir, Ctrl+Z pour annuler.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
