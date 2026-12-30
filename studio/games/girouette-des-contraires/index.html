@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>La girouette des contraires | PlayBed Originals</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="rules.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header>
+<small class="eyebrow">PlayBed Originals</small>
+<h1>La girouette des contraires</h1>
+<p>La grille contient des paires de mots contraires et deux intrus dont le contraire n'est pas dans la grille. Touche deux mots pour former une paire : juste, elle se verrouille ; fausse, elle compte une erreur sans te faire perdre. Trouve toutes les paires, les intrus resteront seuls.</p>
+</header>
+
+<div class="gamebar">
+<label class="level-label">Niveau
+<select id="level" aria-label="Choisir le niveau"></select></label>
+<div class="progress" id="progress" aria-label="Progression"></div>
+</div>
+
+<svg class="cover" viewBox="0 0 640 220" role="img" aria-label="Couverture originale : une girouette dont les deux flèches opposées portent les mots chaud et froid, grand et petit">
+<title>La girouette des contraires</title>
+<rect width="640" height="220" rx="18" fill="#2b1a3e"/>
+<rect x="314" y="36" width="12" height="168" fill="#fffaf0"/>
+<polygon points="326,52 520,72 326,92" fill="#fbbf24"/>
+<polygon points="314,52 120,72 314,92" fill="#7dd3fc"/>
+<polygon points="326,118 470,134 326,150" fill="#7dd3fc"/>
+<polygon points="314,118 170,134 314,150" fill="#fbbf24"/>
+<circle cx="320" cy="36" r="12" fill="#fbbf24"/>
+<g font-family="Georgia, serif" font-weight="bold" font-size="24" fill="#241a30">
+<text x="392" y="82">chaud</text>
+<text x="188" y="82">froid</text>
+<text x="372" y="142">petit</text>
+<text x="216" y="142">grand</text>
+</g>
+</svg>
+
+<div id="board" aria-label="Grille de mots"></div>
+
+<p id="info" role="status" aria-live="polite"></p>
+
+<div class="controls">
+<button id="hint" class="primary" type="button">Indice</button>
+<button id="undo" type="button">Annuler</button>
+<button id="reset" type="button">Recommencer</button>
+<button id="next" type="button" hidden>Niveau suivant</button>
+</div>
+
+<section class="help">
+<h2>Comment jouer</h2>
+<ul>
+<li>Touche un mot, puis son contraire exact : la paire se verrouille en vert.</li>
+<li>Deux intrus n'ont pas de contraire dans la grille : ils resteront seuls à la fin.</li>
+<li>Une paire fausse compte une erreur, sans limite et sans perte. L'indice verrouille une paire.</li>
+<li>Au clavier : Tab pour naviguer, Entrée ou Espace pour toucher un mot, Ctrl+Z pour défaire la dernière paire.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
