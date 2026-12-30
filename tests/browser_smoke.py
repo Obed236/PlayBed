@@ -41,6 +41,42 @@ def check(browser, base):
 
 
 
+def check_news_release_570(browser, base):
+    """The dated release card must remain readable and navigable on real widths."""
+    for width, height in ((320, 720), (390, 844), (430, 932), (1280, 900)):
+        for theme in ("light", "dark"):
+            page = browser.new_page(viewport={"width": width, "height": height},
+                                    reduced_motion="reduce")
+            page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/")
+                       else route.abort())
+            page.add_init_script(f"localStorage.setItem('playbed-theme', '{theme}')")
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            try:
+                assert page.goto(base + "/nouveautes").status == 200
+                expect(page.locator("html")).to_have_attribute("data-theme", theme)
+                card = page.locator("#release-5-5-70")
+                expect(card.locator("h2")).to_have_text("200 jeux à découvrir, dont 100 jeux PlayBed Studio")
+                expect(card.locator("time")).to_have_attribute("datetime", "2026-12-29")
+                expect(page.locator(".timeline-item")).to_have_count(6)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width, theme)
+                assert card.evaluate("e => e.scrollWidth <= e.clientWidth"), (width, theme)
+                for name, path in (("Découvrir les 200 jeux", "/jeux"), ("Fiche Air hockey", "/jeux/air-hockey")):
+                    link = card.get_by_role("link", name=name, exact=True)
+                    link.scroll_into_view_if_needed()
+                    box = link.bounding_box()
+                    assert box and box['height'] >= 44 and box['width'] >= 44, (width, theme, name, box)
+                    assert box['x'] >= 0 and box['x'] + box['width'] <= width + 1, (width, theme, name, box)
+                    with page.expect_navigation() as nav:
+                        link.click()
+                    assert nav.value.status == 200 and page.url == base + path, (width, theme, name, page.url)
+                    assert page.goto(base + "/nouveautes").status == 200
+                assert not errors, (width, theme, errors)
+                print(f"Nouveautés 5.5.70 : {width}x{height}, {theme}, aucun débordement, 2 liens publics 44px et HTTP 200")
+            finally:
+                page.context.close()
+
+
 def check_mobile_drawer(browser, base):
     for width,height in ((320,620),(390,740),(430,844)):
         page=browser.new_page(viewport={"width":width,"height":height},reduced_motion="reduce")
@@ -625,6 +661,7 @@ if __name__ == "__main__":
         thread.start()
         try:
             browser = launch(pw)
+            check_news_release_570(browser, f"http://127.0.0.1:{server.server_port}")
             check_mobile_drawer(browser, f"http://127.0.0.1:{server.server_port}")
             check_pwa_icons(browser, f"http://127.0.0.1:{server.server_port}")
             check_opening(browser, f"http://127.0.0.1:{server.server_port}")
