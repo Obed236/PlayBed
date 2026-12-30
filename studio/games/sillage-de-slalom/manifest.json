@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "slug": "sillage-de-slalom",
+  "title": "Sillage de slalom",
+  "category": "sport",
+  "design_id": "kayak-pivot-courant-portes-bidirectionnelles",
+  "objective": "Traverse toutes les portes en kayak dans le budget du parcours.",
+  "rules": [
+    "Chaque coup tourne de 45° puis avance d’une case. Tous les trois coups, le courant pousse ensuite vers le bas.",
+    "Traverse les portes dans l’ordre et le sens indiqué. Le courant peut aussi valider la porte active.",
+    "Chaque coup coûte un point. Une sortie bloque le déplacement et coûte un point supplémentaire. Un piquet actif touché coûte un point supplémentaire sans validation."
+  ],
+  "controls": [
+    "Utilise les boutons ou les flèches gauche et droite pour virer. Rejouer réinitialise le parcours."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Studio",
+    "rights_note": "Conception, textes, code et dessin vectoriel originaux sans ressource tierce."
+  },
+  "files": {
+    "game.js": "87cd37a108a6791f07e267817a6ae3d92fbf866029eafa7f9ef646155b47ec9e",
+    "index.html": "8ece723b69d601bf13b32157ad9c4997de0118a0c03c5daf8f483e21dd02239d",
+    "rules.js": "38766beed033f606dc3313ef4840f0dae558347defde230bc71f3271261fdc4d",
+    "style.css": "55e5ba4645ac59c0a37ffad563243eaa5522d47e983e2fc5a370f84cfd4a2481"
+  }
+}

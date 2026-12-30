@@ -1,0 +1,18 @@
+<svg class="game-cover-art" viewBox="0 0 320 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <rect width="320" height="180" fill="#07394d"/>
+  <path d="M25 0Q180 80 46 180H270Q360 70 205 0Z" fill="#087783"/>
+  <path d="M65 0Q213 80 83 180H207Q310 89 161 0Z" fill="#0e979d"/>
+  <path d="M66 20Q155 85 98 144M199 6Q288 75 248 135M42 96L29 128M275 41L295 69" stroke="#61d6c6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M72 143L255 143" stroke="#ffe144" stroke-width="4" stroke-dasharray="7 6"/>
+  <path d="M72 143V93M255 143V93" stroke="#ffda35" stroke-width="13"/>
+  <path d="M72 130V114M255 130V114" stroke="#fff" stroke-width="13"/>
+  <path d="M111 20L156 130L196 64L178 130L129 109Z" fill="#aff7ec"/>
+  <g transform="translate(165 88) rotate(-23)">
+    <path d="M0 -74Q-42 0 0 79Q42 0 0 -74Z" fill="#ff6938" stroke="#fff5ce" stroke-width="4"/>
+    <path d="M0 26L-8 12H8Z" fill="#ffe144"/>
+    <ellipse rx="15" ry="24" fill="#142832"/>
+    <path d="M-50 -19L50 19" stroke="#fff" stroke-width="5"/>
+    <path d="M-69 -20L-61 -32L-39 -18L-44 -11ZM69 20L61 32L39 18L44 11Z" fill="#ffda35"/>
+    <circle cy="-5" r="11" fill="#ffda35"/>
+  </g>
+</svg>
