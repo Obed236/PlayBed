@@ -883,7 +883,7 @@ class PlayBedTest(unittest.TestCase):
 
     def test_ludo_blockade_stops_landing_and_crossing(self):
         from ludo_engine import Ludo
-        game=Ludo(4)
+        game=Ludo(4,rules_version=3)
         game.pieces[0][0]=3
         # Seat 0 starts on global 39; seat 1 on global 0.
         game.pieces[1][:2]=[44,44]
@@ -910,7 +910,7 @@ class PlayBedTest(unittest.TestCase):
 
     def test_ludo_blockade_at_safe_exit_and_private_lane(self):
         from ludo_engine import Ludo
-        game=Ludo(4)
+        game=Ludo(4,rules_version=3)
         game.pieces[1][:2]=[39,39]
         game.die=6
         self.assertEqual(game.legal(),[0,1,2,3])
@@ -975,13 +975,22 @@ class PlayBedTest(unittest.TestCase):
             with db_connection() as conn:
                 row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()
                 room=json.loads(row["state"])
-                self.assertEqual(room["rules_version"],3)
+                self.assertEqual(room["rules_version"],4)
                 room["game"].update(pieces=[[-1]*4,[39,39,-1,-1],[-1]*4,[-1]*4],turn=0,die=6,winner=None)
                 conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
             state=self.ludo_action(host,path,"move",piece=0).json
             self.assertEqual(state["pieces"][0][0],0)
             self.assertEqual(state["pieces"][1][:2],[39,39])
             self.assertEqual(state["turn"],0)
+            self.assertEqual(state["rules_version"],4)
+            # A legal move crosses a stack on a protected star without capturing.
+            with db_connection() as conn:
+                room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
+                room["game"].update(pieces=[[4,5,-1,-1],[47,47,-1,-1],[-1]*4,[-1]*4],turn=0,die=5,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            state=self.ludo_action(host,path,"move",piece=0).json
+            self.assertEqual(state["pieces"][0][0],9)
+            self.assertEqual(state["pieces"][1][:2],[47,47])
             with db_connection() as conn:
                 room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
                 room["game"].update(pieces=[[55,-1,-1,-1],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
