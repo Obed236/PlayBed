@@ -810,7 +810,9 @@ class PlayBedTest(unittest.TestCase):
                 room = json.loads(row["state"])
                 room["game"].update(pieces=[pieces,[-1]*4], turn=0, die=0, winner=None)
                 conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
-            with patch("ludo_engine.randbelow", return_value=die-1):
+            from ludo_engine import Ludo
+            reference=Ludo(2);reference.pieces[0]=pieces.copy()
+            with patch("ludo_engine.randbelow", return_value=reference.dice_faces().index(die)):
                 result = self.ludo_action(client, path+"/state", "roll")
             self.assertEqual(result.status_code, 200)
             state = result.json
@@ -1000,6 +1002,17 @@ class PlayBedTest(unittest.TestCase):
                 rng.assert_called_once_with(5)
             self.assertEqual(state["last_die"],3)  # two would only land on an ally
             self.assertEqual(state["legal"],[0])
+            # All three allied distances (2, 3, 5) are excluded, despite
+            # alternative moves being available for more advanced pawns.
+            with db_connection() as conn:
+                room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
+                room["game"].update(pieces=[[1,4,6,-1],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            with patch("ludo_engine.randbelow",return_value=1) as rng:
+                state=self.ludo_action(host,path,"roll").json
+                rng.assert_called_once_with(3)
+            self.assertEqual(state["last_die"],4)
+            self.assertEqual(state["legal"],[0,1,2])
             with db_connection() as conn:
                 room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
                 room["game"].update(pieces=[[55,-1,-1,-1],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
