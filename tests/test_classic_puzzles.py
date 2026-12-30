@@ -16,3 +16,6 @@ class ClassicPuzzleTests(unittest.TestCase):
         with app.test_request_context():
             self.assertEqual(url_for("classic_puzzle_game", game="sudoku"), "/arcade/classic-puzzle/sudoku")
             self.assertEqual(url_for("classic_puzzle_game", game="solitaire"), "/arcade/classic-puzzle/solitaire")
+
+    def test_sudoku_help_mentions_hint_excludes_record(self):
+        self.assertIn("Un indice exclut la partie du record", CLASSIC_PUZZLE_CONTENT["sudoku"]["scoring"])
