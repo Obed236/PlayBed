@@ -193,7 +193,14 @@ def guest_alias():
     if target:
         return redirect(target)
     target = safe_guest_return(url_for("start_game", game=selected)) if selected in GAMES else None
-    return redirect(target or url_for("platform_profile"))
+    if target:
+        return redirect(target)
+    # First guest entry without a chosen destination should lead to play.
+    # Preserve the profile fallback for explicit unsafe/unsupported targets
+    # and for stale-session recovery; profile edits supply their own return.
+    if not restart and not selected and not request.form.get("next"):
+        return redirect(url_for("games_catalog"))
+    return redirect(url_for("platform_profile"))
 
 
 def back():

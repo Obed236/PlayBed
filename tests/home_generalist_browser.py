@@ -85,6 +85,25 @@ def check(browser, base, width, height, count, preview):
     finally:
         page.context.close()
 
+def check_fresh_guest_catalogue(browser,base,width,height):
+    page=browser.new_page(viewport={'width':width,'height':height},
+                          is_mobile=True,has_touch=True,reduced_motion='reduce')
+    page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base+'/') else route.abort())
+    try:
+        assert page.goto(base+'/').status==200
+        page.wait_for_function("!document.documentElement.classList.contains('pb-entry-open')")
+        page.get_by_role('link',name='Choisir mon pseudo').click()
+        page.wait_for_url(lambda url:urlsplit(url).path=='/compte/invite')
+        page.locator('#guest-pseudo').fill(f'homecatalogqa{width}')
+        page.locator('#guest-pseudo-form').get_by_role('button',name='Jouer en invité').click()
+        page.wait_for_url(base+'/jeux')
+        expect(page.locator('.pb-primary-nav .pb-profile-link')).to_have_text('Profil invité')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.locator('.pb-mobile-nav a[href="/profil"]').click()
+        page.wait_for_url(base+'/profil')
+    finally:
+        page.context.close()
+
 def check_returning_account(browser,base):
     page=browser.new_page(viewport={'width':320,'height':568},
                           is_mobile=True,has_touch=True,reduced_motion='reduce')
@@ -180,6 +199,7 @@ if __name__=='__main__':
             try:
                 for width,height in ((320,568),(390,844),(430,932)):
                     check(browser,f'http://127.0.0.1:{server.server_port}',width,height,100+len(ORIGINALS),preview)
+                    check_fresh_guest_catalogue(browser,f'http://127.0.0.1:{server.server_port}',width,height)
                 check_returning_account(browser,f'http://127.0.0.1:{server.server_port}')
             finally: browser.close()
         finally:server.shutdown();worker.join();server.server_close()
