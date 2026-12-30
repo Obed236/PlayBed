@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "slug": "classeur-des-mots",
+  "title": "Le classeur des mots",
+  "category": "lettres",
+  "design_id": "ordre-alphabetique-sequence",
+  "objective": "Range les mots mélangés dans l’ordre alphabétique du dictionnaire.",
+  "rules": [
+    "Touche les mots dans l’ordre alphabétique : le bon mot suivant se range avec son rang.",
+    "Les accents sont ignorés pour comparer, comme dans un dictionnaire.",
+    "Un mot touché trop tôt compte une erreur, sans limite et sans perte. L’indice range le mot suivant."
+  ],
+  "controls": [
+    "Touche le mot qui vient ensuite dans l’ordre alphabétique.",
+    "Au clavier : Tab pour naviguer, Entrée ou Espace pour ranger, Ctrl+Z pour défaire le dernier mot rangé."
+  ],
+  "origin": {
+    "type": "original",
+    "author": "PlayBed Originals",
+    "rights_note": "Création originale PlayBed. Code, interface, niveaux et couverture créés pour PlayBed, sans ressource tierce."
+  },
+  "files": {
+    "game.js": "9b3f3a84890f0d7becccc53067058e0627a59f247e7f680aac83043fe2aa7f5d",
+    "index.html": "adcd9b76abfc91105db1047634ea276d8ccff5c7cb6d3859fc289d67ef94ad19",
+    "rules.js": "f8f299313e95f625d3c8623f8f0ca93e9554310ad45687d243bdbc232e45d2a7",
+    "style.css": "81f4e6a96299e228422b9f059c617ac2066892a5adb154d503a5a544a8bc1ead"
+  }
+}
