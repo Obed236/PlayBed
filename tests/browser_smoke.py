@@ -616,14 +616,16 @@ def check_ludo_animation(browser, base):
         expect(moving).to_have_attribute("data-progress","56")
     expect(page.locator("#ludo-roll")).to_be_enabled()
     expect(page.locator("#ludo-turn")).to_have_text(room["players"][0]["name"])
-    # Blockade markers and real final ranking are visible on mobile.
+    # Shared protected start has no blockade marker; final ranking remains visible.
     with db_connection() as conn:
         row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
         room=json.loads(row["state"])
-        room["game"].update(pieces=[[3,3,-1,-1],[-1]*4],turn=0,die=0,winner=None,ranking=[])
+        room["game"].update(pieces=[[0,0,-1,-1],[-1]*4],turn=0,die=0,winner=None,ranking=[])
         conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
     page.reload()
-    expect(page.locator(".ludo-barrier")).to_have_count(2)
+    expect(page.locator(".ludo-barrier")).to_have_count(0)
+    expect(page.locator('[data-piece="0:0"]')).to_have_attribute("data-progress","0")
+    expect(page.locator('[data-piece="0:1"]')).to_have_attribute("data-progress","0")
     with db_connection() as conn:
         row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?", (code,)).fetchone()
         room=json.loads(row["state"])
