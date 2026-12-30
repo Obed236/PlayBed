@@ -80,11 +80,19 @@ class Ludo:
         return legal
 
     def dice_faces(self):
-        """Exclude only a face whose every otherwise playable move hits an ally."""
+        """Exclude any face that would land a pawn on an ally outside a safe square."""
+        faces = tuple(range(1,7))
         if self.rules_version < 4:
-            return tuple(range(1,7))
-        return tuple(face for face in range(1,7)
-                     if self._legal_for(face) or not self._legal_for(face, ignore_own_collision=True))
+            return faces
+        legal = {face:self._legal_for(face) for face in faces}
+        permitted = tuple(face for face in faces if legal[face] ==
+                          self._legal_for(face, ignore_own_collision=True))
+        # Four pawns can rule out all six differences. If the strict filter
+        # would prevent every possible move, relax it only enough to permit
+        # a legal move, never an illegal stack. Natural passes otherwise remain.
+        if not any(legal[face] for face in permitted) and any(legal.values()):
+            return tuple(face for face in faces if legal[face])
+        return permitted or faces
 
     def roll(self):
         if self.die or self.winner is not None or self.turn in self.ranking:
