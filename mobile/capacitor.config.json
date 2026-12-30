@@ -1,0 +1,8 @@
+{
+  "appId": "fr.playbed.app",
+  "appName": "PlayBed",
+  "webDir": "www",
+  "backgroundColor": "#101013",
+  "ios": {"contentInset": "automatic", "backgroundColor": "#101013"},
+  "android": {"backgroundColor": "#101013"}
+}
