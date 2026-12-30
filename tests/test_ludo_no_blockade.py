@@ -64,22 +64,49 @@ class LudoNoBlockadeTests(unittest.TestCase):
                         checks+=1
         print("Rival protected pass/land and normal capture checks:",checks)
 
-    def test_roll_is_unmodified_when_landing_is_unavailable(self):
+    def test_roll_filters_only_when_all_otherwise_possible_moves_hit_ally(self):
         for seats in (2,3,4):
             for seat in range(seats):
-                for die in range(1,7):
+                for avoided in range(2,7):
                     game=Ludo(seats);game.turn=seat
-                    # Behind an allied pawn in the private lane; neither may
-                    # move the full result beyond the finish.
-                    game.pieces[seat]=[55-die,55,56,56]
-                    with patch("ludo_engine.randbelow",return_value=die-1) as rng:
-                        self.assertEqual(game.roll(),die)
-                        rng.assert_called_once_with(6)
-                    if die==1:
-                        self.assertNotIn(0,game.legal());self.assertIn(1,game.legal())
-                    else:
-                        self.assertEqual(game.die,0)
-                        self.assertEqual(game.turn,seat if die==6 else (seat+1)%seats)
+                    game.pieces[seat]=[55-avoided,55,56,56]
+                    expected=tuple(face for face in range(1,7) if face!=avoided)
+                    self.assertEqual(game.dice_faces(),expected)
+                    for index,face in enumerate(expected):
+                        game=Ludo(seats);game.turn=seat
+                        game.pieces[seat]=[55-avoided,55,56,56]
+                        with patch("ludo_engine.randbelow",return_value=index) as rng:
+                            self.assertEqual(game.roll(),face)
+                            rng.assert_called_once_with(5)
+                # A collision on one pawn does not exclude the number when
+                # another can move; a six can always release a base pawn.
+                game=Ludo(seats);game.turn=seat;game.pieces[seat]=[3,4,-1,-1]
+                self.assertEqual(game.dice_faces(),tuple(range(1,7)))
+                # Protected destinations never restrict the die, including a pile.
+                game=Ludo(seats);game.turn=seat;game.pieces[seat]=[0,0,0,-1]
+                self.assertEqual(game.dice_faces(),tuple(range(1,7)))
+                game.die=6;self.assertIn(3,game.legal());game.move(3)
+                self.assertEqual(game.pieces[seat],[0,0,0,0])
+                # Empty board still needs a six to start: no guaranteed six.
+                game=Ludo(seats);game.turn=seat
+                self.assertEqual(game.dice_faces(),tuple(range(1,7)))
+
+    def test_twelve_rival_pawns_can_share_safe_start(self):
+        game=Ludo(4)
+        safe=game.square(0,0)
+        for rival in (1,2,3):
+            q=(safe-game.slot(rival)*13)%52
+            game.pieces[rival]=[q]*4
+        before=[row.copy() for row in game.pieces[1:]]
+        self.assertEqual(game.dice_faces(),tuple(range(1,7)))
+        with patch("ludo_engine.randbelow",return_value=5) as rng:
+            self.assertEqual(game.roll(),6)
+            rng.assert_called_once_with(6)
+        self.assertEqual(game.move(0)["captured"],[])
+        self.assertEqual(game.pieces[1:],before)
+        self.assertEqual(game.pieces[0][0],0)
+        game.die=1;self.assertIn(0,game.legal());game.move(0)
+        self.assertEqual(game.pieces[0][0],1)
 
     def test_legacy_blockade_remains_for_active_games(self):
         for version in (2,3):
