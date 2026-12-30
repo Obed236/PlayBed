@@ -8,8 +8,7 @@
   let messages = [], you = null, knownMessage = 0, unread = 0, first = true;
   let polling = false, timer = null, stopped = false, sending = false;
   const seenMessages = new Set();
-  let toastTimer = null;
-  const toastQueue = [];
+  const toastActive = new Map();
   let voiceId = null, stream = null, micOn = false, generation = 0, joining = false, joinPromise = null, speakingPending = false, permissionPending = false;
   let iceServers = [], after = 0, voiceRoster = [];
   let retryingVoice=false,lastVoiceRetry=-Infinity,playingRetry=false;
@@ -20,26 +19,31 @@
     if (node === voice("status")) node.classList.toggle("is-routine",
       text === "Écoute active. Micro coupé." || text === "Micro actif. Tu peux parler.");
   };
-  function nextToast() {
-    const toast=chat("toast"),message=toastQueue.shift();
-    toast.replaceChildren();
-    if(!message){toastTimer=null;return;}
-    const author=document.createElement("strong"),body=document.createElement("span");
-    author.textContent=message.name;
-    body.textContent=message.text;
-    toast.append(author,body);
-    // Give short messages eight seconds. Longer ones get up to twelve,
-    // counting Unicode code points; the full text stays in room history.
-    const length=Array.from(message.text).length;
-    const duration=Math.min(12000,8000+1000*Math.ceil(Math.max(0,length-60)/50));
-    toastTimer=setTimeout(nextToast,duration);
-  }
   function flashMessages(rows) {
-    if(root.querySelector(".ludo-table")?.dataset.phase!=="playing"||!rows.length)return;
-    toastQueue.push(...rows);
-    // Keep a short backlog during bursts; all other messages remain in history.
-    if(toastQueue.length>8)toastQueue.splice(0,toastQueue.length-8);
-    if(!toastTimer)nextToast();
+    if(stopped||root.querySelector(".ludo-table")?.dataset.phase!=="playing"||!rows.length)return;
+    const toast=chat("toast");
+    for(const message of rows){
+      // Newest appears immediately in the bottom slot. The former newest
+      // moves above it; older notifications remain available in chat history.
+      if(toastActive.size===2){
+        const oldest=toastActive.keys().next().value;
+        clearTimeout(toastActive.get(oldest));
+        toastActive.delete(oldest);
+      }
+      const item=document.createElement("div"),author=document.createElement("strong"),body=document.createElement("span");
+      item.className="ludo-chat-toast-item";
+      author.textContent=message.name;
+      body.textContent=message.text;
+      item.append(author,body);
+      const length=Array.from(message.text).length;
+      const duration=Math.min(12000,8000+1000*Math.ceil(Math.max(0,length-60)/50));
+      const timeout=setTimeout(()=>{
+        toastActive.delete(item);
+        toast.replaceChildren(...toastActive.keys());
+      },duration);
+      toastActive.set(item,timeout);
+    }
+    toast.replaceChildren(...toastActive.keys());
   }
 
   async function request(data = null, keepalive = false) {
@@ -577,9 +581,8 @@
   window.addEventListener("pagehide", () => {
     stopped = true;
     clearTimeout(timer);
-    clearTimeout(toastTimer);
-    toastTimer=null;
-    toastQueue.length=0;
+    for(const timeout of toastActive.values())clearTimeout(timeout);
+    toastActive.clear();
     chat("toast").replaceChildren();
     stopVoice(true);
   });

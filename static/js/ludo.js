@@ -110,6 +110,9 @@
     const table=root.querySelector(".ludo-table"),previousPhase=table.dataset.phase;
     table.dataset.phase=state.starting?"starting":state.started?"playing":"lobby";
     table.dataset.finished=String(state.winner!==null);
+    const newRules=(state.rules_version??3)>=4;
+    if(by("rules-no-blockade"))by("rules-no-blockade").hidden=!newRules;
+    if(by("rules-legacy-blockade"))by("rules-legacy-blockade").hidden=newRules;
     window.PlayBedLaunch?.phase(state.winner!==null?"finished":state.started&&!state.starting?"playing":"waiting",state.mode!=="online"&&root.dataset.ludoFresh==="true");
     if(table.dataset.phase==="playing"&&previousPhase!=="playing")requestAnimationFrame(()=>{
       if(root.classList.contains("ludo-focus-mode"))root.scrollTop=0;
@@ -217,7 +220,7 @@
       b.disabled=busy||!state.can_play||state.turn!==item.seat||!state.legal.includes(item.index);
       b.setAttribute("aria-label",`${colorNames[item.c]}, pion ${item.index+1}, ${item.p<0?"en base":item.p===state.finish?"arrivé":"case "+(item.p+1)}`);
       const g=groups.get(item.point.join(":")),idx=g.indexOf(item);
-      const barrier=item.p>=0 && item.p<(state.track_steps||52) && g.filter(o=>o.seat===item.seat).length>=2;
+      const barrier=(state.rules_version??3)<4 && item.p>=0 && item.p<(state.track_steps||52) && g.filter(o=>o.seat===item.seat).length>=2;
       b.classList.toggle("ludo-barrier",barrier);
       if(barrier)b.setAttribute("aria-label",b.getAttribute("aria-label")+", barrage");
       const angle=idx*2*Math.PI/g.length,rad=g.length>1?.23:0;

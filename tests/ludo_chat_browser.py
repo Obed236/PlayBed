@@ -166,13 +166,16 @@ def check_chat(browser, base, connected_audio=True):
         guest.locator("#ludo-chat-toggle").click()
         for page in (host, guest):
             expect(page.locator("#ludo-chat-toast")).to_contain_text("Jules")
-            expect(page.locator("#ludo-chat-toast")).to_contain_text("<i>Bien joué Camille !</i>")
+            expect(page.locator("#ludo-chat-toast .ludo-chat-toast-item")).to_have_count(2,timeout=5000)
+            expect(page.locator("#ludo-chat-toast .ludo-chat-toast-item").nth(0)).to_contain_text("<i>Bien joué Camille !</i>")
+            expect(page.locator("#ludo-chat-toast .ludo-chat-toast-item").nth(1)).to_contain_text("Deuxième message")
+            first,second=page.locator("#ludo-chat-toast .ludo-chat-toast-item").evaluate_all(
+                "els=>els.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];})")
+            assert first[3]<=second[1] and abs(first[0]-second[0])<1 and min(first[2]-first[0],second[2]-second[0])>200,(first,second)
             assert page.locator("#ludo-chat-toast i").count()==0
             expect(page.locator("#ludo-chat-panel")).to_be_hidden()
             same_layout(page,empty_layout[page])
         assert abs(host.locator("#ludo-board").evaluate("el=>el.getBoundingClientRect().top+scrollY")-board_y)<2
-        for page in (host, guest):
-            expect(page.locator("#ludo-chat-toast")).to_contain_text("Deuxième message",timeout=13000)
         for page in (host, guest):
             expect(page.locator("#ludo-chat-toast")).to_be_empty(timeout=15000)
             same_layout(page,empty_layout[page])

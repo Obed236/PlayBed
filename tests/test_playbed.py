@@ -810,7 +810,9 @@ class PlayBedTest(unittest.TestCase):
                 room = json.loads(row["state"])
                 room["game"].update(pieces=[pieces,[-1]*4], turn=0, die=0, winner=None)
                 conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?", (json.dumps(room),code))
-            with patch("ludo_engine.randbelow", return_value=die-1):
+            from ludo_engine import Ludo
+            reference=Ludo(2);reference.pieces[0]=pieces.copy()
+            with patch("ludo_engine.randbelow", return_value=reference.dice_faces().index(die)):
                 result = self.ludo_action(client, path+"/state", "roll")
             self.assertEqual(result.status_code, 200)
             state = result.json
@@ -883,7 +885,7 @@ class PlayBedTest(unittest.TestCase):
 
     def test_ludo_blockade_stops_landing_and_crossing(self):
         from ludo_engine import Ludo
-        game=Ludo(4)
+        game=Ludo(4,rules_version=3)
         game.pieces[0][0]=3
         # Seat 0 starts on global 39; seat 1 on global 0.
         game.pieces[1][:2]=[44,44]
@@ -910,7 +912,7 @@ class PlayBedTest(unittest.TestCase):
 
     def test_ludo_blockade_at_safe_exit_and_private_lane(self):
         from ludo_engine import Ludo
-        game=Ludo(4)
+        game=Ludo(4,rules_version=3)
         game.pieces[1][:2]=[39,39]
         game.die=6
         self.assertEqual(game.legal(),[0,1,2,3])
@@ -975,13 +977,42 @@ class PlayBedTest(unittest.TestCase):
             with db_connection() as conn:
                 row=conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()
                 room=json.loads(row["state"])
-                self.assertEqual(room["rules_version"],3)
+                self.assertEqual(room["rules_version"],4)
                 room["game"].update(pieces=[[-1]*4,[39,39,-1,-1],[-1]*4,[-1]*4],turn=0,die=6,winner=None)
                 conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
             state=self.ludo_action(host,path,"move",piece=0).json
             self.assertEqual(state["pieces"][0][0],0)
             self.assertEqual(state["pieces"][1][:2],[39,39])
             self.assertEqual(state["turn"],0)
+            self.assertEqual(state["rules_version"],4)
+            # A legal move crosses a stack on a protected star without capturing.
+            with db_connection() as conn:
+                room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
+                room["game"].update(pieces=[[4,5,-1,-1],[47,47,-1,-1],[-1]*4,[-1]*4],turn=0,die=5,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            state=self.ludo_action(host,path,"move",piece=0).json
+            self.assertEqual(state["pieces"][0][0],9)
+            self.assertEqual(state["pieces"][1][:2],[47,47])
+            with db_connection() as conn:
+                room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
+                room["game"].update(pieces=[[53,55,56,56],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            with patch("ludo_engine.randbelow",return_value=1) as rng:
+                state=self.ludo_action(host,path,"roll").json
+                rng.assert_called_once_with(5)
+            self.assertEqual(state["last_die"],3)  # two would only land on an ally
+            self.assertEqual(state["legal"],[0])
+            # All three allied distances (2, 3, 5) are excluded, despite
+            # alternative moves being available for more advanced pawns.
+            with db_connection() as conn:
+                room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
+                room["game"].update(pieces=[[1,4,6,-1],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            with patch("ludo_engine.randbelow",return_value=1) as rng:
+                state=self.ludo_action(host,path,"roll").json
+                rng.assert_called_once_with(3)
+            self.assertEqual(state["last_die"],4)
+            self.assertEqual(state["legal"],[0,1,2])
             with db_connection() as conn:
                 room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
                 room["game"].update(pieces=[[55,-1,-1,-1],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
