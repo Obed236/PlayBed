@@ -22,7 +22,8 @@
   }{% if recognized_founder %},
   "founder": {
     "@type": "Person",
-    "name": {{ public_founder_name | tojson }}
+    "name": {{ public_founder_name | tojson }},
+    "description": "Auteur et développeur centrafricain résidant en France, fondateur de PlayBed et de PlayBed Studio."
   }{% endif %}
 }
 </script>
@@ -55,7 +56,7 @@
 
         <h2>Le fondateur</h2>
         {% if recognized_founder %}
-        <p id="founder-credit"><strong>{{ public_founder_name }}</strong> est le fondateur de PlayBed et de PlayBed Studio. Passionné par l’informatique, les nouvelles technologies et l’intelligence artificielle, il nourrit également un intérêt profond pour l’écriture, notamment la poésie.</p>
+        <p id="founder-credit"><strong>{{ public_founder_name }}</strong> est un auteur et développeur centrafricain résidant en France, fondateur de PlayBed et de PlayBed Studio. Passionné par l’informatique, les nouvelles technologies et l’intelligence artificielle, il nourrit également un intérêt profond pour l’écriture, notamment la poésie.</p>
         <p>Pour lui, écrire un poème et développer une application relèvent d’une même démarche créative : imaginer quelque chose qui n’existe pas encore, lui donner une forme, puis le partager avec les autres. Dans un texte, cette imagination prend vie à travers les mots. Dans un projet informatique, elle se concrétise à travers le code, la conception et l’expérimentation.</p>
         <p>C’est au cours de ses études en informatique, dans le cadre d’un projet universitaire de développement web, qu’il a commencé à concevoir PlayBed. Initialement composé de quelques jeux en Python, le projet a progressivement évolué pour devenir une plateforme de jeux en ligne à part entière.</p>
         <p>À travers PlayBed Studio, il souhaite réunir ses passions pour la création et la technologie, en développant des expériences numériques originales, accessibles et ouvertes à tous.</p>
