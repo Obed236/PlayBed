@@ -64,7 +64,7 @@ class LudoNoBlockadeTests(unittest.TestCase):
                         checks+=1
         print("Rival protected pass/land and normal capture checks:",checks)
 
-    def test_roll_filters_only_when_all_otherwise_possible_moves_hit_ally(self):
+    def test_roll_filters_every_face_that_can_hit_an_ally(self):
         for seats in (2,3,4):
             for seat in range(seats):
                 for avoided in range(2,7):
@@ -78,10 +78,28 @@ class LudoNoBlockadeTests(unittest.TestCase):
                         with patch("ludo_engine.randbelow",return_value=index) as rng:
                             self.assertEqual(game.roll(),face)
                             rng.assert_called_once_with(5)
-                # A collision on one pawn does not exclude the number when
-                # another can move; a six can always release a base pawn.
+                # Even when another pawn can move on one, one is excluded.
                 game=Ludo(seats);game.turn=seat;game.pieces[seat]=[3,4,-1,-1]
+                self.assertEqual(game.dice_faces(),(2,3,4,5,6))
+                self.assertIn(1,game._legal_for(1))
+                # Obed's example: distances 3, 5 and 2, none protected.
+                game=Ludo(seats);game.turn=seat;game.pieces[seat]=[1,4,6,-1]
+                self.assertEqual(game.dice_faces(),(1,4,6))
+                for i,face in enumerate((1,4,6)):
+                    with patch("ludo_engine.randbelow",return_value=i) as rng:
+                        self.assertEqual(game.roll(),face)
+                        rng.assert_called_once_with(3)
+                    game.die=0;game.turn=seat
+                # An exact landing on a protected star never excludes a face.
+                game=Ludo(seats);game.turn=seat;game.pieces[seat]=[3,8,-1,-1]
+                self.assertIn(5,game.dice_faces())
+                # Four pawns with all six pairwise differences cannot freeze
+                # the game, and illegal final stacks remain impossible.
+                game=Ludo(seats);game.turn=seat;game.pieces[seat]=[1,2,5,7]
                 self.assertEqual(game.dice_faces(),tuple(range(1,7)))
+                for face in game.dice_faces():
+                    self.assertTrue(game._legal_for(face))
+                    self.assertNotEqual(len(game._legal_for(face)),len(game._legal_for(face,ignore_own_collision=True)))
                 # Protected destinations never restrict the die, including a pile.
                 game=Ludo(seats);game.turn=seat;game.pieces[seat]=[0,0,0,-1]
                 self.assertEqual(game.dice_faces(),tuple(range(1,7)))
