@@ -993,6 +993,15 @@ class PlayBedTest(unittest.TestCase):
             self.assertEqual(state["pieces"][1][:2],[47,47])
             with db_connection() as conn:
                 room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
+                room["game"].update(pieces=[[53,55,56,56],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
+                conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
+            with patch("ludo_engine.randbelow",return_value=1) as rng:
+                state=self.ludo_action(host,path,"roll").json
+                rng.assert_called_once_with(5)
+            self.assertEqual(state["last_die"],3)  # two would only land on an ally
+            self.assertEqual(state["legal"],[0])
+            with db_connection() as conn:
+                room=json.loads(conn.execute("SELECT state FROM ludo_rooms WHERE code=?",(code,)).fetchone()["state"])
                 room["game"].update(pieces=[[55,-1,-1,-1],[-1]*4,[-1]*4,[-1]*4],turn=0,die=0,winner=None)
                 conn.execute("UPDATE ludo_rooms SET state=? WHERE code=?",(json.dumps(room),code))
             with patch("ludo_engine.randbelow",return_value=0):
