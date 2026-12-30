@@ -70,3 +70,12 @@
   .ludo-shell:has(.ludo-table[data-phase="playing"][data-finished="false"] #ludo-chat-toast){max-width:min(100%,max(340px,calc(100dvh - 130px)))}
   .ludo-focus-mode .ludo-table[data-phase="playing"][data-finished="false"]:has(#ludo-chat-toast){max-width:min(100%,max(340px,calc(100dvh - 140px)))}
 }
+
+/* Two stacked notifications in the existing reserved 4.25rem row.
+   The newest always occupies the bottom slot. No board, shell,
+   controls, outer spacing, or notification height changes. */
+.ludo-table[data-phase="playing"][data-finished="false"] .ludo-playfield > .ludo-chat-toast{grid-template-rows:repeat(2,minmax(0,1fr))}
+.ludo-chat-toast-item{display:grid;grid-template-columns:minmax(0,28%) minmax(0,1fr);gap:6px;align-items:center;min-width:0;min-height:0;overflow:hidden}
+.ludo-chat-toast-item:only-child{grid-row:2}
+.ludo-chat-toast-item + .ludo-chat-toast-item{box-shadow:inset 0 1px #626a79}
+.ludo-chat-toast-item span{font-size:.875rem;line-height:1}
