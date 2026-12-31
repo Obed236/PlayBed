@@ -1,13 +1,639 @@
 [
   {
-    "question": "Quel langage est utilisé pour styliser une page web ?",
+    "question": "Quelle ville est la capitale de la France ?",
     "options": [
-      "CSS",
-      "SQL",
-      "Bash",
-      "C"
+      "Lyon",
+      "Paris",
+      "Lille",
+      "Nice"
     ],
-    "answer": "CSS"
+    "answer": "Paris",
+    "categorie": "Géographie",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui fut le premier président de la Ve République française ?",
+    "options": [
+      "Charles de Gaulle",
+      "Georges Pompidou",
+      "François Mitterrand",
+      "Jacques Chirac"
+    ],
+    "answer": "Charles de Gaulle",
+    "categorie": "Histoire",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle planète est surnommée la planète rouge ?",
+    "options": [
+      "Jupiter",
+      "Mars",
+      "Mercure",
+      "Saturne"
+    ],
+    "answer": "Mars",
+    "categorie": "Sciences et nature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Combien de joueurs d'une équipe de football sont sur le terrain ?",
+    "options": [
+      "9",
+      "10",
+      "11",
+      "12"
+    ],
+    "answer": "11",
+    "categorie": "Sport",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui a peint la Joconde ?",
+    "options": [
+      "Michel-Ange",
+      "Raphaël",
+      "Rembrandt",
+      "Léonard de Vinci"
+    ],
+    "answer": "Léonard de Vinci",
+    "categorie": "Arts et cinéma",
+    "niveau": "facile"
+  },
+  {
+    "question": "Combien de touches compte un piano classique ?",
+    "options": [
+      "76",
+      "88",
+      "96",
+      "104"
+    ],
+    "answer": "88",
+    "categorie": "Musique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui a écrit Le Petit Prince ?",
+    "options": [
+      "Jules Verne",
+      "Marcel Pagnol",
+      "Jean de La Fontaine",
+      "Antoine de Saint-Exupéry"
+    ],
+    "answer": "Antoine de Saint-Exupéry",
+    "categorie": "Littérature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Combien de jours compte une année bissextile ?",
+    "options": [
+      "366",
+      "365",
+      "364",
+      "367"
+    ],
+    "answer": "366",
+    "categorie": "Vie quotidienne",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel périphérique permet principalement de saisir du texte ?",
+    "options": [
+      "L'écran",
+      "Le clavier",
+      "L'imprimante",
+      "Le haut-parleur"
+    ],
+    "answer": "Le clavier",
+    "categorie": "Informatique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel est le plus grand océan du monde ?",
+    "options": [
+      "Océan Atlantique",
+      "Océan Indien",
+      "Océan Arctique",
+      "Océan Pacifique"
+    ],
+    "answer": "Océan Pacifique",
+    "categorie": "Géographie",
+    "niveau": "facile"
+  },
+  {
+    "question": "En quelle année a débuté la Révolution française ?",
+    "options": [
+      "1689",
+      "1889",
+      "1789",
+      "1589"
+    ],
+    "answer": "1789",
+    "categorie": "Histoire",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle est la formule chimique de l'eau ?",
+    "options": [
+      "CO2",
+      "O2",
+      "H2O",
+      "NaCl"
+    ],
+    "answer": "H2O",
+    "categorie": "Sciences et nature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Combien d'anneaux compte le symbole olympique ?",
+    "options": [
+      "5",
+      "4",
+      "6",
+      "7"
+    ],
+    "answer": "5",
+    "categorie": "Sport",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle couleur obtient-on en mélangeant du bleu et du jaune ?",
+    "options": [
+      "Du violet",
+      "De l'orange",
+      "Du marron",
+      "Du vert"
+    ],
+    "answer": "Du vert",
+    "categorie": "Arts et cinéma",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel instrument à cordes frottées est le plus aigu de l'orchestre ?",
+    "options": [
+      "L'alto",
+      "Le violoncelle",
+      "La contrebasse",
+      "Le violon"
+    ],
+    "answer": "Le violon",
+    "categorie": "Musique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Comment s'appelle le héros des Trois Mousquetaires ?",
+    "options": [
+      "Athos",
+      "Porthos",
+      "d'Artagnan",
+      "Aramis"
+    ],
+    "answer": "d'Artagnan",
+    "categorie": "Littérature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel est l'ingrédient principal du guacamole ?",
+    "options": [
+      "La tomate",
+      "Le concombre",
+      "Le poivron",
+      "L'avocat"
+    ],
+    "answer": "L'avocat",
+    "categorie": "Vie quotidienne",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel navigateur web est développé par Mozilla ?",
+    "options": [
+      "Firefox",
+      "Chrome",
+      "Edge",
+      "Safari"
+    ],
+    "answer": "Firefox",
+    "categorie": "Informatique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel fleuve traverse Paris ?",
+    "options": [
+      "La Seine",
+      "La Loire",
+      "Le Rhône",
+      "La Garonne"
+    ],
+    "answer": "La Seine",
+    "categorie": "Géographie",
+    "niveau": "facile"
+  },
+  {
+    "question": "Dans quel pays régnaient les pharaons ?",
+    "options": [
+      "L'Égypte",
+      "La Grèce",
+      "La Perse",
+      "L'Inde"
+    ],
+    "answer": "L'Égypte",
+    "categorie": "Histoire",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel gaz respirons-nous pour vivre ?",
+    "options": [
+      "L'oxygène",
+      "L'hydrogène",
+      "L'hélium",
+      "Le méthane"
+    ],
+    "answer": "L'oxygène",
+    "categorie": "Sciences et nature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Dans quel sport utilise-t-on un volant ?",
+    "options": [
+      "Le tennis",
+      "Le squash",
+      "Le ping-pong",
+      "Le badminton"
+    ],
+    "answer": "Le badminton",
+    "categorie": "Sport",
+    "niveau": "facile"
+  },
+  {
+    "question": "Dans quel musée parisien la Joconde est-elle exposée ?",
+    "options": [
+      "Le Louvre",
+      "Le musée d'Orsay",
+      "Le Centre Pompidou",
+      "Le musée Rodin"
+    ],
+    "answer": "Le Louvre",
+    "categorie": "Arts et cinéma",
+    "niveau": "facile"
+  },
+  {
+    "question": "À quelle famille d'instruments appartient la trompette ?",
+    "options": [
+      "Les cuivres",
+      "Les bois",
+      "Les cordes",
+      "Les percussions"
+    ],
+    "answer": "Les cuivres",
+    "categorie": "Musique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui a écrit la saga Harry Potter ?",
+    "options": [
+      "J. R. R. Tolkien",
+      "C. S. Lewis",
+      "Roald Dahl",
+      "J. K. Rowling"
+    ],
+    "answer": "J. K. Rowling",
+    "categorie": "Littérature",
+    "niveau": "facile"
+  },
+  {
+    "question": "À quelle température l'eau gèle-t-elle ?",
+    "options": [
+      "-5 °C",
+      "0 °C",
+      "5 °C",
+      "10 °C"
+    ],
+    "answer": "0 °C",
+    "categorie": "Vie quotidienne",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel symbole sépare le nom et le domaine dans une adresse e-mail ?",
+    "options": [
+      "#",
+      "%",
+      "@",
+      "&"
+    ],
+    "answer": "@",
+    "categorie": "Informatique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle ville est la capitale du Japon ?",
+    "options": [
+      "Tokyo",
+      "Kyoto",
+      "Osaka",
+      "Nagoya"
+    ],
+    "answer": "Tokyo",
+    "categorie": "Géographie",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui fut le premier homme à marcher sur la Lune ?",
+    "options": [
+      "Buzz Aldrin",
+      "Youri Gagarine",
+      "Neil Armstrong",
+      "Michael Collins"
+    ],
+    "answer": "Neil Armstrong",
+    "categorie": "Histoire",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel organe pompe le sang dans le corps ?",
+    "options": [
+      "Le foie",
+      "Le cœur",
+      "Le poumon",
+      "Le rein"
+    ],
+    "answer": "Le cœur",
+    "categorie": "Sciences et nature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle est la durée réglementaire d'un match de football ?",
+    "options": [
+      "90 minutes",
+      "80 minutes",
+      "100 minutes",
+      "120 minutes"
+    ],
+    "answer": "90 minutes",
+    "categorie": "Sport",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui a conçu la tour Eiffel ?",
+    "options": [
+      "Gustave Eiffel",
+      "Le Corbusier",
+      "Haussmann",
+      "Viollet-le-Duc"
+    ],
+    "answer": "Gustave Eiffel",
+    "categorie": "Arts et cinéma",
+    "niveau": "facile"
+  },
+  {
+    "question": "Combien de cordes possède une guitare classique ?",
+    "options": [
+      "4",
+      "5",
+      "7",
+      "6"
+    ],
+    "answer": "6",
+    "categorie": "Musique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui a écrit la fable Le Corbeau et le Renard ?",
+    "options": [
+      "Molière",
+      "Charles Perrault",
+      "Victor Hugo",
+      "Jean de La Fontaine"
+    ],
+    "answer": "Jean de La Fontaine",
+    "categorie": "Littérature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Combien de côtés possède un hexagone ?",
+    "options": [
+      "5",
+      "6",
+      "7",
+      "8"
+    ],
+    "answer": "6",
+    "categorie": "Vie quotidienne",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle extension désigne généralement un fichier image ?",
+    "options": [
+      ".mp3",
+      ".txt",
+      ".jpg",
+      ".zip"
+    ],
+    "answer": ".jpg",
+    "categorie": "Informatique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Sur quel continent se trouve le désert du Sahara ?",
+    "options": [
+      "L'Asie",
+      "L'Amérique du Sud",
+      "L'Océanie",
+      "L'Afrique"
+    ],
+    "answer": "L'Afrique",
+    "categorie": "Géographie",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel roi de France était surnommé le Roi-Soleil ?",
+    "options": [
+      "Louis XIII",
+      "Louis XIV",
+      "Louis XV",
+      "Henri IV"
+    ],
+    "answer": "Louis XIV",
+    "categorie": "Histoire",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quel est le plus grand animal terrestre ?",
+    "options": [
+      "La girafe",
+      "L'hippopotame",
+      "L'éléphant d'Afrique",
+      "Le rhinocéros"
+    ],
+    "answer": "L'éléphant d'Afrique",
+    "categorie": "Sciences et nature",
+    "niveau": "facile"
+  },
+  {
+    "question": "De quel pays le judo est-il originaire ?",
+    "options": [
+      "Le Japon",
+      "La Chine",
+      "La Corée du Sud",
+      "La Thaïlande"
+    ],
+    "answer": "Le Japon",
+    "categorie": "Sport",
+    "niveau": "facile"
+  },
+  {
+    "question": "Comment s'appelle l'art japonais du pliage de papier ?",
+    "options": [
+      "L'ikebana",
+      "Le bonsaï",
+      "L'origami",
+      "Le kirigami"
+    ],
+    "answer": "L'origami",
+    "categorie": "Arts et cinéma",
+    "niveau": "facile"
+  },
+  {
+    "question": "Comment s'appelle la voix féminine la plus aiguë ?",
+    "options": [
+      "Alto",
+      "Soprano",
+      "Mezzo-soprano",
+      "Contralto"
+    ],
+    "answer": "Soprano",
+    "categorie": "Musique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Qui a écrit la pièce Roméo et Juliette ?",
+    "options": [
+      "Molière",
+      "Racine",
+      "William Shakespeare",
+      "Corneille"
+    ],
+    "answer": "William Shakespeare",
+    "categorie": "Littérature",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle est la monnaie du Japon ?",
+    "options": [
+      "Le yuan",
+      "Le won",
+      "Le ringgit",
+      "Le yen"
+    ],
+    "answer": "Le yen",
+    "categorie": "Vie quotidienne",
+    "niveau": "facile"
+  },
+  {
+    "question": "Que permet le Wi-Fi ?",
+    "options": [
+      "Se connecter à un réseau sans fil",
+      "Imprimer à distance",
+      "Recharger un téléphone",
+      "Agrandir un écran"
+    ],
+    "answer": "Se connecter à un réseau sans fil",
+    "categorie": "Informatique",
+    "niveau": "facile"
+  },
+  {
+    "question": "Quelle ville est la capitale du Canada ?",
+    "options": [
+      "Ottawa",
+      "Toronto",
+      "Montréal",
+      "Vancouver"
+    ],
+    "answer": "Ottawa",
+    "categorie": "Géographie",
+    "niveau": "moyen"
+  },
+  {
+    "question": "En quelle année le mur de Berlin est-il tombé ?",
+    "options": [
+      "1979",
+      "1999",
+      "1989",
+      "1969"
+    ],
+    "answer": "1989",
+    "categorie": "Histoire",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Quelle force attire les objets vers la Terre ?",
+    "options": [
+      "Le magnétisme",
+      "La friction",
+      "L'inertie",
+      "La gravité"
+    ],
+    "answer": "La gravité",
+    "categorie": "Sciences et nature",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Quelle est la distance approximative d'un marathon ?",
+    "options": [
+      "26 km",
+      "32 km",
+      "42 km",
+      "52 km"
+    ],
+    "answer": "42 km",
+    "categorie": "Sport",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Qui a peint La Nuit étoilée ?",
+    "options": [
+      "Claude Monet",
+      "Paul Cézanne",
+      "Vincent van Gogh",
+      "Edgar Degas"
+    ],
+    "answer": "Vincent van Gogh",
+    "categorie": "Arts et cinéma",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Qui a composé la Neuvième Symphonie, qui contient l'Ode à la joie ?",
+    "options": [
+      "Mozart",
+      "Beethoven",
+      "Bach",
+      "Haendel"
+    ],
+    "answer": "Beethoven",
+    "categorie": "Musique",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Qui a écrit Les Misérables ?",
+    "options": [
+      "Victor Hugo",
+      "Émile Zola",
+      "Gustave Flaubert",
+      "Stendhal"
+    ],
+    "answer": "Victor Hugo",
+    "categorie": "Littérature",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Quelle vitamine le corps produit-il grâce au soleil ?",
+    "options": [
+      "La vitamine A",
+      "La vitamine B12",
+      "La vitamine K",
+      "La vitamine D"
+    ],
+    "answer": "La vitamine D",
+    "categorie": "Vie quotidienne",
+    "niveau": "moyen"
   },
   {
     "question": "Combien de bits contient un octet ?",
@@ -17,1156 +643,764 @@
       "16",
       "32"
     ],
-    "answer": "8"
+    "answer": "8",
+    "categorie": "Informatique",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle planète est la plus proche du Soleil ?",
+    "question": "Quel est le plus haut sommet du monde ?",
     "options": [
-      "Vénus",
-      "Terre",
-      "Mercure",
-      "Mars"
+      "Le K2",
+      "Le Kilimandjaro",
+      "L'Everest",
+      "Le mont Blanc"
     ],
-    "answer": "Mercure"
+    "answer": "L'Everest",
+    "categorie": "Géographie",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel outil est un gestionnaire de versions ?",
+    "question": "La guerre de Cent Ans opposait la France à quel pays ?",
     "options": [
-      "Git",
-      "Flask",
-      "Chrome",
-      "SQLite"
+      "L'Angleterre",
+      "L'Espagne",
+      "L'Italie",
+      "L'Allemagne"
     ],
-    "answer": "Git"
+    "answer": "L'Angleterre",
+    "categorie": "Histoire",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle balise HTML contient le contenu principal visible ?",
+    "question": "Comment s'appelle le processus par lequel les plantes produisent de l'oxygène ?",
     "options": [
-      "<body>",
-      "<head>",
-      "<meta>",
-      "<title>"
+      "La respiration",
+      "La fermentation",
+      "La photosynthèse",
+      "L'évaporation"
     ],
-    "answer": "<body>"
+    "answer": "La photosynthèse",
+    "categorie": "Sciences et nature",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel langage est au cœur de Flask ?",
+    "question": "Sur quelle surface se joue le tournoi de Roland-Garros ?",
     "options": [
-      "Python",
-      "Java",
-      "PHP",
-      "Rust"
+      "La terre battue",
+      "Le gazon",
+      "Le dur",
+      "Le sable"
     ],
-    "answer": "Python"
+    "answer": "La terre battue",
+    "categorie": "Sport",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle ville est la capitale de la France ?",
+    "question": "Quel sculpteur a créé Le Penseur ?",
     "options": [
-      "Lyon",
-      "Paris",
-      "Lille",
-      "Nice"
+      "Camille Claudel",
+      "Auguste Rodin",
+      "Aristide Maillol",
+      "Antoine Bourdelle"
     ],
-    "answer": "Paris"
+    "answer": "Auguste Rodin",
+    "categorie": "Arts et cinéma",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel protocole sécurisé est utilisé pour le Web ?",
+    "question": "Qui a composé Les Quatre Saisons ?",
     "options": [
-      "HTTPS",
+      "Bach",
+      "Vivaldi",
+      "Haendel",
+      "Telemann"
+    ],
+    "answer": "Vivaldi",
+    "categorie": "Musique",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Qui a écrit Madame Bovary ?",
+    "options": [
+      "Honoré de Balzac",
+      "Guy de Maupassant",
+      "Gustave Flaubert",
+      "George Sand"
+    ],
+    "answer": "Gustave Flaubert",
+    "categorie": "Littérature",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Dans quel pays conduit-on à gauche ?",
+    "options": [
+      "La France",
+      "Le Royaume-Uni",
+      "L'Allemagne",
+      "L'Espagne"
+    ],
+    "answer": "Le Royaume-Uni",
+    "categorie": "Vie quotidienne",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Quel protocole sécurisé est utilisé pour naviguer sur le Web ?",
+    "options": [
       "FTP",
       "SMTP",
-      "SSH"
+      "SSH",
+      "HTTPS"
     ],
-    "answer": "HTTPS"
+    "answer": "HTTPS",
+    "categorie": "Informatique",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle structure stocke des paires clé/valeur en Python ?",
+    "question": "Quelle ville est la capitale de l'Australie ?",
     "options": [
-      "dict",
-      "tuple",
-      "int",
-      "float"
+      "Sydney",
+      "Canberra",
+      "Melbourne",
+      "Perth"
     ],
-    "answer": "dict"
+    "answer": "Canberra",
+    "categorie": "Géographie",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel fichier liste généralement les dépendances Python ?",
+    "question": "À quel siècle Jeanne d'Arc a-t-elle vécu ?",
     "options": [
-      "requirements.txt",
-      "index.html",
-      "style.css",
-      "robots.txt"
+      "Le XVe siècle",
+      "Le XIIIe siècle",
+      "Le XIVe siècle",
+      "Le XVIe siècle"
     ],
-    "answer": "requirements.txt"
+    "answer": "Le XVe siècle",
+    "categorie": "Histoire",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel composant exécute les instructions d'un ordinateur ?",
+    "question": "À quelle vitesse approximative voyage la lumière ?",
     "options": [
-      "CPU",
-      "Écran",
-      "Clavier",
-      "Routeur"
+      "150 000 km/s",
+      "30 000 km/s",
+      "1 000 000 km/s",
+      "300 000 km/s"
     ],
-    "answer": "CPU"
+    "answer": "300 000 km/s",
+    "categorie": "Sciences et nature",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel langage sert principalement à structurer une page web ?",
+    "question": "De quelle couleur est le maillot du leader du Tour de France ?",
     "options": [
-      "HTML",
-      "CSS",
+      "Vert",
+      "Jaune",
+      "Rouge",
+      "Arc-en-ciel"
+    ],
+    "answer": "Jaune",
+    "categorie": "Sport",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Qui a réalisé le film Titanic ?",
+    "options": [
+      "Steven Spielberg",
+      "Ridley Scott",
+      "James Cameron",
+      "Christopher Nolan"
+    ],
+    "answer": "James Cameron",
+    "categorie": "Arts et cinéma",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Dans quel pays est né le jazz ?",
+    "options": [
+      "Le Brésil",
+      "Les États-Unis",
+      "Cuba",
+      "La France"
+    ],
+    "answer": "Les États-Unis",
+    "categorie": "Musique",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Qui a écrit le recueil Les Fleurs du mal ?",
+    "options": [
+      "Arthur Rimbaud",
+      "Paul Verlaine",
+      "Stéphane Mallarmé",
+      "Charles Baudelaire"
+    ],
+    "answer": "Charles Baudelaire",
+    "categorie": "Littérature",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Quelle est la température corporelle normale approximative ?",
+    "options": [
+      "35 °C",
+      "39 °C",
+      "37 °C",
+      "41 °C"
+    ],
+    "answer": "37 °C",
+    "categorie": "Vie quotidienne",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Quel langage est utilisé pour styliser une page web ?",
+    "options": [
       "SQL",
-      "Bash"
+      "CSS",
+      "Bash",
+      "C"
     ],
-    "answer": "HTML"
+    "answer": "CSS",
+    "categorie": "Informatique",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle base de données légère est intégrée à Python ?",
+    "question": "Quelle mer sépare l'Europe de l'Afrique du Nord ?",
     "options": [
-      "SQLite",
-      "MongoDB",
-      "Redis",
-      "Oracle"
+      "La Méditerranée",
+      "La mer Baltique",
+      "La mer Caspienne",
+      "La mer Rouge"
     ],
-    "answer": "SQLite"
+    "answer": "La Méditerranée",
+    "categorie": "Géographie",
+    "niveau": "moyen"
   },
   {
-    "question": "Combien de continents compte-t-on généralement ?",
+    "question": "Quelle civilisation a construit le Machu Picchu ?",
+    "options": [
+      "Les Mayas",
+      "Les Incas",
+      "Les Aztèques",
+      "Les Olmèques"
+    ],
+    "answer": "Les Incas",
+    "categorie": "Histoire",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Quel est l'os le plus long du corps humain ?",
+    "options": [
+      "Le tibia",
+      "L'humérus",
+      "Le radius",
+      "Le fémur"
+    ],
+    "answer": "Le fémur",
+    "categorie": "Sciences et nature",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Combien de points vaut un lancer franc réussi au basket ?",
+    "options": [
+      "2 points",
+      "3 points",
+      "1 point",
+      "4 points"
+    ],
+    "answer": "1 point",
+    "categorie": "Sport",
+    "niveau": "moyen"
+  },
+  {
+    "question": "À quel mouvement de peinture Claude Monet est-il associé ?",
+    "options": [
+      "L'impressionnisme",
+      "Le cubisme",
+      "Le surréalisme",
+      "Le fauvisme"
+    ],
+    "answer": "L'impressionnisme",
+    "categorie": "Arts et cinéma",
+    "niveau": "moyen"
+  },
+  {
+    "question": "Combien de notes différentes compte une gamme majeure avant de retrouver la tonique à l'octave ?",
     "options": [
       "5",
-      "6",
       "7",
+      "6",
       "8"
     ],
-    "answer": "7"
+    "answer": "7",
+    "categorie": "Musique",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel symbole commence un commentaire Python ?",
+    "question": "Qui a écrit Don Quichotte ?",
     "options": [
-      "#",
-      "//",
-      "<!--",
-      "**"
+      "Lope de Vega",
+      "Miguel de Cervantès",
+      "Federico García Lorca",
+      "Jorge Luis Borges"
     ],
-    "answer": "#"
+    "answer": "Miguel de Cervantès",
+    "categorie": "Littérature",
+    "niveau": "moyen"
   },
   {
-    "question": "Que signifie HTML ?",
+    "question": "Combien de minutes compte une journée ?",
     "options": [
-      "HyperText Markup Language",
-      "HighText Machine Language",
-      "Hyper Transfer Main Link",
-      "Home Tool Markup Language"
+      "1 200",
+      "1 600",
+      "2 400",
+      "1 440"
     ],
-    "answer": "HyperText Markup Language"
-  },
-  {
-    "question": "Que signifie CSS ?",
-    "options": [
-      "Cascading Style Sheets",
-      "Computer Style System",
-      "Code Styling Software",
-      "Creative Sheet System"
-    ],
-    "answer": "Cascading Style Sheets"
-  },
-  {
-    "question": "Quel langage est principalement utilisé pour rendre une page web interactive ?",
-    "options": [
-      "JavaScript",
-      "SQL",
-      "C",
-      "Bash"
-    ],
-    "answer": "JavaScript"
-  },
-  {
-    "question": "Quelle balise HTML permet de créer un lien ?",
-    "options": [
-      "<a>",
-      "<linker>",
-      "<url>",
-      "<href>"
-    ],
-    "answer": "<a>"
-  },
-  {
-    "question": "Quelle balise HTML permet d'afficher une image ?",
-    "options": [
-      "<img>",
-      "<image>",
-      "<picture-src>",
-      "<photo>"
-    ],
-    "answer": "<img>"
-  },
-  {
-    "question": "Quelle propriété CSS change la couleur du texte ?",
-    "options": [
-      "color",
-      "background",
-      "font-style",
-      "text-size"
-    ],
-    "answer": "color"
-  },
-  {
-    "question": "Quelle propriété CSS permet de changer la taille du texte ?",
-    "options": [
-      "font-size",
-      "text-height",
-      "size",
-      "font-weight"
-    ],
-    "answer": "font-size"
-  },
-  {
-    "question": "Quel langage est utilisé pour interroger une base de données relationnelle ?",
-    "options": [
-      "SQL",
-      "HTML",
-      "CSS",
-      "Markdown"
-    ],
-    "answer": "SQL"
-  },
-  {
-    "question": "Quelle commande SQL permet de récupérer des données ?",
-    "options": [
-      "SELECT",
-      "DELETE",
-      "INSERT",
-      "DROP"
-    ],
-    "answer": "SELECT"
-  },
-  {
-    "question": "Quelle commande SQL permet d'ajouter une ligne dans une table ?",
-    "options": [
-      "INSERT",
-      "SELECT",
-      "SHOW",
-      "READ"
-    ],
-    "answer": "INSERT"
-  },
-  {
-    "question": "Quelle commande SQL permet de supprimer des données ?",
-    "options": [
-      "DELETE",
-      "SELECT",
-      "ADD",
-      "PRINT"
-    ],
-    "answer": "DELETE"
-  },
-  {
-    "question": "Quelle extension est généralement utilisée pour un fichier Python ?",
-    "options": [
-      ".py",
-      ".python",
-      ".pt",
-      ".pyt"
-    ],
-    "answer": ".py"
-  },
-  {
-    "question": "Quelle fonction Python permet d'afficher du texte ?",
-    "options": [
-      "print()",
-      "show()",
-      "echo()",
-      "displayText()"
-    ],
-    "answer": "print()"
-  },
-  {
-    "question": "Quelle fonction Python permet de récupérer une saisie utilisateur ?",
-    "options": [
-      "input()",
-      "read()",
-      "scan()",
-      "get()"
-    ],
-    "answer": "input()"
-  },
-  {
-    "question": "Quel mot-clé Python permet de définir une fonction ?",
-    "options": [
-      "def",
-      "function",
-      "func",
-      "define"
-    ],
-    "answer": "def"
-  },
-  {
-    "question": "Quel mot-clé Python permet de créer une boucle conditionnelle ?",
-    "options": [
-      "while",
-      "during",
-      "repeat",
-      "loop"
-    ],
-    "answer": "while"
-  },
-  {
-    "question": "Quel mot-clé Python est utilisé pour une boucle sur une collection ?",
-    "options": [
-      "for",
-      "foreach",
-      "repeat",
-      "loop"
-    ],
-    "answer": "for"
-  },
-  {
-    "question": "Quel opérateur Python vérifie l'égalité ?",
-    "options": [
-      "==",
-      "=",
-      "!=",
-      "=>"
-    ],
-    "answer": "=="
-  },
-  {
-    "question": "Quel opérateur Python signifie différent de ?",
-    "options": [
-      "!=",
-      "==",
-      "=",
-      "<>"
-    ],
-    "answer": "!="
-  },
-  {
-    "question": "Quel type Python représente une chaîne de caractères ?",
-    "options": [
-      "str",
-      "int",
-      "float",
-      "bool"
-    ],
-    "answer": "str"
-  },
-  {
-    "question": "Quel type Python représente un entier ?",
-    "options": [
-      "int",
-      "str",
-      "float",
-      "char"
-    ],
-    "answer": "int"
-  },
-  {
-    "question": "Quel type Python représente vrai ou faux ?",
-    "options": [
-      "bool",
-      "str",
-      "int",
-      "list"
-    ],
-    "answer": "bool"
-  },
-  {
-    "question": "Quelle structure Python est délimitée par des crochets ?",
-    "options": [
-      "list",
-      "dict",
-      "tuple",
-      "set uniquement"
-    ],
-    "answer": "list"
-  },
-  {
-    "question": "Quel mot-clé Python permet d'importer un module ?",
-    "options": [
-      "import",
-      "include",
-      "require",
-      "using"
-    ],
-    "answer": "import"
-  },
-  {
-    "question": "Quelle commande Git initialise un dépôt ?",
-    "options": [
-      "git init",
-      "git start",
-      "git create",
-      "git new"
-    ],
-    "answer": "git init"
-  },
-  {
-    "question": "Quelle commande Git ajoute les fichiers à la zone de préparation ?",
-    "options": [
-      "git add",
-      "git push",
-      "git commit",
-      "git clone"
-    ],
-    "answer": "git add"
-  },
-  {
-    "question": "Quelle commande Git crée un commit ?",
-    "options": [
-      "git commit",
-      "git save",
-      "git push",
-      "git upload"
-    ],
-    "answer": "git commit"
-  },
-  {
-    "question": "Quelle commande Git envoie les commits vers un dépôt distant ?",
-    "options": [
-      "git push",
-      "git pull",
-      "git status",
-      "git add"
-    ],
-    "answer": "git push"
-  },
-  {
-    "question": "Quelle commande Git récupère les modifications distantes ?",
-    "options": [
-      "git pull",
-      "git add",
-      "git commit",
-      "git status"
-    ],
-    "answer": "git pull"
-  },
-  {
-    "question": "Quelle commande Git affiche l'état des fichiers ?",
-    "options": [
-      "git status",
-      "git check",
-      "git info",
-      "git files"
-    ],
-    "answer": "git status"
-  },
-  {
-    "question": "Quel service est principalement utilisé pour héberger des dépôts Git en ligne ?",
-    "options": [
-      "GitHub",
-      "Netflix",
-      "Spotify",
-      "Canva"
-    ],
-    "answer": "GitHub"
-  },
-  {
-    "question": "Que signifie HTTP ?",
-    "options": [
-      "HyperText Transfer Protocol",
-      "High Transfer Text Program",
-      "Hyper Tool Transmission Process",
-      "Home Text Transfer Protocol"
-    ],
-    "answer": "HyperText Transfer Protocol"
-  },
-  {
-    "question": "Quel est le port par défaut de HTTP ?",
-    "options": [
-      "80",
-      "443",
-      "22",
-      "21"
-    ],
-    "answer": "80"
-  },
-  {
-    "question": "Quel est le port par défaut de HTTPS ?",
-    "options": [
-      "443",
-      "80",
-      "22",
-      "25"
-    ],
-    "answer": "443"
-  },
-  {
-    "question": "Quel protocole est principalement utilisé pour envoyer des emails ?",
-    "options": [
-      "SMTP",
-      "HTTP",
-      "FTP",
-      "DNS"
-    ],
-    "answer": "SMTP"
-  },
-  {
-    "question": "Quel protocole permet de traduire un nom de domaine en adresse IP ?",
-    "options": [
-      "DNS",
-      "FTP",
-      "SSH",
-      "SMTP"
-    ],
-    "answer": "DNS"
-  },
-  {
-    "question": "Que signifie IP dans adresse IP ?",
-    "options": [
-      "Internet Protocol",
-      "Internal Program",
-      "Internet Port",
-      "Information Process"
-    ],
-    "answer": "Internet Protocol"
-  },
-  {
-    "question": "Combien de bits contient une adresse IPv4 ?",
-    "options": [
-      "32",
-      "64",
-      "128",
-      "16"
-    ],
-    "answer": "32"
-  },
-  {
-    "question": "Combien de bits contient une adresse IPv6 ?",
-    "options": [
-      "128",
-      "32",
-      "64",
-      "256"
-    ],
-    "answer": "128"
-  },
-  {
-    "question": "Quel équipement permet principalement de relier plusieurs réseaux ?",
-    "options": [
-      "Routeur",
-      "Clavier",
-      "Écran",
-      "Imprimante"
-    ],
-    "answer": "Routeur"
-  },
-  {
-    "question": "Quel équipement connecte plusieurs appareils dans un réseau local ?",
-    "options": [
-      "Switch",
-      "Écran",
-      "Scanner",
-      "GPU"
-    ],
-    "answer": "Switch"
-  },
-  {
-    "question": "Que signifie RAM ?",
-    "options": [
-      "Random Access Memory",
-      "Rapid Access Machine",
-      "Read All Memory",
-      "Random Application Module"
-    ],
-    "answer": "Random Access Memory"
+    "answer": "1 440",
+    "categorie": "Vie quotidienne",
+    "niveau": "moyen"
   },
   {
     "question": "Quel composant stocke temporairement les données utilisées par les programmes ?",
     "options": [
-      "RAM",
-      "SSD",
-      "Clavier",
-      "Écran"
+      "La RAM",
+      "Le SSD",
+      "Le clavier",
+      "L'écran"
     ],
-    "answer": "RAM"
+    "answer": "La RAM",
+    "categorie": "Informatique",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel composant est spécialisé dans les calculs graphiques ?",
+    "question": "Quelle est la plus grande île du monde ?",
     "options": [
-      "GPU",
-      "RAM",
-      "SSD",
-      "Routeur"
+      "Le Groenland",
+      "Madagascar",
+      "Bornéo",
+      "Sumatra"
     ],
-    "answer": "GPU"
+    "answer": "Le Groenland",
+    "categorie": "Géographie",
+    "niveau": "moyen"
   },
   {
-    "question": "Lequel est un système d'exploitation ?",
+    "question": "En quelle année la Première Guerre mondiale a-t-elle débuté ?",
     "options": [
-      "Linux",
-      "Python",
-      "HTML",
-      "Git"
+      "1905",
+      "1918",
+      "1914",
+      "1939"
     ],
-    "answer": "Linux"
+    "answer": "1914",
+    "categorie": "Histoire",
+    "niveau": "moyen"
   },
   {
-    "question": "Lequel est également un système d'exploitation ?",
+    "question": "À quelle température l'eau bout-elle au niveau de la mer ?",
     "options": [
-      "Windows",
-      "Chrome",
-      "Flask",
-      "MySQL"
+      "80 °C",
+      "100 °C",
+      "90 °C",
+      "120 °C"
     ],
-    "answer": "Windows"
+    "answer": "100 °C",
+    "categorie": "Sciences et nature",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle commande Linux affiche le contenu d'un dossier ?",
+    "question": "Dans quel sport parle-t-on de « home run » ?",
     "options": [
-      "ls",
-      "cd",
-      "mkdir",
-      "rm"
+      "Le football américain",
+      "Le hockey sur glace",
+      "Le golf",
+      "Le baseball"
     ],
-    "answer": "ls"
+    "answer": "Le baseball",
+    "categorie": "Sport",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle commande Linux permet de changer de dossier ?",
+    "question": "Qui sont les créateurs de la bande dessinée Astérix ?",
     "options": [
-      "cd",
-      "ls",
-      "pwd",
-      "touch"
+      "Hergé et Jacobs",
+      "Morris et Goscinny",
+      "Goscinny et Uderzo",
+      "Franquin et Peyo"
     ],
-    "answer": "cd"
+    "answer": "Goscinny et Uderzo",
+    "categorie": "Arts et cinéma",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle commande Linux permet de créer un dossier ?",
+    "question": "Quel instrument possède des anches et se joue avec un bec, comme le saxophone ?",
     "options": [
-      "mkdir",
-      "touch",
-      "rm",
-      "cd"
+      "La flûte traversière",
+      "Le cor",
+      "La harpe",
+      "La clarinette"
     ],
-    "answer": "mkdir"
+    "answer": "La clarinette",
+    "categorie": "Musique",
+    "niveau": "moyen"
   },
   {
-    "question": "Quelle commande Linux affiche le chemin du dossier courant ?",
+    "question": "Qui a écrit le roman Germinal ?",
     "options": [
-      "pwd",
-      "path",
-      "dirpath",
-      "where"
+      "Victor Hugo",
+      "Émile Zola",
+      "Jules Verne",
+      "Alphonse Daudet"
     ],
-    "answer": "pwd"
+    "answer": "Émile Zola",
+    "categorie": "Littérature",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel framework web Python est léger et populaire ?",
+    "question": "Quelle forme a un panneau « stop » ?",
     "options": [
-      "Flask",
-      "React",
-      "Angular",
-      "Bootstrap"
+      "Un triangle",
+      "Un losange",
+      "Un cercle",
+      "Un octogone"
     ],
-    "answer": "Flask"
+    "answer": "Un octogone",
+    "categorie": "Vie quotidienne",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel framework Python est également utilisé pour créer des applications web ?",
+    "question": "Quel composant exécute les instructions d'un ordinateur ?",
     "options": [
-      "Django",
-      "Photoshop",
-      "Docker",
-      "Git"
+      "Le processeur",
+      "L'écran",
+      "Le clavier",
+      "Le routeur"
     ],
-    "answer": "Django"
+    "answer": "Le processeur",
+    "categorie": "Informatique",
+    "niveau": "moyen"
   },
   {
-    "question": "Quel format est fréquemment utilisé pour échanger des données entre applications web ?",
+    "question": "Quelle ville est la capitale de la Nouvelle-Zélande ?",
     "options": [
-      "JSON",
-      "PNG",
-      "MP3",
-      "EXE"
+      "Auckland",
+      "Wellington",
+      "Christchurch",
+      "Hamilton"
     ],
-    "answer": "JSON"
+    "answer": "Wellington",
+    "categorie": "Géographie",
+    "niveau": "difficile"
   },
   {
-    "question": "Que signifie API ?",
+    "question": "En quelle année l'esclavage a-t-il été définitivement aboli en France ?",
     "options": [
-      "Application Programming Interface",
-      "Automatic Program Installation",
-      "Application Protocol Internet",
-      "Advanced Programming Input"
+      "1789",
+      "1905",
+      "1848",
+      "1945"
     ],
-    "answer": "Application Programming Interface"
+    "answer": "1848",
+    "categorie": "Histoire",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel code HTTP signifie généralement que la requête a réussi ?",
+    "question": "Quel est le symbole chimique de l'or ?",
     "options": [
-      "200",
-      "404",
-      "500",
-      "403"
+      "Ag",
+      "Fe",
+      "Pb",
+      "Au"
     ],
-    "answer": "200"
+    "answer": "Au",
+    "categorie": "Sciences et nature",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel code HTTP signifie généralement page introuvable ?",
-    "options": [
-      "404",
-      "200",
-      "301",
-      "100"
-    ],
-    "answer": "404"
-  },
-  {
-    "question": "Quel code HTTP indique une erreur interne du serveur ?",
-    "options": [
-      "500",
-      "200",
-      "404",
-      "301"
-    ],
-    "answer": "500"
-  },
-  {
-    "question": "Quel code HTTP indique généralement une redirection permanente ?",
-    "options": [
-      "301",
-      "404",
-      "500",
-      "200"
-    ],
-    "answer": "301"
-  },
-  {
-    "question": "Quelle entreprise développe le système Android ?",
-    "options": [
-      "Google",
-      "Apple",
-      "Sony",
-      "Nintendo"
-    ],
-    "answer": "Google"
-  },
-  {
-    "question": "Quelle entreprise développe principalement iOS ?",
-    "options": [
-      "Apple",
-      "Microsoft",
-      "Google",
-      "IBM"
-    ],
-    "answer": "Apple"
-  },
-  {
-    "question": "Quel navigateur est développé par Mozilla ?",
-    "options": [
-      "Firefox",
-      "Chrome",
-      "Edge",
-      "Safari"
-    ],
-    "answer": "Firefox"
-  },
-  {
-    "question": "Quel navigateur est développé par Google ?",
-    "options": [
-      "Chrome",
-      "Safari",
-      "Firefox",
-      "Opera Mini uniquement"
-    ],
-    "answer": "Chrome"
-  },
-  {
-    "question": "Quel navigateur est développé par Microsoft ?",
-    "options": [
-      "Edge",
-      "Safari",
-      "Firefox",
-      "Brave"
-    ],
-    "answer": "Edge"
-  },
-  {
-    "question": "Quel moteur de recherche appartient à Microsoft ?",
-    "options": [
-      "Bing",
-      "Google",
-      "Yahoo",
-      "DuckDuckGo"
-    ],
-    "answer": "Bing"
-  },
-  {
-    "question": "Quel langage de programmation a été créé par Guido van Rossum ?",
-    "options": [
-      "Python",
-      "Java",
-      "C",
-      "Rust"
-    ],
-    "answer": "Python"
-  },
-  {
-    "question": "Quel langage de programmation est historiquement associé à Dennis Ritchie ?",
-    "options": [
-      "C",
-      "Python",
-      "JavaScript",
-      "Ruby"
-    ],
-    "answer": "C"
-  },
-  {
-    "question": "Quel symbole termine généralement une instruction en C ?",
-    "options": [
-      ";",
-      ":",
-      ".",
-      "#"
-    ],
-    "answer": ";"
-  },
-  {
-    "question": "Quelle fonction est le point d'entrée classique d'un programme C ?",
-    "options": [
-      "main()",
-      "start()",
-      "init()",
-      "run()"
-    ],
-    "answer": "main()"
-  },
-  {
-    "question": "Quelle fonction C permet généralement d'afficher du texte dans le terminal ?",
-    "options": [
-      "printf()",
-      "print()",
-      "echo()",
-      "display()"
-    ],
-    "answer": "printf()"
-  },
-  {
-    "question": "Quel langage est utilisé par le moteur de base de données MySQL ?",
-    "options": [
-      "SQL",
-      "HTML",
-      "CSS",
-      "Markdown"
-    ],
-    "answer": "SQL"
-  },
-  {
-    "question": "Quel fichier indique aux moteurs de recherche quelles pages explorer ?",
-    "options": [
-      "robots.txt",
-      "requirements.txt",
-      "style.css",
-      "README.md"
-    ],
-    "answer": "robots.txt"
-  },
-  {
-    "question": "Quel fichier aide les moteurs de recherche à découvrir les pages d'un site ?",
-    "options": [
-      "sitemap.xml",
-      "package.json",
-      "server.py",
-      "style.css"
-    ],
-    "answer": "sitemap.xml"
-  },
-  {
-    "question": "Quelle balise HTML contient généralement les métadonnées d'une page ?",
-    "options": [
-      "<head>",
-      "<body>",
-      "<footer>",
-      "<main>"
-    ],
-    "answer": "<head>"
-  },
-  {
-    "question": "Quelle balise HTML définit le titre affiché dans l'onglet du navigateur ?",
-    "options": [
-      "<title>",
-      "<h1>",
-      "<header>",
-      "<name>"
-    ],
-    "answer": "<title>"
-  },
-  {
-    "question": "Quelle balise HTML représente le titre principal d'une page ?",
-    "options": [
-      "<h1>",
-      "<p>",
-      "<title>",
-      "<strong>"
-    ],
-    "answer": "<h1>"
-  },
-  {
-    "question": "Quelle balise HTML est utilisée pour créer un paragraphe ?",
-    "options": [
-      "<p>",
-      "<text>",
-      "<paragraph>",
-      "<spanp>"
-    ],
-    "answer": "<p>"
-  },
-  {
-    "question": "Quelle planète est surnommée la planète rouge ?",
-    "options": [
-      "Mars",
-      "Jupiter",
-      "Mercure",
-      "Saturne"
-    ],
-    "answer": "Mars"
-  },
-  {
-    "question": "Quelle est la plus grande planète du système solaire ?",
-    "options": [
-      "Jupiter",
-      "Terre",
-      "Mars",
-      "Vénus"
-    ],
-    "answer": "Jupiter"
-  },
-  {
-    "question": "Quelle planète possède des anneaux particulièrement visibles ?",
-    "options": [
-      "Saturne",
-      "Mars",
-      "Mercure",
-      "Terre"
-    ],
-    "answer": "Saturne"
-  },
-  {
-    "question": "Quel satellite naturel tourne autour de la Terre ?",
-    "options": [
-      "La Lune",
-      "Le Soleil",
-      "Mars",
-      "Titan"
-    ],
-    "answer": "La Lune"
-  },
-  {
-    "question": "Quelle étoile est au centre du système solaire ?",
-    "options": [
-      "Le Soleil",
-      "Sirius",
-      "Polaris",
-      "Proxima Centauri"
-    ],
-    "answer": "Le Soleil"
-  },
-  {
-    "question": "Quelle est la capitale de l'Allemagne ?",
-    "options": [
-      "Berlin",
-      "Munich",
-      "Francfort",
-      "Hambourg"
-    ],
-    "answer": "Berlin"
-  },
-  {
-    "question": "Quelle est la capitale de l'Italie ?",
+    "question": "Dans quelle ville ont eu lieu les premiers Jeux olympiques modernes ?",
     "options": [
       "Rome",
-      "Milan",
-      "Naples",
-      "Turin"
+      "Paris",
+      "Athènes",
+      "Londres"
     ],
-    "answer": "Rome"
+    "answer": "Athènes",
+    "categorie": "Sport",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la capitale de l'Espagne ?",
+    "question": "Qui a peint Guernica ?",
     "options": [
-      "Madrid",
-      "Barcelone",
-      "Séville",
-      "Valence"
+      "Salvador Dalí",
+      "Joan Miró",
+      "Pablo Picasso",
+      "Henri Matisse"
     ],
-    "answer": "Madrid"
+    "answer": "Pablo Picasso",
+    "categorie": "Arts et cinéma",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la capitale du Royaume-Uni ?",
+    "question": "Qui a composé Clair de lune pour piano ?",
     "options": [
-      "Londres",
-      "Manchester",
-      "Liverpool",
-      "Birmingham"
+      "Maurice Ravel",
+      "Frédéric Chopin",
+      "Gabriel Fauré",
+      "Claude Debussy"
     ],
-    "answer": "Londres"
+    "answer": "Claude Debussy",
+    "categorie": "Musique",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la capitale du Japon ?",
+    "question": "Qui a écrit À la recherche du temps perdu ?",
     "options": [
-      "Tokyo",
-      "Kyoto",
-      "Osaka",
-      "Nagoya"
+      "Marcel Proust",
+      "André Gide",
+      "Louis-Ferdinand Céline",
+      "François Mauriac"
     ],
-    "answer": "Tokyo"
+    "answer": "Marcel Proust",
+    "categorie": "Littérature",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la capitale du Canada ?",
+    "question": "Quelle est la durée du mandat du président de la République française ?",
     "options": [
-      "Ottawa",
-      "Toronto",
-      "Montréal",
-      "Vancouver"
+      "4 ans",
+      "5 ans",
+      "6 ans",
+      "7 ans"
     ],
-    "answer": "Ottawa"
+    "answer": "5 ans",
+    "categorie": "Vie quotidienne",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel est le plus grand océan du monde ?",
+    "question": "Quel code HTTP signifie « page introuvable » ?",
     "options": [
-      "Océan Pacifique",
-      "Océan Atlantique",
-      "Océan Indien",
-      "Océan Arctique"
+      "200",
+      "301",
+      "500",
+      "404"
     ],
-    "answer": "Océan Pacifique"
+    "answer": "404",
+    "categorie": "Informatique",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel gaz est principalement utilisé par l'être humain pour respirer ?",
+    "question": "Quel est le plus petit État du monde ?",
     "options": [
-      "Oxygène",
-      "Hydrogène",
-      "Hélium",
-      "Méthane"
+      "Monaco",
+      "Malte",
+      "Le Vatican",
+      "Le Liechtenstein"
     ],
-    "answer": "Oxygène"
+    "answer": "Le Vatican",
+    "categorie": "Géographie",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la formule chimique de l'eau ?",
+    "question": "En quelle année le traité de Versailles a-t-il été signé ?",
     "options": [
-      "H2O",
-      "CO2",
-      "O2",
-      "NaCl"
+      "1919",
+      "1914",
+      "1918",
+      "1923"
     ],
-    "answer": "H2O"
+    "answer": "1919",
+    "categorie": "Histoire",
+    "niveau": "difficile"
   },
   {
-    "question": "Combien font 12 × 12 ?",
+    "question": "Quel mammifère pond des œufs ?",
     "options": [
-      "144",
-      "124",
-      "132",
-      "154"
+      "L'ornithorynque",
+      "Le kangourou",
+      "La chauve-souris",
+      "Le dauphin"
     ],
-    "answer": "144"
+    "answer": "L'ornithorynque",
+    "categorie": "Sciences et nature",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la racine carrée de 81 ?",
+    "question": "À quelle hauteur se trouve l'arceau d'un panier de basket ?",
     "options": [
-      "9",
-      "8",
-      "7",
-      "10"
+      "2,85 m",
+      "3,25 m",
+      "3,45 m",
+      "3,05 m"
     ],
-    "answer": "9"
+    "answer": "3,05 m",
+    "categorie": "Sport",
+    "niveau": "difficile"
   },
   {
-    "question": "Combien font 2 puissance 8 ?",
+    "question": "Qui a réalisé le film Les Quatre Cents Coups ?",
     "options": [
-      "256",
-      "128",
-      "512",
-      "64"
+      "Jean-Luc Godard",
+      "François Truffaut",
+      "Claude Chabrol",
+      "Éric Rohmer"
     ],
-    "answer": "256"
+    "answer": "François Truffaut",
+    "categorie": "Arts et cinéma",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel nombre est binaire ?",
+    "question": "Qui a composé l'opéra Carmen ?",
     "options": [
-      "101101",
-      "2389",
-      "789",
-      "XYZ"
+      "Charles Gounod",
+      "Jules Massenet",
+      "Camille Saint-Saëns",
+      "Georges Bizet"
     ],
-    "answer": "101101"
+    "answer": "Georges Bizet",
+    "categorie": "Musique",
+    "niveau": "difficile"
   },
   {
-    "question": "Quels chiffres sont utilisés dans le système binaire ?",
+    "question": "Qui a écrit Candide ?",
     "options": [
-      "0 et 1",
-      "0 à 9",
-      "1 à 8",
-      "A à F"
+      "Rousseau",
+      "Diderot",
+      "Voltaire",
+      "Montesquieu"
     ],
-    "answer": "0 et 1"
+    "answer": "Voltaire",
+    "categorie": "Littérature",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel système numérique utilise les chiffres de 0 à 9 et les lettres A à F ?",
+    "question": "Quel aliment est particulièrement riche en vitamine C ?",
     "options": [
-      "Hexadécimal",
-      "Binaire",
-      "Décimal",
-      "Octal"
+      "La banane",
+      "Le kiwi",
+      "La pomme de terre",
+      "Le riz"
     ],
-    "answer": "Hexadécimal"
+    "answer": "Le kiwi",
+    "categorie": "Vie quotidienne",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la valeur décimale du nombre binaire 10 ?",
+    "question": "Que fait le système DNS ?",
     "options": [
-      "2",
-      "10",
-      "1",
-      "4"
+      "Il chiffre les e-mails",
+      "Il traduit un nom de domaine en adresse IP",
+      "Il compresse les images",
+      "Il bloque les virus"
     ],
-    "answer": "2"
+    "answer": "Il traduit un nom de domaine en adresse IP",
+    "categorie": "Informatique",
+    "niveau": "difficile"
   },
   {
-    "question": "Quelle est la valeur décimale du nombre binaire 111 ?",
+    "question": "Quel lac est le plus profond du monde ?",
     "options": [
-      "7",
-      "6",
-      "8",
-      "3"
+      "Le lac Tanganyika",
+      "Le lac Baïkal",
+      "Le lac Supérieur",
+      "Le lac Victoria"
     ],
-    "answer": "7"
+    "answer": "Le lac Baïkal",
+    "categorie": "Géographie",
+    "niveau": "difficile"
   },
   {
-    "question": "Combien d'octets contient un kilo-octet selon la convention binaire classique ?",
+    "question": "Qui a mis au point l'imprimerie à caractères mobiles en Europe ?",
     "options": [
-      "1024",
-      "100",
-      "1000",
-      "2048"
+      "Gutenberg",
+      "Léonard de Vinci",
+      "Galilée",
+      "Newton"
     ],
-    "answer": "1024"
+    "answer": "Gutenberg",
+    "categorie": "Histoire",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel périphérique permet principalement de saisir du texte ?",
+    "question": "Quelle forme a la molécule d'ADN ?",
     "options": [
-      "Clavier",
-      "Écran",
-      "Imprimante",
-      "Haut-parleur"
+      "Un cercle",
+      "Une sphère",
+      "Une double hélice",
+      "Un cube"
     ],
-    "answer": "Clavier"
+    "answer": "Une double hélice",
+    "categorie": "Sciences et nature",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel périphérique affiche les informations visuelles d'un ordinateur ?",
+    "question": "Quelle distance de natation comporte un triathlon olympique ?",
     "options": [
-      "Écran",
-      "Souris",
-      "Clavier",
-      "Microphone"
+      "750 m",
+      "2,5 km",
+      "1,5 km",
+      "3,8 km"
     ],
-    "answer": "Écran"
+    "answer": "1,5 km",
+    "categorie": "Sport",
+    "niveau": "difficile"
   },
   {
-    "question": "Quel périphérique permet de déplacer le curseur ?",
+    "question": "Qui a peint le plafond de la chapelle Sixtine ?",
     "options": [
-      "Souris",
-      "Écran",
-      "Imprimante",
-      "Webcam"
+      "Léonard de Vinci",
+      "Botticelli",
+      "Le Caravage",
+      "Michel-Ange"
     ],
-    "answer": "Souris"
+    "answer": "Michel-Ange",
+    "categorie": "Arts et cinéma",
+    "niveau": "difficile"
+  },
+  {
+    "question": "Que signifie le tempo « largo » en musique ?",
+    "options": [
+      "Très rapide",
+      "Modéré",
+      "En accélérant",
+      "Très lent et large"
+    ],
+    "answer": "Très lent et large",
+    "categorie": "Musique",
+    "niveau": "difficile"
+  },
+  {
+    "question": "Qui a écrit le roman L'Étranger ?",
+    "options": [
+      "Jean-Paul Sartre",
+      "Simone de Beauvoir",
+      "Albert Camus",
+      "André Malraux"
+    ],
+    "answer": "Albert Camus",
+    "categorie": "Littérature",
+    "niveau": "difficile"
+  },
+  {
+    "question": "Combien de litres d'eau contient approximativement un mètre cube ?",
+    "options": [
+      "1 000 litres",
+      "100 litres",
+      "500 litres",
+      "10 000 litres"
+    ],
+    "answer": "1 000 litres",
+    "categorie": "Vie quotidienne",
+    "niveau": "difficile"
+  },
+  {
+    "question": "Lequel de ces systèmes d'exploitation est libre et open source ?",
+    "options": [
+      "Linux",
+      "Windows",
+      "macOS",
+      "iOS"
+    ],
+    "answer": "Linux",
+    "categorie": "Informatique",
+    "niveau": "difficile"
   }
 ]
